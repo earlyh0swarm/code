@@ -4,7 +4,7 @@
 
 classes:            # independence classes; the headline table has one row per class
   bao-early-rd:  "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe)."
-  cmb-lensing:   "v1.2: CMB lensing reconstruction from own maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated)."
+  cmb-lensing:   "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated)."
   planck:        "Analyses using Planck high-ell primary CMB (PR3 or PR4)."
   ground-cmb:    "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed)."
   rd-free:       "Sound-horizon-free H0 (k_eq / full-shape)."
@@ -43,6 +43,7 @@ quantities:         # also allowed: product:<type>, calibration:<id>, tension:<i
 
 datasets:           # dataset_id values for inputs[]; extend via a contracts change only
   act-dr6-lensing: {}
+  act-dr6-maps: {note: "published ACT DR6 frequency maps with splits; raw root for ground-cmb (v1.3.6)"}
   act-dr6-mflike: {}
   bbn-dh-cooke2018: {}
   bbn-dh-other: {note: "list systems in knobs.bbn.dh_systems"}
@@ -68,6 +69,7 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   planck-pr4-npipe-sims: {release_group: planck, note: "support input (role simulation): covariances, lensing mean-field and N0"}
   sdss-dr12-bao: {release_group: sdss}
   spt3g-d1: {}
+  spt3g-d1-maps: {note: "published SPT-3G D1 frequency maps with splits; raw root for ground-cmb (v1.3.6)"}
   union3: {}
   other: {note: "requires url + sha256; flagged for review"}
 
@@ -115,7 +117,9 @@ cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fie
 raw_roots:
   # v1.3.4: raw = the EARLIEST PUBLIC data product of each release (operator decision).
   cmb:  {level: maps, track: headline, status: FIXED, datasets: [planck-pr3-maps, planck-pr4-npipe-maps],
-         note: "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding). ACT/SPT: no public raw product usable as a root; ground-cmb stays blocked."}
+         note: "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding)."}
+  ground_cmb: {level: maps, track: headline, status: "FIXED (v1.3.6)", datasets: [act-dr6-maps, spt3g-d1-maps],
+         note: "Published ACT DR6 and SPT-3G D1 maps (with splits) are the earliest public products; their timelines are not public (availability finding, effect limits_replication)."}
   cmb_audit: {level: tod, track: audit, status: FIXED, datasets: [planck-pr2-tod-hfi, planck-pr2-tod-lfi], reference: [planck-pr2-maps],
          note: "Map-making audit (q1.1): PR2 timelines -> own maps, compared like-for-like with the official PR2 maps. Never part of a headline chain."}
   bao:  {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [desi-dr1-spectra],
@@ -181,7 +185,7 @@ required_splits:
   bao-early-rd: [bbn-dh-system-scatter, bbn-dpg-rate-experiment-vs-theory, bao-galactic-cap, bao-pre-vs-post-reconstruction, bao-tracer-and-redshift]
   cmb-lensing:  [lens-curl-null, lens-estimator-temperature-vs-polarisation, lens-foreground-hardening, lens-multipole-range, lens-random-field-null, lens-reconstruction-vs-peak-smoothing]
   planck:       [cmb-AL-free, cmb-frequency-channels, cmb-half-mission-null, cmb-low-vs-high-ell, cmb-sky-fraction, cmb-spectrum-type]
-  ground-cmb:   []     # blocked: no public raw data
+  ground-cmb:   [cmb-frequency-channels, cmb-low-vs-high-ell, cmb-spectrum-type]
   rd-free:      [bao-tracer-and-redshift]
 
 # Data availability findings (rules.md §9.3)
@@ -234,6 +238,6 @@ banned_report_phrases: ["confirms the tension", "definitively", "proves", "resol
 class_chains:        # root = how deep the chain starts (shown as "from maps" / "from timelines" / ...); main = primary stages; support via depends_on
   bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
   cmb-lensing:  {root: maps, main: [cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
-  ground-cmb:   {root: none_public, main: [cmb-bandpowers, cmb-likelihood]}
+  ground-cmb:   {root: maps, main: [cmb-bandpowers, cmb-likelihood]}
   planck:       {root: maps, main: [cmb-bandpowers, cmb-likelihood], audit: {map_making: {root: timelines, release: pr2, stages: [cmb-maps, cmb-bandpowers, cmb-likelihood]}}}
   rd-free:      {root: spectra, main: [bao-redshifts, bao-clustering]}

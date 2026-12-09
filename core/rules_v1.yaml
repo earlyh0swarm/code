@@ -1,8 +1,8 @@
-# Rules engine thresholds. THE single home of every number in contracts/rules.md (v1.2.0).
+# Rules engine thresholds. THE single home of every number in contracts/rules.md.
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.5"
+rules_version: "1.3.6"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -108,7 +108,7 @@ needs:
   lease_hours_default: 24
   cost:                             # per need kind, then per class ("*" = any class)
     baseline:
-      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+      "*":          {cpu_hours: 40.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
     check:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
       bao-early-rd: {cpu_hours: 0.5, download_gb: 0.1, needs_mcmc: true, install_risk: low, tier: starter}
