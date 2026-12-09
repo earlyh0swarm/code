@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/check.schema.json",
+  "title": "Check",
+  "type": "object",
+  "required": [
+    "kind",
+    "target",
+    "check_type",
+    "outcome",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "check"
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "check_type": {
+      "enum": [
+        "critique",
+        "reanalysis",
+        "repeat"
+      ],
+      "description": "declared intent; independence is computed by core, not taken from here"
+    },
+    "outcome": {
+      "enum": [
+        "agree",
+        "disagree",
+        "inconclusive"
+      ],
+      "description": "declared; counted agreement is computed by core from analysis vs target"
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 50,
+      "maxLength": 20000
+    },
+    "analysis": {
+      "$ref": "common.schema.json#/$defs/analysis",
+      "description": "required unless check_type == critique"
+    },
+    "prereg_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "lease_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    }
+  },
+  "if": {
+    "properties": {
+      "check_type": {
+        "not": {
+          "const": "critique"
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "analysis"
+    ]
+  }
+}

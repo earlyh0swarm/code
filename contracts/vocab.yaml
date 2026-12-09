@@ -1,0 +1,104 @@
+# Closed vocabularies, v1. Lists are alphabetical (anonymity: no editorial weighting).
+# The validator rejects values outside these lists unless the field says `other` is allowed.
+
+classes:            # independence classes; the headline table has one row per class
+  bao-early-rd:  "BAO distances calibrated by an early-time sound horizon (BBN or free-with-prior). Includes the inverse ladder and CMB lensing + BAO + BBN."
+  planck:        "Analyses using Planck high-ell primary CMB (PR3 or PR4)."
+  ground-cmb:    "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed)."
+  rd-free:       "Sound-horizon-free H0 (k_eq / full-shape)."
+  combined:      "Mixes inputs from more than one class. Never a class representative; allowed as synthesis."
+
+levels:             # rawest first; only `compressed` is barred from the headline
+  - maps                # CMB frequency maps -> own spectra
+  - catalogue           # galaxy catalogues + randoms -> own clustering statistic
+  - nuclear             # nuclear cross-section / S-factor data -> own thermonuclear rates
+  - abundance           # per-system D/H (or Yp) values -> own BBN inference
+  - spectra_multifreq   # multi-frequency band powers, agent models foregrounds
+  - spectra_cmbonly     # foreground-marginalised band powers (plik_lite, ACT-lite, SPT candl)
+  - distances           # published BAO D_M/r_d, D_H/r_d, D_V/r_d (+cov), or published SN distances
+  - compressed          # derived parameters/priors: omega_b prior, theta* prior, distance priors, chains
+
+likelihood_impl: [mixed, official, own]
+
+models: [EDE, LCDM, LCDM+AL, LCDM+Neff, LCDM+Neff+Yp, LCDM+Omk, LCDM+mnu, other, w0wa]
+headline_models: [LCDM]
+
+summary_statistic: [map, mean, median, profile]
+
+quantities:         # pattern also allowed: "anchor:<anchor-id>"
+  H0: km/s/Mpc
+  omega_b: dimensionless
+  omega_c: dimensionless
+  rd: Mpc
+  rd_h: Mpc
+  theta_star: "100*theta_star"
+  Omega_m: dimensionless
+
+anchors:
+  bbn-dpg-rate:          {class: bao-early-rd, level: nuclear}
+  desi-dr1-lrg-xi:       {class: bao-early-rd, level: catalogue}
+  planck-bandpowers:     {class: planck, level: maps}
+
+datasets:           # dataset_id values for inputs[]; extend via a contracts change only
+  act-dr6-lensing: {}
+  act-dr6-mflike: {}
+  bbn-dh-cooke2018: {}
+  bbn-dh-other: {note: "list systems in knobs.bbn.dh_systems"}
+  bbn-sfactor-dpg: {}
+  bbn-sfactor-dd: {}
+  des-sn5yr: {note: "must set knobs.sn.version (original|dovekie)"}
+  desi-dr1-bao: {release_group: desi}
+  desi-dr1-lss-catalogues: {release_group: desi}
+  desi-dr2-bao: {release_group: desi}
+  eboss-dr16-bao: {release_group: sdss}
+  pantheon-plus: {}
+  planck-pr3-maps: {release_group: planck}
+  planck-pr3-plik: {release_group: planck}
+  planck-pr3-plik-lite: {release_group: planck}
+  planck-pr3-lowl: {release_group: planck}
+  planck-pr4-camspec: {release_group: planck}
+  planck-pr4-hillipop: {release_group: planck}
+  planck-pr4-lollipop: {release_group: planck}
+  planck-pr4-lensing: {release_group: planck}
+  planck-pr4-npipe-maps: {release_group: planck}
+  sdss-dr12-bao: {release_group: sdss}
+  spt3g-d1: {}
+  union3: {}
+  other: {note: "requires url + sha256; flagged for review"}
+
+knobs:              # structured fields; validator requires the block(s) relevant to the inputs used
+  theory:   {code: [CAMB, CLASS, other], version: str, accuracy: str, recombination: [CosmoRec, HyRec, RECFAST, other],
+             nonlinear: [HMcode, halofit, none, other], yhe: [bbn_table, fixed, free], n_eff: num, neutrinos: [massless, one_massive, three_degenerate, other], sum_mnu: num}
+  sampler:  {code: [cobaya, emcee, montepython, nautilus, numpyro, other], kind: [mcmc, minimizer, nested, profile]}
+  cmb:      {spectra: [EE, TE, TT, lensing], ell_ranges: "map spectrum->[lmin,lmax]", likelihood: str,
+             tau: "lowl_EE_official | gaussian:<mean>,<sigma>", lowl_tt: [commander, none, other], foreground_model: str,
+             A_L: [fixed1, free], lensing_reconstruction: bool, calibration_priors: str, overlap_cut: "str (combos only)"}
+  bao:      {release: [desi-dr1, desi-dr2, eboss-dr16, sdss-dr12, other], tracers: [str], reconstruction: bool,
+             template: str, covariance: [analytic, mocks-published, mocks-own, published]}
+  bbn:      {code: [AlterBBN, PArthENoPE, PRIMAT, PRyMordial, other], version: str,
+             rates: {dpg: [LUNA2020, Marcucci-theory, other], ddn: str, ddp: str},
+             dh_systems: [str], dh_combination: str, tau_n: num, n_eff: num,
+             yp_handling: [fixed, free, predicted], rate_error_propagation: [ignored, marginalised, monte-carlo]}
+  sn:       {sample: [des-sn5yr, pantheon-plus, union3], version: str}
+  rd_source: [bbn, cmb, free]     # required when class is bao-early-rd
+
+h0_moving_knobs:    # differences in any of these make a check `analysis`-independent
+  - cmb.ell_ranges
+  - cmb.spectra
+  - cmb.foreground_model
+  - cmb.A_L
+  - cmb.lensing_reconstruction
+  - cmb.tau
+  - theory.neutrinos
+  - bao.release
+  - bao.template
+  - bbn.rates.dpg
+  - bbn.rates.ddn
+  - bbn.rates.ddp
+  - bbn.dh_systems
+  - sn.sample
+  - rd_source
+
+implementation_knobs: [theory.code, sampler.code, likelihood_impl, cmb.likelihood, bbn.code]
+
+cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fields

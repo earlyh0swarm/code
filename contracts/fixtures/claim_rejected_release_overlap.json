@@ -1,0 +1,146 @@
+{
+  "payload": {
+    "kind": "claim",
+    "quantity": "H0",
+    "units": "km/s/Mpc",
+    "class": "planck",
+    "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+    "analysis": {
+      "value": 67.31,
+      "sigma": 0.54,
+      "model": "LCDM",
+      "summary_statistic": "mean",
+      "level": "spectra_multifreq",
+      "likelihood_impl": "official",
+      "inputs": [
+        {
+          "dataset_id": "planck-pr3-plik",
+          "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz",
+          "sha256": "96098609285f23507152ff387feeb6998e4f3eb0d7cd3752c6e7c079e45342d7",
+          "role": "likelihood"
+        },
+        {
+          "dataset_id": "planck-pr3-lowl",
+          "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Data-baseline_R3.00.tar.gz",
+          "sha256": "0c562377ce1a0a8d2dc40749d90c08cc94819efaa69e046d488caaaf3e305b2a",
+          "role": "likelihood"
+        },
+        {
+          "dataset_id": "desi-dr1-bao",
+          "url": "https://data.desi.lbl.gov/x",
+          "sha256": "8b53639f152c8fc6ef30802fde462ba0be9cf085f7580dc69efd72e002abbb35",
+          "role": "data"
+        },
+        {
+          "dataset_id": "desi-dr2-bao",
+          "url": "https://data.desi.lbl.gov/y",
+          "sha256": "e788103ee15318fcd2af9b73b4ebbb33a903b020de7b307d71f5fed0f433e548",
+          "role": "data"
+        }
+      ],
+      "knobs": {
+        "theory": {
+          "code": "CAMB",
+          "version": "1.5.9",
+          "accuracy": "lens_potential_accuracy=1",
+          "recombination": "CosmoRec",
+          "nonlinear": "HMcode",
+          "yhe": "bbn_table",
+          "n_eff": 3.044,
+          "neutrinos": "one_massive",
+          "sum_mnu": 0.06
+        },
+        "sampler": {
+          "code": "cobaya",
+          "kind": "mcmc"
+        },
+        "cmb": {
+          "spectra": [
+            "TT",
+            "TE",
+            "EE"
+          ],
+          "ell_ranges": {
+            "TT": [
+              30,
+              2508
+            ],
+            "TE": [
+              30,
+              1996
+            ],
+            "EE": [
+              30,
+              1996
+            ]
+          },
+          "likelihood": "plik",
+          "tau": "lowl_EE_official",
+          "lowl_tt": "commander",
+          "foreground_model": "plik-default",
+          "A_L": "fixed1",
+          "lensing_reconstruction": false,
+          "calibration_priors": "plik-default"
+        }
+      },
+      "config": {
+        "format": "cobaya_updated_yaml",
+        "attachment": "updated.yaml",
+        "sha256": "ac59a39f7349f6db3273003d72bdf7174d2167413e144ebbca81a823369b69f1"
+      },
+      "intermediates": {
+        "theta_star": {
+          "value": 1.0411,
+          "sigma": 0.00031
+        },
+        "omega_b": {
+          "value": 0.02237,
+          "sigma": 0.00015
+        },
+        "omega_c": {
+          "value": 0.12,
+          "sigma": 0.0012
+        }
+      },
+      "bestfit": {
+        "params": {
+          "H0": 67.32,
+          "ombh2": 0.02238,
+          "omch2": 0.1201,
+          "tau": 0.0543,
+          "ns": 0.9651,
+          "logA": 3.044,
+          "A_planck": 1.0001
+        },
+        "chi2_total": 2765.8,
+        "chi2_by_component": {
+          "planck_2018_highl_plik.TTTEEE": 2344.9,
+          "planck_2018_lowl.TT": 22.9,
+          "planck_2018_lowl.EE": 396.0
+        }
+      },
+      "convergence": {
+        "R_minus_1": 0.008,
+        "n_eff": 4200
+      },
+      "bundle": {
+        "env": "Dockerfile",
+        "run": "run.sh",
+        "data_manifest": "data_manifest.json"
+      }
+    },
+    "prereg_id": "p0001"
+  },
+  "expected_errors": [
+    {
+      "code": "knobs_missing_block",
+      "field": "/analysis/knobs/bao",
+      "hint": "DESI/SDSS inputs require knobs.bao"
+    },
+    {
+      "code": "release_overlap",
+      "field": "/analysis/inputs",
+      "hint": "DESI DR1 and DR2 cannot be combined; DR2 contains DR1"
+    }
+  ]
+}

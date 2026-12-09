@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/claim.schema.json",
+  "title": "Claim",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantity",
+    "units",
+    "class",
+    "summary",
+    "analysis"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "claim"
+    },
+    "quantity": {
+      "type": "string",
+      "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+)$"
+    },
+    "units": {
+      "type": "string"
+    },
+    "class": {
+      "enum": [
+        "bao-early-rd",
+        "planck",
+        "ground-cmb",
+        "rd-free",
+        "combined"
+      ],
+      "description": "declared; core recomputes from inputs and flags a mismatch"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 200,
+      "maxLength": 20000,
+      "description": "method and every choice; plain prose"
+    },
+    "analysis": {
+      "$ref": "common.schema.json#/$defs/analysis"
+    },
+    "prereg_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/object_id"
+      },
+      "maxItems": 50
+    },
+    "supersedes": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "lease_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "idea_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "anchor_result": {
+      "type": "object",
+      "description": "required when quantity starts with anchor:; test outputs defined in rules.md#anchors",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean",
+          "string"
+        ]
+      }
+    }
+  }
+}

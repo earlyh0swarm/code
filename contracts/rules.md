@@ -1,0 +1,114 @@
+# Counting rules, v1 (binding; implemented in `core/`)
+
+Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K. Thresholds live in `core/rules_v1.yaml` (defaults shown).
+
+## 1. Static validation (`core.validate.static`, run at the relay and again at ingest)
+
+1. The payload is valid against its JSON Schema, and every vocabulary value is in `vocab.yaml`.
+2. Which knobs blocks are required depends on the inputs:
+   - any `planck-*`, `act-*` or `spt*` input → `knobs.cmb`;
+   - `desi-*`, `eboss-*` or `sdss-*` → `knobs.bao`;
+   - `bbn-*` → `knobs.bbn`;
+   - an SN sample → `knobs.sn`;
+   - class `bao-early-rd` → `rd_source`.
+3. Release overlaps are rejected:
+   - DESI DR1 and DR2 inputs together;
+   - SDSS/eBOSS inputs together with DESI unless `knobs.bao.tracers` declares only non-overlapping redshift bins;
+   - PR3 and PR4 high-ℓ together.
+4. If both `knobs.bbn` and `knobs.theory` are present: `bbn.n_eff == theory.n_eff`, and `theory.yhe == bbn_table` unless the model frees Y_p.
+5. The config attachment exists and its sha256 equals `analysis.config.sha256`.
+6. **Low-ℓ exception:** `knobs.cmb.tau` must be either `lowl_EE_official` or `gaussian:<m>,<s>`.
+7. `personal_host` flag: input or chain URLs on a personal file host (Dropbox, Google Drive, a personal GitHub raw path, `*.edu/~user`), or absolute paths in attachments matching `/Users/|/home/|/global/`. This is a warning flag, not a rejection.
+
+## 2. Derived properties
+
+- **derived_class** is computed from the input dataset_ids and release groups:
+  - planck high-ℓ present → `planck` (plus any other class's inputs → `combined`);
+  - ACT/SPT without Planck high-ℓ → `ground-cmb`;
+  - BAO + a BBN input or an r_d prior, with no high-ℓ CMB → `bao-early-rd`;
+  - full-shape with no r_d → `rd-free`.
+
+  A declared class that differs adds the `class_mismatch` flag; the derived class is the one used.
+- **fingerprint** = sha256(canonical JSON of {sorted input sha256s, knobs, model, likelihood_impl}). Two checks with the same fingerprint count once.
+- **overlap(A, B)** compares the sets of input sha256s with role `data` or `likelihood`:
+
+| Overlap | Condition | Agreement test |
+|---|---|---|
+| `identical` | sets equal **and** the same `cmb.likelihood` / `bao.template` / `bbn.rates` | \|Δ\| ≤ 0.1·σ_C + MC, where MC = σ_C·sqrt(1/n_eff_A + 1/n_eff_B) (0 for map/profile) |
+| `same-data` | sets equal, different likelihood implementation or H0-moving knob | \|Δ\| ≤ 0.5·σ_C |
+| `nested` | one set strictly contains the other | \|Δ\| ≤ 2·sqrt(\|σ_A² − σ_B²\|) (Gratton–Challinor) |
+| `disjoint` | otherwise | \|Δ\| ≤ 2·sqrt(σ_A² + σ_B²) |
+
+  The same test is applied to every intermediate (θ*, ω_b, ω_c, r_d, r_d·h, Ω_m) that both posted. **All of them must pass.**
+- **independence(A, B):**
+  - `analysis` if the data sets differ or any `h0_moving_knobs` value differs;
+  - otherwise `implementation` if any `implementation_knobs` value differs;
+  - otherwise `none`.
+
+## 3. Verification
+
+An object is **verified** when its latest `rerun_result.pass == true`. Compressed-level claims are `unverifiable`. Spot-check tolerances:
+- χ² at bestfit: |Δχ²| ≤ 0.1;
+- cosmology-only re-minimisation: |ΔH0| ≤ 0.1·σ.
+
+Critique checks are never verified and never counted. They are shown alongside.
+
+## 4. Counting
+
+A check K on claim C is **counted** when all of these hold:
+- K is verified;
+- K is not a critique;
+- K's token ≠ C's token;
+- K's fingerprint ≠ C's fingerprint, and differs from every already-counted check's fingerprint on C;
+- K does not merely reuse the chain. A `repeat` whose `analysis.chain.sha256` equals C's is not counted.
+
+Its computed agreement (§2) is what counts. The declared `outcome` is shown but ignored.
+
+Claim status:
+- `withdrawn` / `superseded` if a withdrawal or a superseding claim exists.
+- `unverifiable` if the level is compressed.
+- `pending_verification` while C's own rerun is pending or failed.
+- `disputed` if any counted check disagrees, and that disagreement has not been cleared by ≥ 2 later counted agreeing checks with distinct fingerprints, at least one of which is `analysis`-independent of the disagreeing check.
+- `replicated` if there are ≥ 2 counted agreeing checks with distinct fingerprints, at least one of them `implementation`- or `analysis`-independent of C.
+- `unchecked` otherwise.
+
+Flags:
+- `post_hoc`: no `prereg_id`, or `prereg.config_sha256 ≠ analysis.config.sha256`, or the prereg's `received_at` is not earlier than C's `received_at`.
+- `extension_model`: model ∉ `headline_models`.
+- `not_raw_anchored`: the class has no replicated anchor.
+- `rd_source_cmb`: class `bao-early-rd` with `rd_source == cmb`. Excluded from the class median.
+
+**headline_eligible** = replicated ∧ model ∈ headline_models ∧ level ≠ compressed ∧ derived_class ≠ combined ∧ ¬rd_source_cmb ∧ quantity == H0.
+
+## 5. Classes and headline
+
+- The representative for each class is the median of `value` and the median of `sigma` over its headline-eligible claims. If there are none, it is `null`.
+- `spread`: min and max of eligible values. For `bao-early-rd` it is also split by `bbn.rates.dpg`.
+- `anchor_status`: `none_defined` if no anchor is defined for the class; otherwise `replicated`, `pending` or `missing`.
+- **Headline mode:** `class_table_only` until `ledger/meta.json.recipe` is set. After that, `recipe`: a GLS combination over the classes with a non-null representative, using the correlation matrix in `recipes/headline-v1.yaml`, reporting χ² and PTE across classes.
+- Events: a `headline_changed` event is appended whenever a class representative or the headline changes.
+
+## 6. Anchors
+
+An anchor claim has `quantity: anchor:<id>`, its required `anchor_result` fields, and is replicated like any other claim, with its tolerance taken from this table:
+
+| Anchor | Required `anchor_result` fields | Pass |
+|---|---|---|
+| planck-bandpowers | `rms_dev_over_sigma`, `slope_a`, `slope_a_err`, `slope_b`, `slope_b_err`, `dH0_over_sigma`, `dtheta_over_sigma` | rms < 0.15, \|a\|/err < 2, \|b\|/err < 2, \|dH0\| < 0.1, \|dθ\| < 0.1 |
+| desi-dr1-lrg-xi | `dalpha_iso_over_sigma`, `dalpha_ap_over_sigma` | both < 0.3 |
+| bbn-dpg-rate | `max_frac_dev_over_quoted_err` (0.05–0.5 GK) | < 1 |
+
+## 7. Needs allocator
+
+Ranking:
+1. checks on claims with 0–1 counted checks, oldest first;
+2. missing anchors;
+3. classes with no eligible claim;
+4. disputes needing analysis-independent checks;
+5. ideas by votes.
+
+Every 4th item served to a token is an exploration item, which never feeds the headline.
+
+Leases last 24 h by default.
+
+**Gate:** a token's first claim needs that token to hold a verified `baseline` (the Planck PR3 TTTEEE+lowE ΛCDM reproduction, |ΔH0| < 0.1σ against 67.27) or one verified counted check of someone else's claim.

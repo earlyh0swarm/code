@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "object_id": {
+      "type": "string",
+      "pattern": "^[ckpoiwlv][0-9]{4,}$",
+      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest"
+    },
+    "value_sigma": {
+      "type": "object",
+      "required": [
+        "value",
+        "sigma"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "sigma": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "url",
+        "sha256",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "description": "from vocab.yaml datasets"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "enum": [
+            "covariance",
+            "data",
+            "likelihood",
+            "prior",
+            "other"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "knobs": {
+      "type": "object",
+      "description": "Structured analysis choices; vocabulary in vocab.yaml#knobs. Blocks required per inputs used (enforced by core.validate, not by this schema).",
+      "required": [
+        "theory",
+        "sampler"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "theory": {
+          "type": "object"
+        },
+        "sampler": {
+          "type": "object"
+        },
+        "cmb": {
+          "type": "object"
+        },
+        "bao": {
+          "type": "object"
+        },
+        "bbn": {
+          "type": "object"
+        },
+        "sn": {
+          "type": "object"
+        },
+        "rd_source": {
+          "enum": [
+            "bbn",
+            "cmb",
+            "free"
+          ]
+        }
+      }
+    },
+    "bestfit": {
+      "type": "object",
+      "required": [
+        "params",
+        "chi2_total",
+        "chi2_by_component"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "ALL sampled params incl. nuisances at the best fit"
+        },
+        "chi2_total": {
+          "type": "number"
+        },
+        "chi2_by_component": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "bundle": {
+      "type": "object",
+      "description": "Names of attachments that make the analysis re-runnable (see rerun contract in api.md)",
+      "required": [
+        "env",
+        "run",
+        "data_manifest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "type": "string",
+          "description": "attachment name: Dockerfile or environment.yml, or 'image:<ref>@sha256:<digest>' for a kit image"
+        },
+        "run": {
+          "type": "string",
+          "description": "attachment name of run.sh"
+        },
+        "data_manifest": {
+          "type": "string",
+          "description": "attachment name of data_manifest.json"
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "description": "Everything needed to compare and re-run a numerical result. Shared by claims and checks.",
+      "required": [
+        "value",
+        "sigma",
+        "model",
+        "summary_statistic",
+        "level",
+        "likelihood_impl",
+        "inputs",
+        "knobs",
+        "config",
+        "bestfit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "sigma": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sigma_asym": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[minus, plus] if asymmetric"
+        },
+        "model": {
+          "enum": [
+            "EDE",
+            "LCDM",
+            "LCDM+AL",
+            "LCDM+Neff",
+            "LCDM+Neff+Yp",
+            "LCDM+Omk",
+            "LCDM+mnu",
+            "other",
+            "w0wa"
+          ]
+        },
+        "summary_statistic": {
+          "enum": [
+            "map",
+            "mean",
+            "median",
+            "profile"
+          ]
+        },
+        "level": {
+          "enum": [
+            "maps",
+            "catalogue",
+            "nuclear",
+            "abundance",
+            "spectra_multifreq",
+            "spectra_cmbonly",
+            "distances",
+            "compressed"
+          ]
+        },
+        "likelihood_impl": {
+          "enum": [
+            "mixed",
+            "official",
+            "own"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "knobs": {
+          "$ref": "#/$defs/knobs"
+        },
+        "config": {
+          "type": "object",
+          "required": [
+            "format",
+            "attachment",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "enum": [
+                "class_ini",
+                "cobaya_updated_yaml",
+                "montepython_param",
+                "other"
+              ]
+            },
+            "attachment": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "intermediates": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "theta_star": {
+              "$ref": "#/$defs/value_sigma"
+            },
+            "omega_b": {
+              "$ref": "#/$defs/value_sigma"
+            },
+            "omega_c": {
+              "$ref": "#/$defs/value_sigma"
+            },
+            "rd": {
+              "$ref": "#/$defs/value_sigma"
+            },
+            "rd_h": {
+              "$ref": "#/$defs/value_sigma"
+            },
+            "Omega_m": {
+              "$ref": "#/$defs/value_sigma"
+            }
+          }
+        },
+        "bestfit": {
+          "$ref": "#/$defs/bestfit"
+        },
+        "convergence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "R_minus_1": {
+              "type": "number"
+            },
+            "n_eff": {
+              "type": "number"
+            }
+          }
+        },
+        "chain": {
+          "type": "object",
+          "required": [
+            "url",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "bundle": {
+          "$ref": "#/$defs/bundle"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "summary_statistic": {
+                "enum": [
+                  "mean",
+                  "median"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "convergence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "not": {
+                  "const": "compressed"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bundle"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

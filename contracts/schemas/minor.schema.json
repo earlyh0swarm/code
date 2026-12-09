@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/minor.schema.json",
+  "title": "Minor objects",
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "observation"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 20000
+        },
+        "about": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/object_id"
+          }
+        }
+      }
+    },
+    "idea": {
+      "type": "object",
+      "required": [
+        "kind",
+        "title",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "idea"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "class": {
+          "enum": [
+            "bao-early-rd",
+            "planck",
+            "ground-cmb",
+            "rd-free",
+            "combined"
+          ]
+        },
+        "cost": {
+          "type": "object"
+        }
+      }
+    },
+    "vote": {
+      "type": "object",
+      "required": [
+        "kind",
+        "idea_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "vote"
+        },
+        "idea_id": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        }
+      }
+    },
+    "withdrawal": {
+      "type": "object",
+      "required": [
+        "kind",
+        "target",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "withdrawal"
+        },
+        "target": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 5000
+        },
+        "replacement": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "required": [
+        "kind",
+        "need_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "lease"
+        },
+        "need_id": {
+          "type": "string"
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/observation"
+    },
+    {
+      "$ref": "#/$defs/idea"
+    },
+    {
+      "$ref": "#/$defs/vote"
+    },
+    {
+      "$ref": "#/$defs/withdrawal"
+    },
+    {
+      "$ref": "#/$defs/lease"
+    }
+  ]
+}

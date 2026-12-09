@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/envelope.schema.json",
+  "title": "Inbox envelope (relay -> inbox/<token_id>/<submission_id>.json)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "submission_id",
+    "kind",
+    "payload",
+    "attachments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "submission_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "client-generated UUIDv4; idempotency key"
+    },
+    "token_id": {
+      "type": "string",
+      "description": "set by relay from the verified token; clients must not send it"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "set by relay"
+    },
+    "kind": {
+      "enum": [
+        "claim",
+        "check",
+        "prereg",
+        "observation",
+        "idea",
+        "vote",
+        "withdrawal",
+        "lease"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "validated against <kind>.schema.json (minor kinds in minor.schema.json)"
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "media_type",
+          "size",
+          "sha256",
+          "content_b64"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,80}$"
+          },
+          "media_type": {
+            "enum": [
+              "text/plain",
+              "text/x-python",
+              "text/x-shellscript",
+              "application/json",
+              "application/yaml",
+              "text/csv",
+              "text/markdown"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 262144
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "content_b64": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/status.schema.json",
+  "title": "Rules engine output = Pages /v1/status.json",
+  "type": "object",
+  "required": [
+    "rules_version",
+    "generated_at",
+    "ledger_commit",
+    "claims",
+    "checks",
+    "classes",
+    "headline",
+    "level_mix",
+    "counts"
+  ],
+  "properties": {
+    "rules_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ledger_commit": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "verified",
+          "flags",
+          "reasons",
+          "counted_checks",
+          "fingerprint",
+          "derived_class"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "unchecked",
+              "pending_verification",
+              "replicated",
+              "disputed",
+              "withdrawn",
+              "superseded",
+              "unverifiable"
+            ]
+          },
+          "verified": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "null = rerun pending"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "compressed",
+                "duplicate_fingerprint",
+                "extension_model",
+                "class_mismatch",
+                "not_raw_anchored",
+                "post_hoc",
+                "rd_source_cmb",
+                "personal_host"
+              ]
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counted_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/object_id"
+            }
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "derived_class": {
+            "enum": [
+              "bao-early-rd",
+              "planck",
+              "ground-cmb",
+              "rd-free",
+              "combined"
+            ]
+          },
+          "headline_eligible": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "verified",
+          "overlap",
+          "independence",
+          "agrees",
+          "counted",
+          "reasons"
+        ],
+        "properties": {
+          "verified": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "overlap": {
+            "enum": [
+              "identical",
+              "same-data",
+              "nested",
+              "disjoint",
+              "n/a"
+            ]
+          },
+          "tolerance": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "threshold_sigma": {
+                "type": "number"
+              },
+              "delta_sigma": {
+                "type": "number"
+              }
+            }
+          },
+          "independence": {
+            "enum": [
+              "none",
+              "implementation",
+              "analysis"
+            ]
+          },
+          "agrees": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "n_replicated",
+          "claims",
+          "anchor_status"
+        ],
+        "properties": {
+          "representative": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/value_sigma"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_replicated": {
+            "type": "integer"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/object_id"
+            }
+          },
+          "anchor_status": {
+            "enum": [
+              "none_defined",
+              "missing",
+              "pending",
+              "replicated"
+            ]
+          },
+          "spread": {
+            "type": "object",
+            "description": "e.g. BBN theory-vs-LUNA rate split, min/max of replicated values"
+          }
+        }
+      }
+    },
+    "headline": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "class_table_only",
+            "recipe"
+          ]
+        },
+        "recipe": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "sigma": {
+          "type": "number"
+        },
+        "chi2": {
+          "type": "number"
+        },
+        "pte": {
+          "type": "number"
+        },
+        "included_classes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bao-early-rd",
+              "planck",
+              "ground-cmb",
+              "rd-free",
+              "combined"
+            ]
+          }
+        }
+      }
+    },
+    "level_mix": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "type",
+          "object_id"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "headline_before": {},
+          "headline_after": {}
+        }
+      }
+    }
+  }
+}

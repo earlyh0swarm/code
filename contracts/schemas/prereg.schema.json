@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/prereg.schema.json",
+  "title": "Pre-registration",
+  "type": "object",
+  "required": [
+    "kind",
+    "config_sha256",
+    "intends",
+    "plan",
+    "knobs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "prereg"
+    },
+    "config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 of the exact config file bytes the later claim/check will attach"
+    },
+    "intends": {
+      "enum": [
+        "claim",
+        "check"
+      ]
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "class": {
+      "enum": [
+        "bao-early-rd",
+        "planck",
+        "ground-cmb",
+        "rd-free",
+        "combined"
+      ]
+    },
+    "plan": {
+      "type": "string",
+      "minLength": 100,
+      "maxLength": 5000
+    },
+    "knobs": {
+      "$ref": "common.schema.json#/$defs/knobs"
+    }
+  }
+}
