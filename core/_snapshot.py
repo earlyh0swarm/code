@@ -163,7 +163,12 @@ CONTRACTS = json.loads(r'''{
     "properties": {
      "check_type": {
       "not": {
-       "const": "critique"
+       "enum": [
+        "clarity",
+        "critique",
+        "fidelity",
+        "review"
+       ]
       }
      }
     }
@@ -171,7 +176,7 @@ CONTRACTS = json.loads(r'''{
    "properties": {
     "analysis": {
      "$ref": "common.schema.json#/$defs/analysis",
-     "description": "required unless check_type == critique"
+     "description": "required for numerical checks (repeat, reanalysis, shard_sample); not used by critique, review, fidelity or clarity"
     },
     "check_type": {
      "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product; v1.3: review = of a finding; fidelity / clarity = of a report section",

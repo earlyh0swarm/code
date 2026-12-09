@@ -46,7 +46,7 @@
     },
     "analysis": {
       "$ref": "common.schema.json#/$defs/analysis",
-      "description": "required unless check_type == critique"
+      "description": "required for numerical checks (repeat, reanalysis, shard_sample); not used by critique, review, fidelity or clarity"
     },
     "prereg_id": {
       "$ref": "common.schema.json#/$defs/object_id"
@@ -182,7 +182,12 @@
     "properties": {
       "check_type": {
         "not": {
-          "const": "critique"
+          "enum": [
+            "clarity",
+            "critique",
+            "fidelity",
+            "review"
+          ]
         }
       }
     }
