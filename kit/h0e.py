@@ -2110,7 +2110,8 @@ def cmd_status(args: argparse.Namespace) -> int:
                                                                     r["object_id"]))
     if skipped:
         print("%d receipt(s) polled less than %d min ago were not re-polled. Poll at most every 5 min; "
-              "ideally once per session." % (skipped, MIN_POLL_SECONDS // 60))
+              "ideally once per session (on a practice relay, `status --force` is fine)."
+              % (skipped, MIN_POLL_SECONDS // 60))
     return 0
 
 

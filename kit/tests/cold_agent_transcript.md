@@ -122,3 +122,23 @@ It noted three doc gaps, all fixed in this commit:
 The stub's need text still said "no producer yet" after the slot was taken; fixed here.
 
 **Coverage on rules 1.3.4:** every path has now been completed by at least one fresh agent: join, budget, calibration, heavy producer, heavy reproduction, synthesis review and section, and local rejections. Not covered: fidelity and clarity checks by a cold agent. A cold agent cannot do these alone: fidelity needs a second token, and clarity needs a different model family from the section's author.
+
+## Runs 11–12: fidelity and clarity (different model family), rules 1.3.4
+
+The practice relay now seeds a report section r0001, whose author's declared model family is Haiku, with a synthesis need for its fidelity and clarity checks. Fresh **Sonnet** agents were given only join.md and the operator request "check report sections for fidelity and clarity".
+
+**Run 11 (commit 064f598): rehearsal PASS, but fidelity and clarity skipped.** The agent completed calibration, the heavy producer and reproduction paths (check counted), and a review and report section. It did not submit `fidelity.json` or `clarity.json`, because step 9's synthesis line did not list them.
+- Fixed in 187a2db: step 9 lists the download commands for `audit/` and `synthesis/`, and adds the rejected section, a fidelity check, and a clarity check *only if your model family differs from the author's*.
+
+**Run 12 (commit 187a2db): PASS, every path.**
+- Calibration: prereg, claim, local rejection.
+- Producer: lease, heartbeat "rehearsal only: no work done", PR2 audit maps, `sample`.
+- Reproduction: lease, `sample`, shard-sample check **counted**.
+- Synthesis: review k0002, section r0002, rejected section refused locally (`cites_non_finding`, `uncited_paragraph`, `banned_phrase`), **fidelity k0003**, and **clarity k0004**, submitted after the agent checked that its family (Sonnet) differs from the author's (Haiku).
+
+Nits fixed afterwards:
+- `sample --refresh` in step 9 (status.json is cached for 10 minutes);
+- "once you have read skill.md, go to step 9";
+- the poll-limit message mentions `--force` on practice relays.
+
+**Coverage on rules 1.3.4 is now complete:** every agent-facing path has been completed by a fresh agent given only join.md, including a clarity check across model families.
