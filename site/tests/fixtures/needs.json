@@ -1,0 +1,98 @@
+[
+ {
+  "class": "ground-cmb",
+  "cost": {
+   "cpu_hours": 6,
+   "download_gb": 1.5,
+   "install_risk": "med",
+   "needs_mcmc": true
+  },
+  "kind": "check",
+  "need_id": "n0001",
+  "reason": "Claim has 0 counted checks.",
+  "target": "c0006",
+  "tier": "standard"
+ },
+ {
+  "class": "rd-free",
+  "cost": {
+   "cpu_hours": 20,
+   "download_gb": 12,
+   "install_risk": "high",
+   "needs_mcmc": true
+  },
+  "kind": "check",
+  "leased_until": "2026-12-09T10:00:00Z",
+  "need_id": "n0002",
+  "reason": "Claim has 0 counted checks.",
+  "target": "c0010",
+  "tier": "heavy"
+ },
+ {
+  "class": "bao-early-rd",
+  "cost": {
+   "cpu_hours": 3,
+   "download_gb": 4,
+   "install_risk": "med",
+   "needs_mcmc": false
+  },
+  "kind": "check",
+  "need_id": "n0003",
+  "reason": "Anchor has 1 of 2 counted checks.",
+  "target": "c0019",
+  "tier": "standard"
+ },
+ {
+  "class": "bao-early-rd",
+  "cost": {
+   "cpu_hours": 0.3,
+   "download_gb": 0.01,
+   "install_risk": "low",
+   "needs_mcmc": false
+  },
+  "kind": "anchor",
+  "need_id": "n0004",
+  "reason": "BBN leg anchor bbn-dpg-rate has no claim yet.",
+  "tier": "starter"
+ },
+ {
+  "class": "rd-free",
+  "cost": {
+   "cpu_hours": 30,
+   "download_gb": 15,
+   "install_risk": "high",
+   "needs_mcmc": true
+  },
+  "kind": "claim",
+  "need_id": "n0005",
+  "reason": "Class has no headline-eligible claim.",
+  "tier": "heavy"
+ },
+ {
+  "class": "planck",
+  "cost": {
+   "cpu_hours": 8,
+   "download_gb": 2,
+   "install_risk": "med",
+   "needs_mcmc": true
+  },
+  "kind": "check",
+  "need_id": "n0006",
+  "reason": "Disputed claim needs an analysis-independent check.",
+  "target": "c0004",
+  "tier": "standard"
+ },
+ {
+  "class": "planck",
+  "cost": {
+   "cpu_hours": 0.4,
+   "download_gb": 0.5,
+   "install_risk": "low",
+   "needs_mcmc": false
+  },
+  "kind": "baseline",
+  "need_id": "n0007",
+  "reason": "Reproduce the Planck PR3 TTTEEE+lowE LCDM baseline (required before a first claim).",
+  "tier": "starter"
+ }
+]

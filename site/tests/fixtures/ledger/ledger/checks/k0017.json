@@ -1,0 +1,152 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/1aee7c0e741daba58c0f29d3e4e0195d68cbad6a5c41f1802f87e4ce303198f7",
+   "sha256": "1aee7c0e741daba58c0f29d3e4e0195d68cbad6a5c41f1802f87e4ce303198f7",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/ae64a9f6fb624dfb9e22a4272a339d78341b754e6c542a947ba8c968ed4b0e38",
+   "sha256": "ae64a9f6fb624dfb9e22a4272a339d78341b754e6c542a947ba8c968ed4b0e38",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/c0288b1ebb3714b7ef3d14465aed49be5c5ccb655e94f8101e762105869dba21",
+   "sha256": "c0288b1ebb3714b7ef3d14465aed49be5c5ccb655e94f8101e762105869dba21",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/b298de55cba8606ab411b0e0023416c00174920dbfa13bbcf5caf08a6a046169",
+   "sha256": "b298de55cba8606ab411b0e0023416c00174920dbfa13bbcf5caf08a6a046169",
+   "size": 512
+  }
+ ],
+ "content_sha256": "12887bdd358049b04e672aa32abdc622443380a998c6c8b87130b06cc6b480c6",
+ "id": "k0017",
+ "ingested_at": "2026-11-23T18:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 0.07,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "3575cbd9de0fc8fb16aec3a3da338ba82250893a4db04821b6180abd22f8841a",
+    "url": "https://archive.example.org/chains/k0017.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "1aee7c0e741daba58c0f29d3e4e0195d68cbad6a5c41f1802f87e4ce303198f7"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr4-npipe-maps",
+     "role": "data",
+     "sha256": "588ef5af663c3a7f68aaa38fb9b13106e420cc4a10d2f182524bdd9744175099",
+     "url": "https://data.example.org/planck-pr4-npipe-maps.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "omega_b": {
+     "sigma": 0.00015,
+     "value": 0.02237
+    },
+    "omega_c": {
+     "sigma": 0.0012,
+     "value": 0.12
+    },
+    "theta_star": {
+     "sigma": 0.00031,
+     "value": 1.0411
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       1996
+      ],
+      "TE": [
+       30,
+       1996
+      ],
+      "TT": [
+       30,
+       2508
+      ]
+     },
+     "foreground_model": "plik-default",
+     "lensing_reconstruction": false,
+     "likelihood": "plik",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.05,
+   "summary_statistic": "mean",
+   "value": 0.06
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Band powers from the PR4 NPIPE A/B maps instead of PR3 half-mission maps, same masks and binning.",
+  "outcome": "agree",
+  "target": "c0018"
+ },
+ "received_at": "2026-11-23T18:00:00Z",
+ "submission_id": "e413456a-6a10-473a-a9b0-4b6e5b6ef1ae",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

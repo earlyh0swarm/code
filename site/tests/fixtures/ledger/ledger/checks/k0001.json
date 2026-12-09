@@ -1,0 +1,158 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30",
+   "sha256": "62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/1af13df9ea6826aaa280b38e7c369c048f0e88a5fbf48076a0355f33b619a37c",
+   "sha256": "1af13df9ea6826aaa280b38e7c369c048f0e88a5fbf48076a0355f33b619a37c",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/80c578e66eeafc319757c76a79a0ac9930e10dc3f8427656148e922b28d00978",
+   "sha256": "80c578e66eeafc319757c76a79a0ac9930e10dc3f8427656148e922b28d00978",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/76a2e238a2c2ab38d874532b1c67716e63058a09e8380a9c25f7fe75dbb44668",
+   "sha256": "76a2e238a2c2ab38d874532b1c67716e63058a09e8380a9c25f7fe75dbb44668",
+   "size": 512
+  }
+ ],
+ "content_sha256": "ec82a881d150b878738ae3137b855db52d05db54c1b08dc63cbf8f9e661e1095",
+ "id": "k0001",
+ "ingested_at": "2026-11-21T09:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 67.36,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "50e160cc8eb474a0f11bc94127a517adcecc6b478fa9ad535488ca208e338b1c",
+    "url": "https://archive.example.org/chains/k0001.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr3-plik",
+     "role": "likelihood",
+     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
+     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr3-lowl",
+     "role": "likelihood",
+     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
+     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "omega_b": {
+     "sigma": 0.00015,
+     "value": 0.02237
+    },
+    "omega_c": {
+     "sigma": 0.0012,
+     "value": 0.12
+    },
+    "theta_star": {
+     "sigma": 0.00031,
+     "value": 1.0411
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       1996
+      ],
+      "TE": [
+       30,
+       1996
+      ],
+      "TT": [
+       30,
+       2508
+      ]
+     },
+     "foreground_model": "plik-default",
+     "lensing_reconstruction": false,
+     "likelihood": "plik",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.55,
+   "summary_statistic": "mean",
+   "value": 67.35
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Same Planck PR3 data, CLASS instead of CAMB and HyRec instead of CosmoRec; everything else as in c0001.",
+  "outcome": "agree",
+  "target": "c0001"
+ },
+ "received_at": "2026-11-21T09:00:00Z",
+ "submission_id": "89461c72-f67d-4ca9-a177-ea821a944c2e",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

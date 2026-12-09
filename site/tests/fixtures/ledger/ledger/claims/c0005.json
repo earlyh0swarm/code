@@ -1,0 +1,157 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/cd1eb1e4d5b24e9442755d99935a9943367544ec61e7a2dfa5e7c916d1533efb",
+   "sha256": "cd1eb1e4d5b24e9442755d99935a9943367544ec61e7a2dfa5e7c916d1533efb",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/4f7bef85e1a69cca7bd2488b0474ae8b3c33a29b570baca0604dc9d94476fef1",
+   "sha256": "4f7bef85e1a69cca7bd2488b0474ae8b3c33a29b570baca0604dc9d94476fef1",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/696931e58ddbcb5ebea1907ef84ee1ce6e5e04bb1de7156f700baeff192d08bc",
+   "sha256": "696931e58ddbcb5ebea1907ef84ee1ce6e5e04bb1de7156f700baeff192d08bc",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/d3b6ef3a23380430a3e7c9d18f54063e47fd3c1f729509b75feff0fa3ec95c30",
+   "sha256": "d3b6ef3a23380430a3e7c9d18f54063e47fd3c1f729509b75feff0fa3ec95c30",
+   "size": 512
+  }
+ ],
+ "content_sha256": "2d6070295b02cfa53b4f2777f2834d64505d9557474413b0a0ce1bd0a80647dd",
+ "id": "c0005",
+ "ingested_at": "2026-11-23T10:05:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 67.11,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "2d6188ccba3bc67d3da7d8b5b5ce30bebd180813864c2c298adba45ddbc3c26d",
+    "url": "https://archive.example.org/chains/c0005.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "cd1eb1e4d5b24e9442755d99935a9943367544ec61e7a2dfa5e7c916d1533efb"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "act-dr6-mflike",
+     "role": "likelihood",
+     "sha256": "8aecfdd2db6da106a5b7061481c93f3b72fbf4222f076eb390411d42fb740444",
+     "url": "https://data.example.org/act-dr6-mflike.tar.gz"
+    },
+    {
+     "dataset_id": "spt3g-d1",
+     "role": "likelihood",
+     "sha256": "a458bf505ec72506fa7fc8602aacff89cb303850b3b99f5b3ac930b71985a5b8",
+     "url": "https://data.example.org/spt3g-d1.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr3-lowl",
+     "role": "likelihood",
+     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
+     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "theta_star": {
+     "sigma": 0.00045,
+     "value": 1.0412
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       600,
+       6500
+      ],
+      "TE": [
+       600,
+       6500
+      ],
+      "TT": [
+       600,
+       6500
+      ]
+     },
+     "foreground_model": "mflike-default",
+     "lensing_reconstruction": false,
+     "likelihood": "mflike",
+     "lowl_tt": "none",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "gaussian:0.054,0.007"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.62,
+   "summary_statistic": "mean",
+   "value": 67.1
+  },
+  "class": "ground-cmb",
+  "kind": "claim",
+  "prereg_id": "p0002",
+  "quantity": "H0",
+  "summary": "ACT DR6 and SPT-3G D1 primary CMB with the Planck low-ell EE likelihood replaced by a Gaussian tau prior. Flat LCDM, CAMB, official multi-frequency likelihoods. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-23T10:05:00Z",
+ "submission_id": "4daad77b-8cbb-4ca1-a4e0-42c60a7cc311",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

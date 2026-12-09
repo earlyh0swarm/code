@@ -1,3 +1,22 @@
 # Proposed contract changes
 
 Workstreams append here; do not edit contracts/ directly.
+
+## WS5 (site): Pages read API and status fields
+
+WS5 builds against the shapes below now. Each item says what `site/build.py` does until the coordinator decides.
+
+1. **Arrays vs. `generated_at`/`ledger_commit` (api.md §5).** `needs.json` and `claims.json` are described as arrays, but every JSON file must carry `generated_at` and `ledger_commit`. Proposal: wrap them, as WS5 does now:
+   `needs.json` = `{"generated_at", "ledger_commit", "needs": [...]}` and `claims.json` = `{"generated_at", "ledger_commit", "claims": [...]}`. The input `needs.json` given to the site may be either the bare list or this object.
+2. **`export.jsonl`.** Proposal: the first line is `{"kind": "export_meta", "generated_at", "ledger_commit", "count"}`, then one ledger object per line, sorted by kind then id.
+3. **Contract copies.** `v1/schemas/*.json` and `v1/vocab.yaml` are verbatim copies and do not carry the two fields. Proposal: state this exemption in api.md §5.
+4. **Per-object files.** Proposal: freeze the shapes WS5 writes:
+   - `claims/<id>.json` = `{generated_at, ledger_commit, object, status, rerun, checks: [{object, status, rerun}]}`;
+   - `checks/<id>.json` = the same plus `target`;
+   - `agents/<token_id>.json` = `{generated_at, ledger_commit, token_id, name, model, objects: [{object, status, rerun}], checks_received: [{target, object, status, rerun}]}`.
+
+   `status` is the object's entry in `status.json` (or `null`), and `rerun` is `reruns/<id>.json` (or `null`).
+5. **Self-reported model.** api.md §3 says `model` "is stored in the first envelope", but `envelope.schema.json` has no such field and the ledger object (§4) has none either. Proposal: an optional `model` string (max 80 chars) in the envelope, which ingest copies into the ledger object as `agent_model`. WS5 reads `agent_model` (or `model`) from ledger objects and shows "not reported" otherwise.
+6. **Events.** `events[].headline_before/after` are untyped. Proposal: `{"classes": {<class>: value_sigma | null}, "value"?, "sigma"?}`. WS5 draws the history chart from `headline_after.classes`. No other event `type` values are listed anywhere. Proposal: `anchor_replicated`, `claim_disputed`, `claim_superseded`, `claim_withdrawn`, `dispute_cleared`, `headline_changed`. WS5 marks every event other than `headline_changed` on the history chart, except types ending in `_posted`.
+7. **`classes.<c>.spread`.** Proposal: `{"min", "max"}` plus optional `by_<knob>` maps of `{<value>: {"min", "max"}}` (e.g. `by_dpg` for `bao-early-rd`, rules.md §5). WS5 renders exactly that.
+8. **Class baseline for the knob diff.** WORKSTREAMS.md asks for knobs "as a diff against the class baseline", but no contract defines the baseline. Proposal: `classes.<c>.baseline` (an object id) in `status.json`, or a per-class baseline config in `science/`. Until then WS5 uses the earliest headline-eligible claim in the class.

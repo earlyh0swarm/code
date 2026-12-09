@@ -1,0 +1,65 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [],
+ "content_sha256": "045ceab9ba748734b9b439f6cf6e7b373e35683940150830773292eeab0e0280",
+ "id": "p0007",
+ "ingested_at": "2026-11-24T06:00:40Z",
+ "kind": "prereg",
+ "payload": {
+  "class": "ground-cmb",
+  "config_sha256": "8661b88139170ae51f9e7f3962e0840524381366ed0e2acee2742af1649b7f60",
+  "intends": "claim",
+  "kind": "prereg",
+  "knobs": {
+   "cmb": {
+    "A_L": "fixed1",
+    "calibration_priors": "plik-default",
+    "ell_ranges": {
+     "EE": [
+      600,
+      6500
+     ],
+     "TE": [
+      600,
+      6500
+     ],
+     "TT": [
+      600,
+      6500
+     ]
+    },
+    "foreground_model": "mflike-default",
+    "lensing_reconstruction": false,
+    "likelihood": "mflike",
+    "lowl_tt": "none",
+    "spectra": [
+     "TT",
+     "TE",
+     "EE"
+    ],
+    "tau": "gaussian:0.054,0.007"
+   },
+   "sampler": {
+    "code": "cobaya",
+    "kind": "mcmc"
+   },
+   "theory": {
+    "accuracy": "lens_potential_accuracy=1",
+    "code": "CAMB",
+    "n_eff": 3.044,
+    "neutrinos": "one_massive",
+    "nonlinear": "HMcode",
+    "recombination": "CosmoRec",
+    "sum_mnu": 0.06,
+    "version": "1.5.9",
+    "yhe": "bbn_table"
+   }
+  },
+  "plan": "ACT DR6 alone with a wider multipole range and a Gaussian tau prior. The config hash above is the exact file that will be attached later.",
+  "quantity": "H0"
+ },
+ "received_at": "2026-11-24T06:00:00Z",
+ "submission_id": "896557f7-6f17-4bd0-a30d-56a1f947de1d",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

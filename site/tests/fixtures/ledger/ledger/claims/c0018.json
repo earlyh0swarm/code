@@ -1,0 +1,162 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/aa2a77f02fda9688eb5d747b773267ebab99bcf4eb4a9eee1f4987fa3558b22a",
+   "sha256": "aa2a77f02fda9688eb5d747b773267ebab99bcf4eb4a9eee1f4987fa3558b22a",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/fbae802bc8ff16b2c1efc2f6f4b4f4fbe37e6dfac162e9a415ffbf7e3053135e",
+   "sha256": "fbae802bc8ff16b2c1efc2f6f4b4f4fbe37e6dfac162e9a415ffbf7e3053135e",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/c360ab6cd46ced4c356a0ac14dc1184c7b9de98a994255e1603943b8651ada92",
+   "sha256": "c360ab6cd46ced4c356a0ac14dc1184c7b9de98a994255e1603943b8651ada92",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/cdf7b2c6bab9ab245a3bdd9e85add9fd20d4414ce111ed09216142367980ad43",
+   "sha256": "cdf7b2c6bab9ab245a3bdd9e85add9fd20d4414ce111ed09216142367980ad43",
+   "size": 512
+  }
+ ],
+ "content_sha256": "6a3ac983e59207f5f2d1903ebe73c2ce1a9c6ae2892f1882d8aa50a044838609",
+ "id": "c0018",
+ "ingested_at": "2026-11-21T18:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 0.05,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "d6636c9dddfef774b17b4ca763edae4d04a43b29eee55df255f86e51d2679d82",
+    "url": "https://archive.example.org/chains/c0018.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "aa2a77f02fda9688eb5d747b773267ebab99bcf4eb4a9eee1f4987fa3558b22a"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr3-maps",
+     "role": "data",
+     "sha256": "587816e7e97be965aa5a5160d227f607e36b45995b562f0c44bf11a3e7e69b7d",
+     "url": "https://data.example.org/planck-pr3-maps.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "omega_b": {
+     "sigma": 0.00015,
+     "value": 0.02237
+    },
+    "omega_c": {
+     "sigma": 0.0012,
+     "value": 0.12
+    },
+    "theta_star": {
+     "sigma": 0.00031,
+     "value": 1.0411
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       1996
+      ],
+      "TE": [
+       30,
+       1996
+      ],
+      "TT": [
+       30,
+       2508
+      ]
+     },
+     "foreground_model": "plik-default",
+     "lensing_reconstruction": false,
+     "likelihood": "plik",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.05,
+   "summary_statistic": "mean",
+   "value": 0.04
+  },
+  "anchor_result": {
+   "dH0_over_sigma": 0.04,
+   "dtheta_over_sigma": 0.03,
+   "rms_dev_over_sigma": 0.09,
+   "slope_a": 0.01,
+   "slope_a_err": 0.02,
+   "slope_b": -0.002,
+   "slope_b_err": 0.004
+  },
+  "class": "planck",
+  "kind": "claim",
+  "prereg_id": "p0009",
+  "quantity": "anchor:planck-bandpowers",
+  "summary": "Raw anchor: TT, TE and EE band powers from the PR3 half-mission maps with the published masks, beams and binning, compared bin by bin with the published spectra and swapped into the same likelihood. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-21T18:00:00Z",
+ "submission_id": "b3f65f83-bc53-4cff-a27b-20e5ae942556",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

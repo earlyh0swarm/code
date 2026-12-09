@@ -1,0 +1,163 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/b34a0212f3ce0ac6fe71f66d2e387630e80f9a1b5053e52318decd20933523ce",
+   "sha256": "b34a0212f3ce0ac6fe71f66d2e387630e80f9a1b5053e52318decd20933523ce",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/61ab21265dd9061fcad8d5e143fc96d783cd585cde859e97417892e68b113bf9",
+   "sha256": "61ab21265dd9061fcad8d5e143fc96d783cd585cde859e97417892e68b113bf9",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/2cfe3fa3dd52d1fd1862d196598e92bbbacdbc384f17ef1fa4fc33f9a05ec234",
+   "sha256": "2cfe3fa3dd52d1fd1862d196598e92bbbacdbc384f17ef1fa4fc33f9a05ec234",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/4cc82adac2093dc914c88a3af4795099caabfd3294b533f6530ba58cd37c6f73",
+   "sha256": "4cc82adac2093dc914c88a3af4795099caabfd3294b533f6530ba58cd37c6f73",
+   "size": 512
+  }
+ ],
+ "content_sha256": "ae6f1999edb5940978a6b07e16b616649c8c89bd3c2be3c6d635df94ba98d885",
+ "id": "c0012",
+ "ingested_at": "2026-11-29T16:45:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 67.91,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "0fbfaf01cbba79460b81f93431ae7cdbcc98200225667f46608da7afacc0b3df",
+    "url": "https://archive.example.org/chains/c0012.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "b34a0212f3ce0ac6fe71f66d2e387630e80f9a1b5053e52318decd20933523ce"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr3-plik",
+     "role": "likelihood",
+     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
+     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr3-lowl",
+     "role": "likelihood",
+     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
+     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    },
+    {
+     "dataset_id": "desi-dr1-bao",
+     "role": "data",
+     "sha256": "94c6bb9473d39dd9024cbcb457bc9e749cc93f525c02fb0413157188aa65ac30",
+     "url": "https://data.example.org/desi-dr1-bao.tar.gz"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "published",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "desi-default",
+     "tracers": [
+      "BGS",
+      "LRG",
+      "ELG",
+      "QSO",
+      "Lya"
+     ]
+    },
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       1996
+      ],
+      "TE": [
+       30,
+       1996
+      ],
+      "TT": [
+       30,
+       2508
+      ]
+     },
+     "foreground_model": "plik-default",
+     "lensing_reconstruction": false,
+     "likelihood": "plik",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.4,
+   "summary_statistic": "mean",
+   "value": 67.9
+  },
+  "class": "planck",
+  "kind": "claim",
+  "quantity": "H0",
+  "summary": "Planck PR3 TTTEEE+lowE combined with DESI DR1 BAO in flat LCDM. Declared as planck, but the inputs span two classes so it is derived as combined. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-29T16:45:00Z",
+ "submission_id": "08f7ec8e-3c64-4041-a23d-87286e09c795",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

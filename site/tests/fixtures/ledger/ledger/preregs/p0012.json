@@ -1,0 +1,68 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "110ee687b72d17250e36f93942bee799604e2a8ab4764a219f2ce4c9258092d0",
+ "id": "p0012",
+ "ingested_at": "2026-11-25T08:00:40Z",
+ "kind": "prereg",
+ "payload": {
+  "class": "bao-early-rd",
+  "config_sha256": "5ac52f204851440ef90812dd91d9c7fa1b8b12a7fdbfdad8071aad7e64c9536a",
+  "intends": "claim",
+  "kind": "prereg",
+  "knobs": {
+   "bao": {
+    "covariance": "published",
+    "reconstruction": true,
+    "release": "desi-dr1",
+    "template": "desi-default",
+    "tracers": [
+     "BGS",
+     "LRG",
+     "ELG",
+     "QSO",
+     "Lya"
+    ]
+   },
+   "bbn": {
+    "code": "PRyMordial",
+    "dh_combination": "weighted-mean",
+    "dh_systems": [
+     "cooke2018"
+    ],
+    "n_eff": 3.044,
+    "rate_error_propagation": "marginalised",
+    "rates": {
+     "ddn": "default",
+     "ddp": "default",
+     "dpg": "LUNA2020"
+    },
+    "tau_n": 878.4,
+    "version": "1.2",
+    "yp_handling": "predicted"
+   },
+   "rd_source": "bbn",
+   "sampler": {
+    "code": "cobaya",
+    "kind": "mcmc"
+   },
+   "theory": {
+    "accuracy": "lens_potential_accuracy=1",
+    "code": "CAMB",
+    "n_eff": 3.044,
+    "neutrinos": "one_massive",
+    "nonlinear": "HMcode",
+    "recombination": "CosmoRec",
+    "sum_mnu": 0.06,
+    "version": "1.5.9",
+    "yhe": "bbn_table"
+   }
+  },
+  "plan": "BAO with the sound horizon taken from the Planck CMB fit as a comparison. The config hash above is the exact file that will be attached later.",
+  "quantity": "H0"
+ },
+ "received_at": "2026-11-25T08:00:00Z",
+ "submission_id": "6b503a82-730a-4f4c-a604-741d2122974f",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

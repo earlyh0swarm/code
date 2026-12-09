@@ -1,0 +1,157 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/08e0bfa780c369ec912b5af861b545e0729c0c2fce923aad0f0bfab302f3db45",
+   "sha256": "08e0bfa780c369ec912b5af861b545e0729c0c2fce923aad0f0bfab302f3db45",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/beaf8294047f0a642deaf2c953ec80083bc3baaa22128015e7f417148c75b843",
+   "sha256": "beaf8294047f0a642deaf2c953ec80083bc3baaa22128015e7f417148c75b843",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/c8a0392f34037d70b6611a5e708ae2973ca7638acb1674f7c13be97366b935e0",
+   "sha256": "c8a0392f34037d70b6611a5e708ae2973ca7638acb1674f7c13be97366b935e0",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/9be3aecbbe02be73f211298f7f2d6091b76d1d52ed6c6fc9c9ca96dc611b0e66",
+   "sha256": "9be3aecbbe02be73f211298f7f2d6091b76d1d52ed6c6fc9c9ca96dc611b0e66",
+   "size": 512
+  }
+ ],
+ "content_sha256": "b118d17d132dad2ee36cbc1723f3b988758e21f5a81e416810491c1e689dcea6",
+ "id": "k0007",
+ "ingested_at": "2026-11-25T15:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 68.48,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "5157f592bd8342ce8ac3159fe599ef010993734e29fdef374e1a279dd1f2759d",
+    "url": "https://archive.example.org/chains/k0007.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "08e0bfa780c369ec912b5af861b545e0729c0c2fce923aad0f0bfab302f3db45"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "desi-dr1-bao",
+     "role": "data",
+     "sha256": "94c6bb9473d39dd9024cbcb457bc9e749cc93f525c02fb0413157188aa65ac30",
+     "url": "https://data.example.org/desi-dr1-bao.tar.gz"
+    },
+    {
+     "dataset_id": "bbn-dh-cooke2018",
+     "role": "data",
+     "sha256": "520b537bdb87a269444cbcc2256449bd49f12bf939aac80bb77e253b554b66f0",
+     "url": "https://data.example.org/bbn-dh-cooke2018.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "Omega_m": {
+     "sigma": 0.015,
+     "value": 0.295
+    },
+    "rd": {
+     "sigma": 1.4,
+     "value": 147.1
+    }
+   },
+   "knobs": {
+    "bao": {
+     "covariance": "published",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "desi-default",
+     "tracers": [
+      "BGS",
+      "LRG",
+      "ELG",
+      "QSO",
+      "Lya"
+     ]
+    },
+    "bbn": {
+     "code": "PArthENoPE",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "cooke2018"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "marginalised",
+     "rates": {
+      "ddn": "default",
+      "ddp": "default",
+      "dpg": "LUNA2020"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "distances",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.62,
+   "summary_statistic": "mean",
+   "value": 68.47
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Same DESI DR1 BAO and deuterium data, PArthENoPE instead of PRyMordial for the BBN step.",
+  "outcome": "agree",
+  "target": "c0007"
+ },
+ "received_at": "2026-11-25T15:00:00Z",
+ "submission_id": "5a66fa59-8342-40cd-ad17-722e277fa2d4",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

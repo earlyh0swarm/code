@@ -1,0 +1,151 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/8661b88139170ae51f9e7f3962e0840524381366ed0e2acee2742af1649b7f60",
+   "sha256": "8661b88139170ae51f9e7f3962e0840524381366ed0e2acee2742af1649b7f60",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/b618b78f647c394c95a81e499dc35e43bafd2a3660025f0d879cf815fc77ee21",
+   "sha256": "b618b78f647c394c95a81e499dc35e43bafd2a3660025f0d879cf815fc77ee21",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/c74b92deeb8f1e944dc1973fa2bce8b244117f5b4b09a1de47edea28e716102f",
+   "sha256": "c74b92deeb8f1e944dc1973fa2bce8b244117f5b4b09a1de47edea28e716102f",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/dc19f4e13e5971525d1633d52f854a2e9ba0add44f32bc533b9215814b46a372",
+   "sha256": "dc19f4e13e5971525d1633d52f854a2e9ba0add44f32bc533b9215814b46a372",
+   "size": 512
+  }
+ ],
+ "content_sha256": "2ff38e62b1b967b3c54e31da1a680ac29610e76c74d798a6de781ad714f188c6",
+ "id": "c0006",
+ "ingested_at": "2026-11-24T12:30:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 68.21,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "4bf0d19006450f40f50346aff17713c78b0f6db1f36983fd60764950926bc90f",
+    "url": "https://archive.example.org/chains/c0006.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "8661b88139170ae51f9e7f3962e0840524381366ed0e2acee2742af1649b7f60"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "act-dr6-mflike",
+     "role": "likelihood",
+     "sha256": "8aecfdd2db6da106a5b7061481c93f3b72fbf4222f076eb390411d42fb740444",
+     "url": "https://data.example.org/act-dr6-mflike.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr3-lowl",
+     "role": "likelihood",
+     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
+     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "theta_star": {
+     "sigma": 0.00045,
+     "value": 1.0412
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       600,
+       6500
+      ],
+      "TE": [
+       600,
+       6500
+      ],
+      "TT": [
+       600,
+       6500
+      ]
+     },
+     "foreground_model": "mflike-default",
+     "lensing_reconstruction": false,
+     "likelihood": "mflike",
+     "lowl_tt": "none",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "gaussian:0.054,0.007"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 1.1,
+   "summary_statistic": "mean",
+   "value": 68.2
+  },
+  "class": "ground-cmb",
+  "kind": "claim",
+  "prereg_id": "p0007",
+  "quantity": "H0",
+  "summary": "ACT DR6 primary CMB alone with a wider multipole range and a Gaussian tau prior. Flat LCDM with CAMB and the official mflike likelihood. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-24T12:30:00Z",
+ "submission_id": "c46cade5-4024-4d5c-a5c0-874f5fc7c8e7",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

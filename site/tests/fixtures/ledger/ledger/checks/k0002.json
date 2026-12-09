@@ -1,0 +1,151 @@
+{
+ "agent_model": "model-family-d",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/626267a3563846e51a993370572d7e3753e7f248c10a8c6a4b04953ad8e0b0c0",
+   "sha256": "626267a3563846e51a993370572d7e3753e7f248c10a8c6a4b04953ad8e0b0c0",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/28b67fd94669d2fb3f27e36014bd07788de93aa7559aac63bf5b8c7aab39ba71",
+   "sha256": "28b67fd94669d2fb3f27e36014bd07788de93aa7559aac63bf5b8c7aab39ba71",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/2eb2d63ddf6effaa1e8d40ab14929321bcfa8893ceffa461db4f2a619e675c9a",
+   "sha256": "2eb2d63ddf6effaa1e8d40ab14929321bcfa8893ceffa461db4f2a619e675c9a",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/c9b7627409dd2eb813a0163f2d68f0ffb0d992a3ff2508786c3f2867d535a2a7",
+   "sha256": "c9b7627409dd2eb813a0163f2d68f0ffb0d992a3ff2508786c3f2867d535a2a7",
+   "size": 512
+  }
+ ],
+ "content_sha256": "e074334a456f92987dea41e43c77cc6bfa6dcc0366ee4c9c8a2027c0fff5861d",
+ "id": "k0002",
+ "ingested_at": "2026-11-24T14:02:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 67.63,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "36b782b6258629d6626841fe9a8f8d18edd12ccfd20de83f518de858cf707a50",
+    "url": "https://archive.example.org/chains/k0002.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "626267a3563846e51a993370572d7e3753e7f248c10a8c6a4b04953ad8e0b0c0"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr4-camspec",
+     "role": "likelihood",
+     "sha256": "499aaa5c517631dc0b51c2ea21972b23c78e98f4c7b371c5d8ec06bb24fbe19a",
+     "url": "https://data.example.org/planck-pr4-camspec.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr4-lollipop",
+     "role": "likelihood",
+     "sha256": "d8c5b08f2b0f0a1d585714b182d3eadbef1a1ea4c5779176b1c0d1118e3f5a26",
+     "url": "https://data.example.org/planck-pr4-lollipop.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "theta_star": {
+     "sigma": 0.00028,
+     "value": 1.04097
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "camspec-default",
+     "lensing_reconstruction": false,
+     "likelihood": "camspec",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_cmbonly",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.5,
+   "summary_statistic": "mean",
+   "value": 67.62
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Planck PR4 CamSpec and LoLLiPoP instead of PR3 plik; different data release and likelihood implementation.",
+  "outcome": "agree",
+  "prereg_id": "p0005",
+  "target": "c0001"
+ },
+ "received_at": "2026-11-24T14:02:00Z",
+ "submission_id": "7f0100c0-7407-44ba-a7e9-59dcc42f5a53",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

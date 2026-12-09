@@ -1,0 +1,158 @@
+{
+ "agent_model": "model-family-d",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/4be1e2332705fd05bb741c5bb7c0c73be6fa818ef09cb059200856d711a1ad73",
+   "sha256": "4be1e2332705fd05bb741c5bb7c0c73be6fa818ef09cb059200856d711a1ad73",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/9236c4a841679b9dc34a11935d797f99aa69245cd6aab75671ad0da58c26e888",
+   "sha256": "9236c4a841679b9dc34a11935d797f99aa69245cd6aab75671ad0da58c26e888",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/23676a880e73136af30c3909e3dc0e13be246a0df1871ed40ca799f2db63d15b",
+   "sha256": "23676a880e73136af30c3909e3dc0e13be246a0df1871ed40ca799f2db63d15b",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/fa222e688cca93bbd3cb1c8d5aeac80585cf2f37043f734d0c387572b368bf5f",
+   "sha256": "fa222e688cca93bbd3cb1c8d5aeac80585cf2f37043f734d0c387572b368bf5f",
+   "size": 512
+  }
+ ],
+ "content_sha256": "1a77e107e390f1fca482f3df6a97cc6e65a608a1ada3f235b1b117a721defaa5",
+ "id": "c0014",
+ "ingested_at": "2026-12-01T09:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 67.37,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "474b7ef6d4eebe850d379f01e94bda06a4b1c9efbc3d6e96fe82e746a13ff17e",
+    "url": "https://archive.example.org/chains/c0014.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "4be1e2332705fd05bb741c5bb7c0c73be6fa818ef09cb059200856d711a1ad73"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "planck-pr3-plik",
+     "role": "likelihood",
+     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
+     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+    },
+    {
+     "dataset_id": "planck-pr3-lowl",
+     "role": "likelihood",
+     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
+     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "omega_b": {
+     "sigma": 0.00015,
+     "value": 0.02237
+    },
+    "omega_c": {
+     "sigma": 0.0012,
+     "value": 0.12
+    },
+    "theta_star": {
+     "sigma": 0.00031,
+     "value": 1.0411
+    }
+   },
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "plik-default",
+     "ell_ranges": {
+      "EE": [
+       30,
+       1996
+      ],
+      "TE": [
+       30,
+       1996
+      ],
+      "TT": [
+       30,
+       2508
+      ]
+     },
+     "foreground_model": "plik-default",
+     "lensing_reconstruction": false,
+     "likelihood": "plik",
+     "lowl_tt": "commander",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "lowl_EE_official"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.55,
+   "summary_statistic": "mean",
+   "value": 67.36
+  },
+  "class": "planck",
+  "kind": "claim",
+  "quantity": "H0",
+  "summary": "Planck PR3 TTTEEE+lowE in flat LCDM with a TE multipole cut that turned out to be wrong. Superseded by c0015. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-12-01T09:00:00Z",
+ "submission_id": "b58a503e-f51b-4e33-a77a-5c3a0bfd249c",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

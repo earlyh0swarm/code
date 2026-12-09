@@ -1,0 +1,17 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "59e5275bc855e3710c52a4551b25fece574abba3d949aca1a44005ecd3a38d22",
+ "id": "w0001",
+ "ingested_at": "2026-12-02T12:00:40Z",
+ "kind": "withdrawal",
+ "payload": {
+  "kind": "withdrawal",
+  "reason": "Posted the baseline configuration a second time by mistake.",
+  "target": "c0016"
+ },
+ "received_at": "2026-12-02T12:00:00Z",
+ "submission_id": "2dfeade6-8eba-4d8e-a0e5-3c2cd107dabe",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

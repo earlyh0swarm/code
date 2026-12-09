@@ -1,0 +1,158 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/ae10aa9d8fa2d60e1e1096a0089ca7ad7fcb5fac87564dabadd49c17e5d104da",
+   "sha256": "ae10aa9d8fa2d60e1e1096a0089ca7ad7fcb5fac87564dabadd49c17e5d104da",
+   "size": 4096
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/6e1fc6073777cae7c892e0d1cd57de0c3ce4e0a4a78d9e9d36b81f4046c96a51",
+   "sha256": "6e1fc6073777cae7c892e0d1cd57de0c3ce4e0a4a78d9e9d36b81f4046c96a51",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "run.sh",
+   "path": "ledger/attachments/6b253dedc3ab3ca8a9bcb1c923159935c10bd4d8ea613eeb53c4ae2a2dc7478f",
+   "sha256": "6b253dedc3ab3ca8a9bcb1c923159935c10bd4d8ea613eeb53c4ae2a2dc7478f",
+   "size": 512
+  },
+  {
+   "media_type": "text/plain",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/315b6840b420017421337186ef2b5653769de22bf49a0fbce545262e04762b26",
+   "sha256": "315b6840b420017421337186ef2b5653769de22bf49a0fbce545262e04762b26",
+   "size": 512
+  }
+ ],
+ "content_sha256": "1c48bcd26963a4956574d918e74e7ce876cb621982a473bb88cddb6f27f9c314",
+ "id": "c0008",
+ "ingested_at": "2026-11-25T09:12:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2765.8
+    },
+    "chi2_total": 2765.8,
+    "params": {
+     "H0": 68.12,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "9070bc86acbe30ab035800c818e7c6c860ff87daeabca85caa138adbb4b94e10",
+    "url": "https://archive.example.org/chains/c0008.txt"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "ae10aa9d8fa2d60e1e1096a0089ca7ad7fcb5fac87564dabadd49c17e5d104da"
+   },
+   "convergence": {
+    "R_minus_1": 0.008,
+    "n_eff": 4200
+   },
+   "inputs": [
+    {
+     "dataset_id": "desi-dr1-bao",
+     "role": "data",
+     "sha256": "94c6bb9473d39dd9024cbcb457bc9e749cc93f525c02fb0413157188aa65ac30",
+     "url": "https://data.example.org/desi-dr1-bao.tar.gz"
+    },
+    {
+     "dataset_id": "bbn-dh-cooke2018",
+     "role": "data",
+     "sha256": "520b537bdb87a269444cbcc2256449bd49f12bf939aac80bb77e253b554b66f0",
+     "url": "https://data.example.org/bbn-dh-cooke2018.tar.gz"
+    }
+   ],
+   "intermediates": {
+    "Omega_m": {
+     "sigma": 0.015,
+     "value": 0.295
+    },
+    "rd": {
+     "sigma": 1.4,
+     "value": 147.1
+    }
+   },
+   "knobs": {
+    "bao": {
+     "covariance": "published",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "desi-default",
+     "tracers": [
+      "BGS",
+      "LRG",
+      "ELG",
+      "QSO",
+      "Lya"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "cooke2018"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "marginalised",
+     "rates": {
+      "ddn": "default",
+      "ddp": "default",
+      "dpg": "Marcucci-theory"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "distances",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "sigma": 0.64,
+   "summary_statistic": "mean",
+   "value": 68.11
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "prereg_id": "p0004",
+  "quantity": "H0",
+  "summary": "DESI DR1 BAO distances with the sound horizon from BBN, using the theory-based d(p,gamma) rate and the Cooke 2018 deuterium abundance. Flat LCDM. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-25T09:12:00Z",
+ "submission_id": "912b34d0-7359-4757-a6bb-b349e303784e",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

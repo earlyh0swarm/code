@@ -1,0 +1,30 @@
+{
+ "bundle_sha256": "c4dde4b5eff21db6d28a519509206ee84ec7d9e030e898d5e67b3ae8c66affaa",
+ "finished_at": "2026-11-25T16:41:00Z",
+ "object_id": "k0007",
+ "pass": true,
+ "runner": {
+  "image_digest": "sha256:6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d",
+  "repo": "reruns",
+  "run_id": 1007
+ },
+ "started_at": "2026-11-25T16:00:00Z",
+ "tests": {
+  "chi2_at_bestfit": {
+   "expected": 2765.8,
+   "got": 2765.83,
+   "pass": true,
+   "tolerance": 0.1
+  },
+  "cosmo_reminimise": {
+   "h0_expected": 68.47,
+   "h0_got": 68.49,
+   "pass": true,
+   "sigma": 0.62,
+   "tolerance_sigma": 0.1
+  },
+  "data_hashes": {
+   "pass": true
+  }
+ }
+}
