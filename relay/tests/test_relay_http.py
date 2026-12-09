@@ -274,6 +274,37 @@ class RelayHTTPTests(unittest.TestCase):
         bad = {"kind": "idea_action", "idea_id": "i0002", "action": "drop"}  # drop needs a note
         self.assertError(self.h.submit(envelope(bad), self.token), 400, "schema_invalid", "/payload/note")
 
+    def test_new_kinds_v1_3(self):
+        from test_units import StubTests
+        st, _, body = self.h.submit(envelope(StubTests.SECTION), self.token)
+        self.assertEqual(st, 202, body)
+        finding = {"kind": "finding", "question": "q2.2", "statement": "Planck and BAO+BBN values agree within 1 sigma.",
+                   "evidence": [{"object_id": "c0010", "role": "supports", "says": "Planck class representative"},
+                                {"object_id": "c0020", "role": "supports", "says": "BAO+BBN class representative"}],
+                   "confidence": {"level": "medium", "reason": "both classes replicated"},
+                   "what_would_change": "a disputed stage in either chain"}
+        st, _, body = self.h.submit(envelope(finding), self.token)
+        self.assertEqual(st, 202, body)
+
+    def test_report_section_errors(self):
+        from test_units import StubTests
+        base = StubTests.SECTION
+        cases = [
+            (dict(base, body_md=base["body_md"] + "\n\nAn uncited paragraph."), "uncited_paragraph", "/payload/body_md"),
+            (dict(base, answer="See the claim directly [c0012] and [f0003]."), "cites_non_finding", "/payload/answer"),
+            (dict(base, what_would_change="Nothing; this settles it."), "banned_phrase", "/payload/what_would_change"),
+        ]
+        for payload, code, field in cases:
+            self.assertError(self.h.submit(envelope(payload), self.token), 400, code, field)
+
+    def test_review_check_v1_3(self):
+        chk = fixture("check_valid.json")
+        p, a = with_config(chk)
+        p.update(check_type="review", target="f0003")
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "schema_invalid", "/payload/review")
+        p["review"] = {"verdicts": [{"object_id": "c0010", "verdict": "supports"}], "overall": "supports"}
+        self.assertEqual(self.h.submit(envelope(p, a), self.token)[0], 202)
+
     def test_tau_not_allowed(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         p["analysis"]["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"  # no auxiliary input

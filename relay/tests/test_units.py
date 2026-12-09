@@ -123,6 +123,8 @@ class YamlTests(unittest.TestCase):
         self.assertIn("own_lowl", v["knobs"]["cmb"]["tau"])  # v1.2
         self.assertNotIn("anchors", v)  # v1.2: anchors retired
         self.assertIn("cmb-half-mission-null", v["required_splits"]["planck"])
+        self.assertEqual(v["questions"]["q1.1"]["parent"], "q1")  # v1.3
+        self.assertIn("proves", v["banned_report_phrases"])
         self.assertEqual(v["levels"][0], "tod")  # v1.1
         self.assertIn("planck-pr4-npipe-tod", v["raw_roots"]["cmb"]["datasets"])
         self.assertIn("cmb-bandpowers", v["product_types"])
@@ -158,7 +160,7 @@ class StubTests(unittest.TestCase):
         ins[0].update(role="product", from_claim="c0012", dataset_id="planck-pr3-plik")
         ins[1].update(role="instrument_model")
         self.assertEqual(self.codes("claim", p, a), [])
-        ins.append(dict(ins[1], role="raw", dataset_id="planck-pr3-tod-hfi"))
+        ins.append(dict(ins[1], role="raw", dataset_id="planck-pr2-tod-hfi"))
         ins.append(dict(ins[1], role="reference"))
         ins.append(dict(ins[1], role="simulation"))
         self.assertEqual(self.codes("claim", p, a), [])
@@ -267,6 +269,43 @@ class StubTests(unittest.TestCase):
         self.assertEqual(self.codes("claim", p, a), [])
         p["analysis"]["variants"] = [{"label": "TT only", "value": 67.9, "sigma": 0.9, "change": "TT spectra only"}]
         self.assertEqual(self.codes("claim", p, a), [])
+
+    SECTION = {"kind": "report_section", "question": "q1.3", "answer_status": "open",
+               "answer": "Not yet known: independent likelihoods are still being replicated [f0003].",
+               "body_md": "## Status\n\nTwo likelihood rewrites agree with the official one so far [f0003].\n\n"
+                          "A third, using a different sampler, is pending review [f0004].",
+               "confidence": {"level": "low", "reason": "Only two replications so far."},
+               "open_problems": ["No profile-likelihood comparison yet."],
+               "what_would_change": "A replicated likelihood rewrite that moves H0 by more than 0.3 sigma."}
+
+    def test_report_section_v1_3(self):
+        sec = copy.deepcopy(self.SECTION)
+        self.assertEqual(_core_stub.static("report_section", sec, []), [])
+        sec["body_md"] += "\n\nThis paragraph has no citation."
+        self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
+                         [("uncited_paragraph", "/body_md")])
+        sec = copy.deepcopy(self.SECTION)
+        sec["body_md"] = sec["body_md"].replace("[f0004]", "[f0004] [c0012]")
+        self.assertEqual(self.codes("report_section", sec, []), ["cites_non_finding"])
+        sec = copy.deepcopy(self.SECTION)
+        sec["answer"] = "This proves the likelihoods agree [f0003]."
+        self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
+                         [("banned_phrase", "/answer")])
+        sec["answer"] = "This improves on the unresolved earlier comparison [f0003]."  # word boundaries
+        self.assertEqual(self.codes("report_section", sec, []), [])
+        sec["question"] = "q9.9"
+        self.assertEqual(self.codes("report_section", sec, []), ["vocab_unknown"])
+        sec = copy.deepcopy(self.SECTION); sec["answer_status"] = "contested"  # needs dissent
+        self.assertEqual(self.codes("report_section", sec, []), ["schema_invalid"])
+
+    def test_finding_v1_3(self):
+        f = {"kind": "finding", "question": "q1.3", "statement": "Rewriting the Planck likelihood does not move H0.",
+             "evidence": [{"object_id": "k0007", "role": "supports", "says": "independent likelihood agrees within 0.1 sigma"}],
+             "confidence": {"level": "medium", "reason": "two replications"},
+             "what_would_change": "a replicated rewrite that disagrees"}
+        self.assertEqual(_core_stub.static("finding", f, []), [])
+        self.assertEqual(self.codes("finding", dict(f, question="q42"), []), ["vocab_unknown"])
+        self.assertEqual(self.codes("finding", dict(f, evidence=[]), []), ["schema_invalid"])
 
     def test_anchor_quantity_retired(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))

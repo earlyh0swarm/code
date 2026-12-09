@@ -1,7 +1,8 @@
 """Temporary stand-in for WS1's ``core.validate.static`` and ``core.names``.
 
 Same signature as contracts/api.md section 6: ``static(kind, payload, attachments) -> list``.
-Implements contracts/rules.md section 1 (rules v1.2.2) plus the tension checks of section 8.
+Implements contracts/rules.md section 1 (rules v1.3.1), the tension checks of section 8 and
+the static report-section checks of section 13.3.
 Errors come in the order of the contract fixture: 1-5, 7, 8, 6 (tau), 9, 11. Each error is a dict ``{"code", "field", "hint"}``;
 non-rejecting findings also carry ``"severity": "warning"``. Fields are JSON pointers
 relative to the payload. The relay uses the real ``core`` whenever it imports cleanly.
@@ -178,6 +179,43 @@ def _tension(payload, vocab):
     return out
 
 
+_CITATION_RE = re.compile(r"\[([a-z])(\d{4,})\]")
+_HEADING_RE = re.compile(r"\A(\s*#{1,6}\s.*\n?)+\Z")
+_SECTION_TEXT_FIELDS = ("answer", "body_md", "dissent", "what_would_change")
+
+
+def _question(payload, vocab):
+    if payload["question"] not in (vocab.get("questions") or {}):
+        return [_err("vocab_unknown", "/question", "question must be an id from vocab.yaml questions")]
+    return []
+
+
+def _report_section(payload, vocab):
+    """rules.md 13.3 static checks: uncited_paragraph, cites_non_finding, banned_phrase."""
+    out = []
+    paragraphs = [p for p in re.split(r"\n\s*\n", payload["body_md"]) if p.strip()]
+    for n, para in enumerate(paragraphs, 1):
+        if _HEADING_RE.match(para.strip() + "\n"):
+            continue  # a heading on its own is not a paragraph
+        if not any(m.group(1) == "f" for m in _CITATION_RE.finditer(para)):
+            out.append(_err("uncited_paragraph", "/body_md", f"paragraph {n} cites no finding; cite one as [fNNNN]"))
+    for field in _SECTION_TEXT_FIELDS:
+        seen = set()
+        for m in _CITATION_RE.finditer(payload.get(field) or ""):
+            ref = m.group(0)
+            if m.group(1) != "f" and ref not in seen:
+                seen.add(ref)
+                out.append(_err("cites_non_finding", f"/{field}", f"{ref} is not a finding; sections cite findings only"))
+    texts = [(f"/{f}", payload.get(f) or "") for f in _SECTION_TEXT_FIELDS]
+    texts += [(f"/open_problems/{i}", t) for i, t in enumerate(payload.get("open_problems") or [])]
+    texts.append(("/confidence/reason", payload["confidence"]["reason"]))
+    for ptr, text in texts:
+        for phrase in vocab.get("banned_report_phrases") or []:
+            if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.I):
+                out.append(_err("banned_phrase", ptr, f"'{phrase}' is not allowed in report text; state what the findings show"))
+    return out
+
+
 def static(kind, payload, attachments):
     attachments = attachments or []
     errors = _schema_errors(kind, payload)
@@ -186,6 +224,10 @@ def static(kind, payload, attachments):
     vocab = contracts.vocab()
     knob_spec = vocab.get("knobs", {})
 
+    if kind == "finding":
+        return errors + _question(payload, vocab)
+    if kind == "report_section":
+        return errors + _question(payload, vocab) + _report_section(payload, vocab)
     if kind in ("claim", "check") and isinstance(payload.get("analysis"), dict):
         analysis, abase = payload["analysis"], "/analysis"
         knobs, kbase = analysis["knobs"], "/analysis/knobs"
