@@ -1,0 +1,36 @@
+{
+  "task": "bao_bbn",
+  "quantity": "H0",
+  "class": "bao-early-rd",
+  "burn_in": 0.3,
+  "intermediates": {
+    "omega_b": "ombh2",
+    "omega_c": "omch2",
+    "rd": "rdrag",
+    "rd_h": "rdh",
+    "Omega_m": "omegam"
+  },
+  "spotcheck": {
+    "quantity_param": "H0",
+    "cosmo_params": [
+      "H0",
+      "ombh2",
+      "omch2"
+    ],
+    "offset_in_proposal_units": 1.0,
+    "method": "bobyqa",
+    "rhoend": 0.001,
+    "maxfun": 400
+  },
+  "stage": [
+    {
+      "kind": "link",
+      "src": "bao_data/desi_bao_dr2",
+      "dest": "data/bao_data/desi_bao_dr2",
+      "version_dat": {
+        "dir": "data/bao_data",
+        "value": "v2.6"
+      }
+    }
+  ]
+}

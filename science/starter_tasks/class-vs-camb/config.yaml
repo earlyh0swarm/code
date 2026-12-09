@@ -1,0 +1,71 @@
+# class-vs-camb: the baseline (Planck PR3 TT,TE,EE + lowl + lowE, flat LCDM, official
+# likelihoods) with CLASS (HyRec, the CLASS default) in place of CAMB. Everything else as baseline/.
+# Reference: Planck 2018 VI, Table 2, TT,TE,EE+lowE: H0 = 67.27 +/- 0.60.
+# ${H0E_*} placeholders are filled in by run.sh (cobaya_task.py render).
+theory:
+  classy:
+    path: global
+    version: 3.3.4.0
+    extra_args:
+      non_linear: hmcode
+      N_ncdm: 1
+      m_ncdm: 0.06
+      T_ncdm: 0.71611
+      N_ur: 2.0308          # N_eff = 3.044 with one massive neutrino at T_ncdm above
+      sBBN file: sBBN_2017.dat
+      recombination: HyRec
+likelihood:
+  planck_2018_lowl.TT: null
+  planck_2018_lowl.EE: null
+  planck_2018_highl_plik.TTTEEE: null
+params:
+  logA:
+    prior: {min: 1.61, max: 3.91}
+    ref: {dist: norm, loc: 3.044, scale: 0.001}
+    proposal: 0.001
+    latex: \log(10^{10} A_\mathrm{s})
+    drop: true
+  As: {value: 'lambda logA: 1e-10*np.exp(logA)', latex: 'A_\mathrm{s}'}
+  ns:
+    prior: {min: 0.8, max: 1.2}
+    ref: {dist: norm, loc: 0.965, scale: 0.004}
+    proposal: 0.002
+    latex: n_\mathrm{s}
+  theta_s_100:
+    prior: {min: 0.5, max: 10}
+    ref: {dist: norm, loc: 1.0416, scale: 0.0004}
+    proposal: 0.0002
+    latex: 100\theta_\mathrm{s}
+    drop: true
+  100*theta_s: {value: 'lambda theta_s_100: theta_s_100', derived: false}
+  H0: {latex: 'H_0'}
+  ombh2:
+    prior: {min: 0.005, max: 0.1}
+    ref: {dist: norm, loc: 0.02236, scale: 0.0001}
+    proposal: 0.0001
+    latex: \Omega_\mathrm{b} h^2
+  omch2:
+    prior: {min: 0.001, max: 0.99}
+    ref: {dist: norm, loc: 0.1202, scale: 0.001}
+    proposal: 0.0005
+    latex: \Omega_\mathrm{c} h^2
+  tau:
+    prior: {min: 0.01, max: 0.8}
+    ref: {dist: norm, loc: 0.0544, scale: 0.006}
+    proposal: 0.003
+    latex: \tau_\mathrm{reio}
+  Omega_m: {latex: '\Omega_\mathrm{m}'}
+  rs_drag: {latex: 'r_\mathrm{drag}'}
+sampler:
+  mcmc:
+    drag: true
+    oversample_power: 0.4
+    proposal_scale: 1.9
+    covmat: auto
+    Rminus1_stop: 0.01
+    Rminus1_cl_stop: 0.2
+    seed: 20261209
+h0e_minimize:
+  method: bobyqa
+  best_of: 2
+  seed: 20261209

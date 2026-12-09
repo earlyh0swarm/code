@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/A04/A0430.x4",
+    "sha256": "7b6a4a648ef0a6ab0396bf45ff108c07a3cac0da090641d9b7c4909c0a36fe22",
+    "dest": "exfor/A0430.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/C04/C0405.x4",
+    "sha256": "a629b79d1c84754dba2e1a84945be301f1c494ef5e138f466ab42d621579fcd1",
+    "dest": "exfor/C0405.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/C05/C0539.x4",
+    "sha256": "a022346df78d3a00d7af557c47e7890a4ff3926ce91af7a5b32322df36ffe3b3",
+    "dest": "exfor/C0539.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/C16/C1637.x4",
+    "sha256": "14ca8441451fb1dd95517b4257b095863112eeeca105c33bba96b5d61e19b267",
+    "dest": "exfor/C1637.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/C25/C2569.x4",
+    "sha256": "596002704f25250060d3ee1981c5d340d83f7e9fb45e1df1b1f7bb33c9f6ebe1",
+    "dest": "exfor/C2569.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/D09/D0969.x4",
+    "sha256": "bd539df6515670df84e29bf6b7f0c1b5847b321894d12ea6cb88414cbc109320",
+    "dest": "exfor/D0969.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/D63/D6371.x4",
+    "sha256": "2f2f65e10621f7e48cd99ea84be4853ca163af1908f9df093f52b7aba710c571",
+    "dest": "exfor/D6371.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/O25/O2556.x4",
+    "sha256": "087775f8a8e919edde09b300561cc4eec57be94fe4eafcaad2efcebe494207c1",
+    "dest": "exfor/O2556.x4"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/vallima/PRyMordial/725d8a8db3ad5ea2630580d825c9d0d69ed76533/PRyMrates/nuclear/key_nacreii_rates/dpHe3g.txt",
+    "sha256": "106257cf5031591f61089e431e669aa819a89d5ba56a61e75f89cb3e493ab059",
+    "dest": "reference/dpHe3g_luna2020_prymordial.txt"
+  }
+]

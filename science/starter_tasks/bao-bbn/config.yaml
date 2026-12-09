@@ -1,0 +1,63 @@
+# BAO + BBN baseline: DESI DR2 BAO (all tracers) + primordial D/H (Cooke et al. 2018)
+# through PRyMordial with the LUNA 2020 d(p,g)3He rate. Flat LCDM.
+# ${H0E_*} placeholders are filled in by run.sh (cobaya_task.py render).
+theory:
+  camb:
+    path: global          # the pip-installed CAMB pinned in the Dockerfile
+    version: 1.6.5
+    extra_args:
+      num_massive_neutrinos: 1
+      nnu: 3.044
+      halofit_version: mead2020
+likelihood:
+  bao.desi_dr2.desi_bao_all: null   # reads $COBAYA_PACKAGES_PATH/data/bao_data (run.sh links it to /data)
+  bbn_dh_like.BBNDH:
+    python_path: ${H0E_BUNDLE}
+    dh_value_1e5: 2.527
+    dh_sigma_1e5: 0.030
+    grid: {min: 0.0195, max: 0.0250, n: 23}
+    bbn:
+      code: PRyMordial
+      version: 725d8a8db3ad5ea2630580d825c9d0d69ed76533
+      dpg_table: prymordial:key_nacreii_rates/dpHe3g.txt
+      others: primat
+      small_network: true
+      tau_n_s: 878.4
+      fiducial_omegabh2: 0.0222
+params:
+  H0:
+    prior: {min: 50.0, max: 90.0}
+    ref: {dist: norm, loc: 68.5, scale: 0.5}
+    proposal: 0.4
+    latex: H_0
+  ombh2:
+    prior: {min: 0.0195, max: 0.0250}
+    ref: {dist: norm, loc: 0.0220, scale: 0.0002}
+    proposal: 0.0002
+    latex: \Omega_\mathrm{b} h^2
+  omch2:
+    prior: {min: 0.08, max: 0.20}
+    ref: {dist: norm, loc: 0.118, scale: 0.003}
+    proposal: 0.003
+    latex: \Omega_\mathrm{c} h^2
+  mnu: 0.06
+  tau: 0.0544
+  ns: 0.965
+  As: 2.1e-9
+  omegam:
+    latex: \Omega_\mathrm{m}
+  rdrag:
+    latex: r_\mathrm{drag}
+  rdh:
+    derived: 'lambda rdrag, H0: rdrag * H0 / 100.0'
+    latex: r_\mathrm{d} h
+sampler:
+  mcmc:
+    Rminus1_stop: 0.01
+    Rminus1_cl_stop: 0.1
+    max_tries: 10000
+    seed: 20261209
+h0e_minimize:
+  method: bobyqa
+  best_of: 2
+  seed: 20261209

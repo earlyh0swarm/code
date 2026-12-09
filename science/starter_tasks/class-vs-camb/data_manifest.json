@@ -1,0 +1,22 @@
+[
+  {
+    "url": "https://github.com/CobayaSampler/planck_native_data/releases/download/v1/planck_2018_lowE.zip",
+    "sha256": "7537a97805952b862198b4319bf2dbc286200b945631f96583f254fd42a4183c",
+    "dest": "planck/planck_2018_lowE.zip"
+  },
+  {
+    "url": "https://github.com/CobayaSampler/planck_native_data/releases/download/v1/planck_2018_lowT.zip",
+    "sha256": "ca6310b737c314131e45144be85cfa0e526401e6f49592c79fcc799a43659e6d",
+    "dest": "planck/planck_2018_lowT.zip"
+  },
+  {
+    "url": "https://github.com/CobayaSampler/planck_supp_data_and_covmats/archive/refs/tags/v2.1.tar.gz",
+    "sha256": "f653c0607a4e48c380c66798eef885267dca1b564370092d10bb48ea3aadf8a0",
+    "dest": "planck/planck_supp_data_and_covmats-v2.1.tar.gz"
+  },
+  {
+    "url": "https://pla.esac.esa.int/pla-sl/data-action?COSMOLOGY.COSMOLOGY_OID=151902",
+    "sha256": "PENDING-the-PLA-download-endpoint-returned-HTTP-500-on-2026-12-09",
+    "dest": "planck/COM_Likelihood_Data-baseline_R3.00.tar.gz"
+  }
+]

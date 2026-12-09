@@ -1,0 +1,8 @@
+[
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/maps/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits", "sha256": "PENDING-2-GB-file-not-downloaded-by-WS7", "dest": "planck/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits"},
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/maps/HFI_SkyMap_143_2048_R3.01_halfmission-2.fits", "sha256": "PENDING-2-GB-file-not-downloaded-by-WS7", "dest": "planck/HFI_SkyMap_143_2048_R3.01_halfmission-2.fits"},
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/masks/COM_Mask_Likelihood-temperature-143-hm1_2048_R3.00.fits", "sha256": "PENDING-not-downloaded-by-WS7", "dest": "planck/COM_Mask_Likelihood-temperature-143-hm1_2048_R3.00.fits"},
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/masks/COM_Mask_Likelihood-temperature-143-hm2_2048_R3.00.fits", "sha256": "PENDING-not-downloaded-by-WS7", "dest": "planck/COM_Mask_Likelihood-temperature-143-hm2_2048_R3.00.fits"},
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/masks/COM_Mask_Likelihood-polarization-143-hm1_2048_R3.00.fits", "sha256": "PENDING-not-downloaded-by-WS7", "dest": "planck/COM_Mask_Likelihood-polarization-143-hm1_2048_R3.00.fits"},
+  {"url": "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/masks/COM_Mask_Likelihood-polarization-143-hm2_2048_R3.00.fits", "sha256": "PENDING-not-downloaded-by-WS7", "dest": "planck/COM_Mask_Likelihood-polarization-143-hm2_2048_R3.00.fits"}
+]

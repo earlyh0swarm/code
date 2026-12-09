@@ -1,0 +1,48 @@
+{
+  "product_type": "cmb-maps",
+  "kind": "detector-day",
+  "id": "143-1a:OD0500:rows0-1300000",
+  "raw": [
+    {
+      "dataset_id": "planck-pr2-tod-hfi",
+      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-SCI_R2.02_OD0500.fits",
+      "range": [
+        140198400,
+        146698400
+      ],
+      "sha256": "909e28801754e2f346e7e2d5189f8566a7edba1646d562aa8a45b2c0f14f2ba9"
+    },
+    {
+      "dataset_id": "planck-pr2-tod-hfi",
+      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-SCI_R2.02_OD0500.fits",
+      "range": [
+        8640,
+        11708640
+      ],
+      "sha256": "5f5a109e24ef2e58b88e9a750fa539f239405ff51721396cad12634283c65698"
+    },
+    {
+      "dataset_id": "planck-pr2-tod-hfi",
+      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-PTG_R2.01_OD0500.fits",
+      "range": [
+        140198400,
+        171398400
+      ],
+      "sha256": "bafc0919334051c70decb8e9d2e1097b082e2e05fba45545fe2fd370c727ac38"
+    },
+    {
+      "dataset_id": "planck-pr2-tod-hfi",
+      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/HFI_ROI_GlobalParams_R2.02_full.fits",
+      "range": null,
+      "sha256": "6c81647ea22a487aeb47d6be8922b6a03b9ccd74b53b9d22655c5b2d3da9f85c"
+    }
+  ],
+  "tile": {
+    "url": "<producer posts the tile here>",
+    "sha256": "e2be273bc03d1275a471d1bae70f50a0da90ceb5352cdad3edd80bb82219fc44",
+    "of_product": "<sha256 of the producer's cmb-maps product>"
+  },
+  "output": "tile_n8_750.npy",
+  "match": "hash_or_metric",
+  "note": "tile sha256 is what WS7 obtained with baselines ring_mean on numpy 2.2.6; a producer using its own destriper posts its baselines file and its own tile hash"
+}

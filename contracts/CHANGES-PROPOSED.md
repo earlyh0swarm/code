@@ -335,3 +335,67 @@ The site renders contracts v1.3.4 (branch `claude/ws5-site-v1.2`, rebased onto `
    - Hugging Face dataset `<hf>/<name>` | public | ingest workflow (`HF_TOKEN` in inbox secrets, fine-grained, write on this one dataset only) | large map sets.
    ops/SETUP.md §3.5, §5.1, §5.5, §6 and §7.2 already follow this.
 2. **Name the ingest settings for the product stores.** ops/SETUP.md uses `PRODUCTS_REPO` (variable), `HF_DATASET_REPO` (variable) and `HF_TOKEN` (secret) in the inbox repo. WS3 should confirm or rename; SETUP.md defers to the ingest README.
+
+## WS7 (science), 2026-12-09
+
+WS7 code works against local stand-ins for each of these; nothing in `contracts/` was edited.
+
+1. **Where the spot check finds the best fit (api.md §7).** The contract says to re-minimise
+   from `analysis.bestfit.params` but not where run.sh reads them. Proposal: the trusted step
+   writes `analysis.bestfit.params` to `/work/bestfit.json` and the whole ledger object to
+   `/work/object.json`, and sets `H0E_BESTFIT=/work/bestfit.json`. The WS7 bundles read
+   `$H0E_BESTFIT`, then `/work/bestfit.json`, then `/work/object.json`. Proposal: attachments
+   are placed together in one directory, and run.sh is invoked from that directory or by path.
+2. **Spot checks for quantities other than H0.** `spotcheck.json` has `h0_reminimised` only. For
+   `quantity: omega_b` (the BBN starter task), WS7 writes the re-minimised ω_b h² into
+   `h0_reminimised` and adds `"quantity_param": "ombh2"`. Proposal: rename the field to
+   `quantity_reminimised` with a required `quantity_param`, keeping `h0_reminimised` as an alias
+   in v1. The scorer then compares with `analysis.bestfit.params[quantity_param]` when that
+   parameter is sampled, or with `analysis.value` when it is derived.
+3. **Overlap by dataset, not only by hash (rules.md §2).** Different packagings of the same data
+   (plik vs CamSpec vs plik_lite on PR3 maps; cobaya's copy of DESI DR2 vs DESI's; the
+   reformatted DES-Dovekie HD file in cobaya `sn_data`) have different hashes. They are classed
+   `disjoint`, so a 1σ disagreement passes. Proposal:
+   - add an optional `same_data_as` map in vocab.yaml (e.g. planck-pr3-plik, planck-pr3-plik-lite,
+     planck-pr3-lowl → planck-pr3-maps; the PR4 likelihoods → planck-pr4-npipe-maps);
+   - define overlap on those groups first and hashes second.
+
+   Details: science/calibration/notes.md §2.2.
+4. **New dataset_id `desi-dr1-full-shape`** (release_group desi). The DR1 full-shape clustering
+   VAC is public with published sha256 files; the `rd-free` class needs it. DESI DR2 LSS
+   catalogues are not public, so no id is needed for them yet.
+5. **Derived class of a BBN-only claim.** rules.md §2 has no case for inputs that are only `bbn-*`
+   (the `bbn-omegab-dpg` starter task, quantity omega_b). Proposal: derive `bao-early-rd`, the
+   class whose BBN leg it feeds. Such claims are never headline-eligible because quantity ≠ H0.
+6. **`knobs.cmb.tau` for PR4 LoLLiPoP.** rules.md §1.6 allows `lowl_EE_official` or
+   `gaussian:<m>,<s>`. State whether LoLLiPoP counts as `lowl_EE_official`, or add a value
+   `lollipop`.
+7. **`bbn.rates.dpg` labels.** PRyMordial's PRIMAT d(p,γ) table matches its LUNA-2020 table to
+   0.2% over 0.1–1 GK. Labelling either one `Marcucci-theory` would be wrong. Proposal: the kit
+   brief tells agents to record the exact rate table (file and code commit) in the claim summary.
+   Optionally add `PRIMAT2018` and `PRIMAT2021` to the enum.
+8. **bbn-dpg-rate pass test (rules.md §6). Needs a human decision.** The pass test compares the
+   refit central rate with the reference's quoted error only. With LUNA data alone the refit's
+   own error is similar in size, so honest refits can fail. Proposal: pass if
+   |R_fit/R_ref − 1| < sqrt(σ_ref² + σ_fit²) over 0.05–0.5 GK, with `frac_err_fit` added to
+   `anchor_result`.
+9. **Unknown download size in `needs.json`.** Allow `cost.download_gb: null` with a note while a
+   provider is down. The PLA likelihood tarball size could not be read on 2026-12-09.
+10. **Tolerance calibration hook.** Allow per-class overrides of the `same-data` tolerance in
+    `rules_v1.yaml`; Planck likelihood swaps may need about 0.7σ (science/calibration/plan.md C3).
+
+## WS7 (science), v1.3 follow-up, 2026-12-09
+
+11. **Byte ranges in `data_manifest.json` (api.md §7).** Proposal: allow an optional `range: [start, end)`
+    on each manifest entry. The runner fetches it with an HTTP Range request (IRSA answers 206) and
+    checks `sha256` of those bytes. This lets the PR2 audit sub-unit fetch ~50 MB (or ~0.6 GB for a
+    detector-day) instead of whole 1–4 GB OD files. `science/starter_tasks/pr2-detday-map` uses this
+    field; WS7 tests accept it.
+12. **Recipe format.** `science/recipes/headline-v1.yaml` now uses core's format
+    (`{name, correlation: {a: {b: rho}}}`), plus `status: DRAFT` and `sensitivity`, which core ignores.
+    `core.rules.gls()` has no minimum-class rule; WS7 suggests showing the headline only with ≥ 2 classes.
+13. **core/vocab.py on v1.3.4.** `import core.rules` fails with `KeyError: 'anchors'`: v1.3.4 removed
+    `vocab.anchors` and core/vocab.py still reads it. (Found while cross-checking the recipe.)
+14. **Question tree.** See `science/question_tree_review.md`: add thresholds, add q1.6 (SN photometry),
+    q1.7 (lensing chain), q2.4 (cross-class χ²/PTE) and q4.4 (w0wa), split q1.1/q1.2/q1.3/q1.5, and make
+    q5 one child per class.

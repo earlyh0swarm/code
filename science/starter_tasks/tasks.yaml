@@ -1,0 +1,156 @@
+# Starter task index for contracts v1.3.4 (alphabetical). Cost fields follow needs.json in api.md §5:
+# cost: {cpu_hours, download_gb, needs_mcmc, install_risk: low|med|high}, tier: starter|standard|heavy.
+# track: headline (raw-rooted, rules.md §1.8) | audit (PR2 map-making audit, q1.1) |
+#        calibration (calibration:* claims, exempt from §1.8) | legacy (v1 tasks on published products:
+#        not raw-rooted; kept as calibration/cross-check material, never headline).
+# "measured" = WS7 runs on a 4-core x86_64 laptop with the pinned versions, outside Docker.
+# "estimate" = not measured; replace at M3 (calibration/plan.md C4).
+
+tasks:
+
+  bao-bbn:
+    dir: bao-bbn
+    track: legacy
+    kind: claim
+    quantity: H0
+    class: bao-early-rd
+    level: distances
+    likelihood_impl: mixed
+    summary: "DESI DR2 BAO distances + Cooke 2018 D/H via PRyMordial (LUNA 2020 d(p,g)). Uses published distances and a published D/H value, so not raw-rooted under v1.3.4."
+    inputs: [bbn-dh-cooke2018, desi-dr2-bao]
+    cost: {cpu_hours: 0.15, download_gb: 0.0, needs_mcmc: true, install_risk: low}
+    tier: starter
+    measured: {run: "6.0 min, 1 process (R-1 = 0.0087)", spotcheck: "2.4 min", result: "H0 = 68.33 +/- 0.45; omega_b = 0.02192 +/- 0.00022", spotcheck_result: "|dchi2| = 8e-5; |dH0| = 0.002 sigma"}
+
+  baseline:
+    dir: baseline
+    track: calibration
+    kind: claim
+    quantity: "calibration:planck-pr3-baseline"
+    class: planck
+    level: spectra_multifreq
+    likelihood_impl: official
+    summary: "Planck PR3 TT,TE,EE + lowl + lowE, flat LCDM, official likelihoods (plik via clipy), CAMB. The first-claim gate (rules.md §9.9) compares the posterior mean with 67.27 at 0.1 sigma."
+    inputs: [planck-pr3-lowl, planck-pr3-plik]
+    cost: {cpu_hours: 40, download_gb: 1.0, needs_mcmc: true, install_risk: med}
+    tier: standard
+    estimate: {run: "10-20 h wall on 4 cores", spotcheck: "5-10 min (CAMB ~0.7 s/eval measured on low-ell only)"}
+    blockers: ["sha256 of COM_Likelihood_Data-baseline_R3.00.tar.gz pending (PLA returned HTTP 500 on 2026-12-09)"]
+
+  bbn-omegab-dpg:
+    dir: bbn-omegab-dpg
+    track: legacy
+    kind: claim
+    quantity: omega_b
+    class: bao-early-rd
+    level: abundance
+    likelihood_impl: own
+    summary: "omega_b from the published Cooke 2018 D/H value with PRyMordial, one config per d(p,g) rate. The headline version starts from echelle spectra (dh-abundance) and EXFOR (nuclear-rates)."
+    inputs: [bbn-dh-cooke2018, bbn-sfactor-dpg]
+    cost: {cpu_hours: 0.05, download_gb: 0.0, needs_mcmc: false, install_risk: low}
+    tier: starter
+    measured: {run: "1.7 min", spotcheck: "1.7 min", result: "omega_b = 0.021919 +/- 0.000217 (LUNA 2020, PRIMAT d+d)", spotcheck_result: "|d omega_b| < 1e-6"}
+    blockers: ["Marcucci-theory config needs a transcribed theory S-factor (dpg_theory.csv)"]
+
+  class-vs-camb:
+    dir: class-vs-camb
+    track: calibration
+    kind: check
+    check_type: reanalysis
+    target: "a verified calibration:planck-pr3-baseline claim"
+    quantity: "calibration:planck-pr3-baseline"
+    class: planck
+    level: spectra_multifreq
+    likelihood_impl: official
+    summary: "The baseline with CLASS (HyRec) instead of CAMB; measures implementation scatter for calibration step C2."
+    inputs: [planck-pr3-lowl, planck-pr3-plik]
+    cost: {cpu_hours: 60, download_gb: 1.0, needs_mcmc: true, install_risk: med}
+    tier: standard
+    blockers: ["same PLA hash gap as baseline"]
+
+  desi-redshift-tile:
+    dir: desi-redshift-tile
+    track: headline
+    kind: claim
+    quantity: "product:bao-redshifts"
+    class: bao-early-rd
+    level: spectra_raw
+    likelihood_impl: own
+    summary: "Own Redrock redshifts for the first 300 LRG targets of DESI DR1 main/dark healpix 10000; tile JSON per WS4 proposal 12; DESI catalogue as reference only."
+    inputs: [desi-dr1-spectra]
+    cost: {cpu_hours: 0.7, download_gb: 0.19, needs_mcmc: false, install_risk: high}
+    tier: starter
+    estimate: {run: "6-10 min on 4 cores (300 spectra x ~5 core-s, derived from published Redrock timings)"}
+    blockers: ["image not built by WS7 (desispec/redrock stack); first build must confirm the pins"]
+
+  exfor-dpg-rate:
+    dir: exfor-dpg-rate
+    track: headline
+    kind: claim
+    quantity: "product:nuclear-rates"
+    class: bao-early-rd
+    level: exfor
+    likelihood_impl: own
+    summary: "d(p,g)3He S(E) fit to 9 EXFOR subentries (86 points <= 0.4 MeV) -> rate table on T9 = 1e-3..10."
+    inputs: [exfor-dpg]
+    cost: {cpu_hours: 0.01, download_gb: 0.0003, needs_mcmc: false, install_risk: low}
+    tier: starter
+    measured:
+      run: "8 s"
+      result: "S(0) = 0.213 +/- 0.010 eV b; chi2 = 136/83; rate 6-15% below the LUNA-2020-based PRyMordial table over 0.05-0.5 GK (max deviation 5.9x its quoted error)"
+      note: "LUNA 2020 (Mossa et al.) is not in EXFOR; the deficit matches the known pre-LUNA vs LUNA difference. See seed_availability.md."
+      spotcheck_result: "deterministic: identical rate-table sha256 on repeat"
+
+  planck-maps-bandpowers:
+    dir: planck-maps-bandpowers
+    track: headline
+    kind: claim
+    quantity: "product:cmb-bandpowers"
+    class: planck
+    level: maps
+    likelihood_impl: own
+    summary: "PR3 143 GHz half-mission maps -> hm1 x hm2 TT/TE/EE band powers with plik masks, beams and binning (one cross; the full stage repeats it for every plik cross)."
+    inputs: [planck-pr3-maps]
+    cost: {cpu_hours: 4, download_gb: 6.5, needs_mcmc: false, install_risk: med}
+    tier: standard
+    estimate: {run: "40-80 min on 4 cores, 9-11 GB peak (NaMaster at nside 2048, n_iter 0)"}
+    blockers: ["map and mask sha256 pending (2 GB files not downloaded by WS7)", "beam window member name in HFI_RIMO_BEAMS_R3.01.tar.gz and plik bin edges still to extract (anchors/planck-bandpowers/procedure.md step 1)"]
+
+  pr2-detday-map:
+    dir: pr2-detday-map
+    track: audit
+    kind: claim
+    quantity: "product:cmb-maps"
+    class: planck
+    level: tod
+    likelihood_impl: own
+    summary: "Map-making audit (q1.1): PR2 HFI 143-1a, OD 500, first 1.3e6 samples (4 rings, ~50 MB by HTTP byte range) -> flags, ring baselines, NESTED nside-1024 map and tile 750; compared with the official PR2 143 GHz map (reference)."
+    inputs: [planck-pr2-tod-hfi]
+    reference: [planck-pr2-maps]
+    cost: {cpu_hours: 0.01, download_gb: 0.05, needs_mcmc: false, install_risk: low}
+    tier: starter
+    measured:
+      run: "0.3 s, 0.67 GB peak RSS (931,090 of 1,300,000 samples kept)"
+      subunit: "tile sha256 e2be273b..., identical on repeat"
+      reference_comparison: "301 pixels: correlation 0.52, gain 0.93 against the official PR2 143 GHz map"
+      whole_detector_day: "about 0.6 GB by byte range (estimate; same code)"
+    blockers: ["data_manifest uses a `range` field (byte range), proposed in CHANGES-PROPOSED (WS7 v1.3 item 11)"]
+
+  ztf-sn-photometry:
+    dir: ztf-sn-photometry
+    track: headline
+    kind: claim
+    quantity: "product:sn-photometry"
+    class: bao-early-rd
+    level: images
+    likelihood_impl: own
+    summary: "Forced PSF photometry of SN 2020jfo on 38 ZTF g/r difference-image cutouts (IRSA IBE; byte-stable). Light curve on zero point 25."
+    inputs: [sn-survey-images]
+    cost: {cpu_hours: 0.01, download_gb: 0.002, needs_mcmc: false, install_risk: low}
+    tier: starter
+    measured:
+      fetch: "74 s for 76 files (2 MB)"
+      run: "3 s"
+      result: "peak r = 14.44 mag (MJD 58981.25); repeat epochs agree to 0.002-0.03 mag"
+      caveat: "errors come from background noise only (no source Poisson term), so SNR is overstated"
+      spotcheck_result: "deterministic light-curve sha256"

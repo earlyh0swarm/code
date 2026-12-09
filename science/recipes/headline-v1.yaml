@@ -1,12 +1,26 @@
-# Headline recipe (rules.md §6). DRAFT: stub written by WS1 with the format only.
-# WS7 fills in the correlation numbers (science/calibration); frozen at M4.
-# While status is DRAFT the engine marks the headline "draft": true.
+# Headline recipe (rules.md §6), in the format core reads (CHANGES-PROPOSED, WS1 recipe format).
+# STATUS: DRAFT, NOT SIGNED OFF. While status is DRAFT the engine marks the headline "draft": true.
+# Do not set ledger/meta.json.recipe to "headline-v1" until a human reviewer sets status: SIGNED and fills signoff.
+# Every correlation is an assumption from science/calibration/notes.md §4 (script: science/calibration/cross_class_corr.py).
 name: headline-v1
 status: DRAFT
+signoff: null              # {date: YYYY-MM-DD, by: <pseudonym>, code_commit: <sha>}
 method: gls
-classes: [bao-early-rd, cmb-lensing, planck, rd-free]
-correlation:        # symmetric, unit diagonal, rows/columns in the order of `classes`
-  - [1.0, 0.0, 0.0, 0.0]   # bao-early-rd
-  - [0.0, 1.0, 0.0, 0.0]   # cmb-lensing   (shares maps with planck: WS7 to set)
-  - [0.0, 0.0, 1.0, 0.0]   # planck
-  - [0.0, 0.0, 0.0, 1.0]   # rd-free       (shares tracers with bao-early-rd: WS7 to set)
+quantity: H0
+model: LCDM
+classes: [bao-early-rd, cmb-lensing, planck, rd-free]   # ground-cmb is blocked at launch (no public raw root)
+correlation:               # symmetric, unit diagonal, rows/columns in the order of `classes`
+  - [1.00, 0.35, 0.00, 0.08]   # bao-early-rd
+  - [0.35, 1.00, 0.15, 0.05]   # cmb-lensing
+  - [0.00, 0.15, 1.00, 0.00]   # planck
+  - [0.08, 0.05, 0.00, 1.00]   # rd-free
+# Not read by core; for the reviewer and the site.
+sensitivity:
+  bao-early-rd|cmb-lensing: {draft: 0.35, low: 0.20, high: 0.50, driver: "shared BBN omega_b prior and shared uncalibrated-BAO Omega_m; assumed"}
+  bao-early-rd|rd-free: {draft: 0.08, low: 0.00, high: 0.21, driver: "same-data correlation of BAO-feature and shape H0 estimators; measure on mocks"}
+  cmb-lensing|planck: {draft: 0.15, low: 0.05, high: 0.30, driver: "lensing reconstructed from the same Planck maps; assumed"}
+  cmb-lensing|rd-free: {draft: 0.05, low: 0.00, high: 0.15, driver: "shared galaxy-shape information only if the same tracers are used; assumed"}
+  ground-cmb|planck: {draft: 0.29, low: 0.13, high: 0.40, driver: "for when ground-cmb is unblocked: ACT/SPT mix and ACT-Planck sky overlap"}
+  other_pairs: {draft: 0.00, low: 0.00, high: 0.05, driver: "only shared priors (e.g. n_s, tau); no shared data"}
+notes:
+  - "Suggest showing the combined headline row only when at least 2 classes have a representative."

@@ -1,0 +1,22 @@
+# exfor-dpg-rate: d(p,g)3He thermonuclear rate from EXFOR S-factor and cross-section data
+# (product:nuclear-rates). Every selection below is an analysis choice; pre-register it.
+# EXFOR files: IAEA-NDS/exfor_master @02d27ae6 (CC-BY-4.0), placed under /data/exfor/.
+fit:
+  degree: 2                  # S(E) = a0 + a1 E + a2 E^2 (E in MeV, centre of mass)
+  e_max_mev: 0.4             # fit range upper edge (cm); covers the Gamow window to 0.5 GK. Results vary <1 sigma for 0.3-1.1
+  sys_frac_default: 0.05     # ASSUMED normalisation error where the entry states none
+  n_mc: 400
+  seed: 1
+reference:                   # comparison only (role reference); never enters the fit
+  table: reference/dpHe3g_luna2020_prymordial.txt
+  label: "PRyMordial @725d8a8d key_nacreii_rates/dpHe3g.txt (cites LUNA 2020)"
+datasets:                    # alphabetical by first author
+  - {dataset: Bailey1970, file: exfor/C1637.x4, subent: C1637002, kind: sigma, energy: EN, energy_frame: lab_p_on_d, value: DATA, stat: DATA-ERR}
+  - {dataset: Casella2002, file: exfor/A0430.x4, subent: A0430003, kind: sfactor, energy: EN-CM, value: DATA, stat: ERR-S}
+  - {dataset: Ma1997, file: exfor/C0539.x4, subent: C0539006, kind: sfactor, energy: EN-CM, value: DATA-CM2, stat: ERR-S2}
+  - {dataset: Mazumdar2019, file: exfor/D6371.x4, subent: D6371004, kind: sigma, energy: EN-CM, value: DATA, stat: DATA-ERR}
+  - {dataset: Schmid1997, file: exfor/C0405.x4, subent: C0405009, kind: sfactor, energy_frame: minmax_cm, value: DATA, stat_frac_if_missing: 0.09, sys_from_common: []}
+  - {dataset: Tisma2019, file: exfor/D0969.x4, subent: D0969005, kind: sfactor, energy: EN-CM, value: DATA, stat: ERR-S}
+  - {dataset: Turkat2021a, file: exfor/O2556.x4, subent: O2556002, kind: sfactor, energy: EN-CM, value: DATA, stat: ERR-1, stat_kind: percent, sys_from_common: [ERR-2, ERR-3, ERR-4, ERR-5, ERR-6, ERR-7]}
+  - {dataset: Turkat2021b, file: exfor/O2556.x4, subent: O2556003, kind: sfactor, energy: EN-CM, value: DATA, stat: ERR-1, stat_kind: percent, sys_from_common: [ERR-2, ERR-3, ERR-4, ERR-5, ERR-6, ERR-7]}
+  - {dataset: Zylstra2020, file: exfor/C2569.x4, subent: C2569002, kind: sfactor, energy: EN-CM, value: DATA, stat: ERR-S}

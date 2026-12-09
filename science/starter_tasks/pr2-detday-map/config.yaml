@@ -1,0 +1,21 @@
+# pr2-detday-map (map-making AUDIT track, q1.1): Planck PR2 HFI 143-1a, OD 500, first 1,300,000 samples
+# (4 rings, ~50 MB by byte range) -> binned single-detector map + one tile, compared with the official PR2 map.
+# For a whole detector-day, extract all 15,575,994 rows (about 0.6 GB) and keep first_sample_index.
+# The sub-unit for the rerun runner (rules.md §8.4 / WS4 subunit.json) is the tile below.
+detector: 143-1a
+od: 500
+od_begidx: 7744729096            # BEGIDX keyword of the OD 500 SCI header
+begring: 12763                   # BEGRING keyword of the same header (checked when extraction starts at row 0)
+first_sample_index: 7744729096   # od_begidx + first extracted row (0)
+ring_number_offset: 240          # HFI ring number = GlobalParams row + 240
+files:                           # paths under /data, as in data_manifest.json
+  sci_signal: pr2/HFI_TOI_143-SCI_R2.02_OD0500.143-1a.rows.bin
+  sci_obt: pr2/HFI_TOI_143-SCI_R2.02_OD0500.OBT.rows.bin
+  ptg: pr2/HFI_TOI_143-PTG_R2.01_OD0500.143-1a.rows.bin
+  globpars: pr2/HFI_ROI_GlobalParams_R2.02_full.fits
+flag_mask_local: 1               # bit 1 TotalFlag: "data not valid for maps"
+flag_mask_global: 1              # bit 1 UnstablePointing
+baselines: ring_mean             # or file:<npy [ring, offset]> from a producer's destriper
+nside: 1024
+tile_nside: 8                    # 768 tiles; one tile = 16384 nside-1024 pixels (~54 deg^2)
+tile_id: 750                     # fixed for the sub-unit (the busiest tile of this extract)

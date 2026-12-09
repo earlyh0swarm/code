@@ -1,0 +1,77 @@
+{
+  "task": "class_vs_camb",
+  "quantity": "H0",
+  "class": "planck",
+  "burn_in": 0.3,
+  "reference": {
+    "H0": 67.27,
+    "sigma": 0.6,
+    "source": "Planck 2018 VI Table 2, TT,TE,EE+lowE (posterior mean)",
+    "note": "A check on a verified baseline claim: same data and likelihoods, CLASS instead of CAMB, HyRec, theta_s instead of theta_MC."
+  },
+  "intermediates": {
+    "omega_b": "ombh2",
+    "omega_c": "omch2",
+    "Omega_m": "Omega_m",
+    "rd": "rs_drag"
+  },
+  "spotcheck": {
+    "quantity_param": "H0",
+    "cosmo_params": [
+      "logA",
+      "ns",
+      "theta_s_100",
+      "ombh2",
+      "omch2",
+      "tau"
+    ],
+    "offset_in_proposal_units": 1.0,
+    "method": "bobyqa",
+    "rhoend": 0.001,
+    "maxfun": 600
+  },
+  "stage": [
+    {
+      "kind": "link",
+      "src": "/opt/packages/code/planck/clipy",
+      "dest": "code/planck/clipy"
+    },
+    {
+      "kind": "untar",
+      "src": "planck/COM_Likelihood_Data-baseline_R3.00.tar.gz",
+      "dest": "data/planck_2018",
+      "anchor": "baseline/",
+      "members": [
+        "hi_l/plik/plik_rd12_HM_v22b_TTTEEE.clik"
+      ]
+    },
+    {
+      "kind": "unzip",
+      "src": "planck/planck_2018_lowE.zip",
+      "dest": "data/planck_2018_lowE_native",
+      "version_dat": {
+        "dir": "data/planck_2018_lowE_native",
+        "value": "v1"
+      }
+    },
+    {
+      "kind": "unzip",
+      "src": "planck/planck_2018_lowT.zip",
+      "dest": "data/planck_2018_lowT_native",
+      "version_dat": {
+        "dir": "data/planck_2018_lowT_native",
+        "value": "v1"
+      }
+    },
+    {
+      "kind": "untar",
+      "src": "planck/planck_supp_data_and_covmats-v2.1.tar.gz",
+      "dest": "data/planck_supp_data_and_covmats",
+      "strip": 1,
+      "version_dat": {
+        "dir": "data/planck_supp_data_and_covmats",
+        "value": "v2.1"
+      }
+    }
+  ]
+}
