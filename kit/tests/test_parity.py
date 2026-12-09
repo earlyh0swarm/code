@@ -42,5 +42,34 @@ class ParityTests(unittest.TestCase):
                 self.assertEqual(sorted(got_kit), sorted(got_core))
 
 
+class ReviewCoverageTests(unittest.TestCase):
+    """rules.md 13.2 on the core path: core.validate.review_coverage when core has it, else the kit's check."""
+
+    def setUp(self):
+        sy = KIT / "examples" / "synthesis"
+        self.finding = json.loads((sy / "finding.json").read_text())
+        self.review = json.loads((sy / "review.json").read_text())
+        self.review["review"]["verdicts"] = self.review["review"]["verdicts"][:1]   # one citation not judged
+        self.ev = [e["object_id"] for e in self.finding["evidence"]]
+
+    def fields(self, errs):
+        return [(e["code"], e["field"]) for e in errs if e["severity"] == "error"]
+
+    def test_core_review_coverage(self):
+        core = _core()
+        if core is None or not hasattr(core, "review_coverage"):
+            self.skipTest("no core with review_coverage")
+        errs, engine = h0e.run_validate("check", self.review, None, target_evidence=self.ev,
+                                        target_payload=self.finding)
+        self.assertEqual(engine, "core")
+        self.assertIn(("schema_invalid", "/review/verdicts"), self.fields(errs))
+
+    def test_fallback_without_core(self):
+        errs, engine = h0e.run_validate("check", self.review, None, use_core=False, target_evidence=self.ev,
+                                        target_payload=self.finding)
+        self.assertEqual(engine, "bundled")
+        self.assertIn(("schema_invalid", "/review/verdicts"), self.fields(errs))
+
+
 if __name__ == "__main__":
     unittest.main()
