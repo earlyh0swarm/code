@@ -1,0 +1,16 @@
+{
+  "product_type": "bao-redshifts",
+  "kind": "tile",
+  "id": "healpix64:10000:LRG:first300",
+  "raw": [
+    {
+      "dataset_id": "desi-dr1-spectra",
+      "url": "https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/healpix/main/dark/100/10000/coadd-main-dark-10000.fits",
+      "sha256": "81c475c8593a77391ad4c45daece46dd2858fbdfd8d2a75c8567f776559c3b4e"
+    }
+  ],
+  "tile": {"url": "<producer posts the tile here>", "sha256": "<sha256 of the producer's tile JSON>", "of_product": "<sha256 of the producer's bao-redshifts product>"},
+  "output": "tile_hpx10000.json",
+  "match": "hash_or_metric",
+  "note": "Not run by WS7 (Redrock image not built). Expected runtime ~300 spectra x ~5 core-s / 4 cores ~ 6-10 min (derived)."
+}

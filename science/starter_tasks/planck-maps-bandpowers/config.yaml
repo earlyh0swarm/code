@@ -1,0 +1,15 @@
+# planck-maps-bandpowers (headline track, product:cmb-bandpowers): Planck PR3 published frequency maps
+# (the raw root since v1.3.4) -> half-mission cross band powers for one frequency pair.
+# Starter-sized: 143 GHz hm1 x hm2, TT/TE/EE, lmax 2000, n_iter 0. The full stage repeats this for
+# every plik cross (anchors/planck-bandpowers/procedure.md) and is a standard-tier task.
+map1: planck/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits
+map2: planck/HFI_SkyMap_143_2048_R3.01_halfmission-2.fits
+maskT1: planck/COM_Mask_Likelihood-temperature-143-hm1_2048_R3.00.fits
+maskT2: planck/COM_Mask_Likelihood-temperature-143-hm2_2048_R3.00.fits
+maskP1: planck/COM_Mask_Likelihood-polarization-143-hm1_2048_R3.00.fits
+maskP2: planck/COM_Mask_Likelihood-polarization-143-hm2_2048_R3.00.fits
+beam: planck/beam_143hm1x143hm2_TE.txt      # extracted from HFI_RIMO_BEAMS_R3.01.tar.gz (member name to be confirmed)
+bins: planck/plik_bins_143x143.txt          # from the plik data release (procedure.md step 1)
+cross: 143x143
+lmax: 2000
+n_iter: 0

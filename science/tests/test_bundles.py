@@ -15,7 +15,13 @@ SHARED_COPIES = {
     "baseline": ["cobaya_task.py", "run.sh:run_cobaya.sh", "Dockerfile:Dockerfile.planck"],
     "bbn-omegab-dpg": ["prym_driver.py", "sfactor_rate.py", "Dockerfile:Dockerfile.bbn"],
     "class-vs-camb": ["cobaya_task.py", "run.sh:run_cobaya.sh", "Dockerfile:Dockerfile.planck"],
+    "desi-redshift-tile": [],
+    "exfor-dpg-rate": ["sfactor_rate.py", "Dockerfile:Dockerfile.light"],
+    "planck-maps-bandpowers": [],
+    "pr2-detday-map": ["Dockerfile:Dockerfile.light"],
+    "ztf-sn-photometry": ["Dockerfile:Dockerfile.light"],
 }
+TRACKS = {"audit", "calibration", "headline", "legacy"}
 
 
 class TestBundles(unittest.TestCase):
@@ -35,10 +41,15 @@ class TestBundles(unittest.TestCase):
             self.assertIn(t["cost"]["install_risk"], {"low", "med", "high"})
             self.assertIn(t["tier"], {"starter", "standard", "heavy"})
             self.assertIn(t["class"], self.vocab["classes"])
+            self.assertIn(t["track"], TRACKS)
+            if t["track"] in ("headline", "audit"):
+                roots = {d for r in self.vocab["raw_roots"].values() for d in r.get("datasets", [])}
+                self.assertTrue(set(t["inputs"]) <= roots, (n, t["inputs"]))
             self.assertIn(t["level"], self.vocab["levels"])
             self.assertIn(t["likelihood_impl"], self.vocab["likelihood_impl"])
-            for i in t["inputs"]:
-                self.assertIn(i, self.vocab["datasets"])
+            known = set(self.vocab["datasets"]) | set(self.vocab.get("datasets_v1_1", []))
+            for i in t["inputs"] + t.get("reference", []):
+                self.assertIn(i, known)
 
     def test_attachment_limits(self):
         # rerun contract: <= 8 attachments, each <= 256 KB (sub-directories are not attachments)
@@ -67,7 +78,9 @@ class TestBundles(unittest.TestCase):
                 m = json.load(fh)
             self.assertIsInstance(m, list)
             for e in m:
-                self.assertEqual(set(e), {"url", "sha256", "dest"}, n)
+                self.assertTrue({"url", "sha256", "dest"} <= set(e) <= {"url", "sha256", "dest", "range"}, n)
+                if "range" in e:
+                    self.assertTrue(0 <= e["range"][0] < e["range"][1], n)
                 self.assertFalse(e["dest"].startswith("/") or ".." in e["dest"], n)
                 if not HEX.match(e["sha256"]):
                     # only explicitly documented gaps are allowed

@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/healpix/main/dark/100/10000/coadd-main-dark-10000.fits",
+    "sha256": "81c475c8593a77391ad4c45daece46dd2858fbdfd8d2a75c8567f776559c3b4e",
+    "dest": "desi/coadd-main-dark-10000.fits"
+  },
+  {
+    "url": "https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/healpix/main/dark/100/10000/redrock-main-dark-10000.fits",
+    "sha256": "e77860b60c58052d31d0682967f0911930ebf06daa507e2f85abf7a693c8edec",
+    "dest": "desi/redrock-main-dark-10000.fits"
+  }
+]
