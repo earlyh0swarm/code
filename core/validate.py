@@ -454,10 +454,13 @@ def _report_rules(payload: dict) -> list[Error]:
             if m.group(1) != "f":
                 out.append(_err("cites_non_finding", f"/{fieldname}",
                                 f"report sections cite findings only ([fNNNN]); found [{m.group(1)}{m.group(2)}]"))
+    # banned phrases: every piece of report text, not only the answer and body
+    for ptr, text in _pointer_strings({k: v for k, v in payload.items() if k not in ("kind", "question", "supersedes",
+                                                                                      "answer_status")}):
         low = text.lower()
         for phrase in V.BANNED_REPORT_PHRASES:
             if phrase.lower() in low:
-                out.append(_err("banned_phrase", f"/{fieldname}", f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
+                out.append(_err("banned_phrase", ptr, f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
     body = payload.get("body_md")
     if isinstance(body, str):
         paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]

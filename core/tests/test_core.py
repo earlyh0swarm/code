@@ -137,11 +137,14 @@ def test_stage_metric_names_match_kit():
     spec = importlib.util.spec_from_file_location("h0e_for_core_test", path)
     h0e = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h0e)
-    for ptype, crit in CFG.get("stages").items():
-        if ptype not in h0e.STAGE_METRICS:
-            continue  # a stage the kit has not adopted yet is reported by the kit's own tests
-        needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
-        assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+    if hasattr(h0e, "STAGE_METRICS"):   # kit up to v1.2: its own list of metric names
+        for ptype, crit in CFG.get("stages").items():
+            if ptype not in h0e.STAGE_METRICS:
+                continue  # a stage the kit has not adopted yet is reported by the kit's own tests
+            needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
+            assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+    else:                               # kit from v1.3: bundles rules_v1.yaml itself; it must be current
+        assert h0e.bundle()["rules"]["stages"] == CFG.get("stages")
 
 
 def test_shard_draw_is_exact():

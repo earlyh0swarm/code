@@ -1,0 +1,6 @@
+{
+  "checks.k0005.counted": true,
+  "checks.k0006.counted": false,
+  "findings.f0001.reviews_counted": 1,
+  "findings.f0001.state": "open"
+}

@@ -316,6 +316,10 @@ class Ledger:
         rv: dict = {}
         if overall is not None:
             rv["overall"] = overall
+        tgt = next((o for o in self.objects if o["id"] == target), None)
+        if check_type == "review" and tgt is not None:
+            verdict = "supports" if overall == "supports" else "does_not_support"
+            rv["verdicts"] = [{"object_id": e["object_id"], "verdict": verdict} for e in tgt["payload"].get("evidence", [])]
         if score is not None:
             rv["clarity"] = {"score": score}
         return self.check(token, hours, target, None, check_type=check_type, outcome="agree", review=rv)
