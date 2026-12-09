@@ -32,7 +32,7 @@ def vocab_md(v):
     out = []
     out.append("**Classes** (`class`):\n")
     out += ["- `%s`: %s" % (k, d) for k, d in v["classes"].items()]
-    out.append("\n**Levels** (`analysis.level`, rawest first; only `compressed` is barred from the headline): "
+    out.append("\n**Levels** (`analysis.level`, rawest first; v1.1: a measurement must trace back to a raw level through product claims): "
                + _inline(v["levels"]))
     for key, title in [("likelihood_impl", "Likelihood implementation (`analysis.likelihood_impl`)"),
                        ("models", "Models (`analysis.model`)"),
@@ -63,9 +63,22 @@ def vocab_md(v):
                + _inline(v["implementation_knobs"]))
     out.append("\n**Cost tags** (`needs.json` `cost`): " + _inline(v["cost_tags"])
                + ". Tiers: `starter` (< 30 min), `standard`, `heavy`.")
+    out.append("\n**Raw roots** (v1.1; inputs with role `raw` must be one of these):\n")
+    for k, r in v.get("raw_roots", {}).items():
+        out.append("- `%s` (level `%s`, %s): %s. %s" % (k, r["level"], r["status"], _inline(r["datasets"]), r.get("note", "")))
+    out.append("\n**Support roles** (published inputs allowed in a raw-rooted chain):\n")
+    out += ["- `%s`: %s" % (k, d) for k, d in v.get("support_roles", {}).items()]
+    out.append("\n**Product types** (`quantity: product:<type>`; each stage is built from the listed level or product type):\n")
+    out += ["- `%s` from %s" % (k, _inline(d["from"])) for k, d in v.get("product_types", {}).items()]
+    out.append("\n**Datasets added in v1.1**: " + _inline(v.get("datasets_v1_1", [])))
+    out.append("\n**Quantity prefixes**: `product:<type>` (a stage of a chain), `calibration:<id>` (a reproduction with"
+               " published products; never headline-eligible), `anchor:<id>` (v1 anchors).")
+    out.append("\n**Compute facilities** (`analysis.compute.facility`, `h0e.py budget --facility`): `laptop`, `workstation`,"
+               " `cluster`, `hpc`, `ci_runner`.")
     out.append("\n**Check types**: `critique`, `reanalysis`, `repeat`. **Outcomes**: `agree`, `disagree`, `inconclusive`."
-               " **Input roles**: `covariance`, `data`, `likelihood`, `other`, `prior`."
-               " **Config formats**: `class_ini`, `cobaya_updated_yaml`, `montepython_param`, `other`.")
+               " **Input roles**: `auxiliary`, `covariance`, `data`, `instrument_model`, `likelihood`, `other`, `prior`,"
+               " `product`, `raw`, `reference`, `simulation` (see [Raw-rooted chains](#raw-rooted-chains)).")
+    out.append("\n**Config formats**: `class_ini`, `cobaya_updated_yaml`, `montepython_param`, `other`.")
     out.append("\n**Status states** (`h0e.py status`): `queued` → `ingested` | `rejected` → `spotcheck_pending` →"
                " `spotcheck_pass` | `spotcheck_fail` → `counted` | `not_counted`.")
     return "\n".join(out)
@@ -74,8 +87,8 @@ def vocab_md(v):
 def render():
     src = (KIT / "tools" / "skill.in.md").read_text()
     src = src.replace("{{vocab}}", vocab_md(h0e.bundle()["vocab"]))
-    for p in sorted((KIT / "examples").glob("*.json")):
-        tag = "{{example:%s}}" % p.name
+    for p in sorted((KIT / "examples").rglob("*.json")):
+        tag = "{{example:%s}}" % p.relative_to(KIT / "examples").as_posix()
         if tag in src:
             src = src.replace(tag, "```json\n" + json.dumps(json.loads(p.read_text()), indent=2) + "\n```")
     assert "{{" not in src, "unrendered placeholder"

@@ -47,11 +47,14 @@ class FixtureTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(codes(h0e.static_validate(kind, load(FIX / name), None)), [])
 
-    def test_rejected_fixture_exact(self):
+    def test_rejected_fixture(self):
+        # v1 expected_errors are reproduced exactly; v1.1 adds not_raw_rooted (the fixture predates it)
         f = load(FIX / "claim_rejected_release_overlap.json")
-        got = [{k: e[k] for k in ("code", "field", "hint")}
-               for e in h0e.static_validate("claim", f["payload"], None)]
-        self.assertEqual(got, f["expected_errors"])
+        errs = h0e.static_validate("claim", f["payload"], None)
+        got = [{k: e[k] for k in ("code", "field", "hint")} for e in errs]
+        self.assertEqual(got[:len(f["expected_errors"])], f["expected_errors"])
+        self.assertTrue(all(e["code"] == "not_raw_rooted" for e in errs[len(f["expected_errors"]):]))
+        self.assertIn("not_raw_rooted", [e["code"] for e in errs])
 
     def test_envelope_fixture(self):
         env = load(FIX / "envelope_valid.json")
@@ -162,6 +165,65 @@ class RuleTests(unittest.TestCase):
         found = h0e.opsec_scan(c, [])
         self.assertTrue(any(f["code"] == "opsec" for f in found))
         self.assertEqual(h0e.opsec_scan(self.claim, self.atts), [])
+
+
+class RawRootedTests(unittest.TestCase):
+    """rules.md section 8 (v1.1)."""
+
+    def setUp(self):
+        self.ch = {n: load(EX / "chain" / n) for n in ("1_maps.json", "2_bandpowers.json", "3_likelihood.json", "4_h0.json")}
+
+    def chain_atts(self, cfg):
+        return [h0e.make_attachment(EX / "chain" / n) for n in (cfg, "Dockerfile", "run.sh", "data_manifest.json")]
+
+    def test_chain_examples_valid(self):
+        for name, cfg in [("1_maps.json", "maps.yaml"), ("2_bandpowers.json", "bandpowers.yaml"),
+                          ("3_likelihood.json", "likelihood.yaml"), ("4_h0.json", "h0.yaml")]:
+            with self.subTest(name):
+                self.assertEqual(h0e.static_validate("claim", self.ch[name], self.chain_atts(cfg)), [])
+
+    def test_calibration_exempt(self):
+        c = load(EX / "claim.json")
+        self.assertTrue(c["quantity"].startswith("calibration:"))
+        self.assertEqual(codes(h0e.static_validate("claim", c, None)), [])
+
+    def test_published_likelihood_as_data(self):
+        errs = codes(h0e.static_validate("claim", load(EX / "rejected_claim.json"), None))
+        self.assertEqual(errs, [("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")])
+
+    def test_raw_must_be_raw_root(self):
+        c = copy.deepcopy(self.ch["1_maps.json"])
+        c["analysis"]["inputs"][0]["dataset_id"] = "planck-pr3-maps"
+        self.assertIn(("not_raw_rooted", "/analysis/inputs/0/dataset_id"), codes(h0e.static_validate("claim", c, None)))
+
+    def test_product_needs_from_claim(self):
+        c = copy.deepcopy(self.ch["4_h0.json"])
+        del c["analysis"]["inputs"][0]["from_claim"]
+        self.assertIn(("schema_invalid", "/analysis/inputs/0/from_claim"), codes(h0e.static_validate("claim", c, None)))
+
+    def test_stage_graph(self):
+        c = copy.deepcopy(self.ch["2_bandpowers.json"])
+        c["analysis"]["inputs"] = [i for i in c["analysis"]["inputs"] if i["role"] != "product"]
+        self.assertIn(("not_raw_rooted", "/analysis/inputs"), codes(h0e.static_validate("claim", c, None)))
+        c = copy.deepcopy(self.ch["1_maps.json"])
+        c["quantity"] = "product:cmb-mapz"
+        self.assertIn(("vocab_unknown", "/quantity"), codes(h0e.static_validate("claim", c, None)))
+
+    def test_products_and_metrics(self):
+        c = copy.deepcopy(self.ch["1_maps.json"])
+        del c["analysis"]["products"][0]["stage_metrics"]["null_chi2_pte"]
+        self.assertIn(("schema_invalid", "/analysis/products/0/stage_metrics"),
+                      codes(h0e.static_validate("claim", c, None), "warning"))
+        del c["analysis"]["products"]
+        self.assertIn(("schema_invalid", "/analysis/products"), codes(h0e.static_validate("claim", c, None)))
+
+    def test_auxiliary_flag(self):
+        c = copy.deepcopy(self.ch["4_h0.json"])
+        c["analysis"]["inputs"].append({"dataset_id": "other", "url": "https://example.org/prior", "sha256": "2" * 64,
+                                        "role": "auxiliary"})
+        errs = h0e.static_validate("claim", c, None)
+        self.assertEqual(codes(errs), [])
+        self.assertIn(("auxiliary_input", "/analysis/inputs/1/role"), codes(errs, "warning"))
 
 
 class PowTests(unittest.TestCase):

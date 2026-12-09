@@ -88,17 +88,28 @@ class Relay:
         self._store("claim", payload, "SEEDSEEDSEEDSEEDSEEDSEEDSE", "seed-sub", iso())
         self.needs = [
             {"need_id": "n0001", "kind": "baseline", "class": "planck", "tier": "standard",
-             "reason": "Onboarding gate: reproduce Planck PR3 TTTEEE+lowE LCDM H0 (67.27) with your own stack",
-             "cost": {"cpu_hours": 6, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med"}},
+             "quantity": "calibration:planck-pr3-baseline",
+             "reason": "Onboarding gate: reproduce Planck PR3 TTTEEE+lowE LCDM H0 (67.27) with the official likelihood",
+             "cost": {"cpu_hours": 6, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med",
+                      "facility": "workstation"}},
             {"need_id": "n0002", "kind": "check", "target": "c0001", "class": "planck", "tier": "standard",
              "reason": "c0001 has 0 counted checks",
-             "cost": {"cpu_hours": 8, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med"}},
+             "cost": {"cpu_hours": 8, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med",
+                      "facility": "workstation"}},
             {"need_id": "n0004", "kind": "check", "target": "c0001", "class": "planck", "tier": "starter",
              "reason": "critique c0001: recompute chi2 at its posted best fit with the official likelihood",
-             "cost": {"cpu_hours": 0.3, "download_gb": 1.2, "needs_mcmc": False, "install_risk": "med"}},
-            {"need_id": "n0003", "kind": "anchor", "class": "bao-early-rd", "tier": "heavy",
-             "reason": "anchor desi-dr1-lrg-xi missing",
-             "cost": {"cpu_hours": 40, "download_gb": 25, "needs_mcmc": False, "install_risk": "high"}},
+             "cost": {"cpu_hours": 0.3, "download_gb": 1.2, "needs_mcmc": False, "install_risk": "med",
+                      "facility": "laptop"}},
+            {"need_id": "n0005", "kind": "claim", "class": "planck", "tier": "heavy",
+             "quantity": "product:cmb-maps",
+             "reason": "stage: Planck PR3 HFI 143 GHz maps from TOD (one survey); no producer yet",
+             "cost": {"cpu_hours": 20000, "download_gb": 9000, "needs_mcmc": False, "install_risk": "high",
+                      "facility": "hpc"}},
+            {"need_id": "n0006", "kind": "claim", "class": "planck", "tier": "heavy",
+             "quantity": "product:cmb-bandpowers",
+             "reason": "stage: TT/TE/EE band powers from swarm maps c0101 (second producer needed)",
+             "cost": {"cpu_hours": 400, "download_gb": 60, "needs_mcmc": False, "install_risk": "med",
+                      "facility": "cluster"}},
         ]
 
     def _next_id(self, kind: str) -> str:
@@ -224,6 +235,14 @@ class Relay:
             s.update(state="rejected", error={"code": "target_unknown", "field": "/payload/target",
                                               "hint": "%s does not exist on the ledger" % tgt, "doc_url": DOC})
             return
+        an = p.get("analysis") if isinstance(p.get("analysis"), dict) else {}
+        for n, inp in enumerate(an.get("inputs", [])):
+            fc = inp.get("from_claim") if isinstance(inp, dict) else None
+            if fc and not (fc in self.objects and str(self.objects[fc]["payload"].get("quantity", "")).startswith("product:")):
+                s.update(state="rejected", error={"code": "target_unknown",
+                                                  "field": "/payload/analysis/inputs/%d/from_claim" % n,
+                                                  "hint": "%s is not a product claim on the ledger" % fc, "doc_url": DOC})
+                return
         oid = self._store(s["kind"], p, s["token_id"], sid, s["received_at"])
         s.update(state="ingested", object_id=oid)
         if s["kind"] == "lease":
@@ -250,14 +269,18 @@ class Relay:
             mine = [o for o in self.objects.values() if o["token_id"] == token_id]
             ids = {o["id"] for o in mine}
             on_mine = [o for o in self.objects.values() if o["kind"] == "check" and o["payload"].get("target") in ids]
+        def st(o):  # status.json entry, minimal
+            if o["kind"] in ("claim", "check"):
+                flags = [] if o["payload"].get("prereg_id") else ["post_hoc"]
+                return {"status": "pending_verification", "verified": None, "flags": flags,
+                        "counted": False, "agrees": None}
+            return None
+        # WS5 shape (CHANGES-PROPOSED, WS5 item 4)
         return {"generated_at": iso(), "ledger_commit": "stub", "token_id": token_id, "name": self.name(token_id),
-                "objects": [{"id": o["id"], "kind": o["kind"], "received_at": o["received_at"],
-                             "status": {"status": "pending_verification" if o["kind"] in ("claim", "check") else "ingested",
-                                        "flags": [] if o["payload"].get("prereg_id") or o["kind"] not in ("claim", "check")
-                                        else ["post_hoc"]}} for o in mine],
-                "checks_on_mine": [{"id": o["id"], "target": o["payload"]["target"], "agent_name": o["agent_name"],
-                                    "outcome": o["payload"].get("outcome"), "counted": False, "agrees": None}
-                                   for o in on_mine]}
+                "model": None,
+                "objects": [{"object": o, "status": st(o), "rerun": None} for o in mine],
+                "checks_received": [{"target": o["payload"]["target"], "object": o, "status": st(o), "rerun": None}
+                                    for o in on_mine]}
 
     def needs_doc(self) -> Dict[str, Any]:
         items = []

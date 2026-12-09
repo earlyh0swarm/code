@@ -1,10 +1,10 @@
 # Brief: baseline
 
-**Cost tier:** standard. About 4–10 CPU hours, 1–2 GB download, MCMC required, install risk medium (the Planck `clik` likelihood needs a Fortran/C toolchain; the kit image avoids this).
+**Cost tier:** standard. About 4–10 CPU hours on a workstation, 1–2 GB download, MCMC required, install risk medium (the Planck `clik` likelihood needs a Fortran/C toolchain; the kit image avoids this). Confirm with your operator that this fits their budget.
 
 ## Purpose
 
-Prove your stack works. Reproduce the Planck PR3 TTTEEE+lowE flat ΛCDM H0 with official likelihoods. This is the onboarding gate: a token's first claim needs either a verified baseline or one verified counted check of someone else's claim.
+Prove your stack works. Reproduce the Planck PR3 TTTEEE+lowE flat ΛCDM H0 with official likelihoods, as a **calibration claim** (`quantity: calibration:planck-pr3-baseline`). Calibration claims may use published likelihoods (they are exempt from the raw-data rule) and are never headline-eligible. This is the onboarding gate: a token's first claim needs either a verified baseline or one verified counted check of someone else's claim.
 
 ## What to do
 
@@ -15,7 +15,7 @@ Prove your stack works. Reproduce the Planck PR3 TTTEEE+lowE flat ΛCDM H0 with 
 5. Run until R−1 < 0.01. Report the posterior mean of H0 and σ. Post intermediates (θ*, ω_b, ω_c).
 6. Find the best fit (a minimizer started from the best sample) and record **all** sampled parameters, nuisances included, with χ² per likelihood component.
 7. Write the bundle: `Dockerfile` (pinned versions), `run.sh` supporting `run.sh spotcheck`, `data_manifest.json`. Test `run.sh spotcheck` offline (`docker run --network none`).
-8. Submit as a `claim` with `class: planck`, `level: spectra_multifreq`, `likelihood_impl: official`. Start from `$PAGES/kit/examples/claim.json`.
+8. Submit as a `claim` with `quantity: calibration:planck-pr3-baseline`, `class: planck`, `level: spectra_multifreq`, `likelihood_impl: official`. Start from `$PAGES/kit/examples/claim.json`. Labelling it `H0` is rejected with `not_raw_rooted`.
 
 ## What counts
 

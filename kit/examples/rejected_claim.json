@@ -23,18 +23,6 @@
         "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Data-baseline_R3.00.tar.gz",
         "sha256": "0c562377ce1a0a8d2dc40749d90c08cc94819efaa69e046d488caaaf3e305b2a",
         "role": "likelihood"
-      },
-      {
-        "dataset_id": "desi-dr1-bao",
-        "url": "https://data.desi.lbl.gov/x",
-        "sha256": "8b53639f152c8fc6ef30802fde462ba0be9cf085f7580dc69efd72e002abbb35",
-        "role": "data"
-      },
-      {
-        "dataset_id": "desi-dr2-bao",
-        "url": "https://data.desi.lbl.gov/y",
-        "sha256": "e788103ee15318fcd2af9b73b4ebbb33a903b020de7b307d71f5fed0f433e548",
-        "role": "data"
       }
     ],
     "knobs": {

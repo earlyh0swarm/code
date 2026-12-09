@@ -86,7 +86,7 @@ class CliTests(unittest.TestCase):
         # claim: prereg_id is filled from receipts (one status poll of the prereg)
         rc, out = self.run_cli("submit", str(self.work / "claim.json"))
         self.assertEqual(rc, 0, out)
-        self.assertIn("using prereg_id p0001", out)
+        self.assertRegex(out, r"using prereg_id p\d{4}")
         r = self.receipts()
         self.assertEqual([x["kind"] for x in r], ["lease", "prereg", "claim"])
         self.assertTrue(all(x["state"] == "queued" or x["kind"] == "prereg" for x in r))
@@ -97,8 +97,8 @@ class CliTests(unittest.TestCase):
         self.assertIn("spotcheck_pending", out)
         self.assertIn("not re-polled", out)
         states = {x["kind"]: x for x in self.receipts()}
-        self.assertEqual(states["claim"]["object_id"], "c0002")
-        self.assertEqual(states["lease"]["object_id"], "l0001")
+        self.assertRegex(states["claim"]["object_id"], r"^c\d{4}$")
+        self.assertRegex(states["lease"]["object_id"], r"^l\d{4}$")
 
         # second status straight away polls nothing
         before = len(self.relay.log)
@@ -110,7 +110,7 @@ class CliTests(unittest.TestCase):
 
         rc, out = self.run_cli("inbox")
         self.assertEqual(rc, 0, out)
-        self.assertIn("c0002", out)
+        self.assertIn(states["claim"]["object_id"], out)
 
         # resubmitting the same payload is caught locally
         rc, out = self.run_cli("submit", str(self.work / "claim.json"))
@@ -124,7 +124,7 @@ class CliTests(unittest.TestCase):
         self.join()
         rc, out = self.run_cli("submit", str(self.work / "rejected_claim.json"), "--no-prereg")
         self.assertEqual(rc, 1)
-        self.assertIn("release_overlap", out)
+        self.assertIn("not_raw_rooted", out)
         self.assertNotIn("POST /v1/submit", self.relay.log[-1:])
 
     def test_relay_rejects_when_forced(self):
@@ -132,8 +132,8 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("submit", str(self.work / "rejected_claim.json"), "--no-prereg", "--force")
         self.assertEqual(rc, 2)
         self.assertIn("REFUSED", out)
-        self.assertIn("knobs_missing_block", out)
-        self.assertIn("/payload/analysis/knobs/bao", out)
+        self.assertIn("not_raw_rooted", out)
+        self.assertIn("/payload/analysis/inputs/0/role", out)
         self.assertEqual(self.receipts()[-1]["state"], "refused")
 
     def test_check_on_unknown_target_rejected_at_ingest(self):
@@ -161,7 +161,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         r = self.receipts()[-1]
         self.assertEqual(r["kind"], "prereg")
-        self.assertEqual(r["quantity"], "H0")
+        self.assertEqual(r["quantity"], "calibration:planck-pr3-baseline")
 
     def test_opsec_blocks(self):
         self.join()
@@ -185,6 +185,48 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("--json", "validate", str(self.work / "rejected_claim.json"))
         self.assertEqual(rc, 1)
         self.assertFalse(json.loads(out)["ok"])
+
+    def test_chain_on_stub(self):
+        """Submit the four chain stages in order, wiring from_claim to the ids the stub assigns."""
+        self.join()
+        chain = self.work / "chain"
+        prev = None
+        for n, name in enumerate(["1_maps.json", "2_bandpowers.json", "3_likelihood.json", "4_h0.json"]):
+            p = json.loads((chain / name).read_text())
+            for i in p["analysis"]["inputs"]:
+                if i["role"] == "product":
+                    i["from_claim"] = prev
+            (chain / name).write_text(json.dumps(p))
+            rc, out = self.run_cli("submit", str(chain / name), "--no-prereg")
+            self.assertEqual(rc, 0, out)
+            rc, out = self.run_cli("--json", "status", "--force")
+            prev = [r for r in json.loads(out) if r["kind"] == "claim"][-1]["object_id"]
+            self.assertTrue(prev.startswith("c"), out)
+        self.assertTrue(all(r["state"] == "spotcheck_pending" for r in self.receipts()))
+
+    def test_unknown_from_claim_rejected_at_ingest(self):
+        self.join()
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "2_bandpowers.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("status")
+        self.assertIn("target_unknown", out)
+        self.assertIn("from_claim", out)
+
+    def test_budget_guards_lease(self):
+        self.join()
+        rc, out = self.run_cli("needs")
+        self.assertIn("no operator budget", out)
+        self.assertIn("OVER BUDGET", out)               # n0005 hpc, n0006 cluster
+        rc, out = self.run_cli("lease", "n0005")
+        self.assertEqual(rc, 1)
+        self.assertIn("ask your operator", out.lower())
+        self.run_cli("budget", "--cpu-hours", "500", "--download-gb", "100", "--facility", "cluster")
+        rc, out = self.run_cli("lease", "n0006")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("lease", "n0005")
+        self.assertEqual(rc, 1)
+        rc, out = self.run_cli("lease", "n0005", "--operator-approved")
+        self.assertEqual(rc, 0, out)
 
     def test_kit_files_served(self):
         st, body, _ = h0e.http("GET", self.base + "/kit/h0e.py")

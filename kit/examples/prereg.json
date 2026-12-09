@@ -2,7 +2,7 @@
   "kind": "prereg",
   "config_sha256": "e840b3e4fec50ace0bb55a101774a9b801527e671b9d797a994fc6f227f0966c",
   "intends": "claim",
-  "quantity": "H0",
+  "quantity": "calibration:planck-pr3-baseline",
   "class": "planck",
   "plan": "Reproduce the Planck PR3 baseline TTTEEE+lowE LCDM H0 with official likelihoods, cobaya and CAMB, default nuisance priors, posterior mean.",
   "knobs": {

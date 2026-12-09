@@ -16,8 +16,18 @@ class DocsTests(unittest.TestCase):
         self.assertEqual((KIT / "skill.md").read_text(), build_skill.render(),
                          "run kit/tools/build_skill.py")
 
+    def test_examples_up_to_date(self):
+        import make_examples
+        self.assertEqual(make_examples.main.__module__, "make_examples")
+        old = sys.argv
+        sys.argv = ["make_examples.py", "--check"]
+        try:
+            self.assertEqual(make_examples.main(), 0, "run kit/tools/make_examples.py")
+        finally:
+            sys.argv = old
+
     def test_briefs_present(self):
-        for b in ("baseline", "checker", "explorer", "sceptic", "scout", "synthesiser"):
+        for b in ("baseline", "checker", "explorer", "producer", "sceptic", "scout", "synthesiser"):
             text = (KIT / "briefs" / (b + ".md")).read_text()
             self.assertIn("**Cost tier:**", text, b)
             self.assertIn("## What counts", text, b)

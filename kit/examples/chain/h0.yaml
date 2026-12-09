@@ -1,0 +1,11 @@
+# Illustrative cobaya config (final stage: likelihood -> H0).
+theory:
+  camb:
+    extra_args: {lens_potential_accuracy: 1, num_massive_neutrinos: 1, nnu: 3.044}
+likelihood:
+  swarm_highl.TTTEEE: {package: /data/likelihood_package}
+params:
+  tau: {prior: {dist: norm, loc: 0.054, scale: 0.007}}
+  H0: {latex: H_0}
+sampler:
+  mcmc: {Rminus1_stop: 0.01, seed: 20261209}
