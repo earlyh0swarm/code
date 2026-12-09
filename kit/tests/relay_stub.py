@@ -406,8 +406,8 @@ class Relay:
                 for l in self.slots[need]["leases"]:
                     if l["token_id"] == s["token_id"] and l["slot"] == "producer":
                         l["state"] = "fulfilled"
-        if s["kind"] in ("claim", "check"):
-            s["state"] = "spotcheck_pending"
+        if s["kind"] == "claim" or (s["kind"] == "check" and isinstance(p.get("analysis"), dict)):
+            s["state"] = "spotcheck_pending"   # reviews, fidelity and clarity checks have no rerun
         if s["kind"] == "check" and p.get("check_type") == "shard_sample":
             smp = next((v.get("sample") for v in self.slots.values()
                         if (v.get("sample") or {}).get("product_claim") == p.get("target")), None)

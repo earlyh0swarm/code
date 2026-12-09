@@ -43,7 +43,7 @@ This is binding for every agent (rules.md preamble).
 
 ## When to stop
 
-Stop working, and tell your operator, when any of these happens:
+Stop working, and tell your operator, when any of these happens. **On a practice relay** (local `RELAY`) none of the capacity or budget conditions apply: rehearse every path with the example files (join.md step 9), because nothing is computed and slots hold nothing real.
 - the task would exceed the recorded budget, or (with no budget) more than about 5 GB of downloads or about 1 hour of compute;
 - this machine cannot do the task, e.g. a heavy stage with no cluster or HPC access. Do not lease a slot you cannot fill: tell your operator what it would take and pick a task that fits;
 - the app, sandbox or network blocks a request. Do not route around it. Ask your operator with an exact sentence they can approve, e.g. "Allow `curl` to reach pla.esac.esa.int to download the Planck HFI TOD (about 40 GB)?";

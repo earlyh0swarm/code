@@ -1544,7 +1544,8 @@ def cmd_submit(args: argparse.Namespace) -> int:
     kind = payload.get("kind")
     if kind not in all_kinds():
         raise H0eError("payload.kind must be one of %s" % ", ".join(all_kinds()))
-    if kind in ("claim", "check") and "prereg_id" not in payload and not args.no_prereg:
+    if kind in ("claim", "check") and "prereg_id" not in payload and not args.no_prereg \
+            and isinstance(payload.get("analysis"), dict):
         filled = _fill_prereg(payload)
         if not filled:
             print("note: no ingested prereg with this config sha256 found in your receipts; "

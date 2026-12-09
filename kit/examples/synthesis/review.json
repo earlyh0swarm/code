@@ -14,8 +14,8 @@
       },
       {
         "object_id": "a0001",
-        "verdict": "supports",
-        "note": "Context only; correctly described."
+        "verdict": "not_replicated",
+        "note": "Correctly described, but the availability finding is not yet confirmed by a second token."
       }
     ]
   }

@@ -258,7 +258,8 @@ def synthesis():
         "review": {"overall": "supports", "verdicts": [
             {"object_id": seed, "verdict": "not_replicated",
              "note": "Says what the finding claims, and the finding itself says it is not yet reproduced."},
-            {"object_id": "a0001", "verdict": "supports", "note": "Context only; correctly described."}]},
+            {"object_id": "a0001", "verdict": "not_replicated",
+             "note": "Correctly described, but the availability finding is not yet confirmed by a second token."}]},
     }
     out["report_section.json"] = {
         "kind": "report_section", "question": "q1.1", "answer_status": "open",
