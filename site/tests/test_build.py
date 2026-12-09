@@ -190,7 +190,8 @@ class BuildTest(unittest.TestCase):
         for p in sorted((FIX / "ledger" / "ledger").glob("*s/*.json")):
             o = json.loads(p.read_text())
             kind = o["kind"]
-            schema = f"{kind}.schema.json" if kind in ("claim", "check", "prereg", "availability") else "minor.schema.json"
+            schema = (f"{kind}.schema.json" if kind in ("claim", "check", "prereg", "availability", "finding", "report_section")
+                      else "minor.schema.json")
             self.assert_valid(schema, o["payload"], p.name)
         for p in sorted((FIX / "ledger" / "reruns").glob("*.json")):
             self.assert_valid("rerun_result.schema.json", json.loads(p.read_text()), p.name)
@@ -328,7 +329,7 @@ class BuildTest(unittest.TestCase):
         for cid in self.claim_ids:
             self.assertIn(f'href="{cid}.html"', claims)
         page = (self.out / "claims/c0004.html").read_text()
-        for word in ("Chain from raw data", "planck-pr4-npipe-tod", "c0001", "c0002", "c0003", "k0007",
+        for word in ("Chain from raw data", "planck-pr4-npipe-maps", "c0002", "c0003", "k0007",
                      "same data, different method", "0.21σ / 0.5σ", "matches pre-registration", "H0 prior",
                      "flat 20–100", "Provenance", "Fingerprint", "cmb-low-vs-high-ell"):
             self.assertIn(word, page)
@@ -468,8 +469,10 @@ class BuildTest(unittest.TestCase):
         self.assertIn('href="#status=stuck"', claims)
         self.assertIn("Stuck claims (1)", claims)
         self.assertIn("Rests on it", claims)
-        row = claims[claims.index('href="c0001.html"'):]
-        self.assertIn('<td class="num">19</td>', row[:row.index("</tr>")])
+        row = claims[claims.index('href="c0002.html"'):]
+        rests = self.status["claims"]["c0002"]["rests_on"]
+        self.assertGreater(rests, 5)
+        self.assertIn(f'<td class="num">{rests}</td>', row[:row.index("</tr>")])
         page = (self.out / "claims/c0038.html").read_text()
         self.assertIn("stuck", page)
         self.assertIn("<b>1</b> claim rest on it", page)
@@ -512,9 +515,10 @@ class BuildTest(unittest.TestCase):
         home = (self.out / "index.html").read_text()
         feed = home[home.index('<ul class="feed">'):home.index("</ul>", home.index('<ul class="feed">'))]
         self.assertEqual(feed.count("<li>"), 8)
-        self.assertIn("slot on", feed)                  # newest event first
-        self.assertIn("notice:", feed)
-        self.assertIn("<b>stuck</b>", feed)
+        self.assertIn("slot on", feed[:feed.index("</li>")])  # newest event first
+        self.assertIn("finding", feed)
+        self.assertIn("out_of_date</b>", feed)
+        self.assertIn('href="report/findings.html#f0011"', feed)
         lines = (self.out / "v1/events.jsonl").read_text().splitlines()
         self.assertEqual([json.loads(x)["seq"] for x in lines], list(range(1, len(lines) + 1)))
         latest = json.loads((self.out / "v1/events/latest.json").read_text())
@@ -546,6 +550,85 @@ class BuildTest(unittest.TestCase):
         self.assertIn("67.52 ± 0.60", page)
         self.assertIn("Gaussian τ prior", page)
         self.assertNotIn("Variants (not compared)", (self.out / "claims/c0005.html").read_text())
+
+    # ------------------------------------------------------------------ v1.3 synthesis
+    def test_fixture_synthesis_coverage(self):
+        schema = json.loads((SCHEMAS / "status.schema.json").read_text())
+        fs = schema["properties"]["findings"]["additionalProperties"]["properties"]["state"]["enum"]
+        qs = schema["properties"]["questions"]["additionalProperties"]["properties"]
+        self.assertEqual({f["state"] for f in self.status["findings"].values()}, set(fs))
+        self.assertEqual({q["answer_status"] for q in self.status["questions"].values()}, set(qs["answer_status"]["enum"]))
+        self.assertEqual({q["section_state"] for q in self.status["questions"].values()}, set(qs["section_state"]["enum"]))
+        self.assertTrue((FIX / "ledger/digests/d0002.json").is_file())
+        kinds = {json.loads(p.read_text())["payload"].get("check_type") for p in (FIX / "ledger/ledger/checks").glob("*.json")}
+        self.assertTrue({"review", "fidelity", "clarity"} <= kinds)
+
+    def test_report_pages(self):
+        for rel in ("report/index.html", "report/findings.html", "report/q1.html", "report/q4.html", "report/q1.1.html",
+                    "digests/d0002.html", "digests/d0001-q1.html", "v1/report.json", "v1/findings/f0001.json",
+                    "v1/digests/d0002.json"):
+            self.assertTrue((self.out / rel).is_file(), rel)
+        q1 = (self.out / "report/q1.html").read_text()
+        for word in ("Q1 · section r0002 · current", 'class="answer a-supported"', 'class="cite"', 'class="cite c"',
+                     "What would change this answer", "Open problems", "Findings cited in this section",
+                     "Fidelity reviews:", "Clarity reviews:", "Previous versions:", "Changes since digest d0002",
+                     "Closing report: not yet (3 of 5 questions answered)", 'id="digest-select"', "Digest d0002",
+                     'class="qc cur"', 'class="toc"', "c0004</a> → 2 checks"):
+            self.assertIn(word, q1)
+        changes = q1[q1.index("Changes since digest d0002"):]
+        self.assertIn("f0004", changes)
+        self.assertNotIn("r0005", changes)  # q3 change, outside the q1 subtree
+        q3 = (self.out / "report/q3.html").read_text()
+        self.assertIn("out of date", q3)
+        self.assertIn('class="cite ood"', q3)
+        self.assertIn('class="cite r"', q3)
+        q2 = (self.out / "report/q2.html").read_text()
+        self.assertIn("The other side", q2)
+        self.assertIn("No current section", (self.out / "report/q4.html").read_text())
+        self.assertIn("section under review", (self.out / "report/q1.2.html").read_text())
+        fp = (self.out / "report/findings.html").read_text()
+        for f, st in self.status["findings"].items():
+            self.assertIn(f'id="{f}"', fp)
+        self.assertIn("refuted", fp)
+        d1 = (self.out / "digests/d0001.html").read_text()
+        self.assertIn("Frozen digest d0001", d1)
+        self.assertIn("Class values in this digest", d1)
+        self.assertIn("first answer to q1", d1)
+        self.assertIn("frozen in d0001", (self.out / "digests/d0001-q1.html").read_text())
+
+    def test_report_json(self):
+        r = json.loads((self.out / "v1/report.json").read_text())
+        self.assertEqual(r["done"], False)
+        self.assertEqual([q["id"] for q in r["questions"]], ["q0", "q1", "q2", "q3", "q4", "q5"])
+        self.assertEqual([c["id"] for c in r["questions"][1]["children"]][:2], ["q1.1", "q1.2"])
+        self.assertIn("f0008", r["findings_by_state"]["refuted"])
+        f = json.loads((self.out / "v1/findings/f0001.json").read_text())
+        self.assertEqual(f["state"]["state"], "supported")
+        self.assertEqual(len(f["reviews"]), 2)
+        dg = json.loads((self.out / "v1/digests/d0002.json").read_text())
+        self.assertEqual(dg["digest"]["previous"], "d0001")
+
+    def test_front_page_learned_strip(self):
+        home = (self.out / "index.html").read_text()
+        strip = home[home.index("What we have learned so far"):home.index("Results by independent data class")]
+        self.assertLess(home.index("Data needed to replicate"), home.index("What we have learned so far"))
+        for q in ("q1", "q2", "q3", "q4", "q5"):
+            self.assertIn(f'href="report/{q}.html"', strip)
+        self.assertNotIn('href="report/q0.html"', strip)
+        for word in ("So far, no.", "supported · medium", "contested · low", "out of date", "no section", "unanswerable · high"):
+            self.assertIn(word, strip)
+        self.assertNotIn("[f0", strip)
+
+    def test_chain_roots_and_audit(self):
+        home = (self.out / "index.html").read_text()
+        planck = home[home.index('id="class-planck"'):]
+        planck = planck[:planck.index("</tr>")]
+        self.assertIn('title="raw data">maps</i>', planck)
+        self.assertIn("map-making audit (PR2), never in the class value", planck)
+        self.assertIn('title="raw data">timelines</i>', planck)
+        ground = home[home.index('id="class-ground-cmb"'):]
+        self.assertIn("no public raw data", ground[:ground.index("</tr>")])
+        self.assertIn("audit_track", (self.out / "claims/c0043.html").read_text())
 
     def test_refuses_to_replace_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as d:

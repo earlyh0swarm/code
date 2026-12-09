@@ -1,0 +1,39 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "ac3d8c493dd34dda634aa4fd12681e537ced24270d4f170b653a3865cfb9ae99",
+ "id": "f0005",
+ "ingested_at": "2026-11-18T12:00:40Z",
+ "kind": "finding",
+ "payload": {
+  "confidence": {
+   "level": "medium",
+   "reason": "Both values are fully reproduced; the BBN rate choice matters."
+  },
+  "evidence": [
+   {
+    "object_id": "c0004",
+    "role": "supports",
+    "says": "Planck H0 = 67.36 ± 0.55"
+   },
+   {
+    "object_id": "c0026",
+    "role": "supports",
+    "says": "BAO + BBN H0 = 68.41 ± 0.62"
+   },
+   {
+    "object_id": "c0027",
+    "role": "context",
+    "says": "BAO + BBN with the theoretical d(p,γ) rate: 68.80 ± 0.65"
+   }
+  ],
+  "kind": "finding",
+  "question": "q2.2",
+  "statement": "The Planck CMB and BAO + BBN values agree within 1.3σ.",
+  "what_would_change": "A change in the BBN rate choice that moves BAO + BBN by more than 1σ."
+ },
+ "received_at": "2026-11-18T12:00:00Z",
+ "submission_id": "492c2240-9121-4ac8-af1e-8f32a300549a",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

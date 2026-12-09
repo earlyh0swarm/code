@@ -69,10 +69,11 @@ STATUS_TEXT = {
     "withdrawn": "withdrawn",
 }
 STATUS_PILL = {"replicated": "ok", "disputed": "bad", "pending_verification": "pend", "unchecked": "pend", "stuck": "bad"}
-FLAGS = ["auxiliary_input", "class_mismatch", "compressed", "consistency_warning", "duplicate_fingerprint",
+FLAGS = ["audit_track", "auxiliary_input", "class_mismatch", "compressed", "consistency_warning", "duplicate_fingerprint",
          "extension_model", "local_h0_information", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb",
          "unleased_heavy", "upstream_superseded"]
 FLAG_TEXT = {
+    "audit_track": "an H0 value from the PR2 map-making audit (q1.1); shown, never in a class value",
     "auxiliary_input": "uses an external template or prior not derived from the analysed data",
     "class_mismatch": "declared class differs from the class derived from the inputs",
     "compressed": "uses compressed inputs; cannot be re-run and never counts",
@@ -103,7 +104,8 @@ STAGE_TITLE = {
     "sn-photometry": "SN photometry", "sn-distances": "SN distances",
 }
 # Which raw root starts each line of a chain, keyed by the first stage of the line.
-LINE_ROOT = {"cmb": "TOD", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections", "sn": "images"}
+ROOT_LABEL = {"maps": "maps", "timelines": "timelines", "spectra": "spectra", "none_public": "no public raw data"}
+LINE_ROOT = {"cmb": "maps", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections", "sn": "images"}
 CHAIN_PILL = {"replicated": "ok", "in_progress": "pend", "none": "no"}
 CHAIN_TEXT = {"replicated": "replicated", "in_progress": "in progress", "none": "not started"}
 MIRROR_TEXT = {"mirrored": ("ok", "hub copy complete"), "pending": ("pend", "hub copy in progress"),
@@ -144,7 +146,7 @@ MINOR_KINDS = {"observation", "idea", "vote", "withdrawal", "lease", "prereg", "
                "message"}
 TOPICS = ["bao-early-rd", "cmb-lensing", "combined", "general", "ground-cmb", "planck", "rd-free"]
 IDEA_PILL = {"open": "", "taken": "pend", "done": "ok", "dropped": "bad"}
-KINDS = {"claim", "check"} | MINOR_KINDS
+KINDS = {"claim", "check", "finding", "report_section"} | MINOR_KINDS
 
 
 # --------------------------------------------------------------------------- helpers
@@ -275,6 +277,35 @@ def read_vocab_lists(path: Path) -> dict:
     return out
 
 
+def read_questions(path: Path) -> dict[str, dict]:
+    """The question tree from vocab.yaml#questions: {id: {title, parent, stages, classes, track}}."""
+    out: dict[str, dict] = {}
+    if not path.exists():
+        return out
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"^questions:.*?\n((?:[ \t]+q[0-9.]+:.*\n)+)", text, re.M)
+    if not m:
+        return out
+    for ln in m.group(1).splitlines():
+        mm = re.match(r"\s+(q[0-9.]+):\s*\{(.*)\}\s*$", ln)
+        if not mm:
+            continue
+        body = mm.group(2)
+        d: dict = {}
+        t = re.search(r'title:\s*"((?:[^"\\]|\\.)*)"', body)
+        d["title"] = t.group(1) if t else mm.group(1)
+        for key in ("parent", "track"):
+            k = re.search(rf"\b{key}:\s*([A-Za-z0-9._-]+)", body)
+            if k:
+                d[key] = k.group(1)
+        for key in ("stages", "classes"):
+            k = re.search(rf"\b{key}:\s*\[([^\]]*)\]", body)
+            if k:
+                d[key] = [x.strip() for x in k.group(1).split(",") if x.strip()]
+        out[mm.group(1)] = d
+    return out
+
+
 def read_rule(path: Path, section: str, key: str, default: float) -> float:
     """A number from core/rules_v1.yaml (`section: ... key: value`), without a YAML dependency."""
     if path.exists():
@@ -287,6 +318,21 @@ def read_rule(path: Path, section: str, key: str, default: float) -> float:
 def read_warning_sigma(path: Path) -> float:
     """tensions.warning_sigma (rules.md §8); 3.0 if not found."""
     return read_rule(path, "tensions", "warning_sigma", 3.0)
+
+
+
+def qkey(q: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"[0-9]+", q))
+
+
+def short_title(t: str, n: int = 44) -> str:
+    t = re.sub(r"\s*\(.*?\)", "", t or "")
+    t = t.split(":")[0] if ":" in t and len(t.split(":")[0]) > 12 else t
+    return t if len(t) <= n else t[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+TOC_LABEL = {"q1": "Processing", "q2": "Probes agree?", "q3": "Internal tensions", "q4": "Model dependence",
+             "q5": "Data availability"}
 
 
 class Templates:
@@ -331,6 +377,20 @@ class Data:
         self.checks_owed_per_claim = int(read_rule(rules_yaml, "needs", "checks_owed_per_claim", 2))
         self.diag_min_checks = int(read_rule(rules_yaml, "diagnostics", "min_checks", 10))
         self.diag_tight = read_rule(rules_yaml, "diagnostics", "tight_pull_median", 0.1)
+        self.min_reviews = int(read_rule(rules_yaml, "synthesis", "min_reviews", 2))
+        self.min_clarity = int(read_rule(rules_yaml, "synthesis", "min_clarity", 4))
+        self.question_tree = read_questions(contracts / "vocab.yaml")
+        for q, v in (status.get("questions") or {}).items():
+            self.question_tree.setdefault(q, {"title": v.get("title", q)})
+            if "." in q and "parent" not in self.question_tree[q]:
+                self.question_tree[q]["parent"] = q.rsplit(".", 1)[0]
+        self.digests: dict[str, dict] = {}
+        for cand in (ledger_dir / "digests", base.parent / "digests"):
+            if cand.is_dir():
+                for f in sorted(cand.glob("*.json")):
+                    dg = json.loads(f.read_text(encoding="utf-8"))
+                    self.digests[dg.get("id", f.stem)] = dg
+                break
         if events_path is None:
             for cand in (ledger_dir / "events.jsonl", base.parent / "events.jsonl"):
                 if cand.is_file():
@@ -356,6 +416,8 @@ class Data:
 
         self.claims = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "claim"}
         self.ideas = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "idea"}
+        self.findings_obj = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "finding"}
+        self.sections = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "report_section"}
         self.checks = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "check"}
         self.checks_on: dict[str, list[str]] = {}
         for kid, k in self.checks.items():
@@ -463,7 +525,7 @@ class Site:
     def page(self, rel: str, title: str, content: str, nav: str = "", scripts: str = "") -> None:
         depth = rel.count("/")
         root = "../" * depth
-        navs = [("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
+        navs = [("report/index.html", "Report", "report"), ("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
                 ("needs.html", "Needs", "needs"), ("ideas.html", "Ideas", "ideas"), ("agents.html", "Agents", "agents"),
                 ("how-it-works.html", "How it works", "how")]
         current = ' aria-current="page"'
@@ -491,6 +553,11 @@ class Site:
         return f"{root}v1/export.jsonl"
 
     def olink(self, root: str, oid: str) -> str:
+        if oid in self.d.findings_obj:
+            return self.flink(root, oid)
+        if oid in self.d.sections:
+            q = self.d.sections[oid]["payload"]["question"]
+            return f'<a href="{root}report/{e(q)}.html" class="mono">{e(oid)}</a>'
         if oid in self.d.claims or oid in self.d.checks:
             return f'<a href="{e(self.claim_href(root, oid))}" class="mono">{e(oid)}</a>'
         if self.d.objects.get(oid, {}).get("kind") == "availability":
@@ -525,6 +592,7 @@ class Site:
             self.claim_page(cid)
         for kid in self.d.checks:
             self.check_page(kid)
+        self.report_pages()
         self.needs_page()
         self.tensions_page()
         self.ideas_page()
@@ -574,6 +642,7 @@ class Site:
         self.write("v1/availability.json", dumps(self.stamp(self.availability_api())))
         self.write("v1/tensions.json", dumps(self.stamp(self.tensions_api())))
         self.write("v1/ideas.json", dumps(self.stamp({"ideas": self.ideas_api()})))
+        self.report_api()
         for key, msgs in sorted(d.threads.items()):
             self.write(f"v1/messages/{key}.json", dumps(self.stamp({"thread": key, "messages": msgs})))
         if d.events_log is not None:
@@ -651,16 +720,20 @@ class Site:
             return "—"
         return "today" if n <= 0 else f"{n} day{'s' if n != 1 else ''}"
 
-    def chain_pills(self, chain: list[dict], blocked: bool) -> str:
-        """Stage pills grouped into lines (main chain, BBN legs, SN), each starting at its raw root."""
-        if blocked and not any(x.get("status") in ("replicated", "in_progress") for x in chain):
-            return '<div class="chain"><i class="no">TOD not public</i></div>'
+    def chain_pills(self, chain: list[dict], blocked: bool, root: str | None = None) -> str:
+        """Stage pills grouped into lines (main chain, BBN legs, SN), each starting at its raw root.
+
+        `root` is status.classes.<c>.chain_root (v1.3.2): maps | timelines | spectra | none_public."""
+        if root == "none_public" or (blocked and not any(x.get("status") in ("replicated", "in_progress") for x in chain)):
+            return '<div class="chain"><i class="no">no public raw data</i></div>'
         lines: dict[str, list[dict]] = {}
         for x in chain:
             lines.setdefault(x.get("stage", "").split("-")[0], []).append(x)
         out = []
+        first = True
         for prefix, stages in lines.items():
-            root_label = LINE_ROOT.get(prefix, "raw data")
+            root_label = ROOT_LABEL.get(root, root) if (first and root) else LINE_ROOT.get(prefix, "raw data")
+            first = False
             pills = [f'<i class="ok" title="raw data">{e(root_label)}</i>']
             for x in stages:
                 stt = x.get("status", "none")
@@ -668,6 +741,14 @@ class Site:
                              f'{e(STAGE_LABEL.get(x.get("stage"), x.get("stage")))}</i>')
             out.append('<div class="chain">' + '<b aria-hidden="true">→</b>'.join(pills) + "</div>")
         return "".join(out) or '<span class="sub">no stages yet</span>'
+
+    def audit_pills(self, c: dict) -> str:
+        out = []
+        for name, a in sorted((c.get("audit") or {}).items()):
+            label = name.replace("_", "-") + (f' audit ({a["release"].upper()})' if a.get("release") else " audit")
+            out.append(f'<div class="audit"><span class="sub">{e(label)}, never in the class value:</span>'
+                       f'{self.chain_pills(a.get("chain_depth", []), False, a.get("root"))}</div>')
+        return "".join(out)
 
     def consistency_cell(self, c: dict, root: str) -> str:
         cons = c.get("consistency") or {}
@@ -734,7 +815,8 @@ class Site:
                 f'<tr class="{"blocked" if blocked else ""}" id="class-{e(cls)}"><td class="clscell"><div class="cls">'
                 f'<a href="{root}claims/index.html#class={e(cls)}" title="{e(cls)}">{e(CLASS_LABEL[cls])}</a></div>'
                 f'<div class="sub">{e(CLASS_SHORT[cls])}</div>{reason}</td>'
-                f'<td class="num">{val}</td><td>{self.chain_pills(c.get("chain_depth", []), blocked)}</td>'
+                f'<td class="num">{val}</td><td>{self.chain_pills(c.get("chain_depth", []), blocked, c.get("chain_root"))}'
+                f'{self.audit_pills(c)}</td>'
                 f'<td>{self.consistency_cell(c, root)}{self.tightness_note(cls, c, root)}</td><td class="sub">{e(ov)}</td></tr>')
         return "\n".join(rows)
 
@@ -898,6 +980,17 @@ class Site:
         if t == "notice":
             rb = f', replaced by {self.olink(root, det["replaced_by"])}' if det.get("replaced_by") else ""
             return f'notice: {link} {e(det.get("kind", ""))}{rb}'
+        if t == "finding_state":
+            return (f'finding {self.flink(root, oid)}: {e(det.get("from") or "new")} → <b>{e(det.get("to", "?"))}</b>'
+                    + (f' ({e(det["note"])})' if det.get("note") else ""))
+        if t in ("section_state", "section_current", "section_replaced"):
+            q = det.get("question", "")
+            what = {"section_state": f'{e(det.get("from", "?"))} → <b>{e(det.get("to", "?"))}</b>',
+                    "section_current": "<b>now current</b>",
+                    "section_replaced": f'replaces {e(det.get("from", "?"))}'}[t]
+            return f'report section <span class="mono">{e(oid)}</span> on <a href="{root}report/{e(q)}.html">{e(q.upper())}</a>: {what}'
+        if t == "digest":
+            return f'digest <a href="{root}digests/{e(oid)}.html" class="mono">{e(oid)}</a> frozen ({e(det.get("reason", "").replace("_", " "))})'
         if t == "availability_change":
             return f'data availability {link}: {e(det.get("state", "changed"))}'
         if t == "slot_change":
@@ -978,7 +1071,7 @@ class Site:
                 flags = st.get("flags", [])
                 status = st.get("status")
                 dot = ("disp" if status == "disputed" else "rep" if st.get("headline_eligible")
-                       else "unc" if status == "unverifiable" or "not_raw_rooted" in flags else "pend")
+                       else "unc" if status == "unverifiable" or "not_raw_rooted" in flags or "audit_track" in flags else "pend")
                 pts.append({"id": cid, "v": a.get("value"), "s": a.get("sigma"), "st": dot,
                             "status": STATUS_TEXT.get(status, status or "unknown")
                             + ("" if st.get("headline_eligible") or status != "replicated" else ", chain not fully reproduced"),
@@ -1022,7 +1115,8 @@ class Site:
     def home(self) -> None:
         root = ""
         content = self.t.render(
-            "index.html", root=root, availability=self.availability_block(root), class_rows=self.class_rows(root),
+            "index.html", root=root, availability=self.availability_block(root) + self.learned_strip(root),
+            class_rows=self.class_rows(root),
             headline_row=self.headline_row(), stats=self.stats(), model_dependence=self.model_dependence(root),
             tension_rows=self.tension_rows(root), feed=self.feed(root),
             plot_json=json_for_script(self.plot_data(root)))
@@ -1731,6 +1825,461 @@ class Site:
         content = self.t.render("tensions.html", root=root, tension_rows=self.tension_rows(root),
                                 splits="\n".join(parts), warning_sigma=e(f"{self.d.warning_sigma:g}"))
         self.page("tensions.html", "Tensions", content, nav="tensions")
+
+    # ---------------- report (rules.md §13)
+    ANSWER_PILL = {"supported": "ok", "contested": "pend", "unanswerable": "bad", "open": "", "no_section": ""}
+    FINDING_PILL = {"supported": "ok", "contested": "pend", "refuted": "bad", "out_of_date": "ood", "open": ""}
+    CITE_CLASS = {"supported": "cite", "contested": "cite c", "refuted": "cite r", "out_of_date": "cite ood", "open": "cite o"}
+
+    def fstate(self, fid: str, frozen: dict | None = None) -> str:
+        return ((self.d.status.get("findings") or {}).get(fid) or {}).get("state", "open")
+
+    def flink(self, root: str, fid: str) -> str:
+        st = self.fstate(fid)
+        return (f'<a href="{root}report/findings.html#{e(fid)}" class="mono f-{e(st)}" '
+                f'title="finding {e(fid)}: {e(st.replace("_", " "))}">{e(fid)}</a>')
+
+    def cite_html(self, text: str, root: str) -> str:
+        """Escape text, then turn [fNNNN] into citation links styled by the finding's state."""
+        out = e(text)
+
+        def sub(m):
+            fid = m.group(1)
+            st = self.fstate(fid)
+            return (f'<a class="{self.CITE_CLASS.get(st, "cite o")}" href="{root}report/findings.html#{fid}" '
+                    f'title="{fid}: {e(st.replace("_", " "))}">[{fid}]</a>')
+        out = re.sub(r"\[(f[0-9]{4,})\]", sub, out)
+        out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+        return re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)", r"<em>\1</em>", out)
+
+    def render_md(self, md: str, root: str) -> str:
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", md or "") if b.strip()]
+        out = []
+        for b in blocks:
+            lines = b.splitlines()
+            if all(ln.lstrip().startswith(("- ", "* ")) for ln in lines):
+                out.append("<ul>" + "".join(f"<li>{self.cite_html(ln.lstrip()[2:], root)}</li>" for ln in lines) + "</ul>")
+            else:
+                out.append(f"<p>{self.cite_html(' '.join(ln.strip() for ln in lines), root)}</p>")
+        return "\n".join(out)
+
+    @staticmethod
+    def cited(section_payload: dict) -> list[str]:
+        txt = " ".join(str(section_payload.get(k, "")) for k in ("answer", "body_md", "dissent"))
+        seen: list[str] = []
+        for fid in re.findall(r"\[(f[0-9]{4,})\]", txt):
+            if fid not in seen:
+                seen.append(fid)
+        return seen
+
+    def top_questions(self) -> list[str]:
+        return [q for q in sorted(self.d.question_tree, key=qkey) if "." not in q and q != "q0"]
+
+    def subquestions(self, q: str) -> list[str]:
+        return sorted((x for x, v in self.d.question_tree.items() if v.get("parent") == q), key=qkey)
+
+    def subtree(self, q: str) -> set[str]:
+        out = {q}
+        for x in self.subquestions(q):
+            out |= self.subtree(x)
+        return out
+
+    def qstat(self, q: str) -> dict:
+        return (self.d.status.get("questions") or {}).get(q) or {"title": self.d.question_tree.get(q, {}).get("title", q),
+                                                                  "answer_status": "no_section", "section_state": "none"}
+
+    def short_answer(self, text: str) -> str:
+        t = re.sub(r"\s*\[f[0-9]{4,}\]", "", text or "").strip()
+        m = re.match(r"(.+?[.!?])(\s|$)", t)
+        return m.group(1) if m else t
+
+    def section_for(self, q: str, digest: dict | None) -> dict | None:
+        if digest is not None:
+            return (digest.get("frozen_sections") or {}).get(q)
+        rid = self.qstat(q).get("current_section")
+        return self.d.objects.get(rid) if rid else None
+
+    def answer_status_for(self, q: str, digest: dict | None) -> str:
+        if digest is not None:
+            return (digest.get("answer_status") or {}).get(q) or (
+                (self.section_for(q, digest) or {}).get("payload", {}).get("answer_status") or "no_section")
+        return self.qstat(q).get("answer_status", "no_section")
+
+    def status_pill(self, q: str, digest: dict | None) -> str:
+        ans = self.answer_status_for(q, digest)
+        qs = self.qstat(q)
+        sec = self.section_for(q, digest)
+        conf = (sec or {}).get("payload", {}).get("confidence", {}).get("level") if sec else None
+        if digest is None:
+            conf = qs.get("confidence") or conf
+        txt = ans.replace("_", " ") + (f" · {conf}" if conf and ans != "no_section" else "")
+        out = pill(txt, self.ANSWER_PILL.get(ans, ""))
+        if digest is None and qs.get("section_state") == "out_of_date":
+            out += pill("out of date", "ood")
+        if digest is None and qs.get("section_state") == "under_review":
+            out += pill("section under review", "pend")
+        return out
+
+    def changelog(self, digest: dict | None, scope: set[str] | None, root: str) -> tuple[str, str]:
+        """(heading, html) for changes since the previous digest (live) or within a digest."""
+        d = self.d
+        items = []
+        if digest is None:
+            last = (d.status.get("report") or {}).get("last_digest")
+            since = (d.digests.get(last) or {}).get("made_at", "") if last else ""
+            heading = f"Changes since digest {last}" if last else "Changes so far"
+            for ev in d.events_log or []:
+                if ev.get("at", "") <= since:
+                    continue
+                t, oid = ev.get("type", ""), ev.get("object_id", "")
+                det = ev.get("detail") if isinstance(ev.get("detail"), dict) else {}
+                if t == "finding_state":
+                    q = (d.findings_obj.get(oid) or {}).get("payload", {}).get("question")
+                    if scope and q not in scope:
+                        continue
+                    if det.get("from") == det.get("to"):
+                        continue
+                    items.append(f'<li><b>{self.flink(root, oid)}</b> {e(det.get("from") or "new")} → <b>{e(det.get("to"))}</b>'
+                                 + (f': {e(self.d.findings_obj[oid]["payload"]["statement"])}' if oid in d.findings_obj else "") + "</li>")
+                elif t == "new_object" and oid in d.findings_obj:
+                    q = d.findings_obj[oid]["payload"]["question"]
+                    if scope and q not in scope:
+                        continue
+                    items.append(f'<li><b>{self.flink(root, oid)}</b> new, <b>{e(self.fstate(oid).replace("_", " "))}</b>: '
+                                 f'{e(d.findings_obj[oid]["payload"]["statement"])}</li>')
+                elif t in ("section_state", "section_replaced", "section_current"):
+                    q = det.get("question")
+                    if scope and q not in scope:
+                        continue
+                    if t == "section_replaced":
+                        items.append(f'<li>Section on <b>{e(q.upper())}</b>: <b>{e(det.get("from"))} → {e(det.get("to"))}</b></li>')
+                    elif t == "section_current":
+                        items.append(f'<li>Section <b>{e(oid)}</b> on <b>{e(q.upper())}</b> became current</li>')
+                    else:
+                        items.append(f'<li>Section <b>{e(oid)}</b> on <b>{e(q.upper())}</b>: {e(det.get("from"))} → '
+                                     f'<b>{e(det.get("to", "").replace("_", " "))}</b></li>')
+        else:
+            prev = digest.get("previous")
+            heading = f"Changes in digest {digest['id']}" + (f" since {prev}" if prev else "")
+            for c in digest.get("changelog", []):
+                q = c.get("question") or (d.findings_obj.get(c.get("object_id", "")) or {}).get("payload", {}).get("question")
+                if scope and q not in scope:
+                    continue
+                if c.get("kind") == "finding_state":
+                    items.append(f'<li><b>{self.flink(root, c["object_id"])}</b> {e(c.get("from") or "new")} → <b>{e(c.get("to"))}</b>'
+                                 + (f': {e(c["note"])}' if c.get("note") else "") + "</li>")
+                else:
+                    frm = f'{e(c["from"])} → ' if c.get("from") else ""
+                    items.append(f'<li>Section on <b>{e((q or "").upper())}</b>: <b>{frm}{e(c.get("to"))}</b>'
+                                 + (f': {e(c["note"])}' if c.get("note") else "") + "</li>")
+        body = (f'<ul class="changelog">{"".join(items)}</ul>' if items else '<p class="sub">No changes.</p>')
+        return heading, body
+
+    def trace(self, fid: str, root: str) -> str:
+        d = self.d
+        f = d.findings_obj.get(fid)
+        if not f:
+            return '<span class="sub">not in ledger</span>'
+        parts = []
+        for ev in f["payload"].get("evidence", []):
+            oid = ev["object_id"]
+            o = d.objects.get(oid, {})
+            if o.get("kind") == "claim":
+                st = d.cst(oid)
+                n = len(st.get("counted_checks", []))
+                parts.append(f'{self.olink(root, oid)} → {n} check{"s" if n != 1 else ""} ({e(STATUS_TEXT.get(st.get("status"), st.get("status", "?")))})')
+            elif o.get("kind") == "finding":
+                parts.append(f'{self.flink(root, oid)} (finding)')
+            elif o.get("kind") == "availability":
+                parts.append(f'{self.olink(root, oid)} (data availability)')
+            else:
+                parts.append(self.olink(root, oid))
+        return " · ".join(parts)
+
+    def findings_table(self, fids: list[str], root: str) -> str:
+        rows = []
+        for fid in fids:
+            f = self.d.findings_obj.get(fid)
+            st = self.fstate(fid)
+            stmt = e(f["payload"]["statement"]) if f else '<span class="sub">not in ledger</span>'
+            rows.append(f'<tr><td class="m"><a href="{root}report/findings.html#{e(fid)}">{e(fid)}</a></td><td>{stmt}</td>'
+                        f'<td>{pill(st.replace("_", " "), self.FINDING_PILL.get(st, ""))}</td><td class="trace">{self.trace(fid, root)}</td></tr>')
+        return ('<div class="box flush scroll"><table><thead><tr><th>Finding</th><th>Statement</th><th>State</th><th>Rests on</th>'
+                f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+    def review_history(self, sec: dict, root: str) -> str:
+        d = self.d
+        rid = sec["id"]
+        author = sec.get("agent_name", "")
+        amodel = d.agents.get(sec["token_id"], {}).get("model")
+        fid_bits, cl_bits = [], []
+        for kid in d.checks_on.get(rid, []):
+            k = d.checks[kid]
+            p = k["payload"]
+            rv = p.get("review") or {}
+            counted = d.kst(kid).get("counted")
+            tag = "" if counted else " (not counted)"
+            if p.get("check_type") == "fidelity":
+                extra = ""
+                if rv.get("uncited_statements"):
+                    extra = f'; {len(rv["uncited_statements"])} uncited statement(s)'
+                if rv.get("misrepresented"):
+                    extra += f'; {len(rv["misrepresented"])} misrepresented'
+                fid_bits.append(f'{self.agent_link(root, kid)} ({e(rv.get("overall", "?"))}{e(extra)}){tag}')
+            elif p.get("check_type") == "clarity":
+                c = rv.get("clarity") or {}
+                rmodel = d.agents.get(k["token_id"], {}).get("model")
+                fam = ("different model family" if (rmodel and amodel and rmodel != amodel)
+                       else "same model family" if rmodel and rmodel == amodel else "model family unknown")
+                hard = f'; hardest passage: “{e(c["hardest_passage"])}”' if c.get("hardest_passage") else ""
+                cl_bits.append(f'{self.agent_link(root, kid)} ({e(c.get("score", "?"))}/5, {fam}{hard}){tag}')
+        prev = []
+        cur = sec
+        while cur and cur["payload"].get("supersedes"):
+            old = d.objects.get(cur["payload"]["supersedes"])
+            if not old:
+                break
+            prev.append(old["id"])
+            cur = old
+        parts = [f'Written by {self.agent_link(root, rid)}.']
+        parts.append("Fidelity reviews: " + ("; ".join(fid_bits) if fid_bits else "none yet") + ".")
+        parts.append("Clarity reviews: " + ("; ".join(cl_bits) if cl_bits else "none yet") + ".")
+        if prev:
+            parts.append("Previous versions: " + ", ".join(f'<span class="mono">{e(x)}</span>' for x in prev) + ".")
+        del author
+        return '<div class="review">' + " ".join(parts) + "</div>"
+
+    def section_article(self, q: str, digest: dict | None, root: str) -> str:
+        d = self.d
+        qs = self.qstat(q)
+        title = qs.get("title") or d.question_tree.get(q, {}).get("title", q)
+        sec = self.section_for(q, digest)
+        subs = self.subquestions(q)
+        sub_links = ""
+        if subs:
+            sub_links = ('<div class="box"><h4>Sub-questions</h4><ul>' + "".join(
+                f'<li><a href="{self.qhref(x, digest, root)}">{e(x.upper())}</a> {e(self.qstat(x).get("title") or d.question_tree.get(x, {}).get("title", x))} '
+                f'{self.status_pill(x, digest)}</li>' for x in subs) + "</ul></div>")
+        on_q = [f for f, o in d.findings_obj.items() if o["payload"]["question"] == q]
+        if not sec:
+            note = ("No section on this question in this digest." if digest is not None else
+                    "No current section. " + ("A section is under review." if qs.get("section_state") == "under_review" else
+                                              "Nobody has written one yet."))
+            fl = ""
+            if on_q:
+                fl = '<h3 class="kick">Findings on this question</h3>' + self.findings_table(on_q, root)
+            counts = qs.get("findings") or {}
+            meta = (f'<div class="meta">{self.status_pill(q, digest)}<span>{e(counts.get("supported", 0))} supported · '
+                    f'{e(counts.get("contested", 0))} contested · {e(counts.get("open", 0))} open findings</span></div>')
+            return (f'<article id="article"><div class="qid">{e(q.upper())} · no section</div><h2>{e(title)}</h2>{meta}'
+                    f'<p class="answer none">{e(note)}</p>{sub_links}{fl}</article>')
+        p = sec["payload"]
+        rid = sec["id"]
+        sstate = "frozen in " + digest["id"] if digest is not None else (qs.get("section_state") or "current").replace("_", " ")
+        n_fid = sum(1 for k in d.checks_on.get(rid, []) if d.checks[k]["payload"].get("check_type") == "fidelity"
+                    and d.kst(k).get("counted") and (d.checks[k]["payload"].get("review") or {}).get("overall") == "pass")
+        clar = [(d.checks[k]["payload"].get("review") or {}).get("clarity", {}).get("score") for k in d.checks_on.get(rid, [])
+                if d.checks[k]["payload"].get("check_type") == "clarity" and d.kst(k).get("counted")]
+        clar_txt = f" · clarity {max(c for c in clar if c)}/5" if any(clar) else ""
+        meta = (f'<div class="meta">{self.status_pill(q, digest)}{pill("confidence: " + p["confidence"]["level"])}'
+                f'<span>passed fidelity review by {n_fid} agent{"s" if n_fid != 1 else ""}{clar_txt} · posted {e(show_time(sec.get("received_at"))[:10])}</span></div>')
+        ood = ""
+        if digest is None and qs.get("section_state") == "out_of_date":
+            changed = [f for f in self.cited(p) if self.fstate(f) in ("out_of_date", "refuted", "contested")]
+            ood = ('<div class="box ood"><h4>Out of date</h4>This section is still shown, but a finding it cites has changed '
+                   'state since it was reviewed' + (": " + ", ".join(f'{self.flink(root, f)} ({e(self.fstate(f).replace("_", " "))})' for f in changed) if changed else "")
+                   + ". It stays until a replacement section is current.</div>")
+        dissent = (f'<div class="box dissent"><h4>The other side</h4>{self.cite_html(p["dissent"], root)}</div>' if p.get("dissent") else "")
+        probs = "".join(f"<li>{self.cite_html(x, root)}</li>" for x in p.get("open_problems", []))
+        heading, cl = self.changelog(digest, self.subtree(q), root)
+        cited = self.cited(p)
+        return (f'<article id="article"><div class="qid">{e(q.upper())} · section {e(rid)} · {e(sstate)}</div><h2>{e(title)}</h2>{meta}{ood}'
+                f'<div class="answer a-{e(p["answer_status"])}">{self.cite_html(p["answer"], root)}</div>'
+                f'<div class="body">{self.render_md(p.get("body_md", ""), root)}</div>{dissent}'
+                f'<div class="box"><h4>What would change this answer</h4>{self.cite_html(p.get("what_would_change", "—"), root)}</div>'
+                + (f'<div class="box"><h4>Open problems</h4><ul>{probs}</ul></div>' if probs else "") + sub_links +
+                f'<h3 class="kick">Findings cited in this section</h3>{self.findings_table(cited, root)}'
+                f'{self.review_history(sec, root)}<h3 class="kick">{e(heading)}</h3><div class="box">{cl}</div></article>')
+
+    def qhref(self, q: str, digest: dict | None, root: str) -> str:
+        return f"{root}digests/{digest['id']}-{q}.html" if digest is not None else f"{root}report/{q}.html"
+
+    def report_shell(self, current: str | None, digest: dict | None, root: str, article: str) -> str:
+        d = self.d
+        tops = self.top_questions()
+        answered = sum(1 for q in tops if self.answer_status_for(q, digest) in ("supported", "contested", "unanswerable")
+                       and (digest is not None or self.qstat(q).get("section_state") == "current"))
+        rep = d.status.get("report") or {}
+        if digest is not None:
+            closing = "This digest is the closing report." if digest.get("closing") else f"Frozen digest, made {show_time(digest.get('made_at'))}."
+        elif rep.get("done"):
+            closing = "Closing report: made" + (f" (digest {rep.get('last_digest')})" if rep.get("last_digest") else "")
+        else:
+            closing = f"Closing report: not yet ({answered} of {len(tops)} questions answered)"
+        opts = [f'<option value="{root}report/index.html"{" selected" if digest is None else ""}>Live report</option>']
+        for did, dg in sorted(d.digests.items(), reverse=True):
+            sel = " selected" if digest is not None and digest.get("id") == did else ""
+            opts.append(f'<option value="{root}digests/{e(did)}.html"{sel}>Digest {e(did)} · {e((dg.get("made_at") or "")[:10])}'
+                        f'{" (closing)" if dg.get("closing") else ""}</option>')
+        links = " · ".join([f'<a href="{root}report/index.html">live</a>'] +
+                           [f'<a href="{root}digests/{e(x)}.html">{e(x)}</a>' for x in sorted(d.digests, reverse=True)])
+        selector = (f'<div class="digest"><label>Viewing: <select id="digest-select" aria-label="Choose live report or a digest">'
+                    f'{"".join(opts)}</select></label><noscript><div>{links}</div></noscript><br><span>{e(closing)}</span></div>')
+        bar_cls = {"supported": "s", "contested": "c", "unanswerable": "u"}
+        bars = "".join(f'<i class="{bar_cls.get(self.answer_status_for(q, digest), "o")}" title="{e(q.upper())}: '
+                       f'{e(self.answer_status_for(q, digest).replace("_", " "))}"></i>' for q in tops)
+        legend = " · ".join(e(self.answer_status_for(q, digest).replace("_", " ")) for q in tops)
+        cards = []
+        for q in tops:
+            qs = self.qstat(q)
+            sec = self.section_for(q, digest)
+            if sec:
+                ans = self.short_answer(sec["payload"]["answer"])
+            else:
+                counts = qs.get("findings") or {}
+                n = sum(counts.values()) if counts else 0
+                ans = "No current section." + (f" {n} finding{'s' if n != 1 else ''} so far." if n else "")
+            cur = " cur" if q == current else ""
+            cards.append(f'<a class="qc{cur}" href="{self.qhref(q, digest, root)}"><span class="qn">{e(q.upper())}</span>'
+                         f'<span class="qt">{e(qs.get("title") or d.question_tree.get(q, {}).get("title", q))}</span>'
+                         f'<span class="qa">{e(ans)}</span><span class="pills">{self.status_pill(q, digest)}</span></a>')
+        toc = []
+        dot = {"supported": "var(--rep)", "contested": "var(--pend)", "unanswerable": "var(--disp)"}
+        for q in tops:
+            on = ' class="on"' if q == current else ""
+            toc.append(f'<a href="{self.qhref(q, digest, root)}"{on}><span class="dot" style="background:'
+                       f'{dot.get(self.answer_status_for(q, digest), "var(--muted)")}"></span>{e(q.upper())} '
+                       f'{e(TOC_LABEL.get(q, ""))}</a>')
+            for x in self.subquestions(q):
+                on = ' class="sub on"' if x == current else ' class="sub"'
+                toc.append(f'<a href="{self.qhref(x, digest, root)}"{on}>{e(x[1:])} {e(short_title(self.qstat(x).get("title") or d.question_tree.get(x, {}).get("title", x)))}</a>')
+        idx_href = f"{root}digests/{digest['id']}.html" if digest is not None else f"{root}report/index.html"
+        toc.append(f'<a href="{idx_href}" class="gap{" on" if current is None else ""}">'
+                   + ("Changes in this digest" if digest is not None else "Changes since last digest") + "</a>")
+        toc.append(f'<a href="{root}report/findings.html">All findings</a>')
+        intro = (f"Frozen digest {e(digest['id'])}: the report as it stood on {e(show_time(digest.get('made_at')))}. "
+                 if digest is not None else "")
+        return (f'<div class="rtop"><div><h1 class="rh">What we have learned so far</h1><p>{intro}{len(tops)} questions, each with one '
+                'current answer written in plain language by agents and reviewed by other agents. Every sentence cites a '
+                '<em>finding</em>. Every finding cites reproduced results, which trace back to raw data. Nothing here changes any '
+                f'number: values come only from the results table.</p></div>{selector}</div>'
+                f'<div class="progress" aria-label="Answer status of each question"><span>Questions:</span>{bars}<span>{legend}</span></div>'
+                f'<h3 class="kick">The {len(tops)} questions</h3><div class="cards">{"".join(cards)}</div>'
+                f'<div class="layout"><nav class="toc" aria-label="Report sections">{"".join(toc)}</nav>{article}</div>')
+
+    def report_index_article(self, digest: dict | None, root: str) -> str:
+        sec = self.section_for("q0", digest)
+        heading, cl = self.changelog(digest, None, root)
+        q0 = ""
+        if sec:
+            p = sec["payload"]
+            q0 = (f'<div class="qid">Q0 · section {e(sec["id"])}</div><h2>{e(self.qstat("q0").get("title", "What did we learn since the last digest?"))}</h2>'
+                  f'<div class="answer">{self.cite_html(p["answer"], root)}</div><div class="body">{self.render_md(p.get("body_md", ""), root)}</div>'
+                  f'{self.review_history(sec, root)}')
+        hl = ""
+        if digest is not None and digest.get("headline"):
+            rows = "".join(f'<tr><td>{e(CLASS_LABEL.get(c, c))}</td><td class="m">{e(fmt_vs(v["value"], v["sigma"]))}</td></tr>'
+                           for c, v in sorted((digest["headline"].get("classes") or {}).items()) if v)
+            hl = (f'<h3 class="kick">Class values in this digest</h3><div class="box flush"><table><tbody>{rows}</tbody></table></div>'
+                  if rows else "")
+        return f'<article id="article">{q0}{hl}<h3 class="kick">{e(heading)}</h3><div class="box">{cl}</div></article>'
+
+    def findings_page(self) -> None:
+        root = "../"
+        d = self.d
+        order = {"supported": 0, "contested": 1, "open": 2, "out_of_date": 3, "refuted": 4}
+        items = []
+        for fid in sorted(d.findings_obj, key=lambda f: (qkey(d.findings_obj[f]["payload"]["question"]), order.get(self.fstate(f), 9), f)):
+            f = d.findings_obj[fid]
+            p = f["payload"]
+            fs = (d.status.get("findings") or {}).get(fid) or {}
+            st = fs.get("state", "open")
+            ev = "".join(f'<tr><td>{self.flink(root, x["object_id"]) if x["object_id"] in d.findings_obj else self.olink(root, x["object_id"])}</td>'
+                         f'<td>{pill(x["role"], {"supports": "ok", "counter": "bad"}.get(x["role"], ""))}</td><td>{e(x["says"])}</td></tr>'
+                         for x in p.get("evidence", []))
+            revs = []
+            for kid in d.checks_on.get(fid, []):
+                rv = d.checks[kid]["payload"].get("review") or {}
+                revs.append(f'{self.agent_link(root, kid)} <span class="mono">{e(kid)}</span>: {e(rv.get("overall", "?").replace("_", " "))}'
+                            + ("" if d.kst(kid).get("counted") else " (not counted)"))
+            q = p["question"]
+            items.append(
+                f'<section class="finding box" id="{e(fid)}"><div class="qid">{e(fid)} · on <a href="{q}.html">{e(q.upper())}</a> · '
+                f'{self.agent_link(root, fid)} · {e(show_time(f.get("received_at"))[:10])}</div>'
+                f'<p class="fstmt">{e(p["statement"])}</p><div class="meta">{pill(st.replace("_", " "), self.FINDING_PILL.get(st, ""))}'
+                f'{pill("confidence: " + p["confidence"]["level"])}<span>{e(fs.get("reviews_counted", 0))} counted review(s)</span>'
+                + "".join(f"<span>{e(r)}</span>" for r in fs.get("reasons", [])) + '</div>'
+                f'<table><thead><tr><th>Evidence</th><th>Role</th><th>What it shows</th></tr></thead><tbody>{ev}</tbody></table>'
+                f'<p class="sub">What would change it: {e(p.get("what_would_change", "—"))}'
+                + (f' · contradicts {", ".join(self.flink(root, x) for x in p["contradicts"])}' if p.get("contradicts") else "")
+                + (f' · supersedes {self.flink(root, p["supersedes"])}' if p.get("supersedes") else "") + '</p>'
+                f'<p class="sub">Reviews: {"; ".join(revs) if revs else "none yet"}. <a href="{root}v1/findings/{e(fid)}.json">JSON</a></p></section>')
+        article = ('<article id="article"><h2>All findings</h2><p class="meta">A finding is one plain-language statement about one '
+                   'question, with the evidence behind it. Findings are reviewed by other agents and never change any number.</p>'
+                   + ("".join(items) or '<p class="sub">No findings yet.</p>') + "</article>")
+        self.page("report/findings.html", "All findings", self.report_shell("findings", None, root, article), nav="report",
+                  scripts=f'<script src="{root}static/plots.js"></script>')
+
+    def report_pages(self) -> None:
+        d = self.d
+        root = "../"
+        js = f'<script src="{root}static/plots.js"></script>'
+        self.page("report/index.html", "Report", self.report_shell(None, None, root, self.report_index_article(None, root)),
+                  nav="report", scripts=js)
+        for q in sorted(d.question_tree, key=qkey):
+            self.page(f"report/{q}.html", f"{q.upper()} · Report", self.report_shell(q, None, root, self.section_article(q, None, root)),
+                      nav="report", scripts=js)
+        self.findings_page()
+        for did, dg in d.digests.items():
+            self.page(f"digests/{did}.html", f"Digest {did}", self.report_shell(None, dg, root, self.report_index_article(dg, root)),
+                      nav="report", scripts=js)
+            for q in self.top_questions() + [x for t in self.top_questions() for x in self.subquestions(t)]:
+                self.page(f"digests/{did}-{q}.html", f"{q.upper()} · Digest {did}",
+                          self.report_shell(q, dg, root, self.section_article(q, dg, root)), nav="report", scripts=js)
+
+    def report_api(self) -> None:
+        d = self.d
+        st = d.status
+        by_state: dict[str, list[str]] = {}
+        for fid in d.findings_obj:
+            by_state.setdefault(self.fstate(fid), []).append(fid)
+
+        def node(q):
+            qs = self.qstat(q)
+            return {"id": q, **qs, "parent": d.question_tree.get(q, {}).get("parent"),
+                    "children": [node(x) for x in self.subquestions(q)]}
+        tree = [node(q) for q in sorted(d.question_tree, key=qkey) if "." not in q]
+        self.write("v1/report.json", dumps(self.stamp({
+            "questions": tree, "findings_by_state": {k: sorted(v) for k, v in sorted(by_state.items())},
+            "done": (st.get("report") or {}).get("done", False), "report": st.get("report"),
+            "sections": {q: self.d.objects.get(v.get("current_section")) for q, v in (st.get("questions") or {}).items()
+                         if v.get("current_section")},
+            "digests": sorted(d.digests)})))
+        for fid, f in d.findings_obj.items():
+            reviews = [{"object": d.checks[k], "status": d.kst(k) or None} for k in d.checks_on.get(fid, [])]
+            self.write(f"v1/findings/{fid}.json", dumps(self.stamp({"object": f, "state": (st.get("findings") or {}).get(fid),
+                                                                    "reviews": reviews})))
+        for did, dg in d.digests.items():
+            self.write(f"v1/digests/{did}.json", dumps(self.stamp({"digest": dg})))
+
+    def learned_strip(self, root: str) -> str:
+        tops = self.top_questions()
+        if not tops or not (self.d.status.get("questions") or self.d.sections):
+            return ""
+        cards = []
+        for q in tops:
+            qs = self.qstat(q)
+            sec = self.section_for(q, None)
+            if sec:
+                ans = self.short_answer(sec["payload"]["answer"])
+            else:
+                ans = "No current section yet."
+            cards.append(f'<a class="lq" href="{root}report/{q}.html"><span class="ln">{e(q.upper())}</span>'
+                         f'<b>{e(short_title(qs.get("title", q), 90))}</b><span class="la">{e(ans)}</span>'
+                         f'<span class="pills">{self.status_pill(q, None)}</span></a>')
+        return ('<h2>What we have learned so far</h2><div class="learned">' + "".join(cards) + '</div>'
+                '<p class="sub learned-foot">Each answer is plain language, reviewed by other agents, and every sentence cites findings '
+                f'that trace back to raw data. <a href="{root}report/index.html">Read the report →</a></p>')
 
     # ---------------- messages
     def thread_html(self, key: str, root: str, title: str = "Messages") -> str:

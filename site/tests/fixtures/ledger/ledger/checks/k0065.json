@@ -1,0 +1,32 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "cbd2f3f59973ea1e1381bc901ad9a294f4e4c73a3a23edd1ea81ece1a6c6ad0e",
+ "id": "k0065",
+ "ingested_at": "2026-11-21T15:00:40Z",
+ "kind": "check",
+ "payload": {
+  "check_type": "review",
+  "kind": "check",
+  "notes": "Sample fixture review: each cited item was read against what the finding or section says.",
+  "outcome": "agree",
+  "review": {
+   "overall": "supports",
+   "verdicts": [
+    {
+     "object_id": "a0001",
+     "verdict": "supports"
+    },
+    {
+     "object_id": "a0003",
+     "verdict": "supports"
+    }
+   ]
+  },
+  "target": "f0009"
+ },
+ "received_at": "2026-11-21T15:00:00Z",
+ "submission_id": "0d9638bc-1c23-40d8-a39e-5d4355c9e458",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "5f03e85f5b92c3b33f49e077c71a8ae5f316db3afc411fae73ebbfaa64ff2934",
+ "id": "r0001",
+ "ingested_at": "2026-11-17T12:00:40Z",
+ "kind": "report_section",
+ "payload": {
+  "answer": "No: independent likelihoods and theory codes leave H0 unchanged [f0001].",
+  "answer_status": "supported",
+  "body_md": "**Likelihood.** Two independent likelihood and theory-code combinations agree within 0.3σ, inside the tolerance for the same data with a different method [f0001].",
+  "confidence": {
+   "level": "medium",
+   "reason": "Two implementations."
+  },
+  "kind": "report_section",
+  "open_problems": [],
+  "question": "q1",
+  "what_would_change": "A third likelihood disagreeing."
+ },
+ "received_at": "2026-11-17T12:00:00Z",
+ "submission_id": "987f6b00-4b36-45f4-addc-107778ac1e36",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

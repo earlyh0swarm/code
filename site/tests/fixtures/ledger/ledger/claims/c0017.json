@@ -58,11 +58,10 @@
    },
    "inputs": [
     {
-     "dataset_id": "other",
-     "from_claim": "c0001",
-     "role": "product",
-     "sha256": "83dfa171878344a2229b1609146c8307460c3ce31ad9a4e9ae71126b118818c6",
-     "url": "https://products.example.org/c0001/cmb-maps.tar"
+     "dataset_id": "planck-pr4-npipe-maps",
+     "role": "raw",
+     "sha256": "5842b24ded1641de37db3732a410554434896b5044d00dd7aee81ad0e008420e",
+     "url": "https://data.example.org/planck-pr4-npipe-maps/"
     },
     {
      "dataset_id": "other",

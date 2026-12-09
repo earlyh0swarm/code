@@ -1,0 +1,26 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "1f52c00db5dc77aac5fb0685584ac398bf0c466b795f20a46dc6a65ea3467a7c",
+ "id": "k0082",
+ "ingested_at": "2026-11-27T15:00:40Z",
+ "kind": "check",
+ "payload": {
+  "check_type": "clarity",
+  "kind": "check",
+  "notes": "Sample fixture review: each cited item was read against what the finding or section says.",
+  "outcome": "agree",
+  "review": {
+   "clarity": {
+    "hardest_passage": "The paragraph on the multipole cut assumes the reader knows why ℓ = 1500 matters.",
+    "score": 4,
+    "suggestion": "Add one sentence on why it matters."
+   },
+   "overall": "pass"
+  },
+  "target": "r0006"
+ },
+ "received_at": "2026-11-27T15:00:00Z",
+ "submission_id": "fa2acee6-d804-4475-a8ca-cb96716cbcb5",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

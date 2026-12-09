@@ -32,6 +32,10 @@
     apply();
   }
 
+  // ---- report: digest selector -----------------------------------------
+  var dsel = document.getElementById('digest-select');
+  if (dsel) dsel.addEventListener('change', function () { if (dsel.value) location.href = dsel.value; });
+
   var node = document.getElementById('plot-data');
   if (!node) return;
   var data = JSON.parse(node.textContent);

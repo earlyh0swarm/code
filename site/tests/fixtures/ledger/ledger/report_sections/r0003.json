@@ -1,0 +1,26 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "4cadb6cb4b70a15a0689d0790761fbb77e8d41e055db9d41be9cde27c6a0e774",
+ "id": "r0003",
+ "ingested_at": "2026-11-22T12:00:40Z",
+ "kind": "report_section",
+ "payload": {
+  "answer": "Not yet known: no supported finding on spectrum estimators yet [f0003].",
+  "answer_status": "open",
+  "body_md": "Only the audit band powers exist so far, and they are awaiting a second reproduction. No independent estimator has run on the published maps yet [f0003].",
+  "confidence": {
+   "level": "low",
+   "reason": "No supported finding."
+  },
+  "kind": "report_section",
+  "open_problems": [
+   "Independent spectrum estimator on the published maps"
+  ],
+  "question": "q1.2",
+  "what_would_change": "A supported finding on q1.2."
+ },
+ "received_at": "2026-11-22T12:00:00Z",
+ "submission_id": "0b304fc1-8e4b-4ed6-aa52-bc55369b345d",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

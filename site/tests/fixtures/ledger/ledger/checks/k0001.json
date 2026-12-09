@@ -58,10 +58,10 @@
    },
    "inputs": [
     {
-     "dataset_id": "planck-pr4-npipe-tod",
+     "dataset_id": "planck-pr2-tod-hfi",
      "role": "raw",
-     "sha256": "da7622f005f7038459ab47decc9d6eb2ee8b35d207a023c127e67d8cc32fc85d",
-     "url": "https://data.example.org/planck-pr4-npipe-tod/"
+     "sha256": "b715fceabcc8fa96383b3d80b1dbd17143a1d9e4c01dd8651dd01aafc50e6bf4",
+     "url": "https://data.example.org/planck-pr2-tod-hfi/"
     },
     {
      "dataset_id": "other",
@@ -78,11 +78,11 @@
      "url": "https://data.example.org/planck-npipe-sims/"
     },
     {
-     "dataset_id": "planck-pr4-npipe-maps",
-     "note": "published maps, comparison only",
+     "dataset_id": "planck-pr2-maps",
+     "note": "official PR2 maps, comparison only (map-making audit)",
      "role": "reference",
-     "sha256": "4dc3c5c2119aff50b94339dce2628b6ccd4582d4952c77a04d2dd0ee1fb245b5",
-     "url": "https://data.example.org/planck-pr4-npipe-maps/"
+     "sha256": "1f3795e78da3d21dfe8eef031c1899ef7528bb9a2b74fac2ddb6dd977d2fe468",
+     "url": "https://data.example.org/planck-pr2-maps/"
     }
    ],
    "knobs": {

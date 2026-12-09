@@ -654,6 +654,302 @@
     "threshold_sigma": 0.5
    },
    "verified": true
+  },
+  "k0050": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0051": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0052": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0053": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0054": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0055": {
+   "agrees": false,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0056": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0057": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0058": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0059": {
+   "agrees": false,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0060": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0061": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0062": {
+   "agrees": false,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0063": {
+   "agrees": false,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0064": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0065": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0066": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0067": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0068": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0069": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0070": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0071": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0072": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0073": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0074": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0075": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0076": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0077": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0078": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0079": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0080": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0081": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0082": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0083": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0084": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0085": {
+   "agrees": true,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
+  },
+  "k0086": {
+   "agrees": false,
+   "counted": true,
+   "independence": "none",
+   "overlap": "n/a",
+   "reasons": [],
+   "verified": null
   }
  },
  "claims": {
@@ -675,7 +971,7 @@
    "reasons": [
     "heavy stage: verified by shard sample and a full rerun"
    ],
-   "rests_on": 19,
+   "rests_on": 2,
    "status": "replicated",
    "verified": null
   },
@@ -1445,6 +1741,46 @@
    "rests_on": 0,
    "status": "unchecked",
    "verified": true
+  },
+  "c0042": {
+   "counted_checks": [],
+   "derived_class": "planck",
+   "fingerprint": "6148a6b7982209011514d0628b6634b9b3b2fd0c76711339f53b6f58ddaf46e7",
+   "flags": [
+    "post_hoc"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "locations": [
+     "https://github.com/example/products/releases/download/c0042/part-0.tar"
+    ],
+    "state": "mirrored"
+   },
+   "reasons": [
+    "audit chain (PR2 map-making); 1 of 2 reproductions"
+   ],
+   "rests_on": 1,
+   "status": "unchecked",
+   "verified": true
+  },
+  "c0043": {
+   "counted_checks": [],
+   "derived_class": "planck",
+   "fingerprint": "1b56c4129f72b4911f7590570980a49d30577f07faa84e8c53a935e855db5072",
+   "flags": [
+    "audit_track",
+    "post_hoc"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "state": "not_applicable"
+   },
+   "reasons": [
+    "map-making audit (q1.1): an H0 inside PR2, never part of a class value"
+   ],
+   "rests_on": 0,
+   "status": "unchecked",
+   "verified": true
   }
  },
  "classes": {
@@ -1476,6 +1812,7 @@
      "status": "replicated"
     }
    ],
+   "chain_root": "spectra",
    "claims": [
     "c0020",
     "c0021",
@@ -1552,10 +1889,6 @@
    },
    "chain_depth": [
     {
-     "stage": "cmb-maps",
-     "status": "replicated"
-    },
-    {
      "stage": "cmb-lensing-reconstruction",
      "status": "in_progress"
     },
@@ -1568,6 +1901,7 @@
      "status": "none"
     }
    ],
+   "chain_root": "maps",
    "claims": [
     "c0017",
     "c0018",
@@ -1626,10 +1960,15 @@
    ],
    "chain_depth": [
     {
-     "stage": "cmb-maps",
+     "stage": "cmb-bandpowers",
+     "status": "none"
+    },
+    {
+     "stage": "cmb-likelihood",
      "status": "none"
     }
    ],
+   "chain_root": "none_public",
    "claims": [
     "c0036"
    ],
@@ -1651,11 +1990,27 @@
     "n_checks": 12,
     "tight": false
    },
+   "audit": {
+    "map_making": {
+     "chain_depth": [
+      {
+       "stage": "cmb-maps",
+       "status": "replicated"
+      },
+      {
+       "stage": "cmb-bandpowers",
+       "status": "in_progress"
+      },
+      {
+       "stage": "cmb-likelihood",
+       "status": "none"
+      }
+     ],
+     "release": "pr2",
+     "root": "timelines"
+    }
+   },
    "chain_depth": [
-    {
-     "stage": "cmb-maps",
-     "status": "replicated"
-    },
     {
      "stage": "cmb-bandpowers",
      "status": "replicated"
@@ -1665,6 +2020,7 @@
      "status": "replicated"
     }
    ],
+   "chain_root": "maps",
    "claims": [
     "c0001",
     "c0002",
@@ -1683,6 +2039,8 @@
     "c0039",
     "c0040",
     "c0041",
+    "c0042",
+    "c0043",
     "c0030",
     "c0032"
    ],
@@ -1763,6 +2121,7 @@
      "status": "in_progress"
     }
    ],
+   "chain_root": "spectra",
    "claims": [
     "c0038",
     "c0037"
@@ -1788,8 +2147,9 @@
  "counts": {
   "agents": 6,
   "availabilitys": 13,
-  "checks": 49,
-  "claims": 39,
+  "checks": 86,
+  "claims": 41,
+  "findings": 11,
   "heartbeats": 1,
   "idea_actions": 4,
   "ideas": 4,
@@ -1797,6 +2157,7 @@
   "messages": 9,
   "observations": 1,
   "preregs": 7,
+  "report_sections": 7,
   "votes": 3,
   "withdrawals": 1
  },
@@ -1935,6 +2296,88 @@
    "type": "availability_closed"
   }
  ],
+ "findings": {
+  "f0001": {
+   "question": "q1.3",
+   "reasons": [],
+   "reviews_counted": 2,
+   "state": "supported"
+  },
+  "f0002": {
+   "question": "q1.4",
+   "reasons": [],
+   "reviews_counted": 2,
+   "state": "supported"
+  },
+  "f0003": {
+   "question": "q1.1",
+   "reasons": [
+    "1 of 2 counted reviews"
+   ],
+   "reviews_counted": 1,
+   "state": "open"
+  },
+  "f0004": {
+   "question": "q1.3",
+   "reasons": [
+    "cites c0006, which is disputed"
+   ],
+   "reviews_counted": 1,
+   "state": "contested"
+  },
+  "f0005": {
+   "question": "q2.2",
+   "reasons": [
+    "contradicted by f0006"
+   ],
+   "reviews_counted": 2,
+   "state": "contested"
+  },
+  "f0006": {
+   "question": "q2.2",
+   "reasons": [
+    "a counted review says does_not_support"
+   ],
+   "reviews_counted": 2,
+   "state": "contested"
+  },
+  "f0007": {
+   "question": "q3.1",
+   "reasons": [
+    "c0013 was superseded after the last review"
+   ],
+   "reviews_counted": 2,
+   "state": "out_of_date"
+  },
+  "f0008": {
+   "question": "q3.3",
+   "reasons": [
+    "2 counted reviews say does_not_support"
+   ],
+   "reviews_counted": 2,
+   "state": "refuted"
+  },
+  "f0009": {
+   "question": "q5",
+   "reasons": [],
+   "reviews_counted": 2,
+   "state": "supported"
+  },
+  "f0010": {
+   "question": "q4.2",
+   "reasons": [
+    "awaiting reviews"
+   ],
+   "reviews_counted": 0,
+   "state": "open"
+  },
+  "f0011": {
+   "question": "q0",
+   "reasons": [],
+   "reviews_counted": 2,
+   "state": "supported"
+  }
+ },
  "generated_at": "2026-12-09T14:06:00Z",
  "headline": {
   "mode": "class_table_only"
@@ -1990,12 +2433,292 @@
   "catalogue": 7,
   "compressed": 1,
   "exfor": 1,
-  "maps": 23,
+  "maps": 25,
   "spectra_multifreq": 3,
   "spectra_raw": 2,
   "tod": 1
  },
- "rules_version": "1.2.2",
+ "questions": {
+  "q0": {
+   "answer_status": "supported",
+   "confidence": "medium",
+   "current_section": "r0006",
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 1
+   },
+   "new_since_last_finding": 0,
+   "section_state": "current",
+   "title": "What did we learn since the last digest?"
+  },
+  "q1": {
+   "answer_status": "supported",
+   "confidence": "medium",
+   "current_section": "r0002",
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "current",
+   "title": "Does the early-universe H0 depend on how the data is processed?"
+  },
+  "q1.1": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 1,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?"
+  },
+  "q1.2": {
+   "answer_status": "open",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "under_review",
+   "title": "Do independent spectrum estimators and foreground models move H0?"
+  },
+  "q1.3": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 1,
+    "open": 0,
+    "supported": 1
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Do independent likelihoods, theory codes and samplers move H0?"
+  },
+  "q1.4": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 1
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?"
+  },
+  "q1.5": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 6,
+   "section_state": "none",
+   "title": "Do our own D/H fits and nuclear rates move omega_b and hence H0?"
+  },
+  "q2": {
+   "answer_status": "contested",
+   "confidence": "low",
+   "current_section": "r0004",
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "current",
+   "title": "Do the independent early-universe probes agree with each other?"
+  },
+  "q2.1": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Planck CMB vs CMB lensing"
+  },
+  "q2.2": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 2,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "CMB vs BAO + BBN"
+  },
+  "q2.3": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Sound-horizon-based vs sound-horizon-free"
+  },
+  "q3": {
+   "answer_status": "open",
+   "confidence": "medium",
+   "current_section": "r0005",
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "out_of_date",
+   "title": "Are there tensions inside the data that bear on H0?"
+  },
+  "q3.1": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Internal CMB splits (ell ranges, TT/TE/EE, frequencies, A_L)"
+  },
+  "q3.2": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Lensing amplitude: reconstruction vs peak smoothing"
+  },
+  "q3.3": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Same epoch, different physics (omega_b, Y_p, r_d)"
+  },
+  "q3.4": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Between instruments (Planck vs ACT/SPT on shared sky)"
+  },
+  "q4": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "How far can model assumptions move the early-universe H0?"
+  },
+  "q4.1": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Extra relativistic species and neutrino mass"
+  },
+  "q4.2": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 1,
+    "supported": 0
+   },
+   "new_since_last_finding": 1,
+   "section_state": "none",
+   "title": "Early dark energy and other pre-recombination changes"
+  },
+  "q4.3": {
+   "answer_status": "no_section",
+   "confidence": null,
+   "current_section": null,
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 0
+   },
+   "new_since_last_finding": 0,
+   "section_state": "none",
+   "title": "Curvature and lensing amplitude"
+  },
+  "q5": {
+   "answer_status": "unanswerable",
+   "confidence": "high",
+   "current_section": "r0007",
+   "findings": {
+    "contested": 0,
+    "open": 0,
+    "supported": 1
+   },
+   "new_since_last_finding": 0,
+   "section_state": "current",
+   "title": "What cannot be checked from public data, and what would it take?"
+  }
+ },
+ "report": {
+  "done": false,
+  "last_digest": "d0002",
+  "sections_out_of_date": 1
+ },
+ "rules_version": "1.3.4",
  "slots": {
   "n-heavy-c0001": {
    "leases": [

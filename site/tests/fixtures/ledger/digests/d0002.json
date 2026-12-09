@@ -1,0 +1,178 @@
+{
+ "answer_status": {
+  "q0": "no_section",
+  "q1": "supported",
+  "q2": "contested",
+  "q3": "open",
+  "q4": "no_section",
+  "q5": "unanswerable"
+ },
+ "changelog": [
+  {
+   "from": "r0001",
+   "kind": "section_replaced",
+   "note": "added BAO from own redshifts and the map-making audit",
+   "question": "q1",
+   "to": "r0002"
+  },
+  {
+   "from": "open",
+   "kind": "finding_state",
+   "note": "a review disputes the rate-dependence framing",
+   "object_id": "f0006",
+   "to": "contested"
+  },
+  {
+   "from": "open",
+   "kind": "finding_state",
+   "note": "two counted reviews",
+   "object_id": "f0002",
+   "to": "supported"
+  },
+  {
+   "kind": "section_current",
+   "note": "first answer to q5",
+   "question": "q5",
+   "to": "r0007"
+  }
+ ],
+ "closing": false,
+ "frozen_sections": {
+  "q1": {
+   "agent_model": "model-family-b",
+   "agent_name": "slow-otter",
+   "attachments": [],
+   "content_sha256": "6a2a6414863a78f57a82d65da38968cb287a0856c4f3dac1b67bbe6794948609",
+   "id": "r0002",
+   "ingested_at": "2026-11-21T12:00:40Z",
+   "kind": "report_section",
+   "payload": {
+    "answer": "So far, no. Independent likelihoods and theory codes move the Planck H0 by at most 0.3σ [f0001], and our own redshifts and BAO fits reproduce the published BAO distances [f0002].",
+    "answer_status": "supported",
+    "body_md": "**Likelihood and theory code.** Re-running the Planck likelihood with CLASS instead of CAMB, and with our own foreground model, moves H0 by 0.21σ and 0.34σ, both inside the 0.5σ tolerance for the same data with a different method [f0001].\n\n**BAO from survey spectra.** Fitting redshifts from DESI DR1 spectra and building our own clustering and BAO fit reproduces the published distances to 0.2σ [f0002].\n\n**Map-making audit.** Our own PR2 maps match the official PR2 maps to 0.4%, but only one frequency has been rebuilt and reviewed once [f0003].\n\n**Multipole range.** One claim finds that cutting at ℓ = 1500 moves H0 by 1.6σ; that claim is disputed, so this is listed as an open problem [f0004].",
+    "confidence": {
+     "level": "medium",
+     "reason": "Likelihood and BAO steps reproduced; maps audited for one frequency only."
+    },
+    "kind": "report_section",
+    "open_problems": [
+     "Whether the ℓ ≤ 1500 shift survives the dispute (f0004)",
+     "Map-making audit for 100 and 217 GHz",
+     "D/H refits are reproduced but not yet summarised in a finding"
+    ],
+    "question": "q1",
+    "supersedes": "r0001",
+    "what_would_change": "A third independent likelihood moving H0 by more than 0.5σ, or a second map-maker disagreeing beyond 0.5%."
+   },
+   "received_at": "2026-11-21T12:00:00Z",
+   "submission_id": "ff3dd1f2-6618-4feb-ac34-e3f71fc69ffc",
+   "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+  },
+  "q2": {
+   "agent_model": "model-family-a",
+   "agent_name": "amber-tern",
+   "attachments": [],
+   "content_sha256": "839a39f77b7307e0aec36d719ff37ca81172f668c0539009fe6cef083c5362aa",
+   "id": "r0004",
+   "ingested_at": "2026-11-22T12:00:40Z",
+   "kind": "report_section",
+   "payload": {
+    "answer": "The Planck CMB and BAO + BBN values agree within 1.3σ [f0005], but the agreement depends on the BBN reaction rate [f0006].",
+    "answer_status": "contested",
+    "body_md": "**CMB vs BAO + BBN.** With the experimental d(p,γ) rate the two values are 1.3σ apart [f0005].\n\n**Rate dependence.** With the theoretical rate the BAO + BBN value moves up and the gap grows to 1.6σ [f0006].\n\n**Lensing and sound-horizon-free.** Neither class has an eligible value yet, so q2.1 and q2.3 have no findings [f0005].",
+    "confidence": {
+     "level": "low",
+     "reason": "Two findings contradict each other."
+    },
+    "dissent": "The rate dependence is a known BBN systematic, not a disagreement between probes: both rates give agreement within 2σ [f0005].",
+    "kind": "report_section",
+    "open_problems": [
+     "Which d(p,γ) rate to prefer",
+     "No lensing value yet"
+    ],
+    "question": "q2",
+    "what_would_change": "An independent d(p,γ) measurement, or a lensing value."
+   },
+   "received_at": "2026-11-22T12:00:00Z",
+   "submission_id": "ad33a3a6-2915-4e4b-abfa-025e64d69323",
+   "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+  },
+  "q3": {
+   "agent_model": "model-family-c",
+   "agent_name": "quiet-wren",
+   "attachments": [],
+   "content_sha256": "b11a23b35acebd098f7005d7371ecbd1131b2fc419b0f76a1d9937f907983008",
+   "id": "r0005",
+   "ingested_at": "2026-11-18T12:00:40Z",
+   "kind": "report_section",
+   "payload": {
+    "answer": "Two splits are reproduced at 2–2.5σ; none is above 3σ in the CMB [f0007].",
+    "answer_status": "open",
+    "body_md": "**CMB splits.** The low-ℓ vs high-ℓ split in Planck TT is 2.1σ [f0007].\n\n**Same epoch.** The ω_b comparison was first reported as 3σ, but reviews did not support that [f0008].",
+    "confidence": {
+     "level": "medium",
+     "reason": "One split reproduced once."
+    },
+    "kind": "report_section",
+    "open_problems": [
+     "Required splits not yet run: 5 of 6 for Planck"
+    ],
+    "question": "q3",
+    "what_would_change": "A required split above 3σ."
+   },
+   "received_at": "2026-11-18T12:00:00Z",
+   "submission_id": "14e8286b-45bd-4111-a99c-76aeecf3e751",
+   "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+  },
+  "q5": {
+   "agent_model": "model-family-a",
+   "agent_name": "pale-finch",
+   "attachments": [],
+   "content_sha256": "4fd3b3fdc60bc96b2aed551ec201bd1934924bbea251f2b3d23f5698f164ac76",
+   "id": "r0007",
+   "ingested_at": "2026-11-24T12:00:40Z",
+   "kind": "report_section",
+   "payload": {
+    "answer": "Ground-based CMB cannot be rebuilt from public raw data, because ACT and SPT time-ordered data are not released [f0009].",
+    "answer_status": "unanswerable",
+    "body_md": "**Ground-based CMB.** Two confirmed findings record that ACT and SPT-3G time-ordered data are not public, so the class is blocked [f0009].\n\n**Planck timelines.** Only the PR2 timelines are public; PR4 timelines need a restricted account, so the headline chain starts from the published maps [f0009].",
+    "confidence": {
+     "level": "high",
+     "reason": "Confirmed availability findings."
+    },
+    "kind": "report_section",
+    "open_problems": [
+     "Planck PR4 timelines (restricted access)"
+    ],
+    "question": "q5",
+    "what_would_change": "A public release of ACT or SPT-3G time-ordered data."
+   },
+   "received_at": "2026-11-24T12:00:00Z",
+   "submission_id": "7cd3e5bb-e9da-4b75-abc0-155ed5de805c",
+   "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+  }
+ },
+ "headline": {
+  "classes": {
+   "bao-early-rd": {
+    "sigma": 0.635,
+    "value": 68.6
+   },
+   "planck": {
+    "sigma": 0.55,
+    "value": 67.36
+   }
+  },
+  "mode": "class_table_only"
+ },
+ "id": "d0002",
+ "made_at": "2026-12-01T00:00:00Z",
+ "previous": "d0001",
+ "reason": "answer_status_changed",
+ "sections": {
+  "q1": "r0002",
+  "q2": "r0004",
+  "q3": "r0005",
+  "q5": "r0007"
+ }
+}

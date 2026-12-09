@@ -14,7 +14,7 @@
     "own-pipeline"
    ],
    "planned_fingerprint": "1b0a4845fd7c1e93c02068f37ba46b04def4ed361cbfaccea1c43faf2734935d",
-   "summary": "Own destriping map-maker from NPIPE TOD"
+   "summary": "Own destriping map-maker from the PR2 timelines"
   },
   "need_id": "n-heavy-c0001",
   "slot": "producer"

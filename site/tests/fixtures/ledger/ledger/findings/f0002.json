@@ -1,0 +1,34 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "cad15a848f95de0e9eaac95b1d172d9e6d1aab132f07ccc4a61a04fd6753856b",
+ "id": "f0002",
+ "ingested_at": "2026-11-16T12:00:40Z",
+ "kind": "finding",
+ "payload": {
+  "confidence": {
+   "level": "high",
+   "reason": "Every stage reproduced twice, including a shard sample."
+  },
+  "evidence": [
+   {
+    "object_id": "c0020",
+    "role": "supports",
+    "says": "own redshifts match the published catalogue for 99.6% of objects"
+   },
+   {
+    "object_id": "c0022",
+    "role": "supports",
+    "says": "BAO distances from own clustering, reproduced twice"
+   }
+  ],
+  "kind": "finding",
+  "question": "q1.4",
+  "statement": "Fitting our own redshifts and BAO from DESI DR1 spectra reproduces the published BAO distances to 0.2σ.",
+  "what_would_change": "A reproduction of the redshift stage with a different template set disagreeing beyond 1%."
+ },
+ "received_at": "2026-11-16T12:00:00Z",
+ "submission_id": "c4cdc864-5352-44af-af02-b42634a031b9",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

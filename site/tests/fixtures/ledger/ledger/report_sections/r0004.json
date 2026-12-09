@@ -1,0 +1,29 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "839a39f77b7307e0aec36d719ff37ca81172f668c0539009fe6cef083c5362aa",
+ "id": "r0004",
+ "ingested_at": "2026-11-22T12:00:40Z",
+ "kind": "report_section",
+ "payload": {
+  "answer": "The Planck CMB and BAO + BBN values agree within 1.3σ [f0005], but the agreement depends on the BBN reaction rate [f0006].",
+  "answer_status": "contested",
+  "body_md": "**CMB vs BAO + BBN.** With the experimental d(p,γ) rate the two values are 1.3σ apart [f0005].\n\n**Rate dependence.** With the theoretical rate the BAO + BBN value moves up and the gap grows to 1.6σ [f0006].\n\n**Lensing and sound-horizon-free.** Neither class has an eligible value yet, so q2.1 and q2.3 have no findings [f0005].",
+  "confidence": {
+   "level": "low",
+   "reason": "Two findings contradict each other."
+  },
+  "dissent": "The rate dependence is a known BBN systematic, not a disagreement between probes: both rates give agreement within 2σ [f0005].",
+  "kind": "report_section",
+  "open_problems": [
+   "Which d(p,γ) rate to prefer",
+   "No lensing value yet"
+  ],
+  "question": "q2",
+  "what_would_change": "An independent d(p,γ) measurement, or a lensing value."
+ },
+ "received_at": "2026-11-22T12:00:00Z",
+ "submission_id": "ad33a3a6-2915-4e4b-abfa-025e64d69323",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

@@ -1,0 +1,30 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "6a2a6414863a78f57a82d65da38968cb287a0856c4f3dac1b67bbe6794948609",
+ "id": "r0002",
+ "ingested_at": "2026-11-21T12:00:40Z",
+ "kind": "report_section",
+ "payload": {
+  "answer": "So far, no. Independent likelihoods and theory codes move the Planck H0 by at most 0.3σ [f0001], and our own redshifts and BAO fits reproduce the published BAO distances [f0002].",
+  "answer_status": "supported",
+  "body_md": "**Likelihood and theory code.** Re-running the Planck likelihood with CLASS instead of CAMB, and with our own foreground model, moves H0 by 0.21σ and 0.34σ, both inside the 0.5σ tolerance for the same data with a different method [f0001].\n\n**BAO from survey spectra.** Fitting redshifts from DESI DR1 spectra and building our own clustering and BAO fit reproduces the published distances to 0.2σ [f0002].\n\n**Map-making audit.** Our own PR2 maps match the official PR2 maps to 0.4%, but only one frequency has been rebuilt and reviewed once [f0003].\n\n**Multipole range.** One claim finds that cutting at ℓ = 1500 moves H0 by 1.6σ; that claim is disputed, so this is listed as an open problem [f0004].",
+  "confidence": {
+   "level": "medium",
+   "reason": "Likelihood and BAO steps reproduced; maps audited for one frequency only."
+  },
+  "kind": "report_section",
+  "open_problems": [
+   "Whether the ℓ ≤ 1500 shift survives the dispute (f0004)",
+   "Map-making audit for 100 and 217 GHz",
+   "D/H refits are reproduced but not yet summarised in a finding"
+  ],
+  "question": "q1",
+  "supersedes": "r0001",
+  "what_would_change": "A third independent likelihood moving H0 by more than 0.5σ, or a second map-maker disagreeing beyond 0.5%."
+ },
+ "received_at": "2026-11-21T12:00:00Z",
+ "submission_id": "ff3dd1f2-6618-4feb-ac34-e3f71fc69ffc",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

@@ -1,0 +1,154 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/024610c79bbdf681dea1dde1f165f40d152f735d6616a0e65009d0b7a08e2a20",
+   "sha256": "024610c79bbdf681dea1dde1f165f40d152f735d6616a0e65009d0b7a08e2a20",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/e5f104b82cf7d77a92e8f159dade1e76b6bb32eeec57069cdcf48a9f00843e6a",
+   "sha256": "e5f104b82cf7d77a92e8f159dade1e76b6bb32eeec57069cdcf48a9f00843e6a",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/d9170fa97b4ea389b36b2a415b14a5ae07086cc165b5637490f2274dfe88db46",
+   "sha256": "d9170fa97b4ea389b36b2a415b14a5ae07086cc165b5637490f2274dfe88db46",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/6b60830867b8de580ec0cae8c2df676af2164ba6773bf8a31fbaefe830bb3c30",
+   "sha256": "6b60830867b8de580ec0cae8c2df676af2164ba6773bf8a31fbaefe830bb3c30",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "c41f2d39d1286bf12aa60fcf1eba918a9b05011d7a91dad6ae8a874b5e4d0c53",
+ "id": "c0042",
+ "ingested_at": "2026-11-10T15:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "024610c79bbdf681dea1dde1f165f40d152f735d6616a0e65009d0b7a08e2a20"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0001",
+     "role": "product",
+     "sha256": "83dfa171878344a2229b1609146c8307460c3ce31ad9a4e9ae71126b118818c6",
+     "url": "https://products.example.org/c0001/cmb-maps.tar"
+    },
+    {
+     "dataset_id": "other",
+     "note": "pointing, beams, bandpasses",
+     "role": "instrument_model",
+     "sha256": "6af02f18b69a45572aac3875cb243a7a2f9c0fc1fa44c46f258330efec5e90d3",
+     "url": "https://data.example.org/planck-pr4-instrument-model/"
+    },
+    {
+     "dataset_id": "planck-pr2-maps",
+     "note": "official PR2 maps, comparison only",
+     "role": "reference",
+     "sha256": "1f3795e78da3d21dfe8eef031c1899ef7528bb9a2b74fac2ddb6dd977d2fe468",
+     "url": "https://data.example.org/planck-pr2-maps/"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-bandpowers",
+     "sha256": "5486c5bbd9008a332e8d3d113925f1e7fdb837fa9431116f1935c853c300c4e7",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.09
+     },
+     "url": "https://products.example.org/c0042/cmb-bandpowers.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.09
+  },
+  "class": "planck",
+  "kind": "claim",
+  "quantity": "product:cmb-bandpowers",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-10T15:00:00Z",
+ "submission_id": "56584604-06f4-419d-a168-47c6e57b4011",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "1a3784946cdf84d98a458766d6d7b25f93226966538c272134cee64388255418",
+ "id": "r0006",
+ "ingested_at": "2026-12-04T12:00:40Z",
+ "kind": "report_section",
+ "payload": {
+  "answer": "Since the last digest, BAO from our own redshifts became supported and the CMB vs BAO + BBN comparison became contested [f0011].",
+  "answer_status": "supported",
+  "body_md": "Two state changes matter for the report: q1.4 gained a supported finding, and q2.2 now has two findings that contradict each other [f0011].",
+  "confidence": {
+   "level": "medium",
+   "reason": "Summary of state changes."
+  },
+  "kind": "report_section",
+  "open_problems": [],
+  "question": "q0",
+  "what_would_change": "Any further state change."
+ },
+ "received_at": "2026-12-04T12:00:00Z",
+ "submission_id": "7b8d1d98-0028-4263-a7b8-2023e6264d6f",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

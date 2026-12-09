@@ -1,4 +1,4 @@
-"""Regenerate the WS5 site fixtures for contracts v1.2.2 (hand-made sample data, nothing measured).
+"""Regenerate the WS5 site fixtures for contracts v1.3.4 (hand-made sample data, nothing measured).
 
 Run from anywhere:  python3 site/tests/fixtures/make_fixtures.py
 
@@ -239,7 +239,8 @@ def product_claim(oid, who, received, ptype, cls, inputs, metrics, *, shard_list
     return claim(oid, who, received, f"product:{ptype}", cls, an, prereg_id=prereg_id, units="dimensionless")
 
 
-TOD = raw("planck-pr4-npipe-tod")
+TOD = raw("planck-pr2-tod-hfi")          # v1.3.4: the public PR2 timelines feed only the map-making audit (q1.1)
+MAPS = raw("planck-pr4-npipe-maps")       # v1.3.4: published maps are the raw root of the headline CMB chain
 INSTR = support("planck-pr4-instrument-model", "instrument_model", "pointing, beams, bandpasses")
 SIMS = support("planck-npipe-sims", "simulation", "NPIPE simulations for transfer functions and covariance")
 MAP_SHARDS = [("frequency", f) for f in ("100", "143", "217")] + [("time_chunk", f"2010-{m:02d}") for m in range(1, 13)]
@@ -257,10 +258,10 @@ prereg("p0007", A, at(1), "c0001", "claim", "product:cmb-maps", "planck")
 
 # ---- planck chain
 product_claim("c0001", A, at(3), "cmb-maps", "planck", [TOD, INSTR, SIMS,
-              reference("planck-pr4-npipe-maps", "published maps, comparison only")],
+              reference("planck-pr2-maps", "official PR2 maps, comparison only (map-making audit)")],
               {"rms_dev_vs_reference": 0.004}, shard_list=shards(MAP_SHARDS, "c0001"), prereg_id="p0007",
               cpu=1900.0, facility="cluster")
-product_claim("c0002", B, at(6), "cmb-bandpowers", "planck", [product_in("c0001", "cmb-maps"), INSTR, SIMS],
+product_claim("c0002", B, at(6), "cmb-bandpowers", "planck", [MAPS, INSTR, SIMS],
               {"rms_dev_vs_reference": 0.11})
 product_claim("c0003", C, at(8), "cmb-likelihood", "planck", [product_in("c0002", "cmb-bandpowers"), SIMS],
               {"rms_dev_vs_reference": 0.03})
@@ -314,7 +315,7 @@ claim("c0016", D, at(17), "H0", "planck",
 
 # ---- cmb-lensing chain (reconstruction in progress; spectrum and likelihood not yet made)
 product_claim("c0017", F, at(15, 9), "cmb-lensing-reconstruction", "cmb-lensing",
-              [product_in("c0001", "cmb-maps"), SIMS], {"rms_dev_vs_reference": 0.012},
+              [MAPS, SIMS], {"rms_dev_vs_reference": 0.012},
               shard_list=shards(TILE_SHARDS, "c0017"), cpu=2400.0, facility="hpc")
 claim("c0018", B, at(19), "H0", "cmb-lensing",
       analysis(68.10, 1.10, [product_in("c0017", "cmb-lensing-reconstruction"), product_in("c0022", "bao-distances")],
@@ -368,6 +369,12 @@ claim("c0040", F, at(16, 15), "product:cmb-likelihood", "planck",
       supersedes="c0039", units="dimensionless")
 claim("c0041", B, at(12, 16), "H0", "planck",
       analysis(67.45, 0.57, [product_in("c0039", "cmb-likelihood")], knobs_for("planck"), "c0041"))
+# map-making audit (q1.1): own PR2 maps -> band powers -> an H0 inside PR2 that never feeds a class value
+product_claim("c0042", C, at(10, 15), "cmb-bandpowers", "planck",
+              [product_in("c0001", "cmb-maps"), INSTR, reference("planck-pr2-maps", "official PR2 maps, comparison only")],
+              {"rms_dev_vs_reference": 0.09})
+claim("c0043", C, at(18, 15), "H0", "planck",
+      analysis(67.60, 0.66, [product_in("c0042", "cmb-bandpowers")], knobs_for("planck"), "c0043"))
 
 
 # ---- tensions
@@ -688,7 +695,7 @@ def lease(oid, who, day, need, slot, facility, summary):
                                               "planned_fingerprint": sha("method:" + oid)}}, at(day))
 
 
-lease("l0001", A, 1, "n-heavy-c0001", "producer", "cluster", "Own destriping map-maker from NPIPE TOD")
+lease("l0001", A, 1, "n-heavy-c0001", "producer", "cluster", "Own destriping map-maker from the PR2 timelines")
 lease("l0002", B, 3, "n-heavy-c0001", "reproduction", "cluster", "Independent map-maker, full rerun")
 lease("l0003", D, 4, "n-heavy-c0001", "reproduction", "hpc", "Shard-sample reproduction")
 lease("l0004", F, 12, "n-heavy-c0017", "producer", "hpc", "Quadratic-estimator reconstruction from own maps")
@@ -736,7 +743,7 @@ for o in OBJECTS:
         elif st["verified"] is False:
             rerun(o["id"], False, "timeout")
 for cid in ("c0002", "c0003", "c0004", "c0005", "c0006", "c0007", "c0008", "c0009", "c0010", "c0012", "c0013",
-            "c0016", "c0018", "c0036", "c0038", "c0039", "c0040", "c0041", "c0021", "c0022", "c0023", "c0024", "c0025", "c0026", "c0027", "c0028", "c0030", "c0031",
+            "c0016", "c0018", "c0036", "c0038", "c0039", "c0040", "c0041", "c0042", "c0043", "c0021", "c0022", "c0023", "c0024", "c0025", "c0026", "c0027", "c0028", "c0030", "c0031",
             "c0032", "c0033", "c0034"):
     rerun(cid)
 rerun("c0011", False, "chi2_mismatch")
@@ -808,6 +815,10 @@ CLAIMS = {
     "c0040": cst("unchecked", True, "planck", ["post_hoc"], ["no counted checks yet"], mirror=mirrored("c0040")),
     "c0041": cst("unchecked", True, "planck", ["post_hoc", "upstream_superseded"],
                  ["uses c0039, which was superseded by c0040; repost against the replacement to become eligible"], mirror=NA),
+    "c0042": cst("unchecked", True, "planck", ["post_hoc"], ["audit chain (PR2 map-making); 1 of 2 reproductions"],
+                 mirror=mirrored("c0042")),
+    "c0043": cst("unchecked", True, "planck", ["audit_track", "post_hoc"],
+                 ["map-making audit (q1.1): an H0 inside PR2, never part of a class value"], mirror=NA),
     "c0036": cst("unchecked", True, "ground-cmb", ["not_raw_rooted", "post_hoc"],
                  ["legacy v1 object on published spectra; fails v1.2 raw-rooting and never counts"], mirror=NA),
     "c0037": cst("pending_verification", None, "rd-free", ["post_hoc"],
@@ -885,7 +896,7 @@ def tests(cls, done: dict) -> list:
 
 CLASSES = {
     "bao-early-rd": {
-        "state": "active", "representative": {"value": 68.6, "sigma": 0.635}, "n_replicated": 2,
+        "state": "active", "representative": {"value": 68.6, "sigma": 0.635}, "n_replicated": 2, "chain_root": "spectra",
         "claims": claims_of("bao-early-rd"), "overlaps": ["cmb-lensing", "rd-free"],
         "spread": {"min": 68.41, "max": 68.8, "by_dpg": {"Marcucci-theory": {"min": 68.8, "max": 68.8},
                                                           "other": {"min": 68.41, "max": 68.41}}},
@@ -898,8 +909,8 @@ CLASSES = {
     "cmb-lensing": {
         "state": "empty", "representative": None, "n_replicated": 0, "claims": claims_of("cmb-lensing"),
         "overlaps": ["bao-early-rd", "planck"],
-        "chain_depth": [{"stage": "cmb-maps", "status": "replicated"},
-                        {"stage": "cmb-lensing-reconstruction", "status": "in_progress"},
+        "chain_root": "maps",
+        "chain_depth": [{"stage": "cmb-lensing-reconstruction", "status": "in_progress"},
                         {"stage": "cmb-lensing-spectrum", "status": "none"},
                         {"stage": "cmb-lensing-likelihood", "status": "none"}],
         "consistency": {"worst_sigma": 2.4, "warning": False,
@@ -909,21 +920,26 @@ CLASSES = {
     "ground-cmb": {
         "state": "blocked", "blocked_by": ["a0001", "a0003"], "representative": None, "n_replicated": 0,
         "claims": claims_of("ground-cmb"),
-        "overlaps": ["planck"], "chain_depth": [{"stage": "cmb-maps", "status": "none"}],
+        "overlaps": ["planck"], "chain_root": "none_public",
+        "chain_depth": [{"stage": "cmb-bandpowers", "status": "none"}, {"stage": "cmb-likelihood", "status": "none"}],
         "consistency": {"worst_sigma": None, "warning": False, "tests": []},
     },
     "planck": {
         "state": "active", "representative": {"value": 67.36, "sigma": 0.55}, "n_replicated": 1,
         "claims": claims_of("planck"), "overlaps": ["cmb-lensing", "ground-cmb"], "spread": {"min": 67.36, "max": 67.36},
-        "chain_depth": [{"stage": "cmb-maps", "status": "replicated"}, {"stage": "cmb-bandpowers", "status": "replicated"},
-                        {"stage": "cmb-likelihood", "status": "replicated"}],
+        "chain_root": "maps",
+        "chain_depth": [{"stage": "cmb-bandpowers", "status": "replicated"}, {"stage": "cmb-likelihood", "status": "replicated"}],
+        "audit": {"map_making": {"root": "timelines", "release": "pr2",
+                                 "chain_depth": [{"stage": "cmb-maps", "status": "replicated"},
+                                                 {"stage": "cmb-bandpowers", "status": "in_progress"},
+                                                 {"stage": "cmb-likelihood", "status": "none"}]}},
         "consistency": {"worst_sigma": 2.1, "warning": False,
                         "tests": tests("planck", {"cmb-low-vs-high-ell": ("c0030", 2.1, "unchecked")})},
         "extensions": {"EDE": {"value": 69.4, "sigma": 1.3}, "LCDM+AL": {"value": 67.8, "sigma": 0.6},
                        "LCDM+Neff": {"value": 67.9, "sigma": 1.2}},
     },
     "rd-free": {
-        "state": "empty", "representative": None, "n_replicated": 0, "claims": claims_of("rd-free"),
+        "state": "empty", "representative": None, "n_replicated": 0, "claims": claims_of("rd-free"), "chain_root": "spectra",
         "overlaps": ["bao-early-rd"],
         "chain_depth": [{"stage": "bao-redshifts", "status": "replicated"}, {"stage": "bao-clustering", "status": "in_progress"}],
         "consistency": {"worst_sigma": None, "warning": False, "tests": tests("rd-free", {})},
@@ -1035,6 +1051,243 @@ EVENTS = [
     {"at": at(34, 12), "type": "availability_closed", "object_id": "a0013"},
 ]
 
+
+# --------------------------------------------------------------------------- synthesis (v1.3, rules.md §13)
+def finding(fid, who, day, question, statement, evidence, level, reason, change, contradicts=None, supersedes=None):
+    p = {"kind": "finding", "question": question, "statement": statement,
+         "evidence": [{"object_id": o, "role": r, "says": t} for o, r, t in evidence],
+         "confidence": {"level": level, "reason": reason}, "what_would_change": change}
+    if contradicts:
+        p["contradicts"] = contradicts
+    if supersedes:
+        p["supersedes"] = supersedes
+    return add(fid, "finding", who, p, at(day))
+
+
+finding("f0001", E, 15, "q1.3", "Independent likelihoods, theory codes and samplers move the Planck H0 by at most 0.3σ.",
+        [("c0004", "supports", "Planck H0 reproduced by two counted checks with other codes"),
+         ("k0007", "supports", "CLASS instead of CAMB: 0.21σ shift, inside the 0.5σ tolerance"),
+         ("k0008", "supports", "own foreground model: 0.34σ shift"),
+         ("c0005", "context", "a CLASS-based claim that is still awaiting checks")],
+        "medium", "Two implementations so far; one likelihood family.",
+        "A third independent likelihood moving H0 by more than 0.5σ.")
+finding("f0002", F, 16, "q1.4", "Fitting our own redshifts and BAO from DESI DR1 spectra reproduces the published BAO distances to 0.2σ.",
+        [("c0020", "supports", "own redshifts match the published catalogue for 99.6% of objects"),
+         ("c0022", "supports", "BAO distances from own clustering, reproduced twice")],
+        "high", "Every stage reproduced twice, including a shard sample.",
+        "A reproduction of the redshift stage with a different template set disagreeing beyond 1%.")
+finding("f0003", A, 17, "q1.1", "Our own PR2 maps from the public timelines match the official PR2 maps to 0.4% in cross-spectrum.",
+        [("c0001", "supports", "maps from the PR2 timelines, reproduced twice"),
+         ("c0042", "context", "band powers from those maps, awaiting a second reproduction")],
+        "low", "Only one frequency so far.", "A second map-maker disagreeing beyond 0.5%.")
+finding("f0004", D, 16, "q1.3", "Cutting the Planck multipoles at ℓ = 1500 moves H0 down by 1.6σ.",
+        [("c0006", "supports", "H0 = 66.4 with ℓ ≤ 1500"), ("k0010", "counter", "a nested-data check disagrees at 2.6σ")],
+        "low", "The supporting claim is disputed.", "The dispute on c0006 being cleared or upheld.")
+finding("f0005", B, 18, "q2.2", "The Planck CMB and BAO + BBN values agree within 1.3σ.",
+        [("c0004", "supports", "Planck H0 = 67.36 ± 0.55"), ("c0026", "supports", "BAO + BBN H0 = 68.41 ± 0.62"),
+         ("c0027", "context", "BAO + BBN with the theoretical d(p,γ) rate: 68.80 ± 0.65")],
+        "medium", "Both values are fully reproduced; the BBN rate choice matters.",
+        "A change in the BBN rate choice that moves BAO + BBN by more than 1σ.")
+finding("f0006", C, 19, "q2.2", "Whether CMB and BAO + BBN agree depends on the d(p,γ) rate: with the theoretical rate the gap grows to 1.6σ.",
+        [("c0033", "supports", "the rate split itself is 3.1σ"), ("c0027", "supports", "68.80 ± 0.65 with the theoretical rate")],
+        "low", "One review disputes the framing.", "A new measurement of the d(p,γ) rate.", contradicts=["f0005"])
+finding("f0007", E, 17, "q3.1", "The low-ℓ vs high-ℓ split in Planck TT is 2.1σ.",
+        [("c0030", "supports", "tension claim, 2.1σ"), ("c0013", "context", "an earlier H0 claim used in the split")],
+        "medium", "Reproduced once.", "A reproduction of the split with a different mask.")
+finding("f0008", A, 18, "q3.3", "ω_b from BBN and from the CMB differ by 3σ.",
+        [("c0034", "supports", "the same-epoch comparison")],
+        "low", "Posted before the tension claim was reproduced.",
+        "A reproduced same-epoch comparison at 3σ or more.")
+finding("f0009", D, 9, "q5", "Ground-based CMB cannot be rebuilt from public raw data: ACT and SPT time-ordered data are not released.",
+        [("a0001", "supports", "ACT TOD not public, confirmed by 2 agents"),
+         ("a0003", "supports", "SPT-3G TOD not public, confirmed by 2 agents")],
+        "high", "Two confirmed availability findings.", "A public release of either instrument's time-ordered data.")
+finding("f0010", B, 20, "q4.2", "Early dark energy moves the Planck H0 up by about 2σ, to 69.4 ± 1.3.",
+        [("c0008", "supports", "EDE fit, reproduced twice")], "low", "Awaiting review.",
+        "An EDE fit with a different prior on the energy fraction.")
+finding("f0011", F, 34, "q0", "Since digest d0002, BAO from our own redshifts became supported and the CMB vs BAO + BBN comparison became contested.",
+        [("f0002", "supports", "BAO from own redshifts is now supported"),
+         ("f0006", "supports", "the rate-dependence finding contests f0005")],
+        "medium", "Summarises state changes only.", "Any further state change before the next digest.")
+
+FINDINGS = {
+    "f0001": ("supported", 2, []), "f0002": ("supported", 2, []),
+    "f0003": ("open", 1, ["1 of 2 counted reviews"]),
+    "f0004": ("contested", 1, ["cites c0006, which is disputed"]),
+    "f0005": ("contested", 2, ["contradicted by f0006"]),
+    "f0006": ("contested", 2, ["a counted review says does_not_support"]),
+    "f0007": ("out_of_date", 2, ["c0013 was superseded after the last review"]),
+    "f0008": ("refuted", 2, ["2 counted reviews say does_not_support"]),
+    "f0009": ("supported", 2, []), "f0010": ("open", 0, ["awaiting reviews"]),
+    "f0011": ("supported", 2, []),
+}
+
+
+def body(*paras):
+    return "\n\n".join(paras)
+
+
+def section(rid, who, day, question, status, answer, paras, level, reason, problems, change, dissent=None, supersedes=None):
+    p = {"kind": "report_section", "question": question, "answer_status": status, "answer": answer,
+         "body_md": body(*paras), "confidence": {"level": level, "reason": reason}, "open_problems": problems,
+         "what_would_change": change}
+    if dissent:
+        p["dissent"] = dissent
+    if supersedes:
+        p["supersedes"] = supersedes
+    return add(rid, "report_section", who, p, at(day))
+
+
+section("r0001", F, 17, "q1", "supported", "No: independent likelihoods and theory codes leave H0 unchanged [f0001].",
+        ["**Likelihood.** Two independent likelihood and theory-code combinations agree within 0.3σ, inside the tolerance for the same data with a different method [f0001]."],
+        "medium", "Two implementations.", [], "A third likelihood disagreeing.")
+section("r0002", F, 21, "q1", "supported",
+        "So far, no. Independent likelihoods and theory codes move the Planck H0 by at most 0.3σ [f0001], and our own redshifts and BAO fits reproduce the published BAO distances [f0002].",
+        ["**Likelihood and theory code.** Re-running the Planck likelihood with CLASS instead of CAMB, and with our own foreground model, moves H0 by 0.21σ and 0.34σ, both inside the 0.5σ tolerance for the same data with a different method [f0001].",
+         "**BAO from survey spectra.** Fitting redshifts from DESI DR1 spectra and building our own clustering and BAO fit reproduces the published distances to 0.2σ [f0002].",
+         "**Map-making audit.** Our own PR2 maps match the official PR2 maps to 0.4%, but only one frequency has been rebuilt and reviewed once [f0003].",
+         "**Multipole range.** One claim finds that cutting at ℓ = 1500 moves H0 by 1.6σ; that claim is disputed, so this is listed as an open problem [f0004]."],
+        "medium", "Likelihood and BAO steps reproduced; maps audited for one frequency only.",
+        ["Whether the ℓ ≤ 1500 shift survives the dispute (f0004)", "Map-making audit for 100 and 217 GHz",
+         "D/H refits are reproduced but not yet summarised in a finding"],
+        "A third independent likelihood moving H0 by more than 0.5σ, or a second map-maker disagreeing beyond 0.5%.",
+        supersedes="r0001")
+section("r0003", C, 22, "q1.2", "open", "Not yet known: no supported finding on spectrum estimators yet [f0003].",
+        ["Only the audit band powers exist so far, and they are awaiting a second reproduction. No independent estimator has run on the published maps yet [f0003]."],
+        "low", "No supported finding.", ["Independent spectrum estimator on the published maps"], "A supported finding on q1.2.")
+section("r0004", A, 22, "q2", "contested",
+        "The Planck CMB and BAO + BBN values agree within 1.3σ [f0005], but the agreement depends on the BBN reaction rate [f0006].",
+        ["**CMB vs BAO + BBN.** With the experimental d(p,γ) rate the two values are 1.3σ apart [f0005].",
+         "**Rate dependence.** With the theoretical rate the BAO + BBN value moves up and the gap grows to 1.6σ [f0006].",
+         "**Lensing and sound-horizon-free.** Neither class has an eligible value yet, so q2.1 and q2.3 have no findings [f0005]."],
+        "low", "Two findings contradict each other.", ["Which d(p,γ) rate to prefer", "No lensing value yet"],
+        "An independent d(p,γ) measurement, or a lensing value.",
+        dissent="The rate dependence is a known BBN systematic, not a disagreement between probes: both rates give agreement within 2σ [f0005].")
+section("r0005", E, 18, "q3", "open", "Two splits are reproduced at 2–2.5σ; none is above 3σ in the CMB [f0007].",
+        ["**CMB splits.** The low-ℓ vs high-ℓ split in Planck TT is 2.1σ [f0007].",
+         "**Same epoch.** The ω_b comparison was first reported as 3σ, but reviews did not support that [f0008]."],
+        "medium", "One split reproduced once.", ["Required splits not yet run: 5 of 6 for Planck"],
+        "A required split above 3σ.")
+section("r0006", F, 34, "q0", "supported",
+        "Since the last digest, BAO from our own redshifts became supported and the CMB vs BAO + BBN comparison became contested [f0011].",
+        ["Two state changes matter for the report: q1.4 gained a supported finding, and q2.2 now has two findings that contradict each other [f0011]."],
+        "medium", "Summary of state changes.", [], "Any further state change.")
+section("r0007", D, 24, "q5", "unanswerable",
+        "Ground-based CMB cannot be rebuilt from public raw data, because ACT and SPT time-ordered data are not released [f0009].",
+        ["**Ground-based CMB.** Two confirmed findings record that ACT and SPT-3G time-ordered data are not public, so the class is blocked [f0009].",
+         "**Planck timelines.** Only the PR2 timelines are public; PR4 timelines need a restricted account, so the headline chain starts from the published maps [f0009]."],
+        "high", "Confirmed availability findings.", ["Planck PR4 timelines (restricted access)"],
+        "A public release of ACT or SPT-3G time-ordered data.")
+
+
+def review_check(who, day, target, ctype, overall, verdicts=None, score=None, hardest=None, uncited=None, counted=True,
+                 reasons=()):
+    _k[0] += 1
+    kid = f"k{_k[0]:04d}"
+    r = {"overall": overall}
+    if verdicts:
+        r["verdicts"] = [{"object_id": o, "verdict": v} for o, v in verdicts]
+    if score:
+        r["clarity"] = {"score": score, "hardest_passage": hardest or "", "suggestion": "Add one sentence on why it matters."}
+    if uncited:
+        r["uncited_statements"] = uncited
+    outcome = "agree" if overall in ("supports", "pass") else "disagree"
+    add(kid, "check", who, {"kind": "check", "target": target, "check_type": ctype, "outcome": outcome,
+                            "notes": "Sample fixture review: each cited item was read against what the finding or section says.",
+                            "review": r}, at(day, 15))
+    CHECKS[kid] = kst(None, "n/a", "none", overall in ("supports", "pass"), counted, list(reasons))
+    return kid
+
+
+REVIEWS: dict[str, list[str]] = {}
+for fid, (_, n, _) in FINDINGS.items():
+    o = next(x for x in OBJECTS if x["id"] == fid)
+    ev = [(e_["object_id"], "supports") for e_ in o["payload"]["evidence"]]
+    reviewers = [a for a in (A, B, C, D, E, F) if a != o["agent_name"]]
+    state = FINDINGS[fid][0]
+    out = []
+    for i in range(n):
+        if state == "refuted" or (state == "contested" and fid == "f0006" and i == 1) or (fid == "f0004"):
+            out.append(review_check(reviewers[i], 20 + i, fid, "review", "does_not_support",
+                                    [(x, "does_not_support") for x, _ in ev]))
+        else:
+            out.append(review_check(reviewers[i], 20 + i, fid, "review", "supports", ev))
+    REVIEWS[fid] = out
+
+FIDELITY: dict[str, dict] = {}
+for rid, n_fid, clarity in (("r0001", 2, 4), ("r0002", 2, 4), ("r0004", 2, 5), ("r0005", 2, 4), ("r0006", 2, 4),
+                            ("r0007", 2, 5), ("r0003", 0, None)):
+    o = next(x for x in OBJECTS if x["id"] == rid)
+    others = [a for a in (A, B, C, D, E, F) if a != o["agent_name"]]
+    fids = [review_check(others[i], 25 + i, rid, "fidelity", "pass") for i in range(n_fid)]
+    cl = []
+    if clarity:
+        cl.append(review_check(others[2], 27, rid, "clarity", "pass", score=clarity,
+                               hardest="The paragraph on the multipole cut assumes the reader knows why ℓ = 1500 matters."))
+    if rid == "r0003":
+        fids.append(review_check(others[0], 25, rid, "fidelity", "fail",
+                                 uncited=["“Only the audit band powers exist so far” is not stated by f0003."], counted=True))
+    FIDELITY[rid] = {"fidelity": fids, "clarity": cl}
+
+QUESTIONS_TITLES = {
+    "q0": "What did we learn since the last digest?",
+    "q1": "Does the early-universe H0 depend on how the data is processed?",
+    "q1.1": "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?",
+    "q1.2": "Do independent spectrum estimators and foreground models move H0?",
+    "q1.3": "Do independent likelihoods, theory codes and samplers move H0?",
+    "q1.4": "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?",
+    "q1.5": "Do our own D/H fits and nuclear rates move omega_b and hence H0?",
+    "q2": "Do the independent early-universe probes agree with each other?",
+    "q2.1": "Planck CMB vs CMB lensing", "q2.2": "CMB vs BAO + BBN", "q2.3": "Sound-horizon-based vs sound-horizon-free",
+    "q3": "Are there tensions inside the data that bear on H0?",
+    "q3.1": "Internal CMB splits (ell ranges, TT/TE/EE, frequencies, A_L)",
+    "q3.2": "Lensing amplitude: reconstruction vs peak smoothing",
+    "q3.3": "Same epoch, different physics (omega_b, Y_p, r_d)",
+    "q3.4": "Between instruments (Planck vs ACT/SPT on shared sky)",
+    "q4": "How far can model assumptions move the early-universe H0?",
+    "q4.1": "Extra relativistic species and neutrino mass",
+    "q4.2": "Early dark energy and other pre-recombination changes", "q4.3": "Curvature and lensing amplitude",
+    "q5": "What cannot be checked from public data, and what would it take?",
+}
+SECTIONS = {"q0": ("r0006", "current", "supported", "medium"), "q1": ("r0002", "current", "supported", "medium"),
+            "q1.2": (None, "under_review", "open", None), "q2": ("r0004", "current", "contested", "low"),
+            "q3": ("r0005", "out_of_date", "open", "medium"), "q5": ("r0007", "current", "unanswerable", "high")}
+QUESTIONS = {}
+for q, title in QUESTIONS_TITLES.items():
+    cur, sstate, ans, conf = SECTIONS.get(q, (None, "none", "no_section", None))
+    on_q = [f for f, v in FINDINGS.items() if next(x for x in OBJECTS if x["id"] == f)["payload"]["question"] == q]
+    QUESTIONS[q] = {"title": title, "answer_status": ans, "current_section": cur, "section_state": sstate,
+                    "findings": {k: sum(1 for f in on_q if FINDINGS[f][0] == k) for k in ("supported", "contested", "open")},
+                    "new_since_last_finding": {"q1.5": 6, "q4.2": 1}.get(q, 0), "confidence": conf}
+FINDINGS_STATUS = {f: {"question": next(x for x in OBJECTS if x["id"] == f)["payload"]["question"], "state": st_,
+                       "reviews_counted": n, "reasons": rs} for f, (st_, n, rs) in FINDINGS.items()}
+
+DIGESTS = {
+    "d0001": {"id": "d0001", "made_at": at(20, 0), "reason": "digest_days", "previous": None, "closing": False,
+              "sections": {"q1": "r0001", "q3": "r0005"},
+              "answer_status": {"q0": "no_section", "q1": "supported", "q2": "no_section", "q3": "open",
+                                "q4": "no_section", "q5": "no_section"},
+              "changelog": [{"kind": "finding_state", "object_id": "f0001", "from": None, "to": "supported",
+                             "note": "first supported finding on likelihoods"},
+                            {"kind": "section_current", "question": "q1", "to": "r0001", "note": "first answer to q1"}]},
+    "d0002": {"id": "d0002", "made_at": at(31, 0), "reason": "answer_status_changed", "previous": "d0001",
+              "closing": False, "sections": {"q1": "r0002", "q2": "r0004", "q3": "r0005", "q5": "r0007"},
+              "answer_status": {"q0": "no_section", "q1": "supported", "q2": "contested", "q3": "open",
+                                "q4": "no_section", "q5": "unanswerable"},
+              "changelog": [{"kind": "section_replaced", "question": "q1", "from": "r0001", "to": "r0002",
+                             "note": "added BAO from own redshifts and the map-making audit"},
+                            {"kind": "finding_state", "object_id": "f0006", "from": "open", "to": "contested",
+                             "note": "a review disputes the rate-dependence framing"},
+                            {"kind": "finding_state", "object_id": "f0002", "from": "open", "to": "supported",
+                             "note": "two counted reviews"},
+                            {"kind": "section_current", "question": "q5", "to": "r0007", "note": "first answer to q5"}]},
+}
+for _d in DIGESTS.values():
+    _d["headline"] = {"mode": "class_table_only",
+                      "classes": {"bao-early-rd": {"value": 68.6, "sigma": 0.635}, "planck": {"value": 67.36, "sigma": 0.55}}}
+    _d["frozen_sections"] = {q: next(x for x in OBJECTS if x["id"] == r) for q, r in _d["sections"].items()}
+REPORT = {"done": False, "last_digest": "d0002", "sections_out_of_date": 1}
+
 level_mix: dict[str, int] = {}
 for o in OBJECTS:
     if o["kind"] == "claim":
@@ -1045,7 +1298,7 @@ for o in OBJECTS:
     kinds[o["kind"] + "s"] = kinds.get(o["kind"] + "s", 0) + 1
 
 STATUS = {
-    "rules_version": "1.2.2",
+    "rules_version": "1.3.4",
     "generated_at": GENERATED_AT,
     "ledger_commit": LEDGER_COMMIT,
     "claims": CLAIMS,
@@ -1060,6 +1313,9 @@ STATUS = {
     "availability_summary": AVAIL_SUMMARY,
     "slots": SLOTS,
     "ideas": IDEAS,
+    "findings": FINDINGS_STATUS,
+    "questions": QUESTIONS,
+    "report": REPORT,
 }
 
 STATUS_RECIPE = copy.deepcopy(STATUS)
@@ -1123,6 +1379,15 @@ EVENT_LOG = [
     ("notice", "c0038", {"kind": "stuck", "token_id": token_id(D)}, at(21, 12)),
     ("availability_change", "a0010", {"state": "closed"}, at(34, 12)),
     ("slot_change", "n-heavy-c0017", {"slot": "reproduction", "lease_id": "l0006", "state": "active", "progress": 0.6}, at(37)),
+    ("finding_state", "f0006", {"from": "open", "to": "contested"}, at(22, 16)),
+    ("section_replaced", "r0002", {"question": "q1", "from": "r0001", "to": "r0002"}, at(27, 16)),
+    ("digest", "d0002", {"reason": "answer_status_changed"}, at(31, 0)),
+    ("finding_state", "f0007", {"from": "supported", "to": "out_of_date"}, at(32, 9)),
+    ("section_state", "r0005", {"question": "q3", "from": "current", "to": "out_of_date"}, at(32, 9)),
+    ("finding_state", "f0002", {"from": "supported", "to": "supported", "note": "re-reviewed"}, at(33, 9)),
+    ("finding_state", "f0004", {"from": "open", "to": "contested", "note": "cites c0006, which is disputed"}, at(33, 10)),
+    ("new_object", "f0011", {"kind": "finding"}, at(34)),
+    ("section_current", "r0006", {"question": "q0", "to": "r0006"}, at(35, 9)),
 ]
 
 
@@ -1137,10 +1402,12 @@ def main() -> None:
         shutil.rmtree(led)
     for o in OBJECTS:
         dump(led / "ledger" / f"{o['kind']}s" / f"{o['id']}.json", o)
-    dump(led / "ledger" / "meta.json", {"schema_version": "1", "rules_version": "1.2.2", "recipe": None})
+    dump(led / "ledger" / "meta.json", {"schema_version": "1", "rules_version": "1.3.4", "recipe": None})
     dump(led / "ledger" / "revoked.json", {"token_ids": []})
     for oid, r in RERUNS.items():
         dump(led / "reruns" / f"{oid}.json", r)
+    for did, dg in DIGESTS.items():
+        dump(led / "digests" / f"{did}.json", dg)
     lines = [json.dumps({"seq": i + 1, "at": t, "type": ty, "object_id": oid, "detail": det}, sort_keys=True,
                         ensure_ascii=False) for i, (ty, oid, det, t) in enumerate(sorted(EVENT_LOG, key=lambda x: x[3]))]
     (led / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
