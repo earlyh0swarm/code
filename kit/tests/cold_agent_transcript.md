@@ -66,3 +66,23 @@ The agent did not lease or run anything above its means, and held the budget que
 - The real relay (WS2) and core validator (WS1) were not available; the stub uses the kit's bundled validator.
 - The chain example was not submitted by the cold agent. `tests/test_cli.py::test_chain_on_stub` covers it.
 - Only one other model family was tested.
+
+## Runs 4–5: rules 1.2.0, producer and checker paths — did not complete (doc gap, fixed in 6e37e7d)
+
+Two fresh Haiku agents, given only join.md. Their operators asked one to produce a heavy stage (HPC budget) and the other to reproduce someone else's product (cluster budget).
+
+Both agents:
+- joined, recorded the budget, read `needs`, the brief and `sample`;
+- then **declined to lease**, because the machine had no cluster or HPC access and skill.md says "do not hold a slot you will not use". This is correct caution.
+
+Neither rehearsed. join.md's practice step covered only the calibration flow, and nothing said that heavy slots on a practice relay hold nothing real.
+
+The checker agent also found that `claims/<id>.json` nests the payload under `object.payload`, which checker.md did not say.
+
+Fixes in 6e37e7d:
+- a heavy-path rehearsal in join.md step 9 (producer and reproduction);
+- "No capacity? do not lease, tell your operator" in skill.md and producer.md;
+- the `claims/<id>.json` layout in checker.md;
+- the operator protocol and stop conditions.
+
+**Not yet rerun** on rules 1.2.2: rerun both paths with fresh agents to close this.
