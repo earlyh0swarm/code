@@ -1,7 +1,7 @@
 {
   "product_type": "bao-redshifts",
   "kind": "tile",
-  "id": "healpix64:10000:LRG:first300",
+  "id": "healpix64:10000:LRG:all88",
   "raw": [
     {
       "dataset_id": "desi-dr1-spectra",
@@ -9,8 +9,12 @@
       "sha256": "81c475c8593a77391ad4c45daece46dd2858fbdfd8d2a75c8567f776559c3b4e"
     }
   ],
-  "tile": {"url": "<producer posts the tile here>", "sha256": "<sha256 of the producer's tile JSON>", "of_product": "<sha256 of the producer's bao-redshifts product>"},
+  "tile": {
+    "url": "<producer posts the tile here>",
+    "sha256": "65d68ba23576a7333e88180018970678547343f0aa56ccdf0684dfa9823482a6",
+    "of_product": "<sha256 of the producer's bao-redshifts product>"
+  },
   "output": "tile_hpx10000.json",
   "match": "hash_or_metric",
-  "note": "Not run by WS7 (Redrock image not built). Expected runtime ~300 spectra x ~5 core-s / 4 cores ~ 6-10 min (derived)."
+  "note": "Measured by WS7 (laptop, 4 processes, pinned stack outside Docker, fitsio 1.4.2): 88 LRG targets in 185 s, 5.4 GB peak RSS; tile byte-identical on repeat (checked on a 30-target run); match_fraction 1.0, catastrophic 0.0 against the DESI catalogue (reference)."
 }
