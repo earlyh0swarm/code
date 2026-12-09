@@ -19,7 +19,6 @@ schema_version: 1
 checked: "2026-12-09"
 
 datasets:
-
   act-dr6-lensing:
     status: confirmed-public
     checked: "2026-12-09"
@@ -224,6 +223,29 @@ datasets:
     notes:
       - "DESI DR2 LSS catalogues are NOT public as of 2026-12-09 (dr2/ returns 401; DR1 is listed as the latest release). They have no dataset_id; adding one needs a contracts change."
 
+  desi-dr1-spectra:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: bao
+    description: DESI DR1 spectra (raw exposures, per-exposure frames and healpix coadds) for own redshift fitting.
+    base_url: https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/
+    raw_url: "https://data.desi.lbl.gov/public/dr1/spectro/data/<NIGHT>/<EXPID>/desi-<EXPID>.fits.fz"
+    sizes:
+      dr1_total: ">280 TB (DR1 paper arXiv:2503.14745 section IV.1)"
+      raw: "23 TB"
+      healpix_coadds: "34 TB (565,037 files)"
+      main_dark_pixels: "13,494 nside-64 pixels; coadd median 301 MB, p10 57 MB, p90 942 MB, max 1.28 GB (sample of 639 pixels); est. ~6 TB in total"
+      per_exposure: "~2 GB (30 cameras); one petal ~195 MB"
+    checksums: "a sha256sum file in each healpix pixel directory"
+    layout: "healpix/main/dark/<pix//100>/<pix>/coadd-main-dark-<pix>.fits (+ redrock-*.fits as reference only)"
+    access: "HTTPS; EU mirror https://webdav-hdfs.pic.es/data/public/DESI/DR1; Globus 'DESI Public Data'; AWS S3 desidata; SPARCL (coadds)"
+    licence: "CC BY 4.0 (https://data.desi.lbl.gov/public/dr1/LICENSE.md)"
+    code: {redrock: "https://github.com/desihub/redrock tag 0.22.3 (BSD-3)", templates: "https://github.com/desihub/redrock-templates tag 0.11.0"}
+    install: "curl -L -O https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/healpix/main/dark/<pix//100>/<pix>/coadd-main-dark-<pix>.fits"
+    notes:
+      - "LRG targets are not in separate files; they share the main/dark coadds with ELG and QSO targets."
+      - "Redrock cost ~4.9 core-s per spectrum (published 64-core runs); a median pixel est. ~14 min on 4 cores."
+
   desi-dr2-bao:
     status: confirmed-public
     checked: "2026-12-09"
@@ -272,6 +294,70 @@ datasets:
       - "The cobaya bao_data copies of the LRG, QSO and ELG files are byte-identical; its Lya grid files lack header lines (data spot-checked as identical)."
       - "Combining with DESI requires knobs.bao.tracers to declare non-overlapping redshift bins (rules.md section 1.3)."
 
+  exfor-dd:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: bbn_nuclear
+    description: EXFOR entries for 2H(d,n)3He and 2H(d,p)3H at BBN energies.
+    source: {repo: "https://github.com/IAEA-NDS/exfor_master", commit: 02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9, licence: CC-BY-4.0}
+    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<first3>/<ENTRY>.x4"
+    entries:   # sha256 of the .x4 files at that commit (computed)
+      - {entry: A0409, ref: "Krauss 1987, NP/A 465,150", sha256: 8bb0c019c1d5c56f99d1c170dfa1b26b5f419f5b138b3ab3f73090fc38a96082}
+      - {entry: A1076, ref: "Ying 1973", sha256: 710b86fe2fde587d7e92b5b670fa6e5e27a1b28ed9b9f7c87fd3bd6715417ec6}
+      - {entry: A1142, ref: "Preston 1954", sha256: 6c1dd36030cc21bb66e07d76cb532498a804052911dda54094a5ff30846434bd}
+      - {entry: A1171, ref: "Ganeev 1957", sha256: 9512effed5c469c30cfee3cd7f5e9037c318b6a8092121c859ca84dce208be8b}
+      - {entry: C0030, ref: "Schulte 1972, NP/A 192,609", sha256: b3780de167a7421ce3ac603d5b81a2c5ed196f021fa8335895a5188f6b442b25}
+      - {entry: C0109, ref: "Brown 1990, PR/C 41,1391", sha256: 38a5a60f62927e4ffd5fce59b5045edb66677e573e8a5abc5ffa1191cd2efee8}
+      - {entry: C1499, ref: "Leonard 2006, PR/C 73,045801", sha256: e126554e26df6cde65997b88053c129f0b6c06bb39bce654460b787f225826f8}
+      - {entry: C1511, ref: "Hofstee 2001", sha256: f3d23b31ee6c4adba304ac0f990d29068c8f4a373b66584f93a9e1ae135e2f69}
+      - {entry: C2236, ref: "Lattuada 2016", sha256: fd8acb7dd24b18aaaf70ab41d5e675d4921baf0288ed5e6c87ad9a7e9b306976}
+      - {entry: D0651, ref: "Tumino 2011 (THM)", sha256: 3acca4d8edd382f3ed7017eb9bdca7ce5587914e323307776fbe354e05ad54e4}
+      - {entry: E2095, ref: "Wang 2007", sha256: 85d987abc65a296f20008992678b89048057b8533bbc9594317ffe09be8b4e77}
+      - {entry: O1073, ref: "Raiola 2002, EPJ/A 13,377", sha256: 28608bd412e906de7c6fa0c7c91d4a3ea2c23f10aacc3398d03230432befcdad}
+      - {entry: O1171, ref: "Greife 1995, ZP/A 351,107", sha256: 98b62bb920fd51926136a7a2b5e9b04ae69576363ab1c46bd364b8bfdb577c9d}
+      - {entry: O1220, ref: "Raiola 2004", sha256: e568e112c3701a6fa396104819fa003f7ef04f2fa8400ae7d35205dfcd098497}
+      - {entry: O1381, ref: "Raiola 2002, PL/B 547,193", sha256: ccdd975b09cda9028a73b0d58c4da8d6d28aaa1c58ae754828f355abf568cc53}
+      - {entry: O2146, ref: "Pizzone 2013 (THM)", sha256: 005ee9cc1367dcc899b084173eb9529d2c170046c9a7c64c629d8f619064bcf1}
+      - {entry: O2217, ref: "Rinollo 2005 (THM, preliminary; energy unit looks mis-coded)", sha256: 296c6501f43be38e7c90a521d95691e14853c4777a5c34933fe120b6d711ef3c}
+      - {entry: S0025, ref: "1985 group entry, 15-150 keV", sha256: f5de8ab9d430e067f40f1f6ad14cf44696cdc24705997ea9438f27f668dd0bd6}
+      - {entry: S0189, ref: "Li 2015 (THM)", sha256: e86ea5ffa3c03200e673569f59c70cf5264dcbd905dff618dc5c22a5bb29b4b8}
+      - {entry: S0211, ref: "Li 2017 (THM)", sha256: 967c599f032cf2392c3f7d9dbedd674cbad63b7ec6b107f5cd1a4409ba5f1cbf}
+    licence: CC-BY-4.0
+    install: "curl -L -O <url_pattern with entry>"
+    notes:
+      - "Found by GitHub code search over the mirror; not guaranteed exhaustive. The IAEA web interface is behind a Cloudflare challenge."
+      - "Hashes are of the .x4 files on GitHub; the IAEA .txt rendering may differ byte for byte."
+
+  exfor-dpg:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: bbn_nuclear
+    description: EXFOR entries for 2H(p,g)3He at BBN energies.
+    source: {repo: "https://github.com/IAEA-NDS/exfor_master", commit: 02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9, licence: CC-BY-4.0}
+    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<first3>/<ENTRY>.x4"
+    entries:   # sha256 of the .x4 files at that commit (computed)
+      - {entry: A0430, ref: "Casella 2002 (LUNA), NP/A 706,203", E: "2.5-21 keV (cm)", sha256: 7b6a4a648ef0a6ab0396bf45ff108c07a3cac0da090641d9b7c4909c0a36fe22}
+      - {entry: A0846, ref: "Bystritsky 2008", sha256: b2a56d7da429ddb2b044c22eaadce6a3281a29b41d0ddab6db0f785fd75d24c9}
+      - {entry: A1237, ref: "Geller 1967 (DA, MeV)", sha256: 6d37f4f6b6b6e99f7a9ad9d9e356515f1f5e20d348986773008b46909d2d51b0}
+      - {entry: A1266, ref: "Griffiths 1962", sha256: 01906cbb67e9b2d3f444cacd516c8059c0a77a344c93ac53dbed5ee8f6f63b5f}
+      - {entry: A1273, ref: "Griffiths 1963", sha256: 078b83b7d616d2eb7523c5f700e1721ea9bc5298161a7ccd7df99cd386b3c7b8}
+      - {entry: C0405, ref: "Schmid 1997, PR/C 56,2565", sha256: a629b79d1c84754dba2e1a84945be301f1c494ef5e138f466ab42d621579fcd1}
+      - {entry: C0539, ref: "Ma 1997, PR/C 55,588 (coded as 1H(d,g)3He)", sha256: a022346df78d3a00d7af557c47e7890a4ff3926ce91af7a5b32322df36ffe3b3}
+      - {entry: C1637, ref: "Bailey 1970", sha256: 14ca8441451fb1dd95517b4257b095863112eeeca105c33bba96b5d61e19b267}
+      - {entry: C2569, ref: "Zylstra 2020 (NIF, 1 point)", sha256: 596002704f25250060d3ee1981c5d340d83f7e9fb45e1df1b1f7bb33c9f6ebe1}
+      - {entry: D0969, ref: "Tisma 2019, EPJ/A 55,137", sha256: bd539df6515670df84e29bf6b7f0c1b5847b321894d12ea6cb88414cbc109320}
+      - {entry: D6371, ref: "Mazumdar 2019", sha256: 2f2f65e10621f7e48cd99ea84be4853ca163af1908f9df093f52b7aba710c571}
+      - {entry: F1083, ref: "Bystritsky 2010", sha256: bc49eb6ea976cda622c3f870371a46f7f0d05d3f21de59b2479cfdb26bd8bca4}
+      - {entry: F1229, ref: "Bystritsky 2014a", sha256: 76ba8dd6fc23ce3f54aae579ef317cd7b2db128bd771d52ff031e94946f40c40}
+      - {entry: F1230, ref: "Bystritsky 2014b", sha256: cc2603dd8607e2de1460b39468db119e84becf28d9bce5ef38ec655c77934c4c}
+      - {entry: F1271, ref: "Bystritsky 2015", sha256: 8c0b90cf122e7caf690750f9d1c8abf634fa78f238a9135e9a517b96c7147688}
+      - {entry: O2214, ref: "Woelfli 1967 (MeV)", sha256: 9ca3f1172fc82e130e9f5e3939b2b00ab4848bbc09708828e6920695fc6be9c4}
+      - {entry: O2556, ref: "Turkat 2021, PR/C 103,045805", E: "265-1094 keV (cm)", sha256: 087775f8a8e919edde09b300561cc4eec57be94fe4eafcaad2efcebe494207c1}
+    licence: CC-BY-4.0
+    install: "curl -L -O <url_pattern with entry>"
+    notes:
+      - "LUNA 2020 (Mossa et al., Nature 587, 210) is NOT in EXFOR (not found by search); its Extended Data Table 1 must be transcribed. See seed_availability.md."
+
   other:
     status: n/a
     description: Any input not listed above. The claim must give url + sha256; the object is flagged for review.
@@ -300,6 +386,73 @@ datasets:
     notes:
       - "Recent commits (to 2026-12-03) only add host_data_wJWST.dat and README edits; the distance directory last changed 2022-07-05 (7fc68054)."
 
+  planck-pr2-maps:
+    status: confirmed-public
+    checked: "2026-12-09"
+    role: reference   # map-making audit only (vocab raw_roots.cmb_audit)
+    description: Official Planck PR2 (2015) frequency maps and splits, the reference for maps rebuilt from the PR2 timelines.
+    base_url: https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/maps/
+    files:
+      - {path: HFI_SkyMap_143_2048_R2.02_full.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: HFI_SkyMap_143_2048_R2.02_halfmission-1.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: HFI_SkyMap_143_2048_R2.02_full-ringhalf-1.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: HFI_SkyMap_143-ds1_2048_R2.02_full.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: LFI_SkyMap_070_1024_R2.01_full.fits, size_bytes: 503326080, sha256_status: unconfirmed}
+    splits: "full, halfmission-1/2, full-ringhalf-1/2, nominal, survey-1..5, year-1/2, detector sets (e.g. 143-ds1)"
+    licence: "ESA Planck Legacy Archive terms"
+    install: "curl -L -O https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/maps/HFI_SkyMap_143_2048_R2.02_full.fits"
+    notes:
+      - "R2.02 HFI maps match the R2.02 HFI timelines. R2.00 files are also listed; do not mix versions."
+
+  planck-pr2-tod-hfi:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: cmb_audit
+    description: Planck PR2 (2015) HFI calibrated timelines (TOI), one FITS file per operational day (OD) and frequency.
+    base_url: https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/
+    layout:
+      sci: "<freq>/<OD>/HFI_TOI_<freq>-SCI_R2.02_OD<OD>.fits: HDU1 OBT (OBT >f8, global FLAG u1); one HDU per detector (SIGNAL >f4 K_CMB, FLAG u1)"
+      ptg: "<freq>/<OD>/HFI_TOI_<freq>-PTG_R2.01_OD<OD>.fits: HDU1 OBT (>i8, FLAG); one HDU per detector (PHI, THETA, PSI >f8 rad, Galactic)"
+      rings: "<freq>/HFI_ROI_GlobalParams_R2.02_full.fits: per-ring BEGIDX, ESAPTGID, BEGTIME; ring number = row + 240"
+      offsets: "<freq>/HFI_ROI_DestripeOffsets_R2.02_full.fits (15 MB): official per-ring offsets"
+      flags: "local bit 1 TotalFlag (not valid for maps); global bit 1 UnstablePointing, bits 3-4 half-ring 1/2"
+      ods: "0091-0974 (884 ODs at 143 GHz), 180.3737 Hz"
+    checksums: "per-frequency MD5 list, e.g. raw/143.md5 (whole files)"
+    sizes:
+      total_tod_all_frequencies: "~24.5 TB (sum of IRSA listings; PLA wiki says ~30 TB)"
+      per_frequency_TB: {"100": 3.1, "143": 4.1, "217": 4.5, "353": 4.5, "545": 1.2, "857": 1.6}
+      one_143_detector_day: "77.9 MB signal+flag + 374 MB pointing + 140 MB OBT/global flags = ~0.6 GB (OD 500, 15,575,994 samples; measured from headers)"
+      one_143_detector_full_mission: "~400 GB"
+    byte_ranges: >-
+      IRSA answers HTTP Range requests with 206. Read the 2880-byte FITS header blocks to find an HDU's
+      data offset (starter_tasks/pr2-detday-map/fitsrange.py), then fetch rows [a, b) as
+      bytes [offset + a*row_bytes, offset + b*row_bytes). Example, OD 500 at 143 GHz: detector 143-1a data
+      starts at byte 140,198,400 of the SCI file (5 bytes/row) and of the PTG file (24 bytes/row).
+    example_extracts:   # computed by WS7 from the URLs below (rows 0-1,300,000 of OD 500)
+      - {url: "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-SCI_R2.02_OD0500.fits", hdu: 143-1a, bytes: 6500000, sha256: 909e28801754e2f346e7e2d5189f8566a7edba1646d562aa8a45b2c0f14f2ba9}
+      - {url: "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-SCI_R2.02_OD0500.fits", hdu: OBT, bytes: 11700000, sha256: 5f5a109e24ef2e58b88e9a750fa539f239405ff51721396cad12634283c65698}
+      - {url: "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/0500/HFI_TOI_143-PTG_R2.01_OD0500.fits", hdu: 143-1a, bytes: 31200000, sha256: bafc0919334051c70decb8e9d2e1097b082e2e05fba45545fe2fd370c727ac38}
+      - {url: "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/143/HFI_ROI_GlobalParams_R2.02_full.fits", bytes: 653760, sha256: 6c81647ea22a487aeb47d6be8922b6a03b9ccd74b53b9d22655c5b2d3da9f85c, md5_published: b194726f01b89a0fd2a05424db2d0561}
+    licence: "ESA Planck Legacy Archive terms"
+    install: "python starter_tasks/pr2-detday-map/fitsrange.py extract <url> <HDU> --rows A B --out <file>"
+    notes:
+      - "There is no PR3 TOI release (PR3 README: the calibrated TOI remain at PR2)."
+      - "The TOI are calibrated and dipole-removed but not destriped; PR3 SRoll cleaning is not in them, so compare with PR2 maps."
+
+  planck-pr2-tod-lfi:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: cmb_audit
+    description: Planck PR2 (2015) LFI calibrated timelines, one FITS file per OD and frequency.
+    base_url: https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/raw/
+    layout: "070/<OD>/LFI_TOI_070-{SCI,PTG,OFF}_R2.xx_OD<OD>.fits; SCI: OBT HDU + 12 radiometer HDUs (signal >f8 K + flag); PTG: THETA, PHI, PSI >f8; OFF: destriping baselines"
+    sizes:
+      per_frequency_TB: {"030": 0.6, "044": 1.2, "070": 3.7}
+      one_070_radiometer_day: "61.4 MB signal + 163.9 MB pointing (+ 61 MB OFF) = ~225-286 MB (OD 500, 6,827,480 samples at 78.77 Hz)"
+    checksums: "per-frequency MD5 list (raw/070.md5)"
+    licence: "ESA Planck Legacy Archive terms"
+    install: "as planck-pr2-tod-hfi (byte ranges supported)"
+
   planck-pr3-lowl:
     status: confirmed-public
     checked: "2026-12-09"
@@ -324,6 +477,7 @@ datasets:
 
   planck-pr3-maps:
     status: confirmed-public
+    raw_root: cmb   # v1.3.4: the earliest public product of PR3 (its timelines are not public)
     checked: "2026-12-09"
     description: Planck PR3 frequency maps (full and half-mission), likelihood masks, RIMO and beam window functions.
     base_url: https://irsa.ipac.caltech.edu/data/Planck/release_3/
@@ -444,6 +598,7 @@ datasets:
 
   planck-pr4-npipe-maps:
     status: confirmed-public
+    raw_root: cmb   # v1.3.4: the earliest public product of PR4 (its timelines need a restricted account)
     checked: "2026-12-09"
     description: Planck PR4 (NPIPE) frequency maps, including detector-set and ring-half splits.
     locations:
@@ -456,6 +611,63 @@ datasets:
       - "No files are literally named A/B. PLAN.md's 'PR4 A/B maps' is read here as the detector-set splits (e.g. 143-1-3-5-7 vs 143-2-4-6, 217-1-3-5-7 vs 217-2-4-6-8). Unconfirmed: the anchor procedure asks the agent to state the split used."
     licence: "ESA/Planck terms; the NERSC portal states no separate licence"
     install: "curl -L -O <location>/<file>   # about 2 GB per map"
+
+  planck-pr4-npipe-sims:
+    status: restricted_access
+    checked: "2026-12-09"
+    role: simulation
+    description: NPIPE (PR4) simulation suites (noise and CMB realisations) used for covariances, lensing mean field and N0.
+    locations:
+      - "https://portal.nersc.gov/cfs/cmb/planck2020/ (public tree: frequency_maps, misc, likelihoods, chains; no simulation directory found)"
+      - "NERSC filesystem /global/cfs/cdirs/cmb/data/planck2020 (account needed; the account page now redirects to a 404)"
+    sha256_status: unconfirmed
+    licence: "ESA/Planck terms"
+    notes:
+      - "Not checked in detail by WS7. Some lensing products ship their own simulation-derived files (e.g. planck_PR4_lensing release assets)."
+
+  planck-pr4-npipe-tod:
+    status: restricted_access
+    checked: "2026-12-09"
+    raw_root: none   # removed as a root in v1.3.4; kept for availability findings
+    description: NPIPE (PR4) reprocessed timelines.
+    locations:
+      - "NERSC /global/cfs/cdirs/cmb/data/planck2020 (account needed; NPIPE paper arXiv:2007.04997 Appendix A)"
+      - "PLA (said to host them; PLA downloads returned HTTP 500/503 on 2026-12-09)"
+    instrument_model: "https://portal.nersc.gov/cfs/cmb/planck2020/misc/PLANCK_RIMO_TF_R4.00.tar.gz (224 MB, public)"
+    size: unconfirmed
+    licence: "ESA/Planck terms"
+
+  qso-echelle-archive:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: bbn_abundance
+    description: Archival Keck/HIRES and VLT/UVES quasar spectra (raw frames or reduced 1D) for own D/H fits.
+    archives:
+      koa:
+        url: https://koa.ipac.caltech.edu
+        proprietary: "18 months (12 months for NASA time from 2023A); public data need no login"
+        reduced: "KOA automated MAKEE extractions (browse quality); KODIAQ DR2 (300 QSOs) https://koa.ipac.caltech.edu/applications/KODIAQ/"
+        raw_frame: "~13 MB (3-chip mosaic, 2x2 binned)"
+        terms: "acknowledgement required; no formal licence"
+        programmatic: "TAP https://koa.ipac.caltech.edu/TAP (table koa_hires)"
+      eso:
+        url: https://archive.eso.org
+        proprietary: "1 year; public data need no login"
+        reduced: "Phase 3 UVES collection (1D per arm-exposure, 1-3 MB); UVES_SQUAD DR1 (DOI 10.18727/archive/51, 467 spectra)"
+        raw_frame: "~2.5-3.1 MB"
+        licence: "CC BY 4.0 (https://archive.eso.org/cms/eso-data-access-policy.html)"
+    cooke2018_systems:   # Table 3 of arXiv:1710.11129; data used are past proprietary periods
+      - {qso: "HS 0105+1619", zabs: 2.53651, data: HIRES}
+      - {qso: "Q0913+072", zabs: 2.61829, data: "UVES 68.B-0115(A), 078.A-0185(A); in UVES_SQUAD"}
+      - {qso: "Q1243+307", zabs: 2.52564, data: "HIRES (KODIAQ)"}
+      - {qso: "SDSS J1358+0349", zabs: 2.85305, data: "UVES 093.A-0016(A) + HIRES"}
+      - {qso: "SDSS J1358+6522", zabs: 3.06726, data: HIRES}
+      - {qso: "SDSS J1419+0829", zabs: 3.04973, data: "UVES 085.A-0109(A) + HIRES; a 2025 HIRES program (C310) should be public by Nov 2026, check before use"}
+      - {qso: "SDSS J1558-0031", zabs: 2.70242, data: HIRES}
+    codes: {ALIS: "https://github.com/rcooke-ast/ALIS (BSD-3)", VPFIT: "https://people.ast.cam.ac.uk/~rfc/vpfit (GPL)", PypeIt: "https://github.com/pypeit/PypeIt 3.0.1 (BSD-3)"}
+    sha256_status: unconfirmed
+    licence: "ESO data: CC BY 4.0; KOA/KODIAQ: no formal licence, acknowledgement required"
+    install: "KOA/ESO TAP queries by program ID and position; record every frame's archive file id and sha256"
 
   sdss-dr12-bao:
     status: confirmed-public
@@ -474,6 +686,27 @@ datasets:
     install: "curl -L -O https://data.sdss.org/sas/dr12/boss/papers/clustering/ALAM_ET_AL_2016_consensus_and_individual_Gaussian_constraints.tar.gz"
     notes:
       - "With eBOSS DR16, use only the first two DR12 bins (sdss_DR12_LRG_BAO_DMDH*.txt under eboss-dr16-bao)."
+
+  sn-survey-images:
+    status: confirmed-public
+    checked: "2026-12-09"
+    raw_root: sn
+    description: Public supernova survey images for own photometry.
+    surveys:
+      ztf:
+        status: "public through DR24 (2026-01-22): science, reference and difference images"
+        url: https://irsa.ipac.caltech.edu/Missions/ztf.html
+        sizes: "per CCD quadrant: sciimg 37.9 MB, scimrefdiffimg.fits.fz 6.8 MB, diffimgpsf 5.8 KB; 64-pixel cutouts ~40-43 KB"
+        cutouts: "IBE: https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/YYYY/MMDD/fffff/<file>?center=ra,dec&size=64pix"
+        terms: "acknowledgement text in the DR24 release notes; cite Masci et al. 2019"
+      des_sn:
+        status: "single-epoch DECam InstCal images of the SN fields public in the NOIRLab Astro Data Archive (proposal 2012B-0001; ~320 MB per exposure, ~5 MB per CCD); no public difference images found"
+        url: https://astroarchive.noirlab.edu
+      foundation:
+        status: "photometry only (VizieR J/MNRAS/475/193); no public images found"
+      others: "PS1 Medium Deep: not released; ATLAS: forced-photometry service only; SDSS-II SN: Stripe 82 frames on SAS; SNLS: CFHT archive at CADC (not checked)"
+    sha256_status: unconfirmed
+    licence: "per survey (ZTF acknowledgement; NOIRLab/DES and CADC terms)"
 
   spt3g-d1:
     status: confirmed-public
@@ -523,6 +756,7 @@ datasets:
     install: "curl -L -O 'https://raw.githubusercontent.com/rubind/union3_release/d12d011df389a2492ee57e9a13cbb9c134c59401/mu_mat_union3_cosmo=2_mu.fits'"
     notes:
       - "knobs.sn.version should name the Union release (3.0/UNITY1.5, 3.1/UNITY1.7, 3.1/UNITY1.8)."
+
 
 codes:   # analysis codes the starter bundles pin (alphabetical)
   AlterBBN: {version: "2.2", url: "https://alterbbn.hepforge.org/downloads/?f=alterbbn_v2.2.tgz", size_bytes: 4499370, sha256: 46b94253cde6afce15ddb9367fa454bac91b25c9a1d3412cc19e512ec3515c17, licence: not stated, note: "d(p,g) rate predates LUNA 2020"}

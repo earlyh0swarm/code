@@ -27,7 +27,13 @@ class TestDatasets(unittest.TestCase):
             cls.vocab = yaml.safe_load(fh)
 
     def test_every_vocab_dataset_is_covered(self):
-        self.assertEqual(set(self.d["datasets"]), set(self.vocab["datasets"]))
+        want = set(self.vocab["datasets"]) | set(self.vocab.get("datasets_v1_1", []))
+        self.assertEqual(set(self.d["datasets"]), want)
+
+    def test_raw_roots_have_entries(self):
+        for root, spec in self.vocab["raw_roots"].items():
+            for ds in spec.get("datasets", []) + spec.get("reference", []):
+                self.assertIn(ds, self.d["datasets"], (root, ds))
 
     def test_alphabetical(self):
         keys = list(self.d["datasets"])
@@ -36,7 +42,7 @@ class TestDatasets(unittest.TestCase):
         self.assertEqual(codes, sorted(codes, key=str.lower))
 
     def test_status_values(self):
-        ok = {"confirmed-public", "public-on-request", "not-public", "unconfirmed", "n/a"}
+        ok = {"confirmed-public", "public-on-request", "not-public", "restricted_access", "unconfirmed", "n/a"}
         for k, v in self.d["datasets"].items():
             self.assertIn(v["status"], ok, k)
             if k != "other":
