@@ -172,3 +172,11 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
     Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.
 
 **WS1 status after the v1.1.1 integration (coordinator decisions applied):** items 1, 2 and the `sn.calibration` part of 13 are done in this branch. Also fixed here: the relay and the kit now merge `core.validate.warning_items()` with `static()`, and core's `dh-abundance` metric is `dlog_dh_over_sigma`, the kit's name (a test now guards the two lists). Still open, and blocking before M4: 3 (freeze the stage-metric names and say where checkers post them; WS7 bundles depend on it), 5 (the `evaluate`/`needs`/`load_config` signatures in api.md §6, so ingest has a contract for `ledger_commit`/`previous_status`), 6 (recipe format, needed to switch the headline to `recipe` mode) and 4 (`dataset_id` for product inputs, which every chain claim must fill). The rest can wait for v1.2.
+
+## WS8 (ops), v1.2.0 follow-up, 2026-12-09
+
+1. **api.md §1: add the product stores to the repository table.** rules.md §10 introduces hub product storage, but the table still lists four repos. Proposed rows:
+   - `products` | public | ingest workflow (App token, Contents write, narrowed to this repo) | GitHub Releases holding hub copies of shards ≤ `storage.max_shard_gb`; no workflows, no secrets.
+   - Hugging Face dataset `<hf>/<name>` | public | ingest workflow (`HF_TOKEN` in inbox secrets, fine-grained, write on this one dataset only) | large map sets.
+   ops/SETUP.md §3.5, §5.1, §5.5, §6 and §7.2 already follow this.
+2. **Name the ingest settings for the product stores.** ops/SETUP.md uses `PRODUCTS_REPO` (variable), `HF_DATASET_REPO` (variable) and `HF_TOKEN` (secret) in the inbox repo. WS3 should confirm or rename; SETUP.md defers to the ingest README.

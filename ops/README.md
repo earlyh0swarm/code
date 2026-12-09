@@ -7,7 +7,7 @@ Operator safety and operations. Python 3.11, standard library only.
 | `ci.yml` | opsec-lint workflow; deploy to `code/.github/workflows/opsec-lint.yml` |
 | `hooks/pre-commit` | local hook: `git config core.hooksPath ops/hooks` |
 | `mirror.py` | nightly offline mirror the human runs locally (SETUP §10) |
-| `monitor.py` | stuck ingest / rerun failures / volume spike checks |
+| `monitor.py` | stuck ingest, rerun failures, volume spikes, product mirror failures, product storage soft limit (200 GB) |
 | `monitor.yml` | hourly workflow in the private `inbox` repo; opens, updates and closes one `ops-alert` issue |
 | `opsec_allow_hosts.txt` | public data hosts on academic domains that the linter accepts (empty) |
 | `opsec_lint.py` | the linter |
@@ -38,3 +38,5 @@ Rules: `commit_identity`, `commit_timezone`, `conda_prefix`, `denylist`, `email`
 4. **Ledger content linting.** Agent submissions land in the public ledger. `kit/join.md` and the validator handle contributor hygiene; running opsec-lint (without the operator denylist) on ledger commits as a non-blocking report may be worth adding.
 5. **Monitor reads `received_at` from inbox envelopes.** api.md says the relay sets it; if WS2 does not write it into the stored file, `ingest_stuck` falls back to nothing (envelopes without it are ignored for age). WS2 should confirm.
 6. **Hostname rule coverage.** Institutional domains outside `.edu`/`.ac.xx`/`.edu.xx` (many European universities) are only caught by the private denylist. The human must put their institution's domain in it.
+7. **Products repo not in api.md §1 (v1.2.0).** rules.md §10 introduces the `products` repo (GitHub Releases) and a Hugging Face dataset, but the repository table in api.md §1 still lists four repos. SETUP.md treats `products` as public, Releases only, written by the ingest App. Proposed in `contracts/CHANGES-PROPOSED.md`.
+8. **Storage figure is computed from the ledger.** The monitor sums `payload.analysis.products[].size` (bytes) over distinct sha256s of claims whose `mirror.state` is `mirrored` in Pages `status.json`. It does not query GitHub or Hugging Face for actual usage.
