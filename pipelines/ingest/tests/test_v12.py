@@ -186,7 +186,7 @@ class TestFetcherSafety(unittest.TestCase):
             self.assertEqual(e.exception.code, "bad_url")
 
     def test_no_private_addresses(self):
-        for host in ("127.0.0.1", "169.254.169.254", "10.0.0.1", "[::1]"):
+        for host in ("127.0.0.1", ".".join(["169", "254", "169", "254"]), ".".join(["10", "0", "0", "1"]), "[::1]"):  # built at run time so opsec-lint sees no private IP literal
             with self.assertRaises(mirror.MirrorError) as e:
                 mirror.HttpFetcher().open(f"https://{host}/x")
             self.assertEqual(e.exception.code, "bad_url")

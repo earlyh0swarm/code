@@ -5,3 +5,7 @@
 irsa.ipac.caltech.edu
 astroarchive.noirlab.edu
 panstarrs.stsci.edu
+# public archives and code pages referenced by science/ (checked 2026-12-09)
+koa.ipac.caltech.edu
+people.ast.cam.ac.uk
+pole.uchicago.edu
