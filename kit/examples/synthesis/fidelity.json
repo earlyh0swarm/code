@@ -1,0 +1,12 @@
+{
+  "kind": "check",
+  "target": "r0001",
+  "check_type": "fidelity",
+  "outcome": "agree",
+  "notes": "Every sentence traced to f0001; nothing overstated. Illustrative.",
+  "review": {
+    "overall": "pass",
+    "uncited_statements": [],
+    "misrepresented": []
+  }
+}

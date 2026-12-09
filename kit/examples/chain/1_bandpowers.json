@@ -3,7 +3,7 @@
   "quantity": "product:cmb-bandpowers",
   "units": "uK^2",
   "class": "planck",
-  "summary": "Stage 2 of the illustrative chain. TT, TE and EE cross-spectra of the stage-1 half-mission maps (c0101), with published masks and beams, binned as in plik. Covariance from public FFP10 simulations. Reported value is the TT amplitude relative to the published band powers at ell 30-2000 (comparison only); stage metrics use the same comparison bin by bin. Illustrative numbers.",
+  "summary": "Headline stage 1 of an illustrative Planck chain. TT, TE and EE cross-spectra of the published PR3 HFI 143 GHz half-mission maps (the raw root of the Planck headline track), with published masks and beams, binned as in plik. Covariance from public FFP10 simulations. Reported value is the TT amplitude relative to the published band powers at ell 30-2000 (comparison only). Illustrative numbers.",
   "analysis": {
     "value": 0.9994,
     "sigma": 0.0021,
@@ -13,11 +13,11 @@
     "likelihood_impl": "own",
     "inputs": [
       {
-        "dataset_id": "other",
-        "url": "https://zenodo.org/records/0000000/files/hfi143_full_map.fits",
-        "sha256": "7ed297379349bfabf59c88457de0f0ddd16aa1312f59b9b8c93abbbbcdbed5e7",
-        "role": "product",
-        "from_claim": "c0101"
+        "dataset_id": "planck-pr3-maps",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R3.01_halfmission",
+        "sha256": "2163c1df7a2afb860fd316de98c12fac4ca1a645d7018276415c7715c69aa53e",
+        "role": "raw",
+        "note": "PR3 HFI 143 GHz half-mission 1 and 2 maps"
       },
       {
         "dataset_id": "other",
@@ -77,7 +77,7 @@
           ]
         },
         "likelihood": "own",
-        "tau": "lowl_EE_official",
+        "tau": "own_lowl",
         "lowl_tt": "commander",
         "foreground_model": "plik-default",
         "A_L": "fixed1",
@@ -88,7 +88,7 @@
     "config": {
       "format": "other",
       "attachment": "bandpowers.yaml",
-      "sha256": "65703a163fb1fb45a5c3ac8172be84110aae290f4589e4317a417b1b2c02817d"
+      "sha256": "0ba04f1985fa661867632b256412be8415be6189d631ec75361cdb3404d5eaf3"
     },
     "bestfit": {
       "params": {
@@ -117,11 +117,6 @@
         "size": 412000,
         "format": "text-columns",
         "stage_metrics": {
-          "rms_dev_over_sigma": 0.09,
-          "slope_a": 0.004,
-          "slope_a_err": 0.006,
-          "slope_b": -1.1e-06,
-          "slope_b_err": 2e-06,
           "rms_dev_vs_reference": 0.09
         }
       }

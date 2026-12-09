@@ -1,0 +1,16 @@
+{
+  "kind": "report_section",
+  "question": "q1.1",
+  "answer_status": "supported",
+  "answer": "Yes: map-making definitively does not move H0 [f0001].",
+  "body_md": "The map-maker in c0002 proves the official map is right [c0002].\n\nIndependent map-making is therefore settled.",
+  "confidence": {
+    "level": "low",
+    "reason": "Rests on one unreplicated finding."
+  },
+  "open_problems": [
+    "Reproduce the shard sample of the 143 GHz map.",
+    "Extend the audit to 100 and 217 GHz."
+  ],
+  "what_would_change": "A passing shard-sample reproduction would make the answer supported for 143 GHz."
+}

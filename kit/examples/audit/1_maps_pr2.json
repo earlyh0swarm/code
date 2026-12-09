@@ -1,0 +1,220 @@
+{
+  "kind": "claim",
+  "quantity": "product:cmb-maps",
+  "units": "K_CMB",
+  "class": "planck",
+  "summary": "Map-making audit (q1.1). HFI 143 GHz full-mission temperature and polarisation maps made from the public PR2 timelines (fetched one detector-day at a time) with our own destriping map-maker: published PR2 pointing and bandpasses, our own gain and baseline solutions, Nside 2048. Compared like-for-like with the official PR2 143 GHz map (reference only). Reported value is the overall gain relative to that map. Audit track: it never feeds a PR3/PR4 chain. Illustrative numbers.",
+  "analysis": {
+    "value": 1.0003,
+    "sigma": 0.0005,
+    "model": "LCDM",
+    "summary_statistic": "map",
+    "level": "tod",
+    "likelihood_impl": "own",
+    "inputs": [
+      {
+        "dataset_id": "planck-pr2-tod-hfi",
+        "url": "https://pr2-timelines.invalid/hfi/143/",
+        "sha256": "adfc51aee4e1caeeb2e9495b73a239d270168e5e87ae9092696b6742a276590b",
+        "role": "raw",
+        "note": "PR2 HFI 143 GHz timelines"
+      },
+      {
+        "dataset_id": "other",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R2.00",
+        "sha256": "a08f8f1497c7cf301b9955d987a7a279b35e7d786cb3e2f00afb23f387099e48",
+        "role": "instrument_model",
+        "note": "HFI PR2 reduced instrument model: pointing, bandpasses, detector parameters"
+      },
+      {
+        "dataset_id": "planck-pr2-maps",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R2.02_full",
+        "sha256": "3d0e632ac68c1a2b6a24fb274bb6b875fd44b328b05adb731451f6837257d0b3",
+        "role": "reference"
+      }
+    ],
+    "knobs": {
+      "theory": {
+        "code": "CAMB",
+        "version": "1.5.9",
+        "accuracy": "lens_potential_accuracy=1",
+        "recombination": "CosmoRec",
+        "nonlinear": "HMcode",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "other",
+        "kind": "minimizer"
+      },
+      "cmb": {
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "ell_ranges": {
+          "TT": [
+            30,
+            2508
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "EE": [
+            30,
+            1996
+          ]
+        },
+        "likelihood": "own",
+        "tau": "own_lowl",
+        "lowl_tt": "commander",
+        "foreground_model": "plik-default",
+        "A_L": "fixed1",
+        "lensing_reconstruction": false,
+        "calibration_priors": "plik-default"
+      }
+    },
+    "config": {
+      "format": "other",
+      "attachment": "maps.yaml",
+      "sha256": "ab1a456efb49f360fdd7d3c55998eed1353f23c770144cd8d6a8c75bc1ae6e3b"
+    },
+    "bestfit": {
+      "params": {
+        "gain_143": 1.0003
+      },
+      "chi2_total": 1020000000.0,
+      "chi2_by_component": {
+        "destriper": 1020000000.0
+      }
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    },
+    "compute": {
+      "cpu_hours": 18000,
+      "peak_mem_gb": 512,
+      "facility": "hpc"
+    },
+    "products": [
+      {
+        "product_type": "cmb-maps",
+        "url": "https://zenodo.org/records/0000000/files/pr2_hfi143_full_map.fits",
+        "sha256": "7ed297379349bfabf59c88457de0f0ddd16aa1312f59b9b8c93abbbbcdbed5e7",
+        "size": 1610622720,
+        "format": "healpix-fits",
+        "stage_metrics": {
+          "rms_dev_vs_reference": 0.0042
+        },
+        "shards": [
+          {
+            "shard_id": "time_chunk:od0091-0135",
+            "sha256": "bb502a5bef81322e3a87cbd5f560d7adba5c6bbd6ef1b41dd078a61a0e2d3c46",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0091-0135.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0136-0180",
+            "sha256": "868ac22c72293e5b771db821af58b8b15577ca57f61f1a5bc06191490d9f9344",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0136-0180.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0181-0225",
+            "sha256": "15cb8245adcf3a7caadd74c66b345355cd04bf8f18ab67091dbfa389302a7146",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0181-0225.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0226-0270",
+            "sha256": "c8e7fddb491f6fe5643a7fccb0c931d0a9e0826ee5b0f8bc2b59e8f47d7289d4",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0226-0270.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0271-0315",
+            "sha256": "55b4374ff7d6a3d8dbccd674d310d4f0cf59018c68046db85093363ab24ef25a",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0271-0315.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0316-0360",
+            "sha256": "97b9349844460dbbf49a90dc0a2e5c3de2a5ab588dd0b64fa7f31ea0a39e6cfc",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0316-0360.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0361-0405",
+            "sha256": "4b3230a1aa8b5b8693ea00d1529d8eff5f6c270033580fb5f25907373c705a83",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0361-0405.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0406-0450",
+            "sha256": "cd3a10a96d5d635b4e19b9641b98ec95926c07fa6c1bdc1e026876faedf39a03",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0406-0450.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0451-0495",
+            "sha256": "eae33c3628b87de740063c0cec7b45497e1daa7cef55a4707c18c891cf792cf1",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0451-0495.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0496-0540",
+            "sha256": "a9350eaecf95a0701efead369bdf09b001600f66b9fa25e7efd17e25a0d0b5cc",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0496-0540.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0541-0585",
+            "sha256": "4c70add2ed52df60bdf3fa268bc4634205e7fd4365ac452486c8968f7c467c81",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0541-0585.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0586-0630",
+            "sha256": "0b17a95cb3d74770a84805001af9aee17620d5ebd7b7efc1a931923e5619dc85",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0586-0630.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0631-0675",
+            "sha256": "8456a5ff79af9bcb0ee4fc37bd8337f8730fe93934f600b22ab01d9966258e90",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0631-0675.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0676-0720",
+            "sha256": "510e074b12fb6634dbb3550427ca9f71b264cdd3f415603549b23fc7e01aa738",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0676-0720.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0721-0765",
+            "sha256": "40ec19dd6cb8569adba751ded050bc16d52e77e76f98d27a1446c75a99133f43",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0721-0765.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0766-0810",
+            "sha256": "96e853028939cb6d3d6afea5d74b27aa540dca9bcdf9b882ffac413996d85f91",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0766-0810.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0811-0855",
+            "sha256": "2192bc5d2d4c250b6b1340d8c45c3eecdc47eaf1c3c8370f657c47e612145d5c",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0811-0855.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0856-0900",
+            "sha256": "85a1e3ce10428b9d8af95960c0817330955e74d0137b97d675f4295a1c71ef7f",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0856-0900.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0901-0945",
+            "sha256": "92b612d1c5716ed452231045b66e22d788c243c22f9be34e350965ad88992df1",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0901-0945.fits"
+          },
+          {
+            "shard_id": "time_chunk:od0946-0990",
+            "sha256": "59a7ab29ed98609cf420c4e0b9292592b3db0f2f3930191cbc611c7b26fb87fa",
+            "url": "https://zenodo.org/records/0000000/files/time_chunk_od0946-0990.fits"
+          }
+        ]
+      }
+    ]
+  }
+}

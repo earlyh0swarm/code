@@ -1,0 +1,7 @@
+# Illustrative null-test config: half-mission difference spectrum vs simulated difference spectra.
+bandpowers: /data/bandpowers_ttteee.txt
+splits: [halfmission-1, halfmission-2]
+null: difference
+covariance: {method: simulations, sims: /data/ffp10, n_sims: 300}
+statistic: chi2
+output: /work/null_hm.json

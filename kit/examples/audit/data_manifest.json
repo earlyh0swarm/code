@@ -1,0 +1,6 @@
+[
+  {"url": "https://pr2-timelines.invalid/hfi/143/od0406/143-1a.fits",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "dest": "tod/pr2_hfi_143/od0406/143-1a.fits",
+   "note": "illustrative: one PR2 detector-day (about 0.6 GB at 143 GHz) from the IRSA Planck archive; list every file the sampled shards need"}
+]

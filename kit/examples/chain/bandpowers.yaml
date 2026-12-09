@@ -1,5 +1,5 @@
-# Illustrative band-power config (stage 2: maps -> band powers).
-maps: [/data/maps/hfi143_hm1.fits, /data/maps/hfi143_hm2.fits]
+# Illustrative band-power config (headline stage 1: published PR3 frequency maps -> band powers).
+maps: [/data/maps/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits, /data/maps/HFI_SkyMap_143_2048_R3.01_halfmission-2.fits]
 masks: /data/masks/HFI_Mask_GalPlane.fits
 beams: /data/beams/hfi143_wl.fits
 estimator: pseudo-cl

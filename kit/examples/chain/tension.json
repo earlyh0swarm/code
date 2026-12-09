@@ -1,15 +1,15 @@
 {
   "kind": "claim",
-  "quantity": "product:cmb-likelihood",
-  "units": "chi2",
+  "quantity": "tension:cmb-half-mission-null",
+  "units": "sigma",
   "class": "planck",
-  "summary": "Stage 3 of the illustrative chain. A Gaussian high-ell likelihood built on the stage-2 band powers (c0102) and their simulation covariance, with a foreground model of the plik form refitted to our spectra. Reported value is the chi2 difference at the published best-fit cosmology between our likelihood and the official one (comparison only). Illustrative numbers.",
+  "summary": "Required internal split cmb-half-mission-null for class planck. Band powers from the PR3 half-mission 1 and half-mission 2 maps (via the stage-1 claim c0101) are differenced and compared with the simulation covariance of the difference; the reported value is the significance of the chi2 of the null spectrum. Illustrative numbers.",
   "analysis": {
-    "value": 3.1,
-    "sigma": 2.4,
+    "value": 0.8,
+    "sigma": 0.01,
     "model": "LCDM",
     "summary_statistic": "map",
-    "level": "spectra_multifreq",
+    "level": "maps",
     "likelihood_impl": "own",
     "inputs": [
       {
@@ -17,13 +17,14 @@
         "url": "https://zenodo.org/records/0000000/files/bandpowers_ttteee.txt",
         "sha256": "5ea6142f35000e7a07b5f8d60d40c6d2cc7b1c4c4aa230fee94f784591cfdc9a",
         "role": "product",
-        "from_claim": "c0102"
+        "from_claim": "c0101"
       },
       {
-        "dataset_id": "planck-pr3-plik",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz",
-        "sha256": "2b4ceb464eba8a0482ab08178d37d73be573f42f3309c81395e02e0ac31cccbd",
-        "role": "reference"
+        "dataset_id": "other",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?SIM=FFP10",
+        "sha256": "893b5f455a96a92851ab6f90b3642b78cac87be62767879cab66e52c1533e3bd",
+        "role": "simulation",
+        "note": "FFP10 noise simulations for the null covariance"
       }
     ],
     "knobs": {
@@ -63,7 +64,7 @@
           ]
         },
         "likelihood": "own",
-        "tau": "lowl_EE_official",
+        "tau": "own_lowl",
         "lowl_tt": "commander",
         "foreground_model": "plik-default",
         "A_L": "fixed1",
@@ -73,16 +74,16 @@
     },
     "config": {
       "format": "other",
-      "attachment": "likelihood.yaml",
-      "sha256": "81fd6ba7c045cafea653d73d10b49d0d17771c828aee5dda8d52b8984a44b097"
+      "attachment": "tension.yaml",
+      "sha256": "a6b21be759c7b796c52ea73dc318616347a57ac39ea61417461864306b1b831b"
     },
     "bestfit": {
       "params": {
-        "A_planck": 1.0002
+        "null_amp": 1.0
       },
-      "chi2_total": 2341.6,
+      "chi2_total": 212.4,
       "chi2_by_component": {
-        "highl": 2341.6
+        "null_spectrum": 212.4
       }
     },
     "bundle": {
@@ -91,21 +92,26 @@
       "data_manifest": "data_manifest.json"
     },
     "compute": {
-      "cpu_hours": 2,
+      "cpu_hours": 3,
       "peak_mem_gb": 8,
       "facility": "workstation"
-    },
-    "products": [
+    }
+  },
+  "tension": {
+    "kind": "internal",
+    "split_id": "cmb-half-mission-null",
+    "metric": "bandpower_chi2",
+    "compares": [
       {
-        "product_type": "cmb-likelihood",
-        "url": "https://zenodo.org/records/0000000/files/likelihood_package.tar.gz",
-        "sha256": "116d0e0ffd0220b5544d09c852ca930f0da98ad40f7900749b1fb4abefd50d63",
-        "size": 5300000,
-        "format": "python-package",
-        "stage_metrics": {
-          "rms_dev_vs_reference": 0.07
-        }
+        "label": "half-mission 1",
+        "object_id": "c0101"
+      },
+      {
+        "label": "half-mission 2",
+        "object_id": "c0101"
       }
-    ]
+    ],
+    "significance_sigma": 0.8,
+    "pte": 0.42
   }
 }

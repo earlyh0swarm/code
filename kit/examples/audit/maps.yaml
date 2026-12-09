@@ -1,0 +1,13 @@
+# Illustrative map-making config (PR2 audit: public PR2 timelines -> own maps, compared with the official PR2 maps). Paths are relative to /data and /work.
+input:
+  tod: /data/tod/pr2_hfi_143
+  instrument_model: /data/rimo/HFI_RIMO_R2.00.fits
+mapmaker:
+  method: destriper
+  baseline_length_s: 1.0
+  nside: 2048
+  polarisation: true
+  splits: [full, halfmission-1, halfmission-2]
+calibration:
+  gain_model: own_orbital_dipole
+output: /work/maps

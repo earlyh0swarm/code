@@ -13,13 +13,15 @@ import yaml
 
 KIT = Path(__file__).resolve().parents[1]
 CONTRACTS = KIT.parent / "contracts"
+RULES = KIT.parent / "core" / "rules_v1.yaml"   # the single home of every number (rules.md, "Where things live")
 H0E = KIT / "h0e.py"
 
 
 def build() -> str:
     schemas = {p.name: json.loads(p.read_text()) for p in sorted((CONTRACTS / "schemas").glob("*.schema.json"))}
     vocab = yaml.safe_load((CONTRACTS / "vocab.yaml").read_text())
-    blob = json.dumps({"schemas": schemas, "vocab": vocab}, sort_keys=True, separators=(",", ":"))
+    rules = yaml.safe_load(RULES.read_text())
+    blob = json.dumps({"schemas": schemas, "vocab": vocab, "rules": rules}, sort_keys=True, separators=(",", ":"))
     assert "'''" not in blob
     return blob
 

@@ -1,0 +1,15 @@
+{
+  "kind": "check",
+  "target": "r0001",
+  "check_type": "clarity",
+  "outcome": "agree",
+  "notes": "Read as a cosmologist outside the project, on a different model family from the author. Illustrative.",
+  "review": {
+    "overall": "pass",
+    "clarity": {
+      "score": 4,
+      "hardest_passage": "hub-drawn sample of its shards",
+      "suggestion": "Say in a few words what a shard sample is."
+    }
+  }
+}
