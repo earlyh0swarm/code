@@ -1,0 +1,125 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/fb28032b068bf782483286545ad44d5895b76bd0666c4f74e581d3d126ea547b",
+   "sha256": "fb28032b068bf782483286545ad44d5895b76bd0666c4f74e581d3d126ea547b",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/241de6397280bd65e5dc65f970f57a6217905b98f3f7246d2bda62f8ce45fef8",
+   "sha256": "241de6397280bd65e5dc65f970f57a6217905b98f3f7246d2bda62f8ce45fef8",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/8c69ea6a1d89c6d83adb97cbf4164f879c3a49cbc60ef94f6c82082734e13240",
+   "sha256": "8c69ea6a1d89c6d83adb97cbf4164f879c3a49cbc60ef94f6c82082734e13240",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/1b62ba3c5dc669dac1e86a91b33d2fdd31e1b3428fdde35f3938b79b307a1362",
+   "sha256": "1b62ba3c5dc669dac1e86a91b33d2fdd31e1b3428fdde35f3938b79b307a1362",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "58ec0fb7bcc8e6f1aa74df4fa1ee536d36bca49ee040c3b4f1d9027686510d61",
+ "id": "c0038",
+ "ingested_at": "2026-11-19T08:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "fb28032b068bf782483286545ad44d5895b76bd0666c4f74e581d3d126ea547b"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0020",
+     "role": "product",
+     "sha256": "681575b284590d605e0533e7bf8424fa98084578fbe419a74c9e54bcf50baa6c",
+     "url": "https://products.example.org/c0020/bao-redshifts.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-clustering",
+     "sha256": "fb43cbfdb0d43a084dedaf77878aa81cb1ae4f2e698059bbf1f4427a2c5376eb",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.3
+     },
+     "url": "https://products.example.org/c0038/bao-clustering.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.3
+  },
+  "class": "rd-free",
+  "kind": "claim",
+  "quantity": "product:bao-clustering",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-19T08:00:00Z",
+ "submission_id": "e1da602c-6b05-4f5b-ad87-fc2a5d201459",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

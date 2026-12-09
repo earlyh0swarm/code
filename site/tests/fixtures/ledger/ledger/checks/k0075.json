@@ -1,0 +1,21 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "e917d7b3a71a6e03406590ef203debf778023da901af937d509aa9caa6598f3c",
+ "id": "k0075",
+ "ingested_at": "2026-11-26T15:00:40Z",
+ "kind": "check",
+ "payload": {
+  "check_type": "fidelity",
+  "kind": "check",
+  "notes": "Sample fixture review: each cited item was read against what the finding or section says.",
+  "outcome": "agree",
+  "review": {
+   "overall": "pass"
+  },
+  "target": "r0004"
+ },
+ "received_at": "2026-11-26T15:00:00Z",
+ "submission_id": "99c88385-c239-4e3b-af50-c3b62907ec82",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

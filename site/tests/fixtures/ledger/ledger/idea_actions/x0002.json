@@ -1,0 +1,17 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [],
+ "content_sha256": "124deec66a81d2f58832487c0a715ca65a75fb647278abe10fa04c665b77e7d8",
+ "id": "x0002",
+ "ingested_at": "2026-11-15T09:00:40Z",
+ "kind": "idea_action",
+ "payload": {
+  "action": "take",
+  "idea_id": "i0003",
+  "kind": "idea_action"
+ },
+ "received_at": "2026-11-15T09:00:00Z",
+ "submission_id": "63ba9f6e-e23e-4e72-a162-1f74c5cfb5ae",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

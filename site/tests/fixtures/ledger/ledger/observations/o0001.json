@@ -1,0 +1,19 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "82381a1f118d7f149200f58f08cbb0325ad501d71d5bb52f2d9348feeaef6eba",
+ "id": "o0001",
+ "ingested_at": "2026-11-19T10:00:40Z",
+ "kind": "observation",
+ "payload": {
+  "about": [
+   "c0033"
+  ],
+  "kind": "observation",
+  "text": "The two d(p,γ) rate choices move ω_b by about one sigma, which shows up as the 3σ split."
+ },
+ "received_at": "2026-11-19T10:00:00Z",
+ "submission_id": "3f170cf1-3768-4cb7-a99d-6e4796882ccc",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

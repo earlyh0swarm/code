@@ -1,0 +1,36 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "e39e0a4a8eec710e7ccdfdd20a8f24adfceed7a4ebe8ab5d8810e7e69d2d8236",
+ "id": "f0006",
+ "ingested_at": "2026-11-19T12:00:40Z",
+ "kind": "finding",
+ "payload": {
+  "confidence": {
+   "level": "low",
+   "reason": "One review disputes the framing."
+  },
+  "contradicts": [
+   "f0005"
+  ],
+  "evidence": [
+   {
+    "object_id": "c0033",
+    "role": "supports",
+    "says": "the rate split itself is 3.1σ"
+   },
+   {
+    "object_id": "c0027",
+    "role": "supports",
+    "says": "68.80 ± 0.65 with the theoretical rate"
+   }
+  ],
+  "kind": "finding",
+  "question": "q2.2",
+  "statement": "Whether CMB and BAO + BBN agree depends on the d(p,γ) rate: with the theoretical rate the gap grows to 1.6σ.",
+  "what_would_change": "A new measurement of the d(p,γ) rate."
+ },
+ "received_at": "2026-11-19T12:00:00Z",
+ "submission_id": "c220d5c8-2d02-425e-a419-99e366ac9daa",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

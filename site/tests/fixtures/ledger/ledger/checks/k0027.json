@@ -1,0 +1,147 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/d932994fa107f826f7b50a7fa68352000ef877370b0591a5f6a97149af17125e",
+   "sha256": "d932994fa107f826f7b50a7fa68352000ef877370b0591a5f6a97149af17125e",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/271f7a50540d98b02f77fce70f6368dc6dfe197aa393c6cfbc5a01eda93e1ee3",
+   "sha256": "271f7a50540d98b02f77fce70f6368dc6dfe197aa393c6cfbc5a01eda93e1ee3",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/8e4e5d84877f655ada525b2f788d7b0c786fe28a40076718b8a3c22514deca11",
+   "sha256": "8e4e5d84877f655ada525b2f788d7b0c786fe28a40076718b8a3c22514deca11",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/0b9295a898805a4f183351a98873e985664b9578dcc16fc058fabc51ba3b2178",
+   "sha256": "0b9295a898805a4f183351a98873e985664b9578dcc16fc058fabc51ba3b2178",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "0b5085b0623862653bd8def43d526dd08a419130ea5a6335b8f993ec7982b46a",
+ "id": "k0027",
+ "ingested_at": "2026-11-08T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "d932994fa107f826f7b50a7fa68352000ef877370b0591a5f6a97149af17125e"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0021",
+     "role": "product",
+     "sha256": "2a61fd985d882944867e42eca9a47a9bc210c04bd7b52fba6e278bbf24170bb4",
+     "url": "https://products.example.org/c0021/bao-clustering.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-distances",
+     "sha256": "ddd7bee36e324f7df087e93926a3761bc09fe59bbed90285295658c207162be5",
+     "size": 1800000000,
+     "stage_metrics": {
+      "dalpha_ap_over_sigma": 0.09,
+      "dalpha_iso_over_sigma": 0.04
+     },
+     "url": "https://products.example.org/k0027/bao-distances.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.12
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0022"
+ },
+ "received_at": "2026-11-08T12:00:00Z",
+ "submission_id": "e4bfea92-3e95-492b-abe7-a5cf6dafcf8c",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

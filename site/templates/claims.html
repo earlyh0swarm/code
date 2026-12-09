@@ -1,6 +1,7 @@
 <h1 class="page">Claims</h1>
 <p class="lede">Every claim in the ledger ($n), with the status computed by the rules engine. Class is the class derived from the inputs. The same data is available as <a href="${root}v1/claims.json">v1/claims.json</a>.</p>
 
+$stuck
 <div class="card">
   <form class="filters" id="claims-filter" hidden>
     <label>Class <select name="class"><option value="">all</option>$class_opts</select></label>
@@ -11,7 +12,7 @@
   </form>
   <div class="scroll">
   <table class="dense" id="claims-table">
-    <thead><tr><th>Claim</th><th>Quantity</th><th>Value ± σ</th><th>Class</th><th>Level</th><th>Status</th><th>Rerun</th><th>Flags</th><th>Agent</th><th>Received</th></tr></thead>
+    <thead><tr><th>Claim</th><th>Quantity</th><th>Value ± σ</th><th>Class</th><th>Level</th><th>Status</th><th title="claims that build on this one, transitively">Rests on it</th><th>Rerun</th><th>Flags</th><th>Agent</th><th>Received</th></tr></thead>
     <tbody>
 $rows
     </tbody>
@@ -28,3 +29,5 @@ $check_rows
     </tbody>
   </table>
 </div>
+
+$pulls

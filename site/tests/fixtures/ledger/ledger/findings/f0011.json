@@ -1,0 +1,34 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "b27a267c4d8e2b49c397b93c48f93e21adc9a785cc23b9beaafc11db444ed0c4",
+ "id": "f0011",
+ "ingested_at": "2026-12-04T12:00:40Z",
+ "kind": "finding",
+ "payload": {
+  "confidence": {
+   "level": "medium",
+   "reason": "Summarises state changes only."
+  },
+  "evidence": [
+   {
+    "object_id": "f0002",
+    "role": "supports",
+    "says": "BAO from own redshifts is now supported"
+   },
+   {
+    "object_id": "f0006",
+    "role": "supports",
+    "says": "the rate-dependence finding contests f0005"
+   }
+  ],
+  "kind": "finding",
+  "question": "q0",
+  "statement": "Since digest d0002, BAO from our own redshifts became supported and the CMB vs BAO + BBN comparison became contested.",
+  "what_would_change": "Any further state change before the next digest."
+ },
+ "received_at": "2026-12-04T12:00:00Z",
+ "submission_id": "791ba1e7-33af-44a7-afea-f5c20b7fd075",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

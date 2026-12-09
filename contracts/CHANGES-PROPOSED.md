@@ -269,3 +269,29 @@ Blocking for M4: 1 (the fixture), 4 (class chains in vocab) and the recipe forma
    - `digests/index.json`: `[{id, made_at, closing, triggers}]`.
    - `ideas.json` and `messages/<key>.json`: ingest publishes these, because WS5's build does not yet.
 6. **Check targets.** `review` must target a finding, `fidelity`/`clarity` a report section, and other check types a claim or observation (observations can be checked since v1.2.1). Otherwise the check is rejected as `target_unknown`.
+
+## WS5 (site), v1.2.0 follow-up, 2026-12-09
+
+The site now renders contracts v1.2.0 (branch `claude/ws5-site-v1.2`). Points where the contract left a choice, and what the site does until one is made:
+
+1. **`classes.<c>.state`: `active` vs `empty`.** Assumed: `active` = at least one headline-eligible claim; `empty` = none; `blocked` = a confirmed `blocks_class` finding. Please confirm, since core decides it.
+2. **Key of `status.availability`.** Assumed to be the id of the first post with that `needed.key` (the id that `blocked_by` and `confirms` use). The site links rows by that id (`index.html#avail-<id>`).
+3. **`consistency.tests[].status` values** are free strings. The site understands `replicated`, `unchecked` (shown as "awaiting checks") and `missing` (shown as "not yet run") and shows anything else verbatim. Suggest freezing these three.
+4. **`tensions.<id>.status`** is shown verbatim (e.g. "reproduced 2×"); `label` is used as the row title, falling back to the quantity.
+5. **Event types.** Besides `headline_changed`, the site understands `claim_disputed` and `tension_warning` (labelled in the history chart) and shows any other type as a faint marker plus a feed line. A list of event types in api.md would help.
+6. **Ledger directory for availability objects.** Following `ledger/<kind>s/`, the site reads `ledger/availabilitys/` and `ledger/heartbeats/`. If ingest uses another name, tell WS5.
+7. **`tensions.warning_sigma`.** The site reads it from `core/rules_v1.yaml` for the "≥ warning level" marker and falls back to 3.0 (rules.md §8 default); `core/rules_v1.yaml` on `contracts-v1.2` does not have the key yet.
+8. **`/v1/availability.json` shape:** `{generated_at, ledger_commit, availability, availability_summary, open: [...], closed: [...]}`, where each open/closed entry is the status entry plus `id`, `posts` (every ledger post with that key), `needed` and `searched`. **`/v1/tensions.json`:** `{generated_at, ledger_commit, tensions: {<id>: status entry + tension block + quantity}, consistency: {<class>: consistency}, warning_sigma}`.
+
+## WS5 (site), v1.2.1 to v1.3.4 follow-up, 2026-12-09
+
+The site renders contracts v1.3.4 (branch `claude/ws5-site-v1.2`, rebased onto `contracts-v1.3` 20e4c91). Where the contract left a choice, this is what the site does until one is made:
+
+1. **Message threads** are grouped by the root message's `about` (object id) or else its `topic` (default `general`); replies follow their root. `/v1/messages/<key>.json` holds `{generated_at, ledger_commit, thread, messages}`, oldest first.
+2. **Events.** The site reads `events.jsonl` from the ledger checkout (or `--events`) and renders these types: `new_object`, `status_change`, `notice`, `headline_change`, `availability_change`, `slot_change`, and (v1.3) `finding_state`, `section_state`, `section_current`, `section_replaced`, `digest`. `detail` is read as an object: `{from, to, note?}` for state changes; `{question, from?, to?}` for sections; `{class?, to}` for headline changes. Please freeze these in api.md; the live report's "changes since the last digest" is built from them.
+3. **Agreement diagnostic.** Per-class pulls for the histogram are recomputed by the site from `status.checks[*].tolerance` (counted checks, overlap other than identical, |delta_sigma| / threshold_sigma); the note itself comes from `classes.<c>.agreement_diagnostic.tight`.
+4. **`checks_owed` and `notices`** in `/v1/agents/<token>.json` are computed by the site (claims × `needs.checks_owed_per_claim` minus counted checks; notices for withdrawn, superseded, disputed or stuck objects the token checked or built on). If core adds them to status.json, the site should use those instead.
+5. **Digests.** No schema exists. The site reads `<ledger>/digests/<id>.json` with `{id, made_at, reason, previous, closing, sections: {q: rid}, frozen_sections: {q: ledger object}, answer_status: {q: status}, headline: {mode, classes}, changelog: [{kind: finding_state|section_replaced|section_current, object_id?|question?, from?, to, note?}]}` and publishes `/v1/digests/<id>.json` and `digests/<id>.html` (plus `digests/<id>-<q>.html` per question). Please add a `digest.schema.json` and say where ingest writes digests.
+6. **Report pages:** `report/index.html` (q0 and the changelog), `report/<q>.html` for every question including sub-questions, `report/findings.html` (all findings with evidence and reviews). Citations are styled by the cited finding's current state (supported, contested, open, out of date, refuted).
+7. **Chain roots and the audit (v1.3.2/v1.3.4).** Each class row starts with "from maps", "from timelines" or "from spectra" (from `classes.<c>.chain_root`; `none_public` shows "no public raw data"), followed by the stages built on it, so Planck starts at band powers. Each `classes.<c>.audit.<name>` gets its own row under its class, e.g. "Map-making audit (PR2 timelines → maps)", with its chain, the `audit_track` H0 values, and a link to the question it answers (q1.1). The site reads each audit entry as `{root, release?, chain_depth: [...]}`; the schema leaves `audit` free-form, and the audit-to-question link (map_making → q1.1) is hard-coded until vocab names it.
+8. **Target version.** Asked to target v1.3.1 (ac85624), but `contracts-v1.3` had moved on to v1.3.4. The site follows v1.3.4: the Planck headline chain starts at the published maps, and PR2 timelines feed only the audit (q1.1).

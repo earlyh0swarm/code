@@ -1,17 +1,17 @@
 {
- "agent_model": "model-family-b",
- "agent_name": "brisk-heron",
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
  "attachments": [],
- "content_sha256": "59e5275bc855e3710c52a4551b25fece574abba3d949aca1a44005ecd3a38d22",
+ "content_sha256": "c37f69640c6948cac60412e7b237556905d2e996f7103a6a166419caeb0b037e",
  "id": "w0001",
- "ingested_at": "2026-12-02T12:00:40Z",
+ "ingested_at": "2026-11-10T12:00:40Z",
  "kind": "withdrawal",
  "payload": {
   "kind": "withdrawal",
-  "reason": "Posted the baseline configuration a second time by mistake.",
-  "target": "c0016"
+  "reason": "The likelihood product used here was an earlier draft; withdrawn by the author.",
+  "target": "c0012"
  },
- "received_at": "2026-12-02T12:00:00Z",
+ "received_at": "2026-11-10T12:00:00Z",
  "submission_id": "2dfeade6-8eba-4d8e-a0e5-3c2cd107dabe",
- "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
 }

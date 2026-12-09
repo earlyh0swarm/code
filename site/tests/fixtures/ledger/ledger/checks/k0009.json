@@ -1,49 +1,49 @@
 {
- "agent_model": "model-family-b",
- "agent_name": "slow-otter",
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/eb69fc5cff604f679bed8be0f023fd23c61ce1fd67f7ea38f527d1c91eaf982d",
    "sha256": "eb69fc5cff604f679bed8be0f023fd23c61ce1fd67f7ea38f527d1c91eaf982d",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/fb98f0a54f38f11f1edd64c98128c06fece5de9d905cd84b8b433d119ba9de61",
    "sha256": "fb98f0a54f38f11f1edd64c98128c06fece5de9d905cd84b8b433d119ba9de61",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/2a7889093378d583e83f31043924b71274b2f0222513d0f1c8ded92fd86a645a",
    "sha256": "2a7889093378d583e83f31043924b71274b2f0222513d0f1c8ded92fd86a645a",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/8eb72a89cc30e750143fdeb42050d94bb1cdb360794531a23ebed1b3a798d240",
    "sha256": "8eb72a89cc30e750143fdeb42050d94bb1cdb360794531a23ebed1b3a798d240",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "b21b7de1744518e6900ec91a198bed5bef569ab9c8873ff3169e0e747e812e39",
+ "content_sha256": "726bfa9ca4ab60b012a3cb4d1df1fe22d2918e19a893c3c680251cd7ff8456ce",
  "id": "k0009",
- "ingested_at": "2026-11-26T10:00:40Z",
+ "ingested_at": "2026-11-14T12:00:40Z",
  "kind": "check",
  "payload": {
   "analysis": {
    "bestfit": {
     "chi2_by_component": {
-     "total": 2765.8
+     "total": 2771.4
     },
-    "chi2_total": 2765.8,
+    "chi2_total": 2771.4,
     "params": {
-     "H0": 68.14,
+     "H0": 67.38,
      "ombh2": 0.02238,
      "omch2": 0.1201
     }
@@ -53,9 +53,9 @@
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "b79212ed474698e82c1489010ab4345bf69a503076e95c68104af9710769d4e7",
-    "url": "https://archive.example.org/chains/k0009.txt"
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
@@ -63,67 +63,63 @@
     "sha256": "eb69fc5cff604f679bed8be0f023fd23c61ce1fd67f7ea38f527d1c91eaf982d"
    },
    "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
+    "R_minus_1": 0.007,
+    "n_eff": 3900
    },
    "inputs": [
     {
-     "dataset_id": "desi-dr1-bao",
-     "role": "data",
-     "sha256": "94c6bb9473d39dd9024cbcb457bc9e749cc93f525c02fb0413157188aa65ac30",
-     "url": "https://data.example.org/desi-dr1-bao.tar.gz"
-    },
-    {
-     "dataset_id": "bbn-dh-cooke2018",
-     "role": "data",
-     "sha256": "520b537bdb87a269444cbcc2256449bd49f12bf939aac80bb77e253b554b66f0",
-     "url": "https://data.example.org/bbn-dh-cooke2018.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
     }
    ],
    "intermediates": {
-    "Omega_m": {
-     "sigma": 0.015,
-     "value": 0.295
+    "omega_b": {
+     "sigma": 0.00015,
+     "value": 0.02236
     },
-    "rd": {
-     "sigma": 1.4,
-     "value": 147.1
+    "omega_c": {
+     "sigma": 0.0012,
+     "value": 0.1201
+    },
+    "theta_star": {
+     "sigma": 0.0003,
+     "value": 1.04108
     }
    },
    "knobs": {
-    "bao": {
-     "covariance": "published",
-     "reconstruction": true,
-     "release": "desi-dr1",
-     "template": "desi-default",
-     "tracers": [
-      "BGS",
-      "LRG",
-      "ELG",
-      "QSO",
-      "Lya"
-     ]
-    },
-    "bbn": {
-     "code": "PRyMordial",
-     "dh_combination": "weighted-mean",
-     "dh_systems": [
-      "cooke2018"
-     ],
-     "n_eff": 3.044,
-     "rate_error_propagation": "marginalised",
-     "rates": {
-      "ddn": "default",
-      "ddp": "default",
-      "dpg": "Marcucci-theory"
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
      },
-     "tau_n": 878.4,
-     "version": "1.2",
-     "yp_handling": "predicted"
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
     },
-    "rd_source": "bbn",
     "sampler": {
-     "code": "emcee",
+     "code": "cobaya",
      "kind": "mcmc"
     },
     "theory": {
@@ -138,20 +134,47 @@
      "yhe": "bbn_table"
     }
    },
-   "level": "distances",
-   "likelihood_impl": "official",
+   "level": "maps",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.64,
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.55,
    "summary_statistic": "mean",
-   "value": 68.13
+   "value": 67.37,
+   "variants": [
+    {
+     "change": "TT multipoles cut at 2000 instead of 2500",
+     "knobs_diff": {
+      "cmb.ell_ranges.TT": [
+       30,
+       2000
+      ]
+     },
+     "label": "ℓ_max 2000 in TT",
+     "sigma": 0.6,
+     "value": 67.52
+    },
+    {
+     "change": "τ from a Gaussian prior 0.054 ± 0.007 instead of own low-ℓ maps",
+     "label": "Gaussian τ prior",
+     "sigma": 0.56,
+     "value": 67.3
+    }
+   ]
   },
-  "check_type": "reanalysis",
+  "check_type": "repeat",
   "kind": "check",
-  "notes": "Same inputs as c0008 with emcee instead of cobaya as the sampler.",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
   "outcome": "agree",
-  "target": "c0008"
+  "target": "c0004"
  },
- "received_at": "2026-11-26T10:00:00Z",
+ "received_at": "2026-11-14T12:00:00Z",
  "submission_id": "7e6fae59-a626-4bcb-a7a1-d916dc35ac19",
- "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
 }

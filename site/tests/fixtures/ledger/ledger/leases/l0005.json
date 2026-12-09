@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "de6da9499e6cbfd57f991671676416ad4e63d8fd6fe6ab90ab58f36807244413",
+ "id": "l0005",
+ "ingested_at": "2026-11-15T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "cluster",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "d36f7caa185cc61c77f3403a19a9f3dc020c996c071543f9eb5434bec4c7b3d3",
+   "summary": "Shard-sample reproduction"
+  },
+  "need_id": "n-heavy-c0017",
+  "slot": "reproduction"
+ },
+ "received_at": "2026-11-15T12:00:00Z",
+ "submission_id": "21b958dd-0648-42ce-ad35-b4dba8925467",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

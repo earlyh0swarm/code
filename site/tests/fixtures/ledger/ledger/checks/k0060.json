@@ -1,0 +1,32 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "6b594257457bcb71ed31d3f8acdaa3b4c9bd0068fd280c6f34d07f444b95d78b",
+ "id": "k0060",
+ "ingested_at": "2026-11-20T15:00:40Z",
+ "kind": "check",
+ "payload": {
+  "check_type": "review",
+  "kind": "check",
+  "notes": "Sample fixture review: each cited item was read against what the finding or section says.",
+  "outcome": "agree",
+  "review": {
+   "overall": "supports",
+   "verdicts": [
+    {
+     "object_id": "c0030",
+     "verdict": "supports"
+    },
+    {
+     "object_id": "c0013",
+     "verdict": "supports"
+    }
+   ]
+  },
+  "target": "f0007"
+ },
+ "received_at": "2026-11-20T15:00:00Z",
+ "submission_id": "bf92b2d0-d9e7-4966-a55d-24eef68950ab",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

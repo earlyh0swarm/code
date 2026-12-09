@@ -1,0 +1,150 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/d4f5bce13b39f6c8f4c695a06d9d824a979047a62e23e4649908e0170486fb65",
+   "sha256": "d4f5bce13b39f6c8f4c695a06d9d824a979047a62e23e4649908e0170486fb65",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/e54d0cb8b26624735ae085dbc9a5a3b09f95f49a837f3a00102f115ece78660c",
+   "sha256": "e54d0cb8b26624735ae085dbc9a5a3b09f95f49a837f3a00102f115ece78660c",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/1f1622675c1fbcdec8dfa2afa1bf09a9b5cd11725db6286c4a2b142e34211934",
+   "sha256": "1f1622675c1fbcdec8dfa2afa1bf09a9b5cd11725db6286c4a2b142e34211934",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/18b18d4b8cbd48f055b5368b978e00359bc7c04f14c0f4009395a5dd9ac9334e",
+   "sha256": "18b18d4b8cbd48f055b5368b978e00359bc7c04f14c0f4009395a5dd9ac9334e",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "c56e045df62d1ffbe14ec82e410dc892c34af4119f8a18f4d8d8cf3d306e3d3e",
+ "id": "k0032",
+ "ingested_at": "2026-11-07T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "d4f5bce13b39f6c8f4c695a06d9d824a979047a62e23e4649908e0170486fb65"
+   },
+   "inputs": [
+    {
+     "dataset_id": "exfor-dpg",
+     "role": "raw",
+     "sha256": "23b26f13e0af650df6797c5a45022db3bb095999a1b7cff71d7a74e21520b615",
+     "url": "https://data.example.org/exfor-dpg/"
+    },
+    {
+     "dataset_id": "exfor-dd",
+     "role": "raw",
+     "sha256": "be8733f36220138d3df4724f4e41074e8439c43167949ca95fcefeea903e122b",
+     "url": "https://data.example.org/exfor-dd/"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "exfor",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "nuclear-rates",
+     "sha256": "87836f9f24d0488954b51560bf68b5b595a3c821971781241c6403509ba66a21",
+     "size": 1800000000,
+     "stage_metrics": {
+      "max_frac_dev_over_quoted_err": 0.55
+     },
+     "url": "https://products.example.org/k0032/nuclear-rates.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.4
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0024"
+ },
+ "received_at": "2026-11-07T12:00:00Z",
+ "submission_id": "33372ddc-9f41-42e7-a19a-c688f0e84a28",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

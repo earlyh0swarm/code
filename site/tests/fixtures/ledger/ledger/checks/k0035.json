@@ -1,0 +1,161 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/f4b80ebc045fdcbf8410a0f08785ce2b2c35406bcc7ae3bc6e8de92ffe339610",
+   "sha256": "f4b80ebc045fdcbf8410a0f08785ce2b2c35406bcc7ae3bc6e8de92ffe339610",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/e75d1da28c6aae82d649d30351e49cceb73614fc02861e51cc0560cf83e058f2",
+   "sha256": "e75d1da28c6aae82d649d30351e49cceb73614fc02861e51cc0560cf83e058f2",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/65d29aeb1778ad0341f4ee8991b42f9b652e504e0ff719eb0f5b15258f17d4f6",
+   "sha256": "65d29aeb1778ad0341f4ee8991b42f9b652e504e0ff719eb0f5b15258f17d4f6",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/b047837bb78666b94103e637f395aebd2c79fde5b37f2a10ceb8661fe9a47bda",
+   "sha256": "b047837bb78666b94103e637f395aebd2c79fde5b37f2a10ceb8661fe9a47bda",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "f293ccf4f4b01db42937489c8e46357e8ecdb13d914ec468cfc3e085aedcd29b",
+ "id": "k0035",
+ "ingested_at": "2026-11-11T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.21,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "f4b80ebc045fdcbf8410a0f08785ce2b2c35406bcc7ae3bc6e8de92ffe339610"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "intermediates": {
+    "Omega_m": {
+     "sigma": 0.014,
+     "value": 0.296
+    },
+    "rd": {
+     "sigma": 1.3,
+     "value": 147.4
+    }
+   },
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.8,
+   "summary_statistic": "mean",
+   "value": 68.2
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0026"
+ },
+ "received_at": "2026-11-11T12:00:00Z",
+ "submission_id": "a9069a8a-5d9a-4116-a6cf-7f75b3c3fae1",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

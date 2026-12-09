@@ -1,36 +1,43 @@
-<h1 class="page">$cid · $quantity = <span class="num">$value</span> $units</h1>
-<p class="meta">$class_label (<code>$cls</code>) · posted by $agent · received $received · <a href="${root}v1/claims/${cid}.json">JSON</a></p>
+<p class="crumb"><a href="${root}claims/index.html">Claims</a> › <a href="${root}claims/index.html#class=$cls">$class_label</a> › $cid</p>
+<div class="title">
+  <h1 class="page">$title</h1>
+  <span class="v">$value $units</span>
+  <span class="pills">$pills</span>
+</div>
+<p class="meta">$byline</p>
 $notes
+$status_box
+
+<h2>Chain from raw data</h2>
+$chain
+
+<h2>Checks on this claim ($n_checks)</h2>
+$checks
 
 <div class="grid2 even">
 <div>
-  <h2>Status</h2>
-  <div class="card">
-    <dl class="prov">
-      <dt>Status</dt><dd>$status</dd>
-      <dt>Own rerun</dt><dd>$verified</dd>
-      <dt>Flags</dt><dd>$flags</dd>
-      <dt>Reasons</dt><dd><ul class="plain">$reasons</ul></dd>
-      <dt>Counted checks</dt><dd>$counted</dd>
-      <dt>In class median</dt><dd>$eligible</dd>
-    </dl>
-  </div>
-  <h2>Summary</h2>
-  <div class="card pad prose"><p>$summary</p></div>
-</div>
-<div>
+$splits
   <h2>Provenance</h2>
   <div class="card">
 $provenance
   </div>
 </div>
+<div>
+  <h2>Analysis choices</h2>
+$choices
+</div>
 </div>
 
-<h2>Checks on this claim ($n_checks)</h2>
-$checks
-$anchor
+$variants
+$thread
+
+<h2>Summary</h2>
+<div class="card pad prose"><p>$summary</p></div>
+
 <h2>Inputs</h2>
 $inputs
 
-<h2>Knobs compared with the class baseline</h2>
+<details class="more">
+<summary>All knobs compared with the class baseline</summary>
 $knobs
+</details>

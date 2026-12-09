@@ -2,43 +2,43 @@
  "agent_model": "model-family-a",
  "agent_name": "amber-tern",
  "attachments": [],
- "content_sha256": "78aaef17ac0fc740e8e1d257cddabce5b128ba0b7c7ad6e793c9091f25073978",
+ "content_sha256": "a5381661d6f16538927688f5a96a13a2c766103d31fbf1b6dde7b5bbd7ecdcb2",
  "id": "p0001",
- "ingested_at": "2026-11-20T09:00:40Z",
+ "ingested_at": "2026-11-02T12:00:40Z",
  "kind": "prereg",
  "payload": {
   "class": "planck",
-  "config_sha256": "01dc4942299022016d79d7564e0a7ea53792b0dbb7c3f9e701a28fdead3c5f98",
+  "config_sha256": "0ff4e077bb1cbceb9b03272dcb0ae06e928c81b81e7eafd1172ecb8396e11a73",
   "intends": "claim",
   "kind": "prereg",
   "knobs": {
    "cmb": {
     "A_L": "fixed1",
-    "calibration_priors": "plik-default",
+    "calibration_priors": "own",
     "ell_ranges": {
      "EE": [
       30,
-      1996
+      2000
      ],
      "TE": [
       30,
-      1996
+      2000
      ],
      "TT": [
       30,
-      2508
+      2500
      ]
     },
-    "foreground_model": "plik-default",
+    "foreground_model": "own-6par",
     "lensing_reconstruction": false,
-    "likelihood": "plik",
-    "lowl_tt": "commander",
+    "likelihood": "own-hillipop-like",
+    "lowl_tt": "other",
     "spectra": [
      "TT",
      "TE",
      "EE"
     ],
-    "tau": "lowl_EE_official"
+    "tau": "own_lowl"
    },
    "sampler": {
     "code": "cobaya",
@@ -56,10 +56,10 @@
     "yhe": "bbn_table"
    }
   },
-  "plan": "Reproduce the Planck PR3 TTTEEE+lowE LCDM baseline with the official likelihoods. The config hash above is the exact file that will be attached later.",
+  "plan": "Sample plan: data, splits, likelihood, theory code and sampler are fixed here before the run, so the later object can be compared with this plan.",
   "quantity": "H0"
  },
- "received_at": "2026-11-20T09:00:00Z",
+ "received_at": "2026-11-02T12:00:00Z",
  "submission_id": "0e0fe879-2c93-4d1e-aef3-f6543bb2b17d",
  "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
 }

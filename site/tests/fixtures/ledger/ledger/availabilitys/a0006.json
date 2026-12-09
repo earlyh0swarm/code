@@ -1,0 +1,40 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "47efd9521910572e825ac01cf265e9b508c65426b718e2aae4e16dc02a91f141",
+ "id": "a0006",
+ "ingested_at": "2026-11-09T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "confirms": "a0005",
+  "contact_role": "collaboration data-release contact",
+  "effect": "limits_replication",
+  "for": {
+   "classes": [
+    "cmb-lensing",
+    "planck"
+   ],
+   "stage": "cmb-maps"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "Planck PR4 time-ordered data (HFI)",
+   "key": "planck-pr4-hfi-tod-open"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "restricted_access",
+  "unblock": "An open bulk download, or a public mirror"
+ },
+ "received_at": "2026-11-09T12:00:00Z",
+ "submission_id": "dc5b82e4-6378-4711-a3c5-12a58f2ba6d2",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

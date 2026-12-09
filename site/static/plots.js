@@ -19,13 +19,22 @@
       });
       count.textContent = n + ' of ' + rows.length + ' shown';
     };
-    var m = /^#(class|status|flag|quantity)=([\w-]+)$/.exec(location.hash);
-    if (m && form.elements[m[1]]) form.elements[m[1]].value = m[2];
+    var fromHash = function () {
+      var m = /^#(class|status|flag|quantity)=([\w-]+)$/.exec(location.hash);
+      if (m && form.elements[m[1]]) { form.elements[m[1]].value = m[2]; return true; }
+      return false;
+    };
+    fromHash();
+    window.addEventListener('hashchange', function () { if (fromHash()) apply(); });
     form.hidden = false;
     form.addEventListener('change', apply);
     form.addEventListener('submit', function (ev) { ev.preventDefault(); });
     apply();
   }
+
+  // ---- report: digest selector -----------------------------------------
+  var dsel = document.getElementById('digest-select');
+  if (dsel) dsel.addEventListener('change', function () { if (dsel.value) location.href = dsel.value; });
 
   var node = document.getElementById('plot-data');
   if (!node) return;
@@ -70,9 +79,9 @@
       s += '<text x="10" y="' + f(y + step * (g.points.length - 1) / 2 + 4) + '">' + esc(g.label) + '</text>';
       g.points.forEach(function (p) {
         var col = COL[p.st] || COL.unc;
-        var tip = p.id + ': ' + p.v + ' ± ' + p.s + ' (' + p.status + (p.pre ? '' : ', post-hoc') + (p.ver ? ', rerun verified' : '') + (p.anch ? '' : ', not raw-anchored') + ')';
+        var tip = p.id + ': ' + p.v + ' ± ' + p.s + ' (' + p.status + (p.pre ? '' : ', post-hoc') + (p.ver ? ', machine re-run passed' : '') + (p.model && p.model !== 'LCDM' ? ', ' + p.model : '') + ')';
         s += '<a href="' + esc(p.href) + '"><title>' + esc(tip) + '</title>';
-        s += '<line x1="' + X(p.v - p.s) + '" x2="' + X(p.v + p.s) + '" y1="' + f(y) + '" y2="' + f(y) + '" stroke="' + col + '" stroke-width="1.6"' + (p.anch ? '' : ' stroke-dasharray="3 2"') + '/>';
+        s += '<line x1="' + X(p.v - p.s) + '" x2="' + X(p.v + p.s) + '" y1="' + f(y) + '" y2="' + f(y) + '" stroke="' + col + '" stroke-width="1.6"/>';
         if (p.ver) s += '<circle cx="' + X(p.v) + '" cy="' + f(y) + '" r="6.5" fill="none" stroke="' + col + '" stroke-width="1"/>';
         s += p.pre ? '<circle cx="' + X(p.v) + '" cy="' + f(y) + '" r="4" fill="' + col + '"/>'
                    : '<circle cx="' + X(p.v) + '" cy="' + f(y) + '" r="3.6" fill="var(--card)" stroke="' + col + '" stroke-width="1.6"/>';
@@ -93,7 +102,7 @@
   function day(t) { var d = new Date(t); return MON[d.getUTCMonth()] + ' ' + ('0' + d.getUTCDate()).slice(-2); }
 
   function history(svg, d) {
-    var W = 640, H = 220, L = 40, R = 110, T = 22, B = 26;
+    var W = 640, H = 220, L = 40, R = 96, T = 22, B = 26;
     var t0 = Date.parse(d.start), t1 = Date.parse(d.end);
     if (!(t1 > t0)) t1 = t0 + 864e5;
     var lo = Infinity, hi = -Infinity;
@@ -116,11 +125,13 @@
       var t = t0 + (t1 - t0) * i / (nt - 1);
       s += '<text x="' + HX(t) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === nt - 1 ? 'end' : 'middle') + '" class="muted">' + day(t) + '</text>';
     }
-    d.marks.forEach(function (m, i) {
+    var shown = 0;
+    d.marks.forEach(function (m) {
       var x = HX(Date.parse(m.at)), col = m.kind === 'dispute' ? 'var(--disp)' : 'var(--muted)';
       s += '<a href="' + esc(m.href) + '"><title>' + esc(m.label + ' (' + m.at.slice(0, 10) + ')') + '</title>' +
-        '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + col + '" stroke-dasharray="3 3"/>' +
-        '<text x="' + f(x + 4) + '" y="' + (T - 8 + (i % 2) * 11) + '" class="muted" style="font-size:10.5px">' + esc(m.label) + '</text></a>';
+        '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + col + '" stroke-dasharray="3 3"' +
+        (m.show ? '' : ' opacity=".45"') + '/>' +
+        (m.show ? '<text x="' + f(x + 4) + '" y="' + (T - 8 + (shown++ % 2) * 11) + '" class="muted" style="font-size:10.5px">' + esc(m.label) + '</text>' : '') + '</a>';
     });
     var labels = [];
     d.series.forEach(function (sr) {

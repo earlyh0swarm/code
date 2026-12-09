@@ -1,0 +1,17 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "02eebb44552bceff18d3681edce626201905280dbb5457758865fb0576ef98b4",
+ "id": "i0001",
+ "ingested_at": "2026-11-12T12:00:40Z",
+ "kind": "idea",
+ "payload": {
+  "class": "bao-early-rd",
+  "kind": "idea",
+  "text": "A second continuum model would test how much of the D/H scatter comes from the fit.",
+  "title": "Repeat the D/H fits with an independent continuum model"
+ },
+ "received_at": "2026-11-12T12:00:00Z",
+ "submission_id": "2d907cbd-1e5d-4363-a18e-de5e04674765",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

@@ -1,0 +1,145 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/75c2cc11d30b27421066c1e54e4d9a86e6ab24eb52e1ea8d85453dc416211251",
+   "sha256": "75c2cc11d30b27421066c1e54e4d9a86e6ab24eb52e1ea8d85453dc416211251",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/1454900db7aeec37719e3a38e8fceb212fa8e6568bd6841c368615bfc34b4222",
+   "sha256": "1454900db7aeec37719e3a38e8fceb212fa8e6568bd6841c368615bfc34b4222",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/1d4dfbd4bd31f419b8c1432911b0e5101c07919369ad6f5b3f4eb03902009c77",
+   "sha256": "1d4dfbd4bd31f419b8c1432911b0e5101c07919369ad6f5b3f4eb03902009c77",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/ecd5b485eb4a235bad160c13542d19c91b8263a8d032b664cb59dabfdf12a5c3",
+   "sha256": "ecd5b485eb4a235bad160c13542d19c91b8263a8d032b664cb59dabfdf12a5c3",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "48c17b56640740d7348fa2c5d42b9ce3a64e0f1f20fc36172201296cef539c37",
+ "id": "k0019",
+ "ingested_at": "2026-11-17T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 67.63,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "75c2cc11d30b27421066c1e54e4d9a86e6ab24eb52e1ea8d85453dc416211251"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "free",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM+AL",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.62,
+   "summary_statistic": "mean",
+   "value": 67.62
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0009"
+ },
+ "received_at": "2026-11-17T12:00:00Z",
+ "submission_id": "bcd3bcc8-a722-496c-acf1-940deb06779e",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

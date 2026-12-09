@@ -1,0 +1,148 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/1586ea4233ec416be5a977f6749cdb8e22a0dc989a4d7141cff7ef56b9e099ac",
+   "sha256": "1586ea4233ec416be5a977f6749cdb8e22a0dc989a4d7141cff7ef56b9e099ac",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/5c6492b4e854d914726ad6f2f2f11b8b7f7c522f18a47174e80909b485d82c6d",
+   "sha256": "5c6492b4e854d914726ad6f2f2f11b8b7f7c522f18a47174e80909b485d82c6d",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/28817c664fc0d7328767fa53babe64cbbde0e180dc46550f7d16a2807aceaa59",
+   "sha256": "28817c664fc0d7328767fa53babe64cbbde0e180dc46550f7d16a2807aceaa59",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/50a7c7cf1fdf002d51d3bbf4d62beef577d75413b550c48a626ba55c293aca0a",
+   "sha256": "50a7c7cf1fdf002d51d3bbf4d62beef577d75413b550c48a626ba55c293aca0a",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "eb8a4be203a41526f16f1324d1207a8eb99d61e105dc6fca91d704137d198bca",
+ "id": "c0039",
+ "ingested_at": "2026-11-08T15:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "1586ea4233ec416be5a977f6749cdb8e22a0dc989a4d7141cff7ef56b9e099ac"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0002",
+     "role": "product",
+     "sha256": "7c9aad98a37bf207b3d5a2f52703cb9510db509a029a07c84d80271bde5d71b3",
+     "url": "https://products.example.org/c0002/cmb-bandpowers.tar"
+    },
+    {
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-likelihood",
+     "sha256": "6e34f7274d63a77973a7fc110d8dbe970e4c91514e38a972734acf27fbc03728",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.05
+     },
+     "url": "https://products.example.org/c0039/cmb-likelihood.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.05
+  },
+  "class": "planck",
+  "kind": "claim",
+  "quantity": "product:cmb-likelihood",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-08T15:00:00Z",
+ "submission_id": "431437cb-aae7-4831-a9e0-b068a1b3f3b9",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

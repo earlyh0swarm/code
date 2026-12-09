@@ -1,49 +1,49 @@
 {
  "agent_model": "model-family-b",
- "agent_name": "slow-otter",
+ "agent_name": "brisk-heron",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/1f6713cc6c19f8cdaaf12d8af67d25f41bb7bc888998065cc3bf30b858f8a70c",
    "sha256": "1f6713cc6c19f8cdaaf12d8af67d25f41bb7bc888998065cc3bf30b858f8a70c",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/e3954284e917bc09b0cd20c577fc05d2ed2b31835fa9138f0c2f2472a1bc0be9",
    "sha256": "e3954284e917bc09b0cd20c577fc05d2ed2b31835fa9138f0c2f2472a1bc0be9",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/e89124b192002ff0de02f53a8323ec9a7ffdceeee907ecd3e6d1e9055bd2dfc4",
    "sha256": "e89124b192002ff0de02f53a8323ec9a7ffdceeee907ecd3e6d1e9055bd2dfc4",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/3859fe0aafa22b0aa4e8904f374a39bb191c51dd75a26a46df0e54385c3c3fb0",
    "sha256": "3859fe0aafa22b0aa4e8904f374a39bb191c51dd75a26a46df0e54385c3c3fb0",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "4b4ce0e475c9a77ab706c29cd2051010e42fc7e22c775998674a3eaf15ee9d2b",
+ "content_sha256": "f431f15c64d5012435263319c381b4c2c7bbc9119deaf98067ce1425042eb43d",
  "id": "c0007",
- "ingested_at": "2026-11-24T13:41:40Z",
+ "ingested_at": "2026-11-14T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
     "chi2_by_component": {
-     "total": 2765.8
+     "total": 2771.4
     },
-    "chi2_total": 2765.8,
+    "chi2_total": 2771.4,
     "params": {
-     "H0": 68.53,
+     "H0": 67.91,
      "ombh2": 0.02238,
      "omch2": 0.1201
     }
@@ -55,7 +55,11 @@
    },
    "chain": {
     "sha256": "17637defd581a1cea4e89f21df679edda774452ce5b3acecc1b9b2031b1df757",
-    "url": "https://archive.example.org/chains/c0007.txt"
+    "url": "https://archive.example.org/chains/c0007.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
@@ -63,65 +67,47 @@
     "sha256": "1f6713cc6c19f8cdaaf12d8af67d25f41bb7bc888998065cc3bf30b858f8a70c"
    },
    "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
+    "R_minus_1": 0.007,
+    "n_eff": 3900
    },
    "inputs": [
     {
-     "dataset_id": "desi-dr1-bao",
-     "role": "data",
-     "sha256": "94c6bb9473d39dd9024cbcb457bc9e749cc93f525c02fb0413157188aa65ac30",
-     "url": "https://data.example.org/desi-dr1-bao.tar.gz"
-    },
-    {
-     "dataset_id": "bbn-dh-cooke2018",
-     "role": "data",
-     "sha256": "520b537bdb87a269444cbcc2256449bd49f12bf939aac80bb77e253b554b66f0",
-     "url": "https://data.example.org/bbn-dh-cooke2018.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
     }
    ],
-   "intermediates": {
-    "Omega_m": {
-     "sigma": 0.015,
-     "value": 0.295
-    },
-    "rd": {
-     "sigma": 1.4,
-     "value": 147.1
-    }
-   },
    "knobs": {
-    "bao": {
-     "covariance": "published",
-     "reconstruction": true,
-     "release": "desi-dr1",
-     "template": "desi-default",
-     "tracers": [
-      "BGS",
-      "LRG",
-      "ELG",
-      "QSO",
-      "Lya"
-     ]
-    },
-    "bbn": {
-     "code": "PRyMordial",
-     "dh_combination": "weighted-mean",
-     "dh_systems": [
-      "cooke2018"
-     ],
-     "n_eff": 3.044,
-     "rate_error_propagation": "marginalised",
-     "rates": {
-      "ddn": "default",
-      "ddp": "default",
-      "dpg": "LUNA2020"
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
      },
-     "tau_n": 878.4,
-     "version": "1.2",
-     "yp_handling": "predicted"
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
     },
-    "rd_source": "bbn",
     "sampler": {
      "code": "cobaya",
      "kind": "mcmc"
@@ -135,24 +121,31 @@
      "recombination": "CosmoRec",
      "sum_mnu": 0.06,
      "version": "1.5.9",
-     "yhe": "bbn_table"
+     "yhe": "free"
     }
    },
-   "level": "distances",
-   "likelihood_impl": "official",
-   "model": "LCDM",
-   "sigma": 0.61,
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM+Neff",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 1.2,
    "summary_statistic": "mean",
-   "value": 68.52
+   "value": 67.9
   },
-  "class": "bao-early-rd",
+  "class": "planck",
   "kind": "claim",
-  "prereg_id": "p0003",
+  "prereg_id": "p0006",
   "quantity": "H0",
-  "summary": "DESI DR1 BAO distances with the sound horizon from BBN, using the LUNA 2020 d(p,gamma) rate and the Cooke 2018 deuterium abundance. Flat LCDM. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
   "units": "km/s/Mpc"
  },
- "received_at": "2026-11-24T13:41:00Z",
+ "received_at": "2026-11-14T12:00:00Z",
  "submission_id": "1de020b8-a008-4d4d-a387-9fe00e30dbc7",
- "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
 }

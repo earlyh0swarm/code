@@ -1,0 +1,150 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/24e5a7e80bb1eed88d1193168c94da496f8d2d836bc92df61ee3e672c33441e0",
+   "sha256": "24e5a7e80bb1eed88d1193168c94da496f8d2d836bc92df61ee3e672c33441e0",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/020fe476f6ab01d145445b2889637bccf3a5a1620d51607deecc53090fbdc92a",
+   "sha256": "020fe476f6ab01d145445b2889637bccf3a5a1620d51607deecc53090fbdc92a",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/0ab342225ad5d3815325040181b8d830966d0019e8d386b746fe2981395d3347",
+   "sha256": "0ab342225ad5d3815325040181b8d830966d0019e8d386b746fe2981395d3347",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/098ffe76156e8e9c08a2713e9d95a5144451a103e2b93a151c8cda6c80223605",
+   "sha256": "098ffe76156e8e9c08a2713e9d95a5144451a103e2b93a151c8cda6c80223605",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "bb7f655f9533ac8e34b9dd04e8beefd6b4fa6781b1e456921ae5af6dca92bb28",
+ "id": "c0034",
+ "ingested_at": "2026-11-19T09:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "24e5a7e80bb1eed88d1193168c94da496f8d2d836bc92df61ee3e672c33441e0"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "sigma": 0.2,
+   "summary_statistic": "profile",
+   "value": 0.7
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "quantity": "tension:omega-b-bbn-vs-cmb",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "tension": {
+   "compares": [
+    {
+     "label": "ω_b from BBN (D/H)",
+     "object_id": "c0025"
+    },
+    {
+     "label": "ω_b from the CMB",
+     "object_id": "c0004"
+    }
+   ],
+   "kind": "same_epoch_physics",
+   "metric": "difference_over_combined_sigma",
+   "shared_data_correction": "Shared-data correction from paired simulations.",
+   "significance_sigma": 0.7
+  },
+  "units": "sigma"
+ },
+ "received_at": "2026-11-19T09:00:00Z",
+ "submission_id": "e5a011b9-6717-47ab-a7cf-fffb1be66a3a",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

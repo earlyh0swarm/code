@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "8cdf36707b74b86436c41b36bae86723261669b1a5c522a64fdaa8b1500f5ab4",
+ "id": "l0004",
+ "ingested_at": "2026-11-12T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "hpc",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "18f8804b8b348ddbcc7b103a5c1c12d0a0ada5de12ceacc614cd9a48df694dc3",
+   "summary": "Quadratic-estimator reconstruction from own maps"
+  },
+  "need_id": "n-heavy-c0017",
+  "slot": "producer"
+ },
+ "received_at": "2026-11-12T12:00:00Z",
+ "submission_id": "bdf7b017-32d1-4636-a39c-9c3c6e42472f",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

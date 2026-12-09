@@ -1,0 +1,161 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/aa7d143118c483aafb4086b7609b5cba62234d476aa0e5522dc206bd9ed45732",
+   "sha256": "aa7d143118c483aafb4086b7609b5cba62234d476aa0e5522dc206bd9ed45732",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/7da657e6dfba5be44c0a51bab43e92d305d56b5bb60f73e6d47dc182429089b4",
+   "sha256": "7da657e6dfba5be44c0a51bab43e92d305d56b5bb60f73e6d47dc182429089b4",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/a52336447b8446fff8f1c7201fd61f3bfb53699667625344ea5dcc134f7190fd",
+   "sha256": "a52336447b8446fff8f1c7201fd61f3bfb53699667625344ea5dcc134f7190fd",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/df09c647e745b1d1be77578afba14b6444f361b16fbe252b67410d977e1b2791",
+   "sha256": "df09c647e745b1d1be77578afba14b6444f361b16fbe252b67410d977e1b2791",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "768d5c0e49796b09df61d398d54b33aa720669723882fe06e38ba4985d1f5387",
+ "id": "k0036",
+ "ingested_at": "2026-11-12T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.49,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "aa7d143118c483aafb4086b7609b5cba62234d476aa0e5522dc206bd9ed45732"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "intermediates": {
+    "Omega_m": {
+     "sigma": 0.014,
+     "value": 0.296
+    },
+    "rd": {
+     "sigma": 1.3,
+     "value": 147.4
+    }
+   },
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.63,
+   "summary_statistic": "mean",
+   "value": 68.48
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0026"
+ },
+ "received_at": "2026-11-12T12:00:00Z",
+ "submission_id": "800aa089-9c64-4be4-adc2-da9adb548b9a",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

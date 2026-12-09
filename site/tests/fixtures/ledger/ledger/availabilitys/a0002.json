@@ -1,0 +1,40 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [],
+ "content_sha256": "788e37fa0550d380c0b2829c7675609d4bfeffcebb81873ac2c79cb0e89d55e1",
+ "id": "a0002",
+ "ingested_at": "2026-11-06T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "confirms": "a0001",
+  "contact_role": "collaboration data-release contact",
+  "effect": "blocks_class",
+  "for": {
+   "classes": [
+    "ground-cmb"
+   ],
+   "stage": "cmb-maps"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "ACT time-ordered data",
+   "key": "act-tod"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "not_public",
+  "unblock": "Public release of the ACT time-ordered data with pointing and detector metadata"
+ },
+ "received_at": "2026-11-06T12:00:00Z",
+ "submission_id": "bec186e5-4766-4ce4-aae8-1de2b99ba2ee",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

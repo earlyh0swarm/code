@@ -1,0 +1,40 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "2774b973338cf9be07ff916c0a3478207511814966167f0089863f64eab030cb",
+ "id": "a0005",
+ "ingested_at": "2026-11-08T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "contact_role": "collaboration data-release contact",
+  "effect": "limits_replication",
+  "for": {
+   "classes": [
+    "cmb-lensing",
+    "planck"
+   ],
+   "stage": "cmb-maps"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "Planck PR4 time-ordered data (HFI)",
+   "key": "planck-pr4-hfi-tod-open"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "restricted_access",
+  "unblock": "An open bulk download, or a public mirror"
+ },
+ "received_at": "2026-11-08T12:00:00Z",
+ "submission_id": "39a97c87-55e2-4dda-a843-b5f970c84339",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

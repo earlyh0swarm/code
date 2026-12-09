@@ -1,0 +1,149 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/786d039bbbcca20576b9cf807d2bca532903da264d737af84980dcdc7e928b44",
+   "sha256": "786d039bbbcca20576b9cf807d2bca532903da264d737af84980dcdc7e928b44",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/f9fa8d074202a062702fea9939620b8e9fd810400b4a7afa4c961a7fa1bb03f3",
+   "sha256": "f9fa8d074202a062702fea9939620b8e9fd810400b4a7afa4c961a7fa1bb03f3",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/5df39ac76d9b57e5ab2a009571bb8c9f0bd2e00e2c8bf6c67f55fd12f682ca2e",
+   "sha256": "5df39ac76d9b57e5ab2a009571bb8c9f0bd2e00e2c8bf6c67f55fd12f682ca2e",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/e1325096437c8d478e37eedafa5634286011f1f015a79996843fef34aa52f2a9",
+   "sha256": "e1325096437c8d478e37eedafa5634286011f1f015a79996843fef34aa52f2a9",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "b29d6e38ae7cc68be166f6f5c9862413b96927db76c3841653790831f5088d69",
+ "id": "c0036",
+ "ingested_at": "2026-11-01T11:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.21,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "de37174895323bc2fec172f544370590e7c780d77ced3d58e4d94da2deb3f499",
+    "url": "https://archive.example.org/chains/c0036.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "786d039bbbcca20576b9cf807d2bca532903da264d737af84980dcdc7e928b44"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "act-dr6-mflike",
+     "role": "likelihood",
+     "sha256": "6ec9b4f93bd384e3b7155d594f48622eef45722f4d280bcc7ba933d71cb6174e",
+     "url": "https://data.example.org/act-dr6-mflike/"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "mflike",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_multifreq",
+   "likelihood_impl": "official",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.75,
+   "summary_statistic": "mean",
+   "value": 68.2
+  },
+  "class": "ground-cmb",
+  "kind": "claim",
+  "quantity": "H0",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-01T11:00:00Z",
+ "submission_id": "047fcb1e-78e5-499d-ad7a-43fb33def38d",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

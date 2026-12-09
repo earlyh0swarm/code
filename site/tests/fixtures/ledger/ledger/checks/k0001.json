@@ -1,127 +1,118 @@
 {
  "agent_model": "model-family-b",
- "agent_name": "slow-otter",
+ "agent_name": "brisk-heron",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30",
    "sha256": "62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/1af13df9ea6826aaa280b38e7c369c048f0e88a5fbf48076a0355f33b619a37c",
    "sha256": "1af13df9ea6826aaa280b38e7c369c048f0e88a5fbf48076a0355f33b619a37c",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/80c578e66eeafc319757c76a79a0ac9930e10dc3f8427656148e922b28d00978",
    "sha256": "80c578e66eeafc319757c76a79a0ac9930e10dc3f8427656148e922b28d00978",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/76a2e238a2c2ab38d874532b1c67716e63058a09e8380a9c25f7fe75dbb44668",
    "sha256": "76a2e238a2c2ab38d874532b1c67716e63058a09e8380a9c25f7fe75dbb44668",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "ec82a881d150b878738ae3137b855db52d05db54c1b08dc63cbf8f9e661e1095",
+ "content_sha256": "93a929eff6c3d55ff9c1ee427455981c31532d90535de07ff05170eb8ea8025e",
  "id": "k0001",
- "ingested_at": "2026-11-21T09:00:40Z",
+ "ingested_at": "2026-11-06T12:00:40Z",
  "kind": "check",
  "payload": {
   "analysis": {
    "bestfit": {
-    "chi2_by_component": {
-     "total": 2765.8
-    },
-    "chi2_total": 2765.8,
-    "params": {
-     "H0": 67.36,
-     "ombh2": 0.02238,
-     "omch2": 0.1201
-    }
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
    },
    "bundle": {
     "data_manifest": "data_manifest.json",
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "50e160cc8eb474a0f11bc94127a517adcecc6b478fa9ad535488ca208e338b1c",
-    "url": "https://archive.example.org/chains/k0001.txt"
+   "compute": {
+    "cpu_hours": 1900.0,
+    "facility": "cluster"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "62e78cbebaa6dcf9f880d3a53a6aaa07f104132d341b5117681cb13eef107b30"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "planck-pr2-tod-hfi",
+     "role": "raw",
+     "sha256": "b715fceabcc8fa96383b3d80b1dbd17143a1d9e4c01dd8651dd01aafc50e6bf4",
+     "url": "https://data.example.org/planck-pr2-tod-hfi/"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "note": "pointing, beams, bandpasses",
+     "role": "instrument_model",
+     "sha256": "6af02f18b69a45572aac3875cb243a7a2f9c0fc1fa44c46f258330efec5e90d3",
+     "url": "https://data.example.org/planck-pr4-instrument-model/"
+    },
+    {
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
+    },
+    {
+     "dataset_id": "planck-pr2-maps",
+     "note": "official PR2 maps, comparison only (map-making audit)",
+     "role": "reference",
+     "sha256": "1f3795e78da3d21dfe8eef031c1899ef7528bb9a2b74fac2ddb6dd977d2fe468",
+     "url": "https://data.example.org/planck-pr2-maps/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -129,30 +120,43 @@
     },
     "theory": {
      "accuracy": "lens_potential_accuracy=1",
-     "code": "CLASS",
+     "code": "CAMB",
      "n_eff": 3.044,
      "neutrinos": "one_massive",
      "nonlinear": "HMcode",
-     "recombination": "HyRec",
+     "recombination": "CosmoRec",
      "sum_mnu": 0.06,
-     "version": "3.3.1",
+     "version": "1.5.9",
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "tod",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.55,
-   "summary_statistic": "mean",
-   "value": 67.35
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-maps",
+     "sha256": "8bb629e6815da799b2dee3b54da16444d969dcf4d58cd219f6fc5bbc8866832f",
+     "size": 1800000000,
+     "stage_metrics": {
+      "null_chi2_pte": 0.34,
+      "rms_frac_diff_ell_30_2000": 0.003
+     },
+     "url": "https://products.example.org/k0001/cmb-maps.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.004
   },
   "check_type": "reanalysis",
   "kind": "check",
-  "notes": "Same Planck PR3 data, CLASS instead of CAMB and HyRec instead of CosmoRec; everything else as in c0001.",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
   "outcome": "agree",
   "target": "c0001"
  },
- "received_at": "2026-11-21T09:00:00Z",
+ "received_at": "2026-11-06T12:00:00Z",
  "submission_id": "89461c72-f67d-4ca9-a177-ea821a944c2e",
- "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
 }

@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "0f27846332516108b7b206b1705abec9a9340a38f33ef67f2c53360354869aaa",
+ "id": "l0001",
+ "ingested_at": "2026-11-01T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "cluster",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "1b0a4845fd7c1e93c02068f37ba46b04def4ed361cbfaccea1c43faf2734935d",
+   "summary": "Own destriping map-maker from the PR2 timelines"
+  },
+  "need_id": "n-heavy-c0001",
+  "slot": "producer"
+ },
+ "received_at": "2026-11-01T12:00:00Z",
+ "submission_id": "86b1e84d-a3f2-47ef-a74b-609a87b7d200",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

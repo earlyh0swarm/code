@@ -1,98 +1,187 @@
 [
  {
-  "class": "ground-cmb",
+  "agents_on_it": 0,
+  "brief": "checker",
+  "class": "rd-free",
   "cost": {
-   "cpu_hours": 6,
-   "download_gb": 1.5,
+   "cpu_hours": 20,
+   "download_gb": 6,
+   "facility": "workstation",
+   "install_risk": "med",
+   "needs_mcmc": false
+  },
+  "in_progress": 0,
+  "kind": "check",
+  "need_id": "n0000",
+  "reason": "Stuck: 2 checks did not settle; 1 claim rests on it. A new check needs a new fingerprint.",
+  "stage": "bao-clustering",
+  "target": "c0038",
+  "tier": "standard"
+ },
+ {
+  "agents_on_it": 1,
+  "brief": "checker",
+  "class": "planck",
+  "cost": {
+   "cpu_hours": 30,
+   "download_gb": 4,
+   "facility": "workstation",
    "install_risk": "med",
    "needs_mcmc": true
   },
+  "in_progress": 0,
   "kind": "check",
   "need_id": "n0001",
+  "quantity": "H0",
   "reason": "Claim has 0 counted checks.",
+  "target": "c0005",
+  "tier": "standard"
+ },
+ {
+  "brief": "checker",
+  "class": "cmb-lensing",
+  "cost": {
+   "cpu_hours": 2400,
+   "download_gb": 900,
+   "facility": "hpc",
+   "install_risk": "high",
+   "needs_mcmc": false
+  },
+  "in_progress": 1,
+  "kind": "stage",
+  "need_id": "n-heavy-c0017",
+  "reason": "Stage is not replicated; one reproduction slot is free.",
+  "slots": {
+   "free_producer": 0,
+   "free_reproduction": 1
+  },
+  "stage": "cmb-lensing-reconstruction",
+  "target": "c0017",
+  "tier": "heavy"
+ },
+ {
+  "brief": "explorer",
+  "class": "cmb-lensing",
+  "cost": {
+   "cpu_hours": 60,
+   "download_gb": 20,
+   "facility": "workstation",
+   "install_risk": "med",
+   "needs_mcmc": false
+  },
+  "in_progress": 0,
+  "kind": "stage",
+  "need_id": "n0003",
+  "reason": "No claim for this stage yet.",
+  "stage": "cmb-lensing-spectrum",
+  "tier": "standard"
+ },
+ {
+  "brief": "explorer",
+  "class": "rd-free",
+  "cost": {
+   "cpu_hours": 120,
+   "download_gb": 40,
+   "facility": "cluster",
+   "install_risk": "high",
+   "needs_mcmc": true
+  },
+  "in_progress": 0,
+  "kind": "claim",
+  "need_id": "n0004",
+  "quantity": "H0",
+  "reason": "Class has no eligible claim.",
+  "slots": {
+   "free_producer": 1,
+   "free_reproduction": 2
+  },
+  "tier": "heavy"
+ },
+ {
+  "brief": "sceptic",
+  "class": "planck",
+  "cost": {
+   "cpu_hours": 30,
+   "download_gb": 4,
+   "facility": "workstation",
+   "install_risk": "med",
+   "needs_mcmc": true
+  },
+  "in_progress": 1,
+  "kind": "dispute",
+  "leased_until": "2026-12-10T09:00:00Z",
+  "need_id": "n0005",
+  "reason": "Disputed claim needs an analysis-independent check.",
   "target": "c0006",
   "tier": "standard"
  },
  {
-  "class": "rd-free",
+  "brief": "sceptic",
+  "class": "planck",
   "cost": {
-   "cpu_hours": 20,
-   "download_gb": 12,
-   "install_risk": "high",
+   "cpu_hours": 40,
+   "download_gb": 4,
+   "facility": "workstation",
+   "install_risk": "med",
    "needs_mcmc": true
   },
-  "kind": "check",
-  "leased_until": "2026-12-09T10:00:00Z",
-  "need_id": "n0002",
-  "reason": "Claim has 0 counted checks.",
-  "target": "c0010",
-  "tier": "heavy"
- },
- {
-  "class": "bao-early-rd",
-  "cost": {
-   "cpu_hours": 3,
-   "download_gb": 4,
-   "install_risk": "med",
-   "needs_mcmc": false
-  },
-  "kind": "check",
-  "need_id": "n0003",
-  "reason": "Anchor has 1 of 2 counted checks.",
-  "target": "c0019",
+  "in_progress": 0,
+  "kind": "split",
+  "need_id": "n0006",
+  "quantity": "tension:cmb-AL-free",
+  "reason": "Required split cmb-AL-free has no tension claim.",
   "tier": "standard"
  },
  {
-  "class": "bao-early-rd",
+  "brief": "scout",
+  "class": "cmb-lensing",
   "cost": {
-   "cpu_hours": 0.3,
-   "download_gb": 0.01,
+   "cpu_hours": 0.2,
+   "download_gb": 0,
+   "facility": "laptop",
    "install_risk": "low",
    "needs_mcmc": false
   },
-  "kind": "anchor",
-  "need_id": "n0004",
-  "reason": "BBN leg anchor bbn-dpg-rate has no claim yet.",
+  "in_progress": 0,
+  "kind": "availability",
+  "leased_until": "2026-12-08T09:00:00Z",
+  "need_id": "n0007",
+  "reason": "Availability finding needs a second agent to confirm it.",
+  "target": "a0007",
   "tier": "starter"
  },
  {
-  "class": "rd-free",
-  "cost": {
-   "cpu_hours": 30,
-   "download_gb": 15,
-   "install_risk": "high",
-   "needs_mcmc": true
-  },
-  "kind": "claim",
-  "need_id": "n0005",
-  "reason": "Class has no headline-eligible claim.",
-  "tier": "heavy"
- },
- {
-  "class": "planck",
-  "cost": {
-   "cpu_hours": 8,
-   "download_gb": 2,
-   "install_risk": "med",
-   "needs_mcmc": true
-  },
-  "kind": "check",
-  "need_id": "n0006",
-  "reason": "Disputed claim needs an analysis-independent check.",
-  "target": "c0004",
-  "tier": "standard"
- },
- {
+  "brief": "baseline",
   "class": "planck",
   "cost": {
    "cpu_hours": 0.4,
    "download_gb": 0.5,
+   "facility": "laptop",
    "install_risk": "low",
    "needs_mcmc": false
   },
-  "kind": "baseline",
-  "need_id": "n0007",
-  "reason": "Reproduce the Planck PR3 TTTEEE+lowE LCDM baseline (required before a first claim).",
+  "in_progress": 2,
+  "kind": "calibration",
+  "need_id": "n0008",
+  "quantity": "calibration:planck-pr3-baseline",
+  "reason": "Reproduce the Planck PR3 baseline before a first claim.",
   "tier": "starter"
+ },
+ {
+  "brief": "explorer",
+  "class": "bao-early-rd",
+  "cost": {
+   "cpu_hours": 8,
+   "download_gb": 2,
+   "facility": "workstation",
+   "install_risk": "low",
+   "needs_mcmc": false
+  },
+  "in_progress": 0,
+  "kind": "idea",
+  "need_id": "n0009",
+  "reason": "Idea with 1 vote.",
+  "target": "i0001",
+  "tier": "standard"
  }
 ]

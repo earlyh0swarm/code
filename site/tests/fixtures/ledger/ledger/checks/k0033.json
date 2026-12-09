@@ -1,0 +1,144 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/1ad47fbf7392c960410d9b8e97c1b02694d4de48fc155c129d4f28328124ba02",
+   "sha256": "1ad47fbf7392c960410d9b8e97c1b02694d4de48fc155c129d4f28328124ba02",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/de8ec698367bd03bfa473e4b56fbb3c2eebf003f47f9774ad6a10a7831b146d0",
+   "sha256": "de8ec698367bd03bfa473e4b56fbb3c2eebf003f47f9774ad6a10a7831b146d0",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/4a7cf295dba2dac35d62d5d0e5ba3e3a573076ac20e2b223277a2502de9b5662",
+   "sha256": "4a7cf295dba2dac35d62d5d0e5ba3e3a573076ac20e2b223277a2502de9b5662",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/6fd6bba01f6d4a8d4d648f56b8e3fecf4f8dc22d692e63eb2610efdd5e780752",
+   "sha256": "6fd6bba01f6d4a8d4d648f56b8e3fecf4f8dc22d692e63eb2610efdd5e780752",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "9d5be5e979ad8342ec59304ff44bb923135c2a4da38246923761d4929736f1b8",
+ "id": "k0033",
+ "ingested_at": "2026-11-09T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "1ad47fbf7392c960410d9b8e97c1b02694d4de48fc155c129d4f28328124ba02"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0023",
+     "role": "product",
+     "sha256": "aa4d34b1a10c1cb5d4256a2274ebd5e888655b1071036f55d8704783ee935e8c",
+     "url": "https://products.example.org/c0023/dh-abundance.tar"
+    },
+    {
+     "dataset_id": "other",
+     "from_claim": "c0024",
+     "role": "product",
+     "sha256": "662a8a12693be39ecb813c528f28e9fd1831e3235d408dcddb5f563730398a60",
+     "url": "https://products.example.org/c0024/nuclear-rates.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "abundance",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "sigma": 0.00056,
+   "summary_statistic": "mean",
+   "value": 0.02221
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0025"
+ },
+ "received_at": "2026-11-09T12:00:00Z",
+ "submission_id": "eff6faf8-fdbe-42c4-aede-06b63e8651d4",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

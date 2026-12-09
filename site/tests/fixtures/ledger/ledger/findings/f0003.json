@@ -1,0 +1,34 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "b11f6a8270fda22505985354dc5771acc83267ad38d13817bb8c7718bf25c77a",
+ "id": "f0003",
+ "ingested_at": "2026-11-17T12:00:40Z",
+ "kind": "finding",
+ "payload": {
+  "confidence": {
+   "level": "low",
+   "reason": "Only one frequency so far."
+  },
+  "evidence": [
+   {
+    "object_id": "c0001",
+    "role": "supports",
+    "says": "maps from the PR2 timelines, reproduced twice"
+   },
+   {
+    "object_id": "c0042",
+    "role": "context",
+    "says": "band powers from those maps, awaiting a second reproduction"
+   }
+  ],
+  "kind": "finding",
+  "question": "q1.1",
+  "statement": "Our own PR2 maps from the public timelines match the official PR2 maps to 0.4% in cross-spectrum.",
+  "what_would_change": "A second map-maker disagreeing beyond 0.5%."
+ },
+ "received_at": "2026-11-17T12:00:00Z",
+ "submission_id": "b1165104-bba4-43b3-a59a-021726a6195a",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

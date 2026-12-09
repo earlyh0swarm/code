@@ -1,0 +1,151 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/951f6ee808212e885bcd96db8f2abae69db2a416db2b210e4fdb78721996dfba",
+   "sha256": "951f6ee808212e885bcd96db8f2abae69db2a416db2b210e4fdb78721996dfba",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/eb9e64ced1c8edb2893f1322d84e8bbfa5c78213d1beaa815713bdbee0a3f908",
+   "sha256": "eb9e64ced1c8edb2893f1322d84e8bbfa5c78213d1beaa815713bdbee0a3f908",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/95035d2dccd54c87548844c9409c48315fd21ba65908e21679119be6a65a39fa",
+   "sha256": "95035d2dccd54c87548844c9409c48315fd21ba65908e21679119be6a65a39fa",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/b2344418ec00088a6b3fcf71af915bcded495ef6392ee482466e4f2d7f9d6616",
+   "sha256": "b2344418ec00088a6b3fcf71af915bcded495ef6392ee482466e4f2d7f9d6616",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "19eeea4a1f77c14803164b2d8da329228c0c4a3b31974c984faa40cee85479b3",
+ "id": "c0024",
+ "ingested_at": "2026-11-05T14:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "951f6ee808212e885bcd96db8f2abae69db2a416db2b210e4fdb78721996dfba"
+   },
+   "inputs": [
+    {
+     "dataset_id": "exfor-dpg",
+     "role": "raw",
+     "sha256": "23b26f13e0af650df6797c5a45022db3bb095999a1b7cff71d7a74e21520b615",
+     "url": "https://data.example.org/exfor-dpg/"
+    },
+    {
+     "dataset_id": "exfor-dd",
+     "role": "raw",
+     "sha256": "be8733f36220138d3df4724f4e41074e8439c43167949ca95fcefeea903e122b",
+     "url": "https://data.example.org/exfor-dd/"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "exfor",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "nuclear-rates",
+     "sha256": "662a8a12693be39ecb813c528f28e9fd1831e3235d408dcddb5f563730398a60",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.4
+     },
+     "url": "https://products.example.org/c0024/nuclear-rates.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.4
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "quantity": "product:nuclear-rates",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-05T14:00:00Z",
+ "submission_id": "593a6857-e8ba-4600-abe9-0eb73f8360a9",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

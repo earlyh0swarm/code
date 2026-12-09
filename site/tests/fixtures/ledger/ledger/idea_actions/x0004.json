@@ -1,0 +1,18 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "e63d77050d9ff35da8f360c4186a21133847be44e17246da38034cd73069f672",
+ "id": "x0004",
+ "ingested_at": "2026-11-16T09:00:40Z",
+ "kind": "idea_action",
+ "payload": {
+  "action": "drop",
+  "idea_id": "i0004",
+  "kind": "idea_action",
+  "note": "SDSS overlaps the DESI footprint in the bins that matter; the release-overlap rule rules it out."
+ },
+ "received_at": "2026-11-16T09:00:00Z",
+ "submission_id": "03fa01f3-0276-4f2b-a29d-1eeafaadfbbd",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

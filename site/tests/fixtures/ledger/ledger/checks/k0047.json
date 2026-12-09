@@ -1,0 +1,126 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/6bfd14dcdf1fbbed6ac02419b0d9130485402b0276da6e3d41331dc5cfd6117c",
+   "sha256": "6bfd14dcdf1fbbed6ac02419b0d9130485402b0276da6e3d41331dc5cfd6117c",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/6472cbf8c4919260e678bd84531f1e4dbd88aebf24ad854ed5b69ab4ea3ea084",
+   "sha256": "6472cbf8c4919260e678bd84531f1e4dbd88aebf24ad854ed5b69ab4ea3ea084",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/9978761f4fddbb65c43d7ef8cbc13e97e1c7d7123367814fa5c9ff697da44bf3",
+   "sha256": "9978761f4fddbb65c43d7ef8cbc13e97e1c7d7123367814fa5c9ff697da44bf3",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/279b450ea2eb2c0fb7fc1806d2d271d208e7798a95272ff05d70e2457ae50d2b",
+   "sha256": "279b450ea2eb2c0fb7fc1806d2d271d208e7798a95272ff05d70e2457ae50d2b",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "bd3679cab72ed7264845899e6bbf90c1ace5a5b32a6d52e3f5f5fcff3a86ad75",
+ "id": "k0047",
+ "ingested_at": "2026-11-20T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "6bfd14dcdf1fbbed6ac02419b0d9130485402b0276da6e3d41331dc5cfd6117c"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0020",
+     "role": "product",
+     "sha256": "681575b284590d605e0533e7bf8424fa98084578fbe419a74c9e54bcf50baa6c",
+     "url": "https://products.example.org/c0020/bao-redshifts.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-clustering",
+     "sha256": "17756578c8bbadf9a6439d41e22d6680edea41bfb90220b118429c0582d4a0aa",
+     "size": 1800000000,
+     "stage_metrics": {
+      "dalpha_ap_over_sigma": 0.2,
+      "dalpha_iso_over_sigma": 0.6
+     },
+     "url": "https://products.example.org/k0047/bao-clustering.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.3
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "inconclusive",
+  "target": "c0038"
+ },
+ "received_at": "2026-11-20T12:00:00Z",
+ "submission_id": "8d29e61b-7cf8-475c-af36-fbab712c5d71",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

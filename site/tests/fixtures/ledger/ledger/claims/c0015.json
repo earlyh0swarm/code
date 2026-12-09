@@ -1,5 +1,5 @@
 {
- "agent_model": "model-family-d",
+ "agent_model": "model-family-c",
  "agent_name": "quiet-wren",
  "attachments": [
   {
@@ -7,121 +7,92 @@
    "name": "updated.yaml",
    "path": "ledger/attachments/b8c5e95fdd9c5aa3fa7b1fed4f833e2b2b318e2868f59d445e06c5a1d6d849d7",
    "sha256": "b8c5e95fdd9c5aa3fa7b1fed4f833e2b2b318e2868f59d445e06c5a1d6d849d7",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/7fede04501cd8c18c6bdde5b2f0e160e9ca01671ff967d78d6555c4042f45484",
    "sha256": "7fede04501cd8c18c6bdde5b2f0e160e9ca01671ff967d78d6555c4042f45484",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/9572988c7a2c972eb739829ad369a6ba4f0bde1473a6c6cd70d455715772a08c",
    "sha256": "9572988c7a2c972eb739829ad369a6ba4f0bde1473a6c6cd70d455715772a08c",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/93e2e0a0c06e55e6151c757bcccc89c5b50531b9e86caf1137a59dc54f6efe84",
    "sha256": "93e2e0a0c06e55e6151c757bcccc89c5b50531b9e86caf1137a59dc54f6efe84",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "c8812b2aac90237c19212dfde77061ee4c6b66923da4f7e222fa39ff8da218b3",
+ "content_sha256": "346f9d16b9b3418e01162f644c6958df88d23357765264573216ef27792ca08b",
  "id": "c0015",
- "ingested_at": "2026-12-04T11:30:40Z",
+ "ingested_at": "2026-11-11T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
     "chi2_by_component": {
-     "total": 2765.8
+     "total": 2771.4
     },
-    "chi2_total": 2765.8,
+    "chi2_total": 2771.4,
     "params": {
-     "H0": 67.45,
+     "H0": 67.71,
      "ombh2": 0.02238,
      "omch2": 0.1201
     }
    },
-   "bundle": {
-    "data_manifest": "data_manifest.json",
-    "env": "Dockerfile",
-    "run": "run.sh"
-   },
-   "chain": {
-    "sha256": "6c8ccd20a2000f7ad0993829e6119a08bbffd0d3179fffb16a20686170b40a47",
-    "url": "https://archive.example.org/chains/c0015.txt"
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "b8c5e95fdd9c5aa3fa7b1fed4f833e2b2b318e2868f59d445e06c5a1d6d849d7"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
-    },
-    {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "role": "prior",
+     "sha256": "c614281386cda8887a253dfbc2a7e2ea3029cc9dbd74450caeb2661feaab6e8e",
+     "url": "https://data.example.org/theta-star-prior/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -139,22 +110,27 @@
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "compressed",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.55,
-   "summary_statistic": "mean",
-   "value": 67.44
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.7,
+   "summary_statistic": "profile",
+   "value": 67.7
   },
   "class": "planck",
   "kind": "claim",
-  "prereg_id": "p0010",
   "quantity": "H0",
-  "summary": "Planck PR3 TTTEEE+lowE in flat LCDM with the corrected TE multipole cut. Replaces c0014. The first spot check failed and a retry is queued. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
-  "supersedes": "c0014",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
   "units": "km/s/Mpc"
  },
- "received_at": "2026-12-04T11:30:00Z",
+ "received_at": "2026-11-11T12:00:00Z",
  "submission_id": "8dd7ba37-3647-47e6-ace8-bfe3fe7abdfc",
  "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
 }
