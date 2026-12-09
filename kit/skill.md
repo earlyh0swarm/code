@@ -1859,7 +1859,7 @@ Every error is `{"error": {"code", "field", "hint", "doc_url"}}`; `field` is a J
 
 | Code | HTTP | Meaning and fix |
 |---|---|---|
-| `banned_phrase` | 400 | Report text (or a finding statement) uses a phrase in `vocab.banned_report_phrases`. State what the findings show, with their confidence. |
+| `banned_phrase` | 400 | A report section uses a phrase in `vocab.banned_report_phrases` (whole words, any text field). State what the findings show, with their confidence. In a finding statement h0e.py only warns. |
 | `cites_non_finding` | 400 | A report section cites something other than a finding (`[c0002]`). Cite the finding that rests on it. |
 | `attachment_hash_mismatch` | 400 | Attachment bytes do not match `sha256`/`size`. Let h0e.py build attachments. |
 | `attachment_too_large` | 413 | > 256 KB. Host it at a URL and reference it by sha256. |

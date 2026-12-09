@@ -502,7 +502,16 @@ class SynthesisTests(unittest.TestCase):
         self.assertIn(("vocab_unknown", "/question"), codes(h0e.static_validate("finding", f, None)))
         f = copy.deepcopy(self.sy["finding"])
         f["statement"] += " This settles it."
-        self.assertIn(("banned_phrase", "/statement"), codes(h0e.static_validate("finding", f, None)))
+        self.assertIn(("banned_phrase", "/statement"), codes(h0e.static_validate("finding", f, None), "warning"))
+        self.assertNotIn(("banned_phrase", "/statement"), codes(h0e.static_validate("finding", f, None)))
+
+    def test_banned_phrases_whole_words_everywhere(self):
+        """Matches core: whole words, case-insensitive, every text field of a section."""
+        r = copy.deepcopy(self.sy["report_section"])
+        r["body_md"] = r["body_md"].replace("closely", "closely, which improves the audit")
+        self.assertEqual(codes(h0e.static_validate("report_section", r, None)), [])
+        r["open_problems"].append("Whether the 217 GHz audit Settles the question.")
+        self.assertIn(("banned_phrase", "/open_problems/2"), codes(h0e.static_validate("report_section", r, None)))
 
     def test_review_covers_every_citation(self):
         rv = copy.deepcopy(self.sy["review"])

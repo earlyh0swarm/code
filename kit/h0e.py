@@ -717,18 +717,33 @@ def _validate_finding(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[
         if isinstance(oid, str) and oid[:1] in ("p", "l", "h", "v", "x", "m", "d", "i", "w"):
             out.append(_err("schema_invalid", "/evidence/%d/object_id" % n, "evidence is a claim, check, observation, "
                             "availability finding or finding, not %s" % oid))
-    _banned(payload, ("statement",), vocab, out)
+    _banned(payload, ("statement",), vocab, out, "warning")   # core applies the rule to report sections only
 
 
-def _banned(payload: Dict[str, Any], fields: Tuple[str, ...], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
-    for f in fields:
-        text = payload.get(f)
-        if not isinstance(text, str):
-            continue
-        for ph in vocab.get("banned_report_phrases") or []:
-            if ph.lower() in text.lower():
-                out.append(_err("banned_phrase", "/" + f, "%r is a banned phrase (vocab.banned_report_phrases); state "
-                                "what the findings show, with their confidence" % ph))
+def _banned(payload: Dict[str, Any], fields: Optional[Tuple[str, ...]], vocab: Dict[str, Any],
+            out: List[Dict[str, Any]], severity: str = "error") -> None:
+    """Banned report phrases (vocab.banned_report_phrases): whole words, case-insensitive, as core matches them
+    ("improves" is not "proves"). fields=None: every string in the payload except its ids and status."""
+    skip = ("kind", "question", "supersedes", "answer_status")
+
+    def strings(node: Any, ptr: str):
+        if isinstance(node, str):
+            yield ptr, node
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                if ptr or k not in skip:
+                    yield from strings(v, "%s/%s" % (ptr, _ptr_escape(k)))
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                yield from strings(v, "%s/%d" % (ptr, i))
+    items = strings(payload, "") if fields is None else (("/" + f, payload.get(f)) for f in fields
+                                                         if isinstance(payload.get(f), str))
+    phrases = vocab.get("banned_report_phrases") or []
+    for ptr, text in items:
+        for ph in phrases:
+            if re.search(r"\b" + re.escape(ph) + r"\b", text, re.IGNORECASE):
+                out.append(_err("banned_phrase", ptr, "%r is a banned phrase (vocab.banned_report_phrases); state "
+                                "what the findings show, with their confidence" % ph, severity))
 
 
 def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
@@ -757,7 +772,7 @@ def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out
         out.append(_err("uncited_paragraph", "/answer", "the short answer cites no finding"))
     if payload.get("answer_status") == "contested" and not (payload.get("dissent") or "").strip():
         out.append(_err("schema_invalid", "/dissent", "a contested answer states the other side in `dissent`, with citations"))
-    _banned(payload, ("answer", "body_md", "dissent"), vocab, out)
+    _banned(payload, None, vocab, out)   # every text field, as core does
 
 
 def _validate_review(payload: Dict[str, Any], target: Optional[Dict[str, Any]], out: List[Dict[str, Any]]) -> None:
