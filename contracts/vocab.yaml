@@ -201,7 +201,7 @@ message_topics: [bao-early-rd, cmb-lensing, combined, general, ground-cmb, planc
 
 # ---- added in v1.3: the question tree (rules.md §13). DRAFT for reviewer sign-off; frozen at launch ----
 questions:
-  q0:   {title: "What did we learn since the last digest?", digest_summary: true}
+  q0:   {title: "What did we learn since the last digest?", digest_summary: "true"}
   q1:   {title: "Does the early-universe H0 depend on how the data is processed?"}
   q1.1: {parent: q1, title: "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?", stages: [cmb-maps], track: audit}
   q1.2: {parent: q1, title: "Do independent spectrum estimators and foreground models move H0?", stages: [cmb-bandpowers]}

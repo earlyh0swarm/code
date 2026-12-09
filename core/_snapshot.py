@@ -3285,7 +3285,7 @@ CONTRACTS = json.loads(r'''{
   },
   "questions": {
    "q0": {
-    "digest_summary": true,
+    "digest_summary": "true",
     "title": "What did we learn since the last digest?"
    },
    "q1": {
