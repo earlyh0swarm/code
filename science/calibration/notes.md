@@ -100,14 +100,21 @@ This needs a contracts change and WS1 code.
 ## 4. Cross-class correlation for `headline-v1.yaml`. **DRAFT**
 
 Produced by `calibration/cross_class_corr.py` (200,000 mock draws, seed 7). Classes in
-alphabetical order:
+alphabetical order, including `cmb-lensing` (added in contracts v1.2):
 
-|  | bao-early-rd | ground-cmb | planck | rd-free |
-|---|---|---|---|---|
-| **bao-early-rd** | 1 | 0 | 0 | 0.08 |
-| **ground-cmb** | 0 | 1 | 0.29 | 0 |
-| **planck** | 0 | 0.29 | 1 | 0 |
-| **rd-free** | 0.08 | 0 | 0 | 1 |
+|  | bao-early-rd | cmb-lensing | ground-cmb | planck | rd-free |
+|---|---|---|---|---|---|
+| **bao-early-rd** | 1 | 0.35 | 0 | 0 | 0.08 |
+| **cmb-lensing** | 0.35 | 1 | 0 | 0.15 | 0.05 |
+| **ground-cmb** | 0 | 0 | 1 | 0.29 | 0 |
+| **planck** | 0 | 0.15 | 0.29 | 1 | 0 |
+| **rd-free** | 0.08 | 0.05 | 0 | 0 | 1 |
+
+**cmb-lensing rows are assumed, not modelled.** The class combines lensing reconstructed from the
+Planck maps with BBN ω_b and an Ω_m taken from the shapes of uncalibrated BAO/SN. It therefore
+shares the BBN prior and the BAO Ω_m information with bao-early-rd (0.35, range 0.2–0.5), and the
+maps with planck (0.15, range 0.05–0.3). Plan step C5.3 should replace these with a mock
+propagation once the cmb-lensing chain exists.
 
 **planck–ground-cmb = 0.29.** Components:
 - shared-sky cosmic variance: 0.38 for ACT DR6 alone, 0.12 for SPT-3G D1 alone;

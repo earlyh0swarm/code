@@ -3,7 +3,7 @@
 recipes/headline-v1.yaml. Every number here is an input assumption listed in
 ASSUMPTIONS; the human reviewer signs off on them, not on the code.
 
-Pairs and models (classes alphabetical: bao-early-rd, ground-cmb, planck, rd-free):
+Pairs and models (classes alphabetical: bao-early-rd, cmb-lensing, ground-cmb, planck, rd-free):
 
   planck - ground-cmb      shared sky: cosmic variance of the modes both measure.
                            Per-multipole Fisher model: rho = sum_l sqrt(F_A F_B) rho_l / sqrt(F_A F_B totals),
@@ -11,6 +11,11 @@ Pairs and models (classes alphabetical: bao-early-rd, ground-cmb, planck, rd-fre
                            Plus a shared low-ell tau term when the ground-cmb claim uses Planck lowE.
   bao-early-rd - rd-free   mock propagation of shared inputs: BBN omega_b draws (both routes
                            usually take it) and the shared fraction of DESI galaxy noise.
+  cmb-lensing pairs        (v1.2 class) ASSUMED values, no model yet: the lensing route shares the
+                           BBN omega_b prior and the uncalibrated-BAO Omega_m information with
+                           bao-early-rd, and its maps with planck (lensing 4-point vs primary
+                           2-point are nearly independent; the shared part is cosmic variance of
+                           the lenses and the A_L-type peak smoothing). See ASSUMPTIONS["cmb_lensing"].
   every other pair         no shared data -> 0 (systematic-model correlations are not statistical
                            and are handled by the chi2/PTE consistency report, not by rho).
 
@@ -25,7 +30,7 @@ import sys
 
 import numpy as np
 
-CLASSES = ["bao-early-rd", "ground-cmb", "planck", "rd-free"]
+CLASSES = ["bao-early-rd", "cmb-lensing", "ground-cmb", "planck", "rd-free"]
 
 ASSUMPTIONS = {
     "cmb": {
@@ -40,6 +45,12 @@ ASSUMPTIONS = {
         # claims that use Planck lowE (the rest use a Gaussian prior, also Planck-derived)
         "corr_h0_tau": {"planck": 0.10, "ground": 0.15},
         "frac_ground_sharing_tau": 1.0,
+    },
+    "cmb_lensing": {
+        # direct assumptions (draft; replace with a mock propagation, plan step C5.3)
+        "rho_with_bao_early_rd": 0.35,   # shared BBN omega_b + shared BAO Omega_m information; range 0.2-0.5
+        "rho_with_planck": 0.15,         # shared maps; range 0.05-0.3
+        "rho_with_rd_free": 0.05,        # shared galaxy-shape Omega_m only if the same tracers are used; range 0-0.15
     },
     "bao_rdfree": {
         "sigma_omega_b": 0.00025,       # BBN omega_b posterior used by both routes
@@ -140,10 +151,14 @@ def build(assume=ASSUMPTIONS, draws=200000):
     rho_tau = c["corr_h0_tau"]["planck"] * c["corr_h0_tau"]["ground"] * c["frac_ground_sharing_tau"]
     rho_pg_total = rho_pg + rho_tau
     rho_br, s_bao = rho_bao_rdfree(assume["bao_rdfree"], draws)
-    R = np.eye(4)
+    R = np.eye(len(CLASSES))
     ix = {k: i for i, k in enumerate(CLASSES)}
     R[ix["planck"], ix["ground-cmb"]] = R[ix["ground-cmb"], ix["planck"]] = rho_pg_total
     R[ix["bao-early-rd"], ix["rd-free"]] = R[ix["rd-free"], ix["bao-early-rd"]] = rho_br
+    L = assume["cmb_lensing"]
+    for other, key in (("bao-early-rd", "rho_with_bao_early_rd"), ("planck", "rho_with_planck"),
+                       ("rd-free", "rho_with_rd_free")):
+        R[ix["cmb-lensing"], ix[other]] = R[ix[other], ix["cmb-lensing"]] = L[key]
     return {
         "classes": CLASSES,
         "matrix": np.round(R, 3).tolist(),
@@ -179,7 +194,7 @@ def main(argv=None):
                 d = d[k]
             d[path[-1]] = v
             m = build(A, draws=50000)["matrix"]
-            out.append({"value": v, "rho_planck_ground": m[2][1], "rho_bao_rdfree": m[0][3]})
+            out.append({"value": v, "rho_planck_ground": m[3][2], "rho_bao_rdfree": m[0][4]})
         sens[label] = out
     res["sensitivity"] = sens
     with open(a.out, "w") as fh:

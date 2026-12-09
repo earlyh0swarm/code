@@ -11,19 +11,24 @@ quantity: H0
 model: LCDM
 method: gls                # generalised least squares over class representatives
 
-# Order of rows and columns in `correlation` (alphabetical, as in vocab.yaml).
-classes: [bao-early-rd, ground-cmb, planck, rd-free]
+# Order of rows and columns in `correlation` (alphabetical). cmb-lensing was added in contracts v1.2;
+# its three entries are assumptions, not yet modelled.
+classes: [bao-early-rd, cmb-lensing, ground-cmb, planck, rd-free]
 
 correlation:
-  - [1.00, 0.00, 0.00, 0.08]
-  - [0.00, 1.00, 0.29, 0.00]
-  - [0.00, 0.29, 1.00, 0.00]
-  - [0.08, 0.00, 0.00, 1.00]
+  - [1.00, 0.35, 0.00, 0.00, 0.08]
+  - [0.35, 1.00, 0.00, 0.15, 0.05]
+  - [0.00, 0.00, 1.00, 0.29, 0.00]
+  - [0.00, 0.15, 0.29, 1.00, 0.00]
+  - [0.08, 0.05, 0.00, 0.00, 1.00]
 
 # Reviewer's sensitivity ranges. The site may show the headline at both ends as a band
 # (a v1.x feature; the rules engine only needs `correlation`).
 sensitivity:
+  bao-early-rd__cmb-lensing: {draft: 0.35, low: 0.20, high: 0.50, driver: "shared BBN omega_b prior and shared uncalibrated-BAO Omega_m; assumed, not modelled (plan C5.3)"}
   bao-early-rd__rd-free: {draft: 0.08, low: 0.00, high: 0.21, driver: "same-data correlation of BAO-feature and shape H0 estimators; measure on mocks (plan C5)"}
+  cmb-lensing__planck: {draft: 0.15, low: 0.05, high: 0.30, driver: "lensing reconstructed from the same Planck maps; assumed, not modelled (plan C5.3)"}
+  cmb-lensing__rd-free: {draft: 0.05, low: 0.00, high: 0.15, driver: "shared galaxy-shape information only if the same tracers are used; assumed"}
   ground-cmb__planck: {draft: 0.29, low: 0.13, high: 0.40, driver: "ACT vs SPT mix of the ground-cmb representative and the ACT-Planck sky overlap"}
   other_pairs: {draft: 0.00, low: 0.00, high: 0.05, driver: "only shared priors (e.g. n_s, tau); no shared data"}
 

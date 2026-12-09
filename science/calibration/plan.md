@@ -78,6 +78,9 @@ on those assumptions. Two pieces should be replaced by measurements before freez
    mocks of the DESI DR1 VAC (`full-shape-bao-clustering/v1.0/AbacusSummit/`). Use the empirical
    correlation of the two H0 estimates, then add the shared-BBN-prior term analytically. This
    replaces the 0.15 assumption for the BAO-feature/shape correlation.
+3. **cmb-lensing pairs.** The three cmb-lensing correlations (with bao-early-rd, planck, rd-free) are
+   plain assumptions. Propagate shared ω_b draws, shared uncalibrated-BAO Ω_m draws and Planck lensing
+   simulations (planck-pr4-npipe-sims) through both routes once the chain is built.
 
 ## Outputs and owners
 
