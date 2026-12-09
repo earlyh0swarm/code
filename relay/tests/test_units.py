@@ -198,7 +198,7 @@ class StubTests(unittest.TestCase):
         p["quantity"] = "product:cmb-maps"
         p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         p["analysis"]["level"] = "tod"
-        p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id="planck-pr4-npipe-tod", role="raw")]
+        p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id=vocab()["raw_roots"]["cmb"]["datasets"][-1], role="raw")]
         p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m.fits",
                                       "sha256": "1" * 64, "size": 10, "format": "fits",
                                       "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.003, "null_chi2_pte": 0.4}}]
@@ -361,6 +361,24 @@ class StubTests(unittest.TestCase):
         p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 60, "max": 80}}
         self.assertEqual(self.codes("claim", p, a), ["local_h0_information"])
         p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 40, "max": 100}}
+        self.assertEqual(self.codes("claim", p, a), [])
+
+    def test_audit_track_overlap_v1_3_4(self):
+        """rules.md 1.3 (v1.3.4): audit-track (PR2) inputs never share a chain with PR3/PR4 inputs."""
+        roots = vocab()["raw_roots"]
+        audit, headline = roots["cmb_audit"]["datasets"][0], roots["cmb"]["datasets"][0]
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "product:cmb-maps"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        base = p["analysis"]["inputs"][0]
+        p["analysis"]["inputs"] = [dict(base, dataset_id=audit, role="raw"),
+                                   dict(base, dataset_id=roots["cmb_audit"]["reference"][0], role="reference")]
+        self.assertEqual(self.codes("claim", p, a), [])  # audit chain with its PR2 reference
+        p["analysis"]["inputs"].append(dict(base, dataset_id=headline, role="raw"))
+        self.assertEqual(self.codes("claim", p, a), ["release_overlap"])
+        # a headline chain may still show the PR2 maps as a reference
+        p["analysis"]["inputs"] = [dict(base, dataset_id=headline, role="raw"),
+                                   dict(base, dataset_id=roots["cmb_audit"]["reference"][0], role="reference")]
         self.assertEqual(self.codes("claim", p, a), [])
 
     def test_personal_host_is_warning(self):

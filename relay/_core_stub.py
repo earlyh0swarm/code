@@ -278,6 +278,14 @@ def static(kind, payload, attachments):
                                "SDSS/eBOSS with DESI needs knobs.bao.tracers listing only non-overlapping redshift bins"))
     if set(ids) & _PR3_HIGHL and set(ids) & _PR4_HIGHL:
         errors.append(_err("release_overlap", f"{abase}/inputs", "Planck PR3 and PR4 high-ell cannot be combined"))
+    # v1.3.4: the PR2 map-making audit never shares a chain with PR3/PR4 (direct inputs only;
+    # PR2-derived products reached through from_claim are traced at ingest)
+    audit = set((vocab.get("raw_roots") or {}).get("cmb_audit", {}).get("datasets") or [])
+    feeding = [i["dataset_id"] for i in inputs if i["role"] != "reference"]  # references never feed the chain
+    if any(d in audit or d.startswith("planck-pr2-") for d in feeding) and \
+            any(d.startswith(("planck-pr3-", "planck-pr4-")) for d in feeding):
+        errors.append(_err("release_overlap", f"{abase}/inputs",
+                           "PR2 audit-track inputs cannot be combined with PR3/PR4 inputs in one chain"))
 
     # 4. N_eff / Y_p consistency
     bbn, theory = knobs.get("bbn"), knobs.get("theory")

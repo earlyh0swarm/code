@@ -307,12 +307,19 @@ class RelayHTTPTests(unittest.TestCase):
             self.assertError(self.h.submit(envelope(payload), self.token), 400, code, field_prefix=prefix)
 
     def test_review_check_v1_3(self):
-        chk = fixture("check_valid.json")
-        p, a = with_config(chk)
-        p.update(check_type="review", target="f0003")
-        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "schema_invalid", "/payload/review")
-        p["review"] = {"verdicts": [{"object_id": "c0010", "verdict": "supports"}], "overall": "supports"}
-        self.assertEqual(self.h.submit(envelope(p, a), self.token)[0], 202)
+        # v1.3.3: review / fidelity / clarity checks carry a `review` block and no numerical analysis.
+        chk = {"kind": "check", "target": "f0003", "check_type": "review", "outcome": "agree",
+               "notes": "Every cited item was read; each supports the statement as worded."}
+        self.assertError(self.h.submit(envelope(chk), self.token), 400, "schema_invalid", "/payload/review")
+        chk["review"] = {"verdicts": [{"object_id": "c0010", "verdict": "supports"}], "overall": "supports"}
+        self.assertEqual(self.h.submit(envelope(chk), self.token)[0], 202)
+        fidelity = dict(chk, target="r0002", check_type="fidelity", review={"uncited_statements": [], "overall": "pass"})
+        self.assertEqual(self.h.submit(envelope(fidelity), self.token)[0], 202)
+        clarity = dict(chk, target="r0002", check_type="clarity", review={"clarity": {"score": 4}, "overall": "pass"})
+        self.assertEqual(self.h.submit(envelope(clarity), self.token)[0], 202)
+        reanalysis = dict(chk, target="c0010", check_type="reanalysis")  # numerical checks still need analysis
+        del reanalysis["review"]
+        self.assertError(self.h.submit(envelope(reanalysis), self.token), 400, "schema_invalid", "/payload/analysis")
 
     def test_tau_not_allowed(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
