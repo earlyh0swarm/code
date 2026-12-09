@@ -5,7 +5,7 @@
 # Bundle files: config.yaml (cobaya input with ${H0E_*} placeholders), task.json (quantity,
 # cosmology params, data staging), data_manifest.json, cobaya_task.py.
 # Env: H0E_DATA (/data, read-only), H0E_WORK (/work), H0E_SCRATCH (/tmp/h0e),
-#      H0E_BESTFIT (default $H0E_WORK/bestfit.json, else $H0E_WORK/object.json),
+#      H0E_BESTFIT (default $H0E_WORK/bestfit.json, else <bundle>/object.json, else $H0E_WORK/object.json),
 #      H0E_OFFSET_SEED, H0E_NPROC (MPI chains for run mode; default 1), PYTHON.
 set -euo pipefail
 MODE="${1:-run}"
@@ -40,6 +40,7 @@ case "$MODE" in
     ;;
   spotcheck)
     BF="${H0E_BESTFIT:-$WORK/bestfit.json}"
+    [ -f "$BF" ] || BF="$B/object.json"      # WS4 runner: payload at /bundle/object.json
     [ -f "$BF" ] || BF="$WORK/object.json"
     "$PY" "$B/cobaya_task.py" render --config "$B/config.yaml" --out "$H0E_SCRATCH/info_sc.yaml" --sampler none
     (cd "$H0E_SCRATCH" && "$PY" "$B/cobaya_task.py" spotcheck --info "$H0E_SCRATCH/info_sc.yaml" \

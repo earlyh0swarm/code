@@ -25,7 +25,7 @@ run.sh spotcheck    writes $H0E_WORK/spotcheck.json:
 | `H0E_DATA` | `/data` | read-only data, laid out by `data_manifest.json` `dest` paths |
 | `H0E_WORK` | `/work` | outputs |
 | `H0E_SCRATCH` | `/tmp/h0e` | writable scratch; cobaya's packages path is built here from `/data` |
-| `H0E_BESTFIT` | `$H0E_WORK/bestfit.json`, then `$H0E_WORK/object.json` | best fit to start the spot check from. Accepts `{param: value}`, an `analysis.bestfit` block, or a whole ledger object. |
+| `H0E_BESTFIT` | `$H0E_WORK/bestfit.json`, then `<bundle>/object.json` (WS4 runner: `/bundle/object.json`), then `$H0E_WORK/object.json` | best fit to start the spot check from. Accepts `{param: value}`, an `analysis.bestfit` block, or a whole ledger object. |
 | `H0E_OFFSET_SEED` | `0` | seed of the starting offset for the re-minimisation (in proposal-width units) |
 | `H0E_NPROC` | `1` | MPI chains in `run` mode (`mpirun` is in the Planck image) |
 | `PYTHON` | `python3` | interpreter |

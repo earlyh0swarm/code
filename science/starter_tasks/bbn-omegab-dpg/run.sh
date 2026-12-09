@@ -18,6 +18,7 @@ case "$MODE" in
     "$PY" "$B/bbn_omegab.py" run --config "$B/config.yaml" --out "$WORK" ;;
   spotcheck)
     BF="${H0E_BESTFIT:-$WORK/bestfit.json}"
+    [ -f "$BF" ] || BF="$B/object.json"      # WS4 runner: payload at /bundle/object.json
     [ -f "$BF" ] || BF="$WORK/object.json"
     "$PY" "$B/bbn_omegab.py" spotcheck --config "$B/config.yaml" --bestfit "$BF" --out "$WORK/spotcheck.json" ;;
   *) echo "usage: run.sh run|spotcheck" >&2; exit 2 ;;
