@@ -29,6 +29,11 @@ python3 kit/tools/bundle.py && python3 kit/tools/make_examples.py && python3 kit
 ```
 `tests/test_validate.py` and `tests/test_docs.py` fail until all three are rerun.
 
+## Contracts v1.1.1 (no local H0 information)
+
+- `validate` reports `local_h0_information` for: inputs matching `vocab.yaml#forbidden_inputs.dataset_patterns` (id, URL or note) or naming a reference band; SN inputs or `knobs.sn` without `calibration: uncalibrated` (preregs too); and, from the attached config (cobaya YAML, CLASS ini, MontePython param; stdlib heuristics), H0 priors that are non-flat, fixed or narrower than `h0_prior.min_width_km_s_mpc`, non-flat θ* priors, and local-H0 likelihoods (`H0.*`, `hst`). A flat θ* prior implying < 40 km/s/Mpc is a warning.
+- Example: `examples/chain/rejected_local_h0.json` (three errors). The rule is at the top of skill.md and in every brief that touches likelihoods.
+
 ## Contracts v1.1 (raw-rooted chains)
 
 - `validate` implements rules.md §8: inputs must be `raw` (a raw root), `product` + `from_claim`, a support role, or `reference`; `data`/`likelihood`/`covariance` only in `calibration:*` claims (`not_raw_rooted`); `product:<type>` claims must follow the `product_types` graph and list `analysis.products[]`; missing stage metrics and `auxiliary` inputs are warnings.

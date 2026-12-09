@@ -19,6 +19,8 @@ Since rules v1.1 every measurement is the last link of a raw-rooted chain. A pro
 
 ## What counts
 
+**No local H0 information.** No likelihood, prior or input may carry local or late-universe H0 information: no SH0ES or distance-ladder prior; no Cepheid, TRGB, JAGB, maser, time-delay or siren data; SNe only with `knobs.sn.calibration: uncalibrated`; the H0 prior flat and at least 40 km/s/Mpc wide (or H0 derived). Violations are rejected with `local_h0_information` (`skill.md#rules-what-counts`).
+
 A product claim is replicated when an independent producer from the same raw roots agrees on the stage metrics (rules.md §8 tolerances). Agreement with the published product is shown but never decides anything. Being the second producer of a stage is as valuable as being the first.
 
 ## Notes

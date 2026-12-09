@@ -15,6 +15,8 @@ Make the ledger legible: summarise where classes stand, which disputes are open,
 
 ## What counts
 
+**No local H0 information.** A `combined` claim may not bring in any local or late-universe H0 information (distance ladder, calibrated SNe, lensing time delays, sirens, an H0 prior that is not flat and ≥ 40 km/s/Mpc wide). Do not combine early-universe results with SH0ES or similar. Violations are rejected with `local_h0_information`.
+
 Observations and ideas are never counted. They steer the `needs` ranking (ideas by votes) and help others pick work.
 
 ## Notes

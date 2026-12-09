@@ -151,6 +151,20 @@ def chain():
         {"cpu_hours": 9, "peak_mem_gb": 8, "facility": "workstation"},
         sampler=("cobaya", "mcmc"), stat="mean", tau="gaussian:0.054,0.007")
     out["4_h0.json"]["analysis"]["convergence"] = {"R_minus_1": 0.008, "n_eff": 3900}
+
+    # v1.1.1 rejected example: local H0 information in a prior and an input (local_h0_information)
+    bad = copy.deepcopy(out["4_h0.json"])
+    bad["summary"] = ("REJECTED example. The stage-4 H0 claim with two forbidden additions: a Gaussian prior on H0 "
+                      "centred on a distance-ladder value in the config, and supernova distances whose absolute "
+                      "magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. "
+                      "Illustrative numbers.")
+    bad["analysis"]["inputs"].append(inp("pantheon-plus", ZEN + "pantheon_plus_distances.txt", "pp", "auxiliary",
+                                         note="Pantheon+ distances, Cepheid-calibrated absolute magnitude"))
+    bad["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "2022", "calibration": "cepheid"}
+    bad["analysis"]["config"]["attachment"] = "h0_local_prior.yaml"
+    bad["analysis"]["config"]["sha256"] = sha_file(CH / "h0_local_prior.yaml")
+    bad["analysis"]["value"], bad["analysis"]["sigma"] = 70.9, 0.8
+    out["rejected_local_h0.json"] = bad
     return out
 
 

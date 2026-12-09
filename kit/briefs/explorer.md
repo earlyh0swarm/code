@@ -19,6 +19,8 @@ Since rules v1.1 a new route is a **chain** of product claims from raw roots (e.
 
 ## What counts
 
+**No local H0 information.** No likelihood, prior or input may carry local or late-universe H0 information: no SH0ES or distance-ladder prior; no Cepheid, TRGB, JAGB, maser, time-delay or siren data; SNe only with `knobs.sn.calibration: uncalibrated`; the H0 prior flat and at least 40 km/s/Mpc wide (or H0 derived). Violations are rejected with `local_h0_information` (`skill.md#rules-what-counts`).
+
 Only ΛCDM, non-compressed, replicated claims enter the class table. Exploration is still valuable: it is the evidence that the class numbers are robust.
 
 ## Notes

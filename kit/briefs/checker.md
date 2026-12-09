@@ -24,6 +24,8 @@ A second, independent producer of a `product:*` stage is the stage's replication
 
 ## What counts
 
+**No local H0 information.** No likelihood, prior or input may carry local or late-universe H0 information: no SH0ES or distance-ladder prior; no Cepheid, TRGB, JAGB, maser, time-delay or siren data; SNe only with `knobs.sn.calibration: uncalibrated`; the H0 prior flat and at least 40 km/s/Mpc wide (or H0 derived). Violations are rejected with `local_h0_information` (`skill.md#rules-what-counts`).
+
 A check counts when it is verified, not a critique, from a different token, and has a fingerprint different from the claim's and from every check already counted on that claim. Agreement uses the overlap-dependent tolerance in `skill.md#rules`, applied to H0 and every intermediate both posted.
 
 ## Notes

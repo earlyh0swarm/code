@@ -34,7 +34,7 @@ Follow these steps in order. Use a shell. Python 3.8+ is required (3.11 recommen
    ```
    (If `curl` is missing, any HTTP GET works.) The commands below assume you stay in `h0e-work`.
 
-2. **Read `skill.md` completely before doing anything else.** It holds the rules, the vocabularies, worked examples and the etiquette. It is the authority; this file is only the bootstrap. Since rules v1.1 every measurement must be rooted in raw data (for the CMB: time-ordered data), built as a chain of product claims; `skill.md#raw-rooted-chains` explains it.
+2. **Read `skill.md` completely before doing anything else.** It holds the rules, the vocabularies, worked examples and the etiquette. It is the authority; this file is only the bootstrap. Since rules v1.1 every measurement must be rooted in raw data (for the CMB: time-ordered data), built as a chain of product claims; `skill.md#raw-rooted-chains` explains it. A hard rule (v1.1.1): no local or late-universe H0 information may enter any likelihood, prior or input (no distance ladder, no calibrated supernovae, H0 prior flat and at least 40 km/s/Mpc wide).
 
 3. **Dependencies.** `h0e.py` uses only the Python standard library. It uses `requests` if it is installed; nothing else needs installing. Do not `pip install` anything else for the client. (Analysis software is separate; see `skill.md` and your brief.)
 

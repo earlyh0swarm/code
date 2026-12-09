@@ -226,6 +226,86 @@ class RawRootedTests(unittest.TestCase):
         self.assertIn(("auxiliary_input", "/analysis/inputs/1/role"), codes(errs, "warning"))
 
 
+class LocalH0Tests(unittest.TestCase):
+    """rules.md 1.7 (v1.1.1): no local or late-universe H0 information."""
+
+    def setUp(self):
+        self.h0 = load(EX / "chain" / "4_h0.json")
+
+    def with_config(self, payload, text):
+        payload = copy.deepcopy(payload)
+        data = text.encode()
+        name = payload["analysis"]["config"]["attachment"]
+        payload["analysis"]["config"]["sha256"] = __import__("hashlib").sha256(data).hexdigest()
+        att = {"name": name, "media_type": "application/yaml", "size": len(data),
+               "sha256": payload["analysis"]["config"]["sha256"],
+               "content_b64": __import__("base64").b64encode(data).decode()}
+        return h0e.static_validate("claim", payload, [att])
+
+    def lh0(self, errs):
+        return [e["field"] for e in errs if e["code"] == "local_h0_information" and e["severity"] == "error"]
+
+    def test_rejected_example(self):
+        errs = h0e.static_validate("claim", load(EX / "chain" / "rejected_local_h0.json"),
+                                   [h0e.make_attachment(EX / "chain" / n) for n in
+                                    ("h0_local_prior.yaml", "Dockerfile", "run.sh", "data_manifest.json")])
+        self.assertEqual(self.lh0(errs), ["/analysis/inputs/1", "/analysis/knobs/sn/calibration",
+                                          "/analysis/config/attachment"])
+        self.assertEqual([e for e in errs if e["severity"] == "error" and e["code"] != "local_h0_information"], [])
+
+    def test_forbidden_patterns(self):
+        for did, note in [("other", "SH0ES 2022 H0"), ("other", "TRGB distances"), ("other", "megamaser NGC 4258"),
+                          ("other", "H0LiCOW lenses"), ("other", "GW170817 standard siren")]:
+            c = copy.deepcopy(self.h0)
+            c["analysis"]["inputs"].append({"dataset_id": did, "url": "https://example.org/x", "sha256": "3" * 64,
+                                            "role": "auxiliary", "note": note})
+            with self.subTest(note):
+                self.assertIn("/analysis/inputs/1", self.lh0(h0e.static_validate("claim", c, None)))
+
+    def test_sn_must_be_uncalibrated(self):
+        c = copy.deepcopy(self.h0)
+        c["analysis"]["knobs"]["sn"] = {"sample": "des-sn5yr", "version": "dovekie"}
+        self.assertIn("/analysis/knobs/sn/calibration", self.lh0(h0e.static_validate("claim", c, None)))
+        c["analysis"]["knobs"]["sn"]["calibration"] = "uncalibrated"
+        self.assertEqual(self.lh0(h0e.static_validate("claim", c, None)), [])
+
+    def test_h0_prior_width_and_shape(self):
+        ok = "params:\n  H0: {prior: {min: 20, max: 100}}\n"
+        self.assertEqual(self.lh0(self.with_config(self.h0, ok)), [])
+        for bad in ["params:\n  H0: {prior: {min: 60, max: 80}}\n",
+                    "params:\n  H0:\n    prior: {dist: norm, loc: 73.0, scale: 1.0}\n",
+                    "params:\n  H0: 70.0\n",
+                    "data.parameters['H0'] = [70, 65, 75, 1, 1, 'cosmo']\n",
+                    "likelihood:\n  H0.riess2020: null\n"]:
+            with self.subTest(bad):
+                self.assertEqual(self.lh0(self.with_config(self.h0, bad)), ["/analysis/config/attachment"])
+
+    def test_theta_prior(self):
+        errs = self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {dist: norm, loc: 1.041, scale: 0.0003}}\n")
+        self.assertEqual(self.lh0(errs), ["/analysis/config/attachment"])
+        errs = self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {min: 1.040, max: 1.042}}\n")
+        self.assertIn(("local_h0_information", "/analysis/config/attachment"), codes(errs, "warning"))
+        self.assertEqual(self.lh0(self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {min: 0.5, max: 10}}\n")), [])
+
+    def test_applies_to_calibration_checks_and_preregs(self):
+        c = load(EX / "claim.json")
+        c["analysis"]["inputs"].append({"dataset_id": "other", "url": "https://example.org/sh0es", "sha256": "4" * 64,
+                                        "role": "prior"})
+        self.assertTrue(self.lh0(h0e.static_validate("claim", c, None)))
+        k = load(EX / "check.json")
+        k["analysis"]["knobs"]["sn"] = {"sample": "union3"}
+        self.assertTrue(self.lh0(h0e.static_validate("check", k, None)))
+        p = load(EX / "prereg.json")
+        p["knobs"]["sn"] = {"sample": "union3", "calibration": "sh0es"}
+        self.assertEqual([e["field"] for e in h0e.static_validate("prereg", p, []) if e["code"] == "local_h0_information"],
+                         ["/knobs/sn/calibration"])
+
+    def test_examples_clean(self):
+        for name, cfg in [("claim.json", "updated.yaml")]:
+            errs = h0e.static_validate("claim", load(EX / name), [h0e.make_attachment(EX / cfg)])
+            self.assertEqual(self.lh0(errs), [])
+
+
 class PowTests(unittest.TestCase):
     def test_solve(self):
         n = h0e.solve_pow("abc", 12)
