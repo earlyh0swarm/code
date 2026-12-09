@@ -66,3 +66,18 @@ class TestWorkflows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRulesVersion(unittest.TestCase):
+    def test_ledger_meta_follows_rules_v1(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import ingest
+        text = (ROOT.parents[1] / "core" / "rules_v1.yaml").read_text()
+        want = re.search(r'^rules_version:\s*"([^"]+)"', text, re.M).group(1)
+        self.assertEqual(ingest.rules_version(), want)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            ingest.init_ledger(Path(d))
+            meta = __import__("json").loads((Path(d) / "ledger" / "meta.json").read_text())
+        self.assertEqual(meta["rules_version"], want)
