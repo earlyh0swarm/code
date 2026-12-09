@@ -117,5 +117,35 @@
       "question": "q1",
       "what_would_change": "more checks"
     }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "banned_phrase",
+        "field": "/open_problems/0"
+      },
+      {
+        "code": "banned_phrase",
+        "field": "/what_would_change"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "A paragraph citing its finding [f0001] with enough words to pass the length limit. It is written in plain words for a reader outside the project.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [
+        "Whether it definitively holds at low ell."
+      ],
+      "question": "q1",
+      "what_would_change": "Nothing: this proves the point."
+    }
   }
 ]

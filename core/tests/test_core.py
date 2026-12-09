@@ -137,11 +137,14 @@ def test_stage_metric_names_match_kit():
     spec = importlib.util.spec_from_file_location("h0e_for_core_test", path)
     h0e = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h0e)
-    for ptype, crit in CFG.get("stages").items():
-        if ptype not in h0e.STAGE_METRICS:
-            continue  # a stage the kit has not adopted yet is reported by the kit's own tests
-        needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
-        assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+    if hasattr(h0e, "STAGE_METRICS"):   # kit up to v1.2: its own list of metric names
+        for ptype, crit in CFG.get("stages").items():
+            if ptype not in h0e.STAGE_METRICS:
+                continue  # a stage the kit has not adopted yet is reported by the kit's own tests
+            needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
+            assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+    else:                               # kit from v1.3: bundles rules_v1.yaml itself; it must be current
+        assert h0e.bundle()["rules"]["stages"] == CFG.get("stages")
 
 
 def test_shard_draw_is_exact():
@@ -227,3 +230,14 @@ def test_digest_content_and_triggers():
     again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
     assert again["changelog"] == {"findings_changed": [], "sections_replaced": []} and again["closing"] is False
     assert rules.digest_due(status, dict(first, classes_reproduced=list(status["classes"])), now, CFG) == []
+
+
+def test_review_coverage_helper():
+    from core import validate
+    finding = {"evidence": [{"object_id": "c0001"}, {"object_id": "a0001"}]}
+    review = {"check_type": "review", "review": {"verdicts": [{"object_id": "c0001", "verdict": "supports"}]}}
+    errs = validate.review_coverage(review, finding)
+    assert [(e["code"], e["field"]) for e in errs] == [("schema_invalid", "/review/verdicts")]
+    assert "missing a0001" in errs[0]["hint"]
+    review["review"]["verdicts"].append({"object_id": "a0001", "verdict": "partial"})
+    assert validate.review_coverage(review, finding) == []

@@ -454,10 +454,13 @@ def _report_rules(payload: dict) -> list[Error]:
             if m.group(1) != "f":
                 out.append(_err("cites_non_finding", f"/{fieldname}",
                                 f"report sections cite findings only ([fNNNN]); found [{m.group(1)}{m.group(2)}]"))
+    # banned phrases: every piece of report text, not only the answer and body
+    for ptr, text in _pointer_strings({k: v for k, v in payload.items() if k not in ("kind", "question", "supersedes",
+                                                                                      "answer_status")}):
         low = text.lower()
         for phrase in V.BANNED_REPORT_PHRASES:
             if phrase.lower() in low:
-                out.append(_err("banned_phrase", f"/{fieldname}", f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
+                out.append(_err("banned_phrase", ptr, f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
     body = payload.get("body_md")
     if isinstance(body, str):
         paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
@@ -468,6 +471,19 @@ def _report_rules(payload: dict) -> list[Error]:
                 out.append(_err("uncited_paragraph", f"/body_md/paragraphs/{i}",
                                 "every paragraph cites at least one finding as [fNNNN]"))
     return out
+
+
+def review_coverage(check: dict, target: dict) -> list[Error]:
+    """§13.2 with the target in hand (ingest, h0e.py): a review gives a verdict on every item the finding cites.
+
+    `check` and `target` are payloads. static() cannot run this: it never sees the target.
+    """
+    if not isinstance(check, dict) or check.get("check_type") != "review" or not isinstance(target, dict):
+        return []
+    cited = [e.get("object_id") for e in target.get("evidence", []) if isinstance(e, dict)]
+    judged = {v.get("object_id") for v in (check.get("review") or {}).get("verdicts", []) if isinstance(v, dict)}
+    missing = [c for c in cited if c not in judged]
+    return [_err("schema_invalid", "/review/verdicts", "verdicts missing " + ", ".join(missing))] if missing else []
 
 
 def cited_findings(payload: dict) -> list[str]:

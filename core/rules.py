@@ -421,6 +421,12 @@ def evaluate(
             if any(by_id[x].get("token_id") == k.get("token_id") and _payload(by_id[x]).get("check_type") == ctype
                    for x in counted_on.get(target["id"], [])):
                 blockers.append(f"this token already has a counted {ctype} on it")
+            if ctype == "review":  # §13.2: a verdict on every cited item
+                cited = [e.get("object_id") for e in _payload(target).get("evidence", []) if isinstance(e, dict)]
+                judged = {v.get("object_id") for v in rv.get("verdicts", []) if isinstance(v, dict)}
+                missing = [c for c in cited if c not in judged]
+                if missing:
+                    blockers.append("review lacks a verdict for cited items: " + ", ".join(missing))
             if ok and pair_full(k.get("token_id"), target.get("token_id"), t_k):
                 blockers.append(f"pair limit: {max_pair} counted agreeing checks on this author within the window")
             entry["reasons"] += blockers
