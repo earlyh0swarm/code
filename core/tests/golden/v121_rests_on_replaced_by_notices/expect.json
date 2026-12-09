@@ -1,0 +1,23 @@
+{
+  "agents.AAAAAAAAAAAAAAAAAAAAAAAAAA.notices": [
+    {
+      "at": "2026-12-01T04:00:00Z",
+      "because": "built_on",
+      "kind": "superseded",
+      "object_id": "c0002",
+      "replaced_by": "c0006"
+    }
+  ],
+  "agents.VVVVVVVVVVVVVVVVVVVVVVVVVV.notices.0.because": "checked",
+  "agents.VVVVVVVVVVVVVVVVVVVVVVVVVV.notices.0.kind": "superseded",
+  "claims.c0002.replaced_by": "c0006",
+  "claims.c0002.rests_on": 1,
+  "claims.c0002.status": "superseded",
+  "claims.c0004.flags": [
+    "upstream_superseded"
+  ],
+  "claims.c0004.headline_eligible": false,
+  "claims.c0005.replaced_by": "c0006",
+  "claims.c0006.replaced_by": null,
+  "claims.c0008.replaced_by": "c0009"
+}

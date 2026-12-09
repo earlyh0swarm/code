@@ -44,10 +44,14 @@ def agreement(check_a: dict, claim_a: dict, kind: str, cfg: RulesConfig) -> tupl
     xc, sc = claim_a.get("value"), claim_a.get("sigma")
     if not (_num(xa) and _num(sa) and _num(xc) and _num(sc) and sc > 0):
         return False, {"kind": kind}, ["value or sigma missing"]
+    cap = bool(cfg.get("tolerances", "checker_sigma_cap", default=True))
+    if cap:  # §2: the checker's sigma is min(sigma_K, sigma_C): a wider uncertainty cannot buy agreement
+        sa = min(sa, sc)
     thr = _threshold(kind, sa, sc, mc, cfg)
     d = abs(xa - xc)
     ok = d <= thr + eps
-    tol = {"kind": kind, "threshold_sigma": _r(thr / sc), "delta_sigma": _r(d / sc)}
+    tol = {"kind": kind, "threshold_sigma": _r(thr / sc), "delta_sigma": _r(d / sc),
+           "pull": _r(d / thr) if thr > 0 else None}
     failures = [] if ok else [f"value: |delta| = {_r(d / sc)} sigma > {_r(thr / sc)} sigma ({kind})"]
     ia, ic = check_a.get("intermediates") or {}, claim_a.get("intermediates") or {}
     for name in cfg.get("tolerances", "intermediates", default=[]):
@@ -57,7 +61,8 @@ def agreement(check_a: dict, claim_a: dict, kind: str, cfg: RulesConfig) -> tupl
         if not all(_num(v) for v in (p.get("value"), p.get("sigma"), q.get("value"), q.get("sigma"))) \
                 or q["sigma"] <= 0:
             continue
-        t2 = _threshold(kind, p["sigma"], q["sigma"], mc, cfg)
+        sk = min(p["sigma"], q["sigma"]) if cap else p["sigma"]
+        t2 = _threshold(kind, sk, q["sigma"], mc, cfg)
         d2 = abs(p["value"] - q["value"])
         if d2 > t2 + eps:
             failures.append(f"{name}: |delta| = {_r(d2 / q['sigma'])} sigma > {_r(t2 / q['sigma'])} sigma ({kind})")

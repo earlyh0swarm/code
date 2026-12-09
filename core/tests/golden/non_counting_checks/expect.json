@@ -9,6 +9,6 @@
   "checks.k0006.agrees": false,
   "checks.k0006.counted": false,
   "claims.c0002.counted_checks": [],
-  "claims.c0002.status": "unchecked",
+  "claims.c0002.status": "stuck",
   "counts.checks_critique": 1
 }

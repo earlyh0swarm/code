@@ -55,6 +55,23 @@
     "expected_warnings": [],
     "kind": "heartbeat",
     "payload": {
+      "handover": "maps for 100 and 143 done; 217 next; files under /scratch on the producer side",
+      "kind": "heartbeat",
+      "lease_id": "l0001",
+      "progress": 0.5
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/handover"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "heartbeat",
+    "payload": {
       "kind": "heartbeat",
       "lease_id": "l0001",
       "progress": 0.5
@@ -71,6 +88,7 @@
     "expected_warnings": [],
     "kind": "heartbeat",
     "payload": {
+      "handover": "maps for 100 and 143 done; 217 next; files under /scratch",
       "kind": "heartbeat",
       "lease_id": "l0001",
       "progress": 1.5

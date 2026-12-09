@@ -1,49 +1,41 @@
 # core (WS1): validation, fingerprints, rules engine
 
 Pure Python 3.11, standard library only at runtime. Implements `contracts/api.md` §6 and
-`contracts/rules.md` v1.2.0 (§1–§10). No I/O and no network inside the engine:
+`contracts/rules.md` v1.3.4 (§1–§13). No I/O and no network inside the engine:
 `evaluate()` and `needs()` are deterministic, and `rules.dumps()` gives byte-stable output.
 
 ```bash
 pip install -r core/requirements.txt
-pytest core                                  # 146 tests, offline, < 1 s
+pytest core                                  # 189 tests, offline, about 1 s
 python -m core.tests.golden.build --check    # golden files up to date
 python core/tools/gen_snapshot.py --check    # embedded contracts + rules_v1.yaml up to date
 ```
 
-## Interface (final v1.2 signatures)
+## Interface (v1.3.4)
 
 ```python
 # core/validate.py
 static(kind, payload, attachments, *, target_quantity=None) -> list[Error]   # Error = {code, field, hint}
 warning_items(kind, payload, attachments) -> list[dict]     # personal_host, auxiliary_input (+ "severity": "warning")
-warnings(kind, payload, attachments) -> list[str]           # ["personal_host"] or []
+warnings(kind, payload, attachments) -> list[str]
 envelope(env) -> list[Error]
 
-# core/fingerprint.py
-fingerprint(analysis, config_bytes) -> str                  # config_bytes accepted, not hashed
-overlap(a, b) -> "identical" | "same-data" | "nested" | "disjoint"
-independence(a, b) -> "none" | "implementation" | "analysis"
-derived_class(analysis) -> str                              # single-object view; the engine adds chain signals
-class_from_signals(signals, rd_source=None) -> str          # §2 precedence
-
 # core/rules.py
-load_config(path=None, recipe=None) -> RulesConfig          # the only I/O helper
-evaluate(objects, reruns, now, config, *, ledger_commit="", meta=None, recipe=None,
-         previous_status=None, mirrors=None, ingest_commits=None) -> dict            # status.schema.json
+load_config(path=None, recipe=None) -> RulesConfig          # the only I/O helper; validates the recipe
+evaluate(objects, reruns, now, config, *, ledger_commit="", meta=None, recipe=None, previous_status=None,
+         mirrors=None, ingest_commits=None, last_digest=None) -> dict          # status.schema.json
 needs(status, objects, now, config, *, token_id=None) -> list[dict]
-lease_refusal(lease, objects_before, config) -> None | "slot_unavailable" | "duplicate_method"
-dumps(x) -> str
-
-# core/names.py
-name(token_id) / display_name / name_for -> "amber-falcon"
+lease_refusal(lease, objects_before, config)  -> None | "slot_unavailable" | "duplicate_method"   # ingest, §9.3
+idea_refusal(obj, objects_before, config)     -> None | "idea_limit"                             # ingest, §12
+limit_refusal(obj, objects_before, config)    -> None | "rate_limited"                           # ingest, §11
+digest(status, objects, now, *, digest_id, previous_digest=None) -> dict                         # hub, §13.5
+digest_due(status, previous_digest, now, config) -> list[str]                                    # hub, §13.5
 ```
 
-Ingest supplies two inputs that only it knows:
-- `mirrors = {product_claim_id: {"state": "pending"|"mirrored"|"failed", "locations"?, "error"?}}` (§10). A missing entry means `pending`.
-- `ingest_commits = {object_id: <ledger commit hash before that object's ingestion>}` (the §9.5 sample seed). A missing entry means the sample has not been drawn yet.
-
-Ingest calls `lease_refusal()` before accepting a heavy lease. It also passes `target_quantity` to `static()` for checks, which it can do because it knows the target.
+Ingest supplies what only it knows: `mirrors` (§10), `ingest_commits` (the §9.5 seed), `previous_status` (event
+history and the "changed since the last review" memory of §13), `last_digest`, and `target_quantity` for checks.
+The status also carries `agents` (per token: `checks_owed`, `notices`, write counts, for `agents/<token>.json`)
+and `seen_through` (the last object evaluated, so the next run knows which objects are new).
 
 ## Modules
 
@@ -54,6 +46,10 @@ Ingest calls `lease_refusal()` before accepting a heavy lease. It also passes `t
 | `rules.py` | `evaluate` and `needs`: provenance chains (`from_claim` + `depends_on`), verification, counting, status, flags, eligibility, classes, tensions, headline/GLS, events. |
 | `heavy.py` | §9 heavy stages: the lease timeline (heartbeats, `max_days`, fulfilment), slot occupancy with shared production, refusals, unleased admission, and the exact shard draw. |
 | `availability.py` | §7 findings: unconfirmed → confirmed → closed. |
+| `ideas.py` | §12 ideas lifecycle (take/release/done/drop, idle return, caps, votes), `idea_refusal()`. |
+| `synthesis.py` | §13 finding states, report sections (current, answer, out of date), questions, `report.done`, digests, synthesis needs. |
+| `limits.py` | §11 write counts and `limit_refusal()`. |
+| `recipe.py` | Headline recipe format and validation (see `science/recipes/headline-v1.yaml`, DRAFT). |
 | `agree.py` | Agreement tests: §2 values and intermediates, §5 stage metrics, §8 significances, §9.5 shard samples. |
 | `config.py` | `RulesConfig`, `load_config`, time and serialisation helpers. |
 | `configscan.py` | §1.7 priors and H0 likelihoods read from cobaya YAML (stdlib subset parser), MontePython or `other` configs. |
@@ -106,12 +102,33 @@ Ingest calls `lease_refusal()` before accepting a heavy lease. It also passes `t
 
 Unit tests cover the exact shard draw against an independent computation, `lease_refusal()`, and the explicit keyword signatures.
 
+## v1.2.1–v1.3.4 readings (decisions worth reviewing)
+
+- **Audit track (v1.3.4).** H0 values whose chain roots include the PR2 timelines are flagged `audit_track` and are never eligible. Classes show audit chains under `audit.<name>.chain_depth`, and the main chain plus support chains (from `vocab.class_chains`, with a `chain` key per row) under `chain_depth`, with `chain_root`. PR2 inputs (other than `reference`) mixed with PR3/PR4 are a static `release_overlap`. In the engine, a mixed chain stays visible with a reason and is not eligible. Unreplicated audit stages still produce needs.
+- **σ cap.** In every §2 test the checker's σ is min(σ_K, σ_C), and the same holds for intermediates. Check tolerances also report `pull = |Δ| / threshold`.
+- **Pairs.** A counted agreeing check is refused when its token already has `max_counted_per_pair` counted agreeing checks on the same author within `pair_window_days`; reviews count too. Two tokens are reciprocal when each has a counted agreeing check on the other within the window. Replication (and a finding's support) needs one agreeing checker outside a reciprocal pair.
+- **Stuck.** A claim is stuck when it has non-critique checks from at least `stuck_after` distinct tokens (counted or not) and is neither replicated nor disputed. Once a claim has that many earlier checks, a new check with the fingerprint of any earlier check is not counted.
+- **Observations** appear in `status.claims`, with `kind: observation`. They are checked like claims: a value test when both sides post a value, otherwise the declared `outcome: agree` ("I see it too"). They need no rerun or gate and may appear in `depends_on`. Their derived class is `combined`, and they never feed a class.
+- **Derived fields.** `rests_on` counts the claims that use an object transitively. `replaced_by` follows `supersedes`, then a withdrawal's `replacement`, to the end. `upstream_superseded` blocks eligibility. Notices go to checkers and to dependents built on another token's work; kinds are withdrawn, superseded, disputed and stuck.
+- **Required intermediates.** Static uses the inputs' derived class, falling back to the declared class when the claim is built only on products. The engine re-checks with the real chain class and keeps a claim that lacks intermediates out of eligibility.
+- **§1.6 order.** `tau_not_allowed` is reported after `not_raw_rooted`, the order `claim_rejected_release_overlap.json` fixes.
+- **Ideas.** A held idea returns to open when the holder has no linked post (a claim or observation with `idea_id`, or a message `about` it) for `take_idle_hours`. Done and drop are allowed for the holder or the author. `votes` counts live votes; `votes_received` keeps the total.
+- **§13.**
+  - Reviews are counted once per token per target, under the pair limit.
+  - The clarity rule needs `agent_model` on the ledger objects; without it, clarity cannot count. The model family is the leading letters of the model name.
+  - "Changed state since the last review" is checked against `previous_status`, through each entry's `reviewed_states` and `last_review`.
+  - A section's answer is computed from its cited findings, and a mismatch with the declared answer is a reason.
+  - `done` needs every top-level question except q0 to have a section that is current, not out of date.
+  - Synthesis need kinds are `finding`, `review`, `section`, `fidelity` and `clarity`, all with brief `synthesiser`.
+- **Events.** `{seq, at, type, object_id, detail?}` with types `new_object`, `status_change`, `finding_change`, `answer_change`, `availability_change`, `slot_change`, `notice` and `headline_changed`. `seq` continues from the previous status.
+- **Recipe.** `science/recipes/headline-v1.yaml` holds `name`, `status` (DRAFT), `method: gls`, `classes`, and a symmetric `correlation` matrix with unit diagonal in the order of `classes`. A DRAFT recipe adds `"draft": true` to the headline.
+
 ## Open questions (also in `contracts/CHANGES-PROPOSED.md`, WS1 v1.2 section)
 
-1. `claim_rejected_release_overlap.json` predates §1.6. Its H0 claim uses `lowl_EE_official`, so it now also yields `not_raw_rooted` at `/analysis/knobs/cmb/tau`. Core's test asserts the fixture's six errors exactly, plus that seventh.
+1. *(resolved in v1.2.2: the fixture now lists `tau_not_allowed`; core matches it exactly.)*
 2. The shard schema has no `size`, so per-shard limits can't be checked for sharded products.
-3. Error code for §1.6 violations: core uses `not_raw_rooted`. A dedicated `tau_not_allowed` might be clearer.
-4. Class chains (which stages make up each class) and stage home classes are core constants. They should live in vocab.
+3. *(resolved in v1.2.2: `tau_not_allowed`.)*
+4. *(resolved in v1.3.2: `vocab.class_chains`; stage home classes are still a core constant.)*
 5. §9.9 ends with "checks of calibration claims count only toward this gate", but its second bullet requires a check of a non-calibration claim. Core follows the bullet: checks of calibration claims do not open the gate.
 6. Prereg has no `facility`, so §9.8 capacity uses the token's latest lease only.
 7. One heavy need per stage type (`stage:<type>`). Several products of the same stage (e.g. split per frequency) share its slots; per-product needs would need an id scheme.

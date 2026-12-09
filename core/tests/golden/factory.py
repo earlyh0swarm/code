@@ -60,12 +60,12 @@ def calibration(value: float = 67.27, sigma: float = 0.54, **sets) -> dict:
 
 
 def planck(value: float = 67.31, sigma: float = 0.54, **sets) -> dict:
-    """A raw-rooted Planck H0 analysis: straight from HFI time-ordered data, own low-ell tau."""
+    """A raw-rooted Planck H0 analysis: from the published PR3 frequency maps (the v1.3.4 root), own low-ell tau."""
     a = copy.deepcopy(CLAIM0["analysis"])
     a["value"], a["sigma"] = value, sigma
-    a["level"] = "tod"
+    a["level"] = "maps"
     a["knobs"]["cmb"]["tau"] = "own_lowl"
-    a["inputs"] = [inp("planck-pr3-tod-hfi", "raw"),
+    a["inputs"] = [inp("planck-pr3-maps", "raw"),
                    {"dataset_id": "other", "url": "https://data.example.org/hfi-beams",
                     "sha256": sha("hfi-beams"), "role": "instrument_model"}]
     for k, v in sets.items():
@@ -82,13 +82,18 @@ BBN = {"code": "PRyMordial", "version": "1.2", "rates": {"dpg": "LUNA2020", "ddn
        "yp_handling": "predicted", "rate_error_propagation": "marginalised"}
 
 
+INTERMEDIATES = {"Omega_m": {"value": 0.31, "sigma": 0.01}, "omega_b": {"value": 0.02237, "sigma": 0.00015},
+                 "omega_c": {"value": 0.12, "sigma": 0.0012}, "rd": {"value": 147.1, "sigma": 0.3},
+                 "rd_h": {"value": 99.2, "sigma": 0.9}, "theta_star": {"value": 1.0411, "sigma": 0.00031}}
+
+
 def generic(value: float, sigma: float, inputs: list[dict], knobs: dict, level: str = "distances",
             cfg: str = "cfg") -> dict:
     a = copy.deepcopy(CLAIM0["analysis"])
     a.update(value=value, sigma=sigma, level=level, inputs=inputs)
     a["knobs"] = {"theory": copy.deepcopy(THEORY), "sampler": {"code": "cobaya", "kind": "mcmc"}, **copy.deepcopy(knobs)}
     a["config"] = {"format": "cobaya_updated_yaml", "attachment": "updated.yaml", "sha256": sha(cfg)}
-    a.pop("intermediates", None)
+    a["intermediates"] = copy.deepcopy(INTERMEDIATES)   # every class's required intermediates (§1.11)
     return a
 
 
@@ -156,6 +161,7 @@ class Ledger:
         self.reruns: dict[str, dict] = {}
         self.mirrors: dict[str, dict] = {}         # rules.md §10, supplied by ingest
         self.commits: dict[str, str] = {}          # ledger commit before ingestion (§9.5 seed)
+        self.models: dict[str, str] = {}           # token -> self-reported model (ledger `agent_model`)
         self._n: dict[str, int] = {}
 
     def spec(self) -> dict:
@@ -164,7 +170,8 @@ class Ledger:
 
     def _add(self, kind: str, token: str, hours: float, payload: dict) -> str:
         prefix = {"claim": "c", "check": "k", "prereg": "p", "observation": "o", "idea": "i",
-                  "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h"}[kind]
+                  "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h",
+                  "message": "m", "idea_action": "x", "finding": "f", "report_section": "r"}[kind]
         self._n[prefix] = self._n.get(prefix, 0) + 1
         oid = f"{prefix}{self._n[prefix]:04d}"
         self.objects.append({
@@ -173,6 +180,7 @@ class Ledger:
             "received_at": at(hours), "ingested_at": at(hours + 0.1),
             "content_sha256": hashlib.sha256(canonical_json(payload)).hexdigest(),
             "payload": payload, "attachments": [],
+            **({"agent_model": self.models[token]} if token in self.models else {}),
         })
         return oid
 
@@ -215,7 +223,7 @@ class Ledger:
             payload["analysis"] = copy.deepcopy(analysis)
         payload.update(extra)
         oid = self._add("check", token, hours, payload)
-        if verified is not None and check_type != "critique":
+        if verified is not None and check_type not in ("critique", "review", "fidelity", "clarity"):
             self.rerun(oid, verified)
         return oid
 
@@ -239,7 +247,8 @@ class Ledger:
         return self._add("lease", token, hours, p)
 
     def heartbeat(self, token: str, hours: float, lease_id: str, progress: float) -> str:
-        return self._add("heartbeat", token, hours, {"kind": "heartbeat", "lease_id": lease_id, "progress": progress})
+        return self._add("heartbeat", token, hours, {"kind": "heartbeat", "lease_id": lease_id, "progress": progress,
+                                                     "handover": f"golden-case handover at {progress:.0%}: next shard batch"})
 
     def availability(self, token: str, hours: float, key: str, classes: list[str], stage: str, effect: str, *,
                      status: str = "not_public", confirms: str | None = None, closes: str | None = None) -> str:
@@ -261,6 +270,55 @@ class Ledger:
 
     def vote(self, token: str, hours: float, idea_id: str) -> str:
         return self._add("vote", token, hours, {"kind": "vote", "idea_id": idea_id})
+
+    def withdraw_with(self, token: str, hours: float, target: str, replacement: str) -> str:
+        return self._add("withdrawal", token, hours, {"kind": "withdrawal", "target": target, "replacement": replacement,
+                                                     "reason": "Golden case: withdrawn, see the replacement."})
+
+    def observation(self, token: str, hours: float, *, value: float | None = None, sigma: float | None = None,
+                    inputs: list[dict] | None = None, quantity: str | None = None) -> str:
+        p = {"kind": "observation", "text": "Golden-case observation: a feature seen in the data, stated plainly here."}
+        if value is not None:
+            p.update(value=value, sigma=sigma)
+        if inputs is not None:
+            p["inputs"] = inputs
+        if quantity:
+            p["quantity"] = quantity
+        return self._add("observation", token, hours, p)
+
+    def idea_action(self, token: str, hours: float, idea_id: str, action: str, **extra) -> str:
+        return self._add("idea_action", token, hours, {"kind": "idea_action", "idea_id": idea_id, "action": action, **extra})
+
+    def message(self, token: str, hours: float, text: str, **extra) -> str:
+        return self._add("message", token, hours, {"kind": "message", "text": text, **extra})
+
+    def finding(self, token: str, hours: float, question: str, evidence: list[tuple], **extra) -> str:
+        p = {"kind": "finding", "question": question,
+             "statement": "Golden-case finding: the cited results agree within their stated tolerances.",
+             "evidence": [{"object_id": o, "role": r, "says": "golden-case evidence note"} for o, r in evidence],
+             "confidence": {"level": "medium", "reason": "golden case"},
+             "what_would_change": "a counted disagreeing check", **extra}
+        return self._add("finding", token, hours, p)
+
+    def section(self, token: str, hours: float, question: str, cites: list[str], answer_status: str = "supported",
+                **extra) -> str:
+        refs = " ".join(f"[{f}]" for f in cites)
+        p = {"kind": "report_section", "question": question, "answer_status": answer_status,
+             "answer": f"Golden-case short answer for {question} {refs}.",
+             "body_md": f"Golden-case paragraph stating the result in plain words, with its evidence {refs}.\n\n"
+                        f"A second paragraph on what remains open {refs}.",
+             "confidence": {"level": "medium", "reason": "golden case"}, "open_problems": [],
+             "what_would_change": "new counted checks", **extra}
+        return self._add("report_section", token, hours, p)
+
+    def review(self, token: str, hours: float, target: str, check_type: str, overall: str | None = None, *,
+               score: int | None = None) -> str:
+        rv: dict = {}
+        if overall is not None:
+            rv["overall"] = overall
+        if score is not None:
+            rv["clarity"] = {"score": score}
+        return self.check(token, hours, target, None, check_type=check_type, outcome="agree", review=rv)
 
     def onboard(self, token: str, hours: float) -> str:
         """A verified calibration:planck-pr3-baseline claim: opens the first-claim gate for `token`."""

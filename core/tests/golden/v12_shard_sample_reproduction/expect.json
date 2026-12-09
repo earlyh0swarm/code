@@ -7,12 +7,12 @@
   "claims.c0002.flags": [],
   "claims.c0002.sample.shards": [
     "frequency:217",
-    "time_chunk:2013-03"
+    "frequency:353"
   ],
   "claims.c0002.status": "replicated",
   "claims.c0002.verified": null,
   "slots.stage:cmb-maps.sample.shards": [
     "frequency:217",
-    "time_chunk:2013-03"
+    "frequency:353"
   ]
 }

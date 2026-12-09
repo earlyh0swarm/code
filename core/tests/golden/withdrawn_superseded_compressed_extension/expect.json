@@ -15,6 +15,6 @@
   "claims.c0008.verified": null,
   "counts.claims_active": 6,
   "level_mix.compressed": 1,
-  "level_mix.spectra_multifreq": 1,
-  "level_mix.tod": 4
+  "level_mix.maps": 4,
+  "level_mix.spectra_multifreq": 1
 }

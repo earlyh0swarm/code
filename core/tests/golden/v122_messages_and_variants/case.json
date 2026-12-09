@@ -1,0 +1,7 @@
+{
+  "description": "§12 messages affect no status but count toward the write limits; analysis.variants are never compared.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T03:00:36Z"
+}

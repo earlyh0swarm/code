@@ -1,0 +1,11 @@
+{
+  "checks.k0003.counted": false,
+  "checks.k0004.counted": true,
+  "claims.c0002.status": "stuck",
+  "claims.c0004.rests_on": 1,
+  "claims.c0004.status": "stuck",
+  "needs_head": [
+    "stuck:c0004",
+    "stuck:c0002"
+  ]
+}

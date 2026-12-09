@@ -4,7 +4,7 @@
   "claims.c0004.flags": [
     "not_raw_rooted"
   ],
-  "claims.c0004.status": "unchecked",
+  "claims.c0004.status": "stuck",
   "classes.planck.claims": [
     "c0002"
   ]

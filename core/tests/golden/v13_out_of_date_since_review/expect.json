@@ -1,0 +1,10 @@
+{
+  "claims.c0004.status": "replicated",
+  "events_include": [
+    [
+      "finding_change",
+      "f0001"
+    ]
+  ],
+  "findings.f0001.state": "out_of_date"
+}

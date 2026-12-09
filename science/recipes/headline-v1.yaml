@@ -1,0 +1,12 @@
+# Headline recipe (rules.md §6). DRAFT: stub written by WS1 with the format only.
+# WS7 fills in the correlation numbers (science/calibration); frozen at M4.
+# While status is DRAFT the engine marks the headline "draft": true.
+name: headline-v1
+status: DRAFT
+method: gls
+classes: [bao-early-rd, cmb-lensing, planck, rd-free]
+correlation:        # symmetric, unit diagonal, rows/columns in the order of `classes`
+  - [1.0, 0.0, 0.0, 0.0]   # bao-early-rd
+  - [0.0, 1.0, 0.0, 0.0]   # cmb-lensing   (shares maps with planck: WS7 to set)
+  - [0.0, 0.0, 1.0, 0.0]   # planck
+  - [0.0, 0.0, 0.0, 1.0]   # rd-free       (shares tracers with bao-early-rd: WS7 to set)

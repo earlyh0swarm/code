@@ -2,12 +2,14 @@
   "needs_head": [
     "stage:dh-abundance",
     "stage:nuclear-rates",
-    "stage:bao-clustering"
+    "stage:sn-photometry"
   ],
-  "needs_tail": [
+  "needs_main_tail": [
     "stage:bao-redshifts",
     "stage:cmb-maps",
-    "stage:cmb-lensing-reconstruction",
+    "stage:cmb-lensing-reconstruction"
+  ],
+  "needs_tail": [
     "check:c0002"
   ]
 }

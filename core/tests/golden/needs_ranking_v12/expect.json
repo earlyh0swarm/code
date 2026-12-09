@@ -27,10 +27,13 @@
     "stage:cmb-maps",
     "stage:dh-abundance",
     "stage:nuclear-rates",
-    "idea:i0001",
-    "stage:bao-clustering"
+    "finding:q0",
+    "stage:sn-photometry",
+    "stage:bao-clustering",
+    "stage:cmb-bandpowers",
+    "idea:i0001"
   ],
-  "needs_tail": [
+  "needs_main_tail": [
     "split:rd-free:bao-tracer-and-redshift",
     "availability:lens-sims",
     "calibration:planck-pr3-baseline"

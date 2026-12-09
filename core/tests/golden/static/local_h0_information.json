@@ -44,10 +44,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -121,7 +121,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -181,10 +181,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -263,7 +263,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -323,10 +323,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -395,7 +395,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -455,10 +455,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -536,7 +536,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -591,10 +591,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -673,7 +673,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -736,10 +736,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -807,7 +807,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -875,10 +875,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -946,7 +946,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1014,10 +1014,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1085,7 +1085,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1148,10 +1148,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1219,7 +1219,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1287,10 +1287,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1358,7 +1358,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1426,10 +1426,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1497,7 +1497,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1565,10 +1565,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1636,7 +1636,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1704,10 +1704,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1775,7 +1775,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1838,10 +1838,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -1909,7 +1909,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -1977,10 +1977,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2048,7 +2048,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -2116,10 +2116,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2187,7 +2187,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -2250,10 +2250,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2321,7 +2321,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -2376,10 +2376,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2447,7 +2447,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -2507,10 +2507,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2584,7 +2584,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -2644,10 +2644,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -2722,7 +2722,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,

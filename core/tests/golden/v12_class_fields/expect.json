@@ -1,20 +1,21 @@
 {
   "claims.c0004.headline_eligible": false,
+  "classes.bao-early-rd.chain_root": "spectra",
   "classes.combined.overlaps": [],
+  "classes.ground-cmb.chain_root": "none_public",
   "classes.planck.chain_depth": [
     {
-      "stage": "cmb-maps",
-      "status": "none"
-    },
-    {
+      "chain": "main",
       "stage": "cmb-bandpowers",
       "status": "replicated"
     },
     {
+      "chain": "main",
       "stage": "cmb-likelihood",
       "status": "none"
     }
   ],
+  "classes.planck.chain_root": "maps",
   "classes.planck.consistency.tests.0.status": "missing",
   "classes.planck.consistency.worst_sigma": null,
   "classes.planck.extensions": {

@@ -1,0 +1,7 @@
+{
+  "description": "§4 stuck: checks from >= 2 tokens without settling; a new check counts only with a new fingerprint;\n    §9.1 stuck claims rank first, by rests_on.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T20:00:00Z"
+}

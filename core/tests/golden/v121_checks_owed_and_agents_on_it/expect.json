@@ -1,0 +1,11 @@
+{
+  "agents.AAAAAAAAAAAAAAAAAAAAAAAAAA.checks_owed": 5,
+  "agents.AAAAAAAAAAAAAAAAAAAAAAAAAA.claims": 3,
+  "agents.AAAAAAAAAAAAAAAAAAAAAAAAAA.counted_checks": 1,
+  "needs_by_id.check:c0002.agents_on_it": 1,
+  "needs_by_id.check:c0003.agents_on_it": 0,
+  "needs_head": [
+    "check:c0003",
+    "check:c0005"
+  ]
+}

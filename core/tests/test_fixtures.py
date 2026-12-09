@@ -19,14 +19,8 @@ def test_fixture(path):
     doc = json.loads(path.read_text())
     if "expected_errors" in doc:
         payload = doc["payload"]
-        got = validate.static(payload["kind"], payload, [])
-        # v1.2 §1.6 (lowl_EE_official only in calibration runs) postdates this fixture: its H0 claim
-        # uses lowl_EE_official, so core also reports that. Everything the fixture lists matches
-        # exactly, hints included (core is the reference); the extra finding is asserted explicitly.
-        # Proposed fixture update: CHANGES-PROPOSED, WS1 v1.2 item 1.
-        assert [e for e in got if e["field"] != "/analysis/knobs/cmb/tau"] == doc["expected_errors"]
-        assert [(e["code"], e["field"]) for e in got if e["field"] == "/analysis/knobs/cmb/tau"] == \
-            [("not_raw_rooted", "/analysis/knobs/cmb/tau")]
+        # core is the reference implementation: codes, fields, hints and order match exactly
+        assert validate.static(payload["kind"], payload, []) == doc["expected_errors"]
     elif "schema_version" in doc:
         assert validate.envelope(doc) == []
     else:

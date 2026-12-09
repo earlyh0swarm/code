@@ -26,6 +26,12 @@ FORBIDDEN_PATTERNS: tuple[str, ...] = tuple((VOCAB.get("forbidden_inputs") or {}
 
 # v1.2 vocabularies
 RAW_ROOTS: frozenset[str] = frozenset(d for r in VOCAB.get("raw_roots", {}).values() for d in r.get("datasets", []))
+# v1.3.4: raw = the earliest public product of each release. Roots with `track: audit` (the PR2
+# timelines) feed only the map-making audit (q1.1); they never feed a class value.
+AUDIT_ROOTS: frozenset[str] = frozenset(d for r in VOCAB.get("raw_roots", {}).values()
+                                        if r.get("track") == "audit" for d in r.get("datasets", []))
+PR2_DATASETS: frozenset[str] = frozenset(d for d in DATASETS if d.startswith("planck-pr2-"))
+PR3_PR4_DATASETS: frozenset[str] = frozenset(d for d in DATASETS if d.startswith(("planck-pr3-", "planck-pr4-")))
 ROOTED_ROLES = frozenset({"auxiliary", "instrument_model", "product", "raw", "reference", "simulation"})
 CLASS_ROLES = frozenset({"data", "likelihood", "product", "raw"})   # roles whose inputs decide the class (§2)
 PRODUCT_TYPES: dict[str, dict] = VOCAB.get("product_types", {})
@@ -34,14 +40,50 @@ HEAVY_FACILITIES: frozenset[str] = frozenset(VOCAB.get("heavy_facilities", []))
 CLASS_OVERLAPS: dict[str, list] = VOCAB.get("class_overlaps", {})
 REQUIRED_SPLITS: dict[str, list] = VOCAB.get("required_splits", {})
 
-# Which stages make up each class's chain (rules.md §6 chain_depth; not in vocab yet: see README).
-CLASS_CHAINS: dict[str, tuple[str, ...]] = {
-    "bao-early-rd": ("bao-redshifts", "bao-clustering", "bao-distances", "dh-abundance", "nuclear-rates"),
-    "cmb-lensing": ("cmb-maps", "cmb-lensing-reconstruction", "cmb-lensing-spectrum", "cmb-lensing-likelihood"),
-    "ground-cmb": ("cmb-maps", "cmb-bandpowers", "cmb-likelihood"),
-    "planck": ("cmb-maps", "cmb-bandpowers", "cmb-likelihood"),
-    "rd-free": ("bao-redshifts", "bao-clustering"),
-}
+# rules.md §6 chain_depth: vocab.class_chains (v1.3.2) = main chain + named support chains.
+CLASS_CHAIN_SPEC: dict[str, dict] = VOCAB.get("class_chains", {})
+
+
+def chain_stages(cls: str) -> list[tuple[str, str]]:
+    """[(stage, chain name)] for a class: the main chain first, then support chains by name (no audit)."""
+    spec = CLASS_CHAIN_SPEC.get(cls) or {}
+    out = [(s, "main") for s in spec.get("main", [])]
+    for name in sorted(spec.get("support") or {}):
+        out += [(s, name) for s in spec["support"][name]]
+    return out
+
+
+def chain_root(cls: str) -> str:
+    """How deep the class chain starts: maps | timelines | spectra | none_public (vocab.class_chains.root)."""
+    return str((CLASS_CHAIN_SPEC.get(cls) or {}).get("root", "none_public"))
+
+
+def audit_chains(cls: str) -> dict[str, dict]:
+    """vocab.class_chains.<cls>.audit: {name: {root, release, stages}}."""
+    return dict((CLASS_CHAIN_SPEC.get(cls) or {}).get("audit") or {})
+
+
+CLASS_CHAINS: dict[str, tuple[str, ...]] = {c: tuple(s for s, _ in chain_stages(c)) for c in CLASS_CHAIN_SPEC}
+AUDIT_STAGES: frozenset[str] = frozenset(pt for pt, spec in VOCAB.get("product_types", {}).items()
+                                         if (spec or {}).get("track") == "audit")
+REQUIRED_INTERMEDIATES: dict[str, list] = VOCAB.get("required_intermediates", {})
+QUESTIONS: dict[str, dict] = VOCAB.get("questions", {})
+BANNED_REPORT_PHRASES: tuple[str, ...] = tuple(VOCAB.get("banned_report_phrases", []))
+MESSAGE_TOPICS: tuple[str, ...] = tuple(VOCAB.get("message_topics", []))
+
+
+def question_subtree(qid: str) -> set[str]:
+    out = {qid}
+    for q, spec in QUESTIONS.items():
+        if (spec or {}).get("parent") == qid:
+            out |= question_subtree(q)
+    return out
+
+
+def top_questions() -> list[str]:
+    """Top-level questions that need an answer (the digest-summary question q0 excluded)."""
+    return sorted(q for q, spec in QUESTIONS.items() if not (spec or {}).get("parent")
+                  and not (spec or {}).get("digest_summary"))
 # The class a product claim of each stage belongs to (one need per product: rules.md §9.3).
 STAGE_HOME: dict[str, str] = {
     "bao-clustering": "bao-early-rd", "bao-distances": "bao-early-rd", "bao-redshifts": "bao-early-rd",
@@ -52,12 +94,14 @@ STAGE_HOME: dict[str, str] = {
 }
 PRIMARY_CMB_STAGES = frozenset({"cmb-bandpowers", "cmb-likelihood", "cmb-maps"})
 
-# Planck high-ell primary CMB, by release (rules.md §1.3, §2); TOD count as high-ell sources
-PLANCK_HIGHL_PR3 = frozenset({"planck-pr3-maps", "planck-pr3-plik", "planck-pr3-plik-lite",
-                              "planck-pr3-tod-hfi", "planck-pr3-tod-lfi"})
+# Planck high-ell primary CMB, by release (rules.md §1.3, §2). v1.3.4: PR3/PR4 maps are the headline
+# roots; the PR2 timelines (and the official PR2 maps, as reference) form the audit track. PR3 and PR4
+# cannot be mixed, and PR2 cannot be mixed with either.
+PLANCK_HIGHL_PR2 = frozenset({"planck-pr2-maps", "planck-pr2-tod-hfi", "planck-pr2-tod-lfi"})   # audit track
+PLANCK_HIGHL_PR3 = frozenset({"planck-pr3-maps", "planck-pr3-plik", "planck-pr3-plik-lite"})
 PLANCK_HIGHL_PR4 = frozenset({"planck-pr4-camspec", "planck-pr4-hillipop", "planck-pr4-npipe-maps",
                               "planck-pr4-npipe-tod"})
-PLANCK_HIGHL = PLANCK_HIGHL_PR3 | PLANCK_HIGHL_PR4
+PLANCK_HIGHL = PLANCK_HIGHL_PR2 | PLANCK_HIGHL_PR3 | PLANCK_HIGHL_PR4
 GROUND_PRIMARY = frozenset({"act-dr6-mflike", "spt3g-d1"})
 LENSING_DATASETS = frozenset({"act-dr6-lensing", "planck-pr4-lensing"})
 

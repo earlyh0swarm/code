@@ -5,7 +5,7 @@
     "not_raw_rooted"
   ],
   "claims.c0002.headline_eligible": false,
-  "claims.c0002.status": "unchecked",
+  "claims.c0002.status": "stuck",
   "claims.c0004.flags": [
     "auxiliary_input"
   ],

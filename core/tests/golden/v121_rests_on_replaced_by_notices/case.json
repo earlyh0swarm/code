@@ -1,0 +1,30 @@
+{
+  "description": "§4: rests_on, replaced_by (end of the supersede chain), upstream_superseded, and notices to\n    checkers and dependents.",
+  "ingest_commits": {
+    "c0002": "04ebbe1edaf7b6bef38b4522c11e9d012629d134f62b206414ddacc7c20e48d6",
+    "c0005": "1491c1878c46f95957c3eaa4a022d2c8b30d52e4ed9ba48f4eb60d9c586f4931",
+    "c0006": "070b838bf75facd24648fe682371c49315707db3a57a96c8a910fa8b478351d5"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0002": {
+      "locations": [
+        "hub://products/c0002"
+      ],
+      "state": "mirrored"
+    },
+    "c0005": {
+      "locations": [
+        "hub://products/c0005"
+      ],
+      "state": "mirrored"
+    },
+    "c0006": {
+      "locations": [
+        "hub://products/c0006"
+      ],
+      "state": "mirrored"
+    }
+  },
+  "now": "2026-12-01T20:00:00Z"
+}

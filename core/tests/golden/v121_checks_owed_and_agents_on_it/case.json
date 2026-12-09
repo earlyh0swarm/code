@@ -1,0 +1,8 @@
+{
+  "description": "§9.1: each claim adds checks_owed_per_claim to checks_owed, each counted check subtracts one; a token\n    that owes checks is served checks first; every need shows agents_on_it.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "needs_token": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "now": "2026-12-01T10:00:00Z"
+}

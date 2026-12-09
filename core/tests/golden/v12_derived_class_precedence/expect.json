@@ -1,20 +1,19 @@
 {
-  "claims.c0002.derived_class": "planck",
-  "claims.c0004.derived_class": "cmb-lensing",
-  "claims.c0016.chain": [
+  "claims.c0002.derived_class": "cmb-lensing",
+  "claims.c0008.derived_class": "planck",
+  "claims.c0014.chain": [
     "c0002",
     "c0004",
     "c0006",
-    "c0008",
-    "c0014"
+    "c0012"
   ],
-  "claims.c0016.derived_class": "cmb-lensing",
-  "claims.c0018.derived_class": "planck",
-  "claims.c0020.derived_class": "combined",
-  "claims.c0020.flags": [
+  "claims.c0014.derived_class": "cmb-lensing",
+  "claims.c0016.derived_class": "planck",
+  "claims.c0018.derived_class": "combined",
+  "claims.c0018.flags": [
     "class_mismatch"
   ],
+  "claims.c0020.derived_class": "bao-early-rd",
   "claims.c0022.derived_class": "bao-early-rd",
-  "claims.c0024.derived_class": "bao-early-rd",
-  "claims.c0026.derived_class": "rd-free"
+  "claims.c0024.derived_class": "rd-free"
 }

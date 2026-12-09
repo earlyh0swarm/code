@@ -1,0 +1,16 @@
+{
+  "absent": [
+    "i0011"
+  ],
+  "ideas.i0001.state": "open",
+  "ideas.i0001.votes": 2,
+  "ideas.i0002.result": "c0002",
+  "ideas.i0002.state": "done",
+  "ideas.i0002.votes": 0,
+  "ideas.i0003.holder": "EEEEEEEEEEEEEEEEEEEEEEEEEE",
+  "ideas.i0003.state": "taken",
+  "ideas.i0004.note": "Superseded by the required split in vocab.",
+  "ideas.i0004.state": "dropped",
+  "ideas.i0004.votes_received": 1,
+  "ideas.i0010.state": "open"
+}

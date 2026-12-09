@@ -180,3 +180,50 @@ def test_evaluate_signature_is_keyword_explicit():
     assert all(sig.parameters[k].kind is inspect.Parameter.KEYWORD_ONLY
                for k in ("ledger_commit", "meta", "recipe", "previous_status", "mirrors", "ingest_commits"))
     assert inspect.signature(rules.needs).parameters["token_id"].kind is inspect.Parameter.KEYWORD_ONLY
+
+
+def test_idea_refusal_and_limit_refusal_at_ingest():
+    from core import ideas, limits
+    from core.tests.golden.factory import Ledger, tok
+    L = Ledger(auto_onboard=False)
+    i1 = L.idea(tok("A"), 1, "x")
+    own = {"id": "v9001", "kind": "vote", "token_id": tok("A"), "received_at": "2026-12-01T02:00:00Z",
+           "payload": {"kind": "vote", "idea_id": i1}}
+    assert ideas.idea_refusal(own, L.objects, CFG) == "idea_limit"           # own idea
+    other = dict(own, token_id=tok("B"))
+    assert ideas.idea_refusal(other, L.objects, CFG) is None
+    base = "2026-12-01T00:00:%02dZ"
+    objs = [{"id": f"m{n:04d}", "kind": "message", "token_id": tok("C"), "received_at": base % n,
+             "payload": {"kind": "message", "text": "hi"}} for n in range(30)]
+    nxt = {"id": "m0099", "kind": "message", "token_id": tok("C"), "received_at": base % 31, "payload": {}}
+    assert limits.limit_refusal(nxt, objs, CFG) == "rate_limited"             # 31 writes in a minute
+    assert limits.limit_refusal(dict(nxt, token_id=tok("D")), objs, CFG) is None
+
+
+def test_recipe_normalize_validates():
+    import pytest
+
+    from core import recipe
+    ok = recipe.normalize({"method": "gls", "classes": ["planck", "rd-free"], "correlation": [[1, 0.2], [0.2, 1]]})
+    assert ok["correlation"] == {"planck": {"rd-free": 0.2}, "rd-free": {"planck": 0.2}}
+    for bad in ({"method": "median"}, {"classes": ["planck", "combined"]},
+                {"classes": ["planck", "rd-free"], "correlation": [[1, 0.2], [0.3, 1]]},
+                {"classes": ["planck", "rd-free"], "correlation": [[1, 1.0], [1.0, 1]]}):
+        with pytest.raises(recipe.RecipeError):
+            recipe.normalize(bad)
+    stub = rules.load_config(recipe=str(CORE.parent / "science" / "recipes" / "headline-v1.yaml"))
+    assert stub.get("recipe")["status"] == "DRAFT"
+
+
+def test_digest_content_and_triggers():
+    d = GOLDEN / "v13_report_done"
+    objects = [json.loads(x) for x in (d / "objects.jsonl").read_text().splitlines()]
+    status = json.loads((d / "expected_status.json").read_text())
+    now = datetime(2026, 12, 4, tzinfo=timezone.utc)
+    first = rules.digest(status, objects, now, digest_id="d0001")
+    assert first["closing"] is True and first["sections"]["q1"]["answer_status"] == "supported"
+    assert len(first["changelog"]["findings_changed"]) == len(status["findings"])
+    assert rules.digest_due(status, None, now, CFG) == ["first digest"]
+    again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
+    assert again["changelog"] == {"findings_changed": [], "sections_replaced": []} and again["closing"] is False
+    assert rules.digest_due(status, dict(first, classes_reproduced=list(status["classes"])), now, CFG) == []

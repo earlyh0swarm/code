@@ -1,0 +1,33 @@
+{
+  "claims.c0002.status": "replicated",
+  "events_count": [
+    [
+      "new_object",
+      "c0002",
+      1
+    ],
+    [
+      "new_object",
+      "k0001",
+      1
+    ]
+  ],
+  "events_include": [
+    [
+      "new_object",
+      "k0001"
+    ],
+    [
+      "new_object",
+      "k0002"
+    ],
+    [
+      "status_change",
+      "c0002"
+    ],
+    [
+      "headline_changed",
+      "k0002"
+    ]
+  ]
+}

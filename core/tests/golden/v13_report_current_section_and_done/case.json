@@ -1,0 +1,7 @@
+{
+  "description": "§13.3/§13.6: a section is current with 2 passing fidelity checks and 1 clarity check (score >= 4) from\n    another model family; the answer follows its findings; done when every top-level question has one.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-03T12:00:00Z"
+}

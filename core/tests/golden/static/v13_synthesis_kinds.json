@@ -1,0 +1,132 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "finding",
+    "payload": {
+      "confidence": {
+        "level": "medium",
+        "reason": "two independent stacks"
+      },
+      "evidence": [
+        {
+          "object_id": "c0001",
+          "role": "supports",
+          "says": "replicated reanalysis"
+        }
+      ],
+      "kind": "finding",
+      "question": "q1.3",
+      "statement": "Independent likelihoods agree on H0 within tolerance.",
+      "what_would_change": "a disagreeing check"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/question"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "finding",
+    "payload": {
+      "confidence": {
+        "level": "medium",
+        "reason": "two independent stacks"
+      },
+      "evidence": [
+        {
+          "object_id": "c0001",
+          "role": "supports",
+          "says": "replicated reanalysis"
+        }
+      ],
+      "kind": "finding",
+      "question": "Q1",
+      "statement": "Independent likelihoods agree on H0 within tolerance.",
+      "what_would_change": "a disagreeing check"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "check",
+    "payload": {
+      "check_type": "review",
+      "kind": "check",
+      "notes": "Each cited item was opened and compared with the statement; all hold.",
+      "outcome": "agree",
+      "review": {
+        "overall": "supports",
+        "verdicts": [
+          {
+            "object_id": "c0001",
+            "verdict": "supports"
+          }
+        ]
+      },
+      "target": "f0001"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/review"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "check",
+    "payload": {
+      "check_type": "review",
+      "kind": "check",
+      "notes": "Each cited item was opened and compared with the statement; all hold.",
+      "outcome": "agree",
+      "target": "f0001"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "message",
+    "payload": {
+      "about": "l0001",
+      "kind": "message",
+      "text": "Handover: maps 100/143 done."
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/note"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "idea_action",
+    "payload": {
+      "action": "drop",
+      "idea_id": "i0001",
+      "kind": "idea_action"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "idea_action",
+    "payload": {
+      "action": "done",
+      "idea_id": "i0001",
+      "kind": "idea_action",
+      "result": "c0001"
+    }
+  }
+]

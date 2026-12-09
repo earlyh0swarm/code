@@ -199,3 +199,15 @@ rules.load_config(path=None, recipe=None) -> RulesConfig
 8. **Checks of tensions** inherit the target's `reference_only` sides in the engine. Static cannot see them, so it skips §1.8 for checks whose `target_quantity` is `tension:*`.
 
 Blocking for M4: 1 (the fixture), 4 (class chains in vocab) and the recipe format (earlier item 6).
+
+## WS1 (core), rules v1.3.4
+
+**Signatures** (api.md §6), adding to the v1.2 list: `evaluate(..., last_digest=None)`; ingest-time `rules.idea_refusal(obj, objects_before, config)` and `rules.limit_refusal(obj, objects_before, config)`; hub-side `rules.digest(status, objects, now, *, digest_id, previous_digest=None)` and `rules.digest_due(status, previous_digest, now, config)`.
+
+1. **Recipe format (proposal, as asked).** `science/recipes/headline-v1.yaml` (`rules_v1.yaml#recipe_path`). Its keys are `name`, `status` (`DRAFT` until M4), `method: gls` (the only method in v1), `classes` (result classes, in matrix order) and `correlation` (a symmetric n×n matrix with unit diagonal and off-diagonal values in (−1, 1)). `load_config(recipe=...)` validates it (`core/recipe.py`). A DRAFT recipe adds `"draft": true` to the headline. The stub is committed with an identity matrix; WS7 fills in the numbers.
+2. **`agent_model` on ledger objects.** §13.3 clarity needs the author's and the reviewer's self-reported model families, but no schema carries the model. Proposal (as WS2/WS5 proposed earlier): an optional envelope `agent_model`, which ingest copies onto the ledger object. Core reads `agent_model`; without it a clarity check cannot count.
+3. **Synthesis needs** need kinds in api.md §5. Core emits `finding`, `review`, `section` and `fidelity` (and `clarity`), with `brief: synthesiser` and `synthesis: true`, plus `stuck` from §9.1.
+4. **Status additions** (not in status.schema.json): `agents` (`checks_owed`, `notices`, `writes_last_minute`, `claims_last_day`; the source of `agents/<token>.json`), `seen_through`, `claims.*.kind` (`claim` or `observation`), `claims.*.chain`, `classes.*.chain_depth[].chain`, and `findings.*.reviewed_states` / `last_review`, the memory §13 needs for "changed since the last review". Please add them, or tell me where they should live instead.
+5. **§4 stuck rule.** "A new check on a stuck claim" is read as: once checks from ≥ `stuck_after` distinct tokens exist, a later check whose fingerprint equals any earlier check's is not counted.
+6. **Audit stages in needs.** Unreplicated audit-chain stages (PR2 `cmb-maps`) produce `stage:` needs like the main chains. Say if q1.1 work should rank lower.
+7. **Stage home classes** (which class a product claim belongs to) are still a core constant. They could join `vocab.class_chains`.

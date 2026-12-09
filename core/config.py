@@ -47,7 +47,8 @@ def load_config(path: Optional[str] = None, recipe: Optional[str] = None) -> Rul
     p = pathlib.Path(path) if path else pathlib.Path(__file__).with_name(RULES_FILE)
     raw = yaml.safe_load(p.read_text(encoding="utf-8"))
     if recipe:
-        raw["recipe"] = yaml.safe_load(pathlib.Path(recipe).read_text(encoding="utf-8"))
+        from .recipe import normalize  # validates the format (core/recipe.py)
+        raw["recipe"] = normalize(yaml.safe_load(pathlib.Path(recipe).read_text(encoding="utf-8")))
     return RulesConfig.from_dict(raw)
 
 

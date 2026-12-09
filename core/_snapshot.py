@@ -3549,6 +3549,10 @@ CONTRACTS = json.loads(r'''{
 
 # The shipped rules_v1.yaml, for static validation (which takes no config argument).
 RULES_DEFAULT = json.loads(r'''{
+ "diagnostics": {
+  "min_checks": 10,
+  "tight_pull_median": 0.1
+ },
  "gate": {
   "baseline_datasets": [
    "planck-pr3-lowl",
@@ -3575,7 +3579,17 @@ RULES_DEFAULT = json.loads(r'''{
   },
   "slots": 3
  },
+ "ideas": {
+  "max_waiting_per_token": 6,
+  "take_idle_hours": 6,
+  "votes_per_token": 3
+ },
+ "limits": {
+  "claims_per_day": 20,
+  "writes_per_minute": 30
+ },
  "needs": {
+  "checks_owed_per_claim": 2,
   "cost": {
    "baseline": {
     "*": {
@@ -3655,12 +3669,15 @@ RULES_DEFAULT = json.loads(r'''{
   "lease_hours_default": 24,
   "max_counted_for_check_need": 1
  },
- "recipe_path": "recipes/headline-v1.yaml",
+ "recipe_path": "science/recipes/headline-v1.yaml",
  "replication": {
+  "max_counted_per_pair": 3,
   "min_agreeing": 2,
-  "min_clearing": 2
+  "min_clearing": 2,
+  "pair_window_days": 7,
+  "stuck_after": 2
  },
- "rules_version": "1.2.0",
+ "rules_version": "1.3.4",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
@@ -3759,11 +3776,20 @@ RULES_DEFAULT = json.loads(r'''{
   "max_product_gb": 50,
   "max_shard_gb": 2
  },
+ "synthesis": {
+  "digest_days": 30,
+  "min_clarity": 4,
+  "min_reviews": 2,
+  "new_objects_trigger": 5,
+  "review_wait_hours": 48,
+  "share_every": 8
+ },
  "tensions": {
   "agree_sigma": 0.5,
   "warning_sigma": 3.0
  },
  "tolerances": {
+  "checker_sigma_cap": true,
   "disjoint_k": 2.0,
   "float_eps": 1e-12,
   "identical_sigma": 0.1,

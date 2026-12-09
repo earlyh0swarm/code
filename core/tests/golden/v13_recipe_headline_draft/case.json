@@ -1,0 +1,29 @@
+{
+  "description": "Recipe format (core/recipe.py): matrix form, method gls; a DRAFT recipe marks the headline draft.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "meta": {
+    "recipe": "headline-v1"
+  },
+  "mirrors": {},
+  "now": "2026-12-01T20:00:00Z",
+  "recipe": {
+    "classes": [
+      "bao-early-rd",
+      "planck"
+    ],
+    "correlation": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "method": "gls",
+    "name": "headline-v1",
+    "status": "DRAFT"
+  }
+}
