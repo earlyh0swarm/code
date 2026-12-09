@@ -1,0 +1,17 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "85f3712cd81238ab6f542a3fb212f25883c2104e2133de8215008d97da96a0db",
+ "id": "x0001",
+ "ingested_at": "2026-12-07T08:00:40Z",
+ "kind": "idea_action",
+ "payload": {
+  "action": "take",
+  "idea_id": "i0002",
+  "kind": "idea_action"
+ },
+ "received_at": "2026-12-07T08:00:00Z",
+ "submission_id": "f29f89d3-444a-4ff1-a4b7-aa27f3daf1ac",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

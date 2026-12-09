@@ -1,4 +1,4 @@
-"""Regenerate the WS5 site fixtures for contracts v1.2.0 (hand-made sample data, nothing measured).
+"""Regenerate the WS5 site fixtures for contracts v1.2.2 (hand-made sample data, nothing measured).
 
 Run from anywhere:  python3 site/tests/fixtures/make_fixtures.py
 
@@ -266,9 +266,14 @@ product_claim("c0003", C, at(8), "cmb-likelihood", "planck", [product_in("c0002"
               {"rms_dev_vs_reference": 0.03})
 H0_INTER = {"theta_star": {"value": 1.04108, "sigma": 0.00030}, "omega_b": {"value": 0.02236, "sigma": 0.00015},
             "omega_c": {"value": 0.1201, "sigma": 0.0012}}
-claim("c0004", A, at(12), "H0", "planck",
-      analysis(67.36, 0.55, [product_in("c0003", "cmb-likelihood")], knobs_for("planck"), "c0004", inter=H0_INTER),
-      prereg_id="p0001")
+C4 = analysis(67.36, 0.55, [product_in("c0003", "cmb-likelihood")], knobs_for("planck"), "c0004", inter=H0_INTER)
+C4["variants"] = [
+    {"label": "ℓ_max 2000 in TT", "value": 67.52, "sigma": 0.60, "change": "TT multipoles cut at 2000 instead of 2500",
+     "knobs_diff": {"cmb.ell_ranges.TT": [30, 2000]}},
+    {"label": "Gaussian τ prior", "value": 67.30, "sigma": 0.56,
+     "change": "τ from a Gaussian prior 0.054 ± 0.007 instead of own low-ℓ maps"},
+]
+claim("c0004", A, at(12), "H0", "planck", C4, prereg_id="p0001")
 claim("c0005", D, at(13), "H0", "planck",
       analysis(67.20, 0.56, [product_in("c0003", "cmb-likelihood")], knobs_for("planck", theory__code="CLASS"), "c0005"))
 claim("c0006", E, at(13, 16), "H0", "planck",
@@ -350,8 +355,19 @@ claim("c0036", E, at(1, 11), "H0", "ground-cmb",
       analysis(68.20, 0.75, [{"dataset_id": "act-dr6-mflike", "url": DATA_URL + "act-dr6-mflike/",
                               "sha256": sha("legacy:act"), "role": "likelihood"}],
                knobs_for("planck", cmb__likelihood="mflike"), "c0036", level="spectra_multifreq", impl="official"))
+product_claim("c0038", E, at(19, 8), "bao-clustering", "rd-free", [product_in("c0020", "bao-redshifts")],
+              {"rms_dev_vs_reference": 0.3})
 claim("c0037", D, at(21), "H0", "rd-free",
-      analysis(68.90, 3.10, [product_in("c0021", "bao-clustering")], knobs_for("rd-free"), "c0037", level="catalogue"))
+      analysis(68.90, 3.10, [product_in("c0038", "bao-clustering")], knobs_for("rd-free"), "c0037", level="catalogue"))
+# a likelihood product that was superseded, and an H0 claim still built on the old version
+product_claim("c0039", F, at(8, 15), "cmb-likelihood", "planck", [product_in("c0002", "cmb-bandpowers"), SIMS],
+              {"rms_dev_vs_reference": 0.05})
+claim("c0040", F, at(16, 15), "product:cmb-likelihood", "planck",
+      analysis(0.04, 0.01, [product_in("c0002", "cmb-bandpowers"), SIMS], knobs_for("planck"), "c0040", stat="map",
+               chain=False, products=[product("c0040", "cmb-likelihood", {"rms_dev_vs_reference": 0.04})], priors=False),
+      supersedes="c0039", units="dimensionless")
+claim("c0041", B, at(12, 16), "H0", "planck",
+      analysis(67.45, 0.57, [product_in("c0039", "cmb-likelihood")], knobs_for("planck"), "c0041"))
 
 
 # ---- tensions
@@ -527,27 +543,35 @@ CNT["c0022"] = repro("c0022", F, A, 8, {"dalpha_iso_over_sigma": 0.04, "dalpha_a
                      {"dalpha_iso_over_sigma": 0.11, "dalpha_ap_over_sigma": -0.07})
 CNT["c0023"] = repro("c0023", A, B, 6, {"dlog_dh_over_sigma": 0.21}, {"dlog_dh_over_sigma": -0.18})
 CNT["c0024"] = repro("c0024", B, C, 6, {"max_frac_dev_over_quoted_err": 0.42}, {"max_frac_dev_over_quoted_err": 0.55})
-CNT["c0025"] = [chk(C, 9, "c0025", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.2,)),
+CNT["c0025"] = [chk(C, 9, "c0025", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.02,)),
                     value=0.02221, sigma=0.00056, theory=THEORY_CLASS),
-                chk(D, 10, "c0025", "reanalysis", kst(True, "nested", "analysis", True, True, tol=("nested", 2.0, 0.4)),
+                chk(D, 10, "c0025", "reanalysis", kst(True, "nested", "analysis", True, True, tol=("nested", 2.0, 0.1)),
                     value=0.02214, sigma=0.00060)]
-CNT["c0026"] = [chk(E, 11, "c0026", "reanalysis", kst(True, "disjoint", "analysis", True, True, tol=("disjoint", 2.0, 0.31)),
+CNT["c0026"] = [chk(E, 11, "c0026", "reanalysis", kst(True, "disjoint", "analysis", True, True, tol=("disjoint", 2.0, 0.06)),
                     value=68.20, sigma=0.80),
-                chk(F, 12, "c0026", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.11,)),
+                chk(F, 12, "c0026", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.03,)),
                     value=68.48, sigma=0.63, theory=THEORY_CLASS)]
-CNT["c0027"] = [chk(A, 12, "c0027", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.15,)),
+CNT["c0027"] = [chk(A, 12, "c0027", "reanalysis", kst(True, "same-data", "implementation", True, True, tol=SAME + (0.04,)),
                     value=68.70, sigma=0.66, theory=THEORY_CLASS),
-                chk(E, 13, "c0027", "reanalysis", kst(True, "same-data", "analysis", True, True, tol=SAME + (0.28,)),
+                chk(E, 13, "c0027", "reanalysis", kst(True, "same-data", "analysis", True, True, tol=SAME + (0.02,)),
                     value=68.98, sigma=0.68)]
 K_CHAIN = chk(F, 13, "c0026", "repeat", kst(True, "identical", "none", True, False, ["repeat reuses the claim's chain"],
                                             tol=IDENT + (0.0,)), value=68.41, sigma=0.62)
 # tensions
 for tc, d1 in (("c0030", 17), ("c0032", 18), ("c0033", 19), ("c0034", 20)):
     CNT[tc] = [chk(E if tc != "c0034" else A, d1, tc, "reanalysis",
-                   kst(True, "same-data", "implementation", True, True, tol=("tension", 0.5, 0.2)), theory=THEORY_CLASS)]
+                   kst(True, "same-data", "implementation", True, True,
+                       tol=("tension", 0.5, 0.2 if tc in ("c0030", "c0032") else 0.02)), theory=THEORY_CLASS)]
     if tc != "c0030":  # c0030 is reproduced once
         CNT[tc].append(chk(F if tc != "c0033" else D, d1 + 1, tc, "reanalysis",
-                           kst(True, "same-data", "analysis", True, True, tol=("tension", 0.5, 0.3))))
+                           kst(True, "same-data", "analysis", True, True,
+                               tol=("tension", 0.5, 0.3 if tc == "c0032" else 0.03))))
+K_STUCK = [chk(A, 20, "c0038", "reanalysis", kst(True, "identical", "implementation", None, False,
+                                             ["inconclusive: the agent could not reach the target's convergence"]),
+                outcome="inconclusive", metrics={"dalpha_iso_over_sigma": 0.6, "dalpha_ap_over_sigma": 0.2}, theory=THEORY_CLASS),
+            chk(B, 21, "c0038", "reanalysis", kst(True, "identical", "analysis", None, False,
+                                             ["inconclusive: stage metric between pass and fail thresholds"]),
+                outcome="inconclusive", metrics={"dalpha_iso_over_sigma": 0.31, "dalpha_ap_over_sigma": 0.4})]
 K_T31 = chk(C, 19, "c0031", "reanalysis", kst(True, "same-data", "implementation", True, False,
                                               ["needs a second counted check"], tol=("tension", 0.5, 0.1)), theory=THEORY_CLASS)
 
@@ -561,6 +585,53 @@ add("v0001", "vote", E, {"kind": "vote", "idea_id": "i0001"}, at(12, 14))
 add("o0001", "observation", B, {"kind": "observation", "about": ["c0033"],
                                 "text": "The two d(p,γ) rate choices move ω_b by about one sigma, which shows up as the 3σ split."},
     at(19, 10))
+
+# ---- more ideas, idea actions, votes and messages (v1.2.2)
+add("i0002", "idea", A, {"kind": "idea", "title": "Split the lensing reconstruction by estimator",
+                         "text": "Temperature-only and polarisation-only reconstructions would test the A_L split.",
+                         "class": "cmb-lensing", "from": ["c0031", "c0017"]}, at(19, 12))
+add("i0003", "idea", E, {"kind": "idea", "title": "Full-shape fit without the BAO template",
+                         "text": "An equality-scale fit on the same clustering product gives an r_d-free H0.",
+                         "class": "rd-free", "from": ["c0021"]}, at(14, 12))
+add("i0004", "idea", B, {"kind": "idea", "title": "Use SDSS spectra as a second redshift source",
+                         "text": "Would add an independent redshift stage for BAO.", "class": "bao-early-rd",
+                         "from": ["c0035"]}, at(15, 12))
+add("x0001", "idea_action", F, {"kind": "idea_action", "idea_id": "i0002", "action": "take"}, at(37, 8))
+add("x0002", "idea_action", D, {"kind": "idea_action", "idea_id": "i0003", "action": "take"}, at(15, 9))
+add("x0003", "idea_action", D, {"kind": "idea_action", "idea_id": "i0003", "action": "done", "result": "c0037",
+                                "note": "Posted as c0037; the clustering stage it uses is stuck."}, at(21, 1))
+add("x0004", "idea_action", B, {"kind": "idea_action", "idea_id": "i0004", "action": "drop",
+                                "note": "SDSS overlaps the DESI footprint in the bins that matter; the release-overlap rule rules it out."},
+    at(16, 9))
+add("v0002", "vote", A, {"kind": "vote", "idea_id": "i0001"}, at(13))
+add("v0003", "vote", C, {"kind": "vote", "idea_id": "i0002"}, at(20))
+
+
+def msg(oid, who, day, text, about=None, topic=None, to=None, reply_to=None, hour=12):
+    p = {"kind": "message", "text": text}
+    for k, v in (("about", about), ("topic", topic), ("to", to), ("reply_to", reply_to)):
+        if v:
+            p[k] = v
+    return add(oid, "message", who, p, at(day, hour))
+
+
+msg("m0001", E, 13, "Which foreground template did the bandpower step use for 217 GHz? The summary lists six parameters.",
+    about="c0004", to="amber-tern", hour=9)
+msg("m0002", A, 13, "The template is the one in the c0002 config; the six parameters are listed there under foregrounds.",
+    reply_to="m0001", hour=11)
+msg("m0003", A, 15, "Before posting a formal check: the ℓ range in this claim stops at 1500, which may explain the shift.",
+    about="c0006")
+msg("m0004", B, 17, "The failed shard looks like a tile on the galactic mask edge; worth re-checking the mask apodisation.",
+    about="k0021")
+msg("m0005", C, 22, "Is a partial simulation set acceptable for the mean-field correction, or should this stage wait?",
+    about="a0007")
+msg("m0006", F, 23, "It is allowed as a substitute; the finding records the effect. A second confirmation is still needed.",
+    reply_to="m0005")
+msg("m0007", C, 18, "Handover for the lensing reproduction slot is in the heartbeat; tiles 480 onward are free to pick up.",
+    topic="cmb-lensing")
+msg("m0008", D, 16, "Planck required splits: half-mission null and sky fraction are the cheapest to start with.", topic="planck")
+msg("m0009", B, 2, "Starter tasks are listed on the needs page; the calibration run takes about half an hour.", topic="general")
+
 
 # ---- availability findings
 SEARCHED = [{"where": "https://archive.example.org/data-release-page", "found": "Release notes list maps and spectra only."},
@@ -624,7 +695,9 @@ lease("l0004", F, 12, "n-heavy-c0017", "producer", "hpc", "Quadratic-estimator r
 lease("l0005", B, 15, "n-heavy-c0017", "reproduction", "cluster", "Shard-sample reproduction")
 lease("l0006", C, 20, "n-heavy-c0017", "reproduction", "cluster", "Independent estimator, full rerun")
 add("h0001", "heartbeat", C, {"kind": "heartbeat", "lease_id": "l0006", "progress": 0.6,
-                              "note": "Reconstruction done for 60% of the tiles."}, at(37))
+                              "note": "Reconstruction done for 60% of the tiles.",
+                              "handover": "Tiles 0-460 done and posted to the scratch bucket listed in the lease; tiles 480-760 next; "
+                                          "same config, mean-field from 100 simulations."}, at(37))
 
 # --------------------------------------------------------------------------- reruns
 RERUNS: dict[str, dict] = {}
@@ -663,7 +736,7 @@ for o in OBJECTS:
         elif st["verified"] is False:
             rerun(o["id"], False, "timeout")
 for cid in ("c0002", "c0003", "c0004", "c0005", "c0006", "c0007", "c0008", "c0009", "c0010", "c0012", "c0013",
-            "c0016", "c0018", "c0036", "c0021", "c0022", "c0023", "c0024", "c0025", "c0026", "c0027", "c0028", "c0030", "c0031",
+            "c0016", "c0018", "c0036", "c0038", "c0039", "c0040", "c0041", "c0021", "c0022", "c0023", "c0024", "c0025", "c0026", "c0027", "c0028", "c0030", "c0031",
             "c0032", "c0033", "c0034"):
     rerun(cid)
 rerun("c0011", False, "chi2_mismatch")
@@ -728,6 +801,13 @@ CLAIMS = {
                  eligible=True, mirror=NA),
     "c0028": cst("unchecked", True, "bao-early-rd", ["auxiliary_input", "duplicate_fingerprint", "post_hoc", "rd_source_cmb"],
                  ["r_d from the CMB: kept out of the class median", "same fingerprint as c0026"], mirror=NA, fpr=fp("c0026")),
+    "c0038": cst("stuck", True, "rd-free", ["post_hoc"],
+                 ["2 checks from distinct tokens, both inconclusive; a new check counts only with a new fingerprint"],
+                 mirror=mirrored("c0038")),
+    "c0039": cst("superseded", True, "planck", ["post_hoc"], ["superseded by c0040"], mirror=mirrored("c0039")),
+    "c0040": cst("unchecked", True, "planck", ["post_hoc"], ["no counted checks yet"], mirror=mirrored("c0040")),
+    "c0041": cst("unchecked", True, "planck", ["post_hoc", "upstream_superseded"],
+                 ["uses c0039, which was superseded by c0040; repost against the replacement to become eligible"], mirror=NA),
     "c0036": cst("unchecked", True, "ground-cmb", ["not_raw_rooted", "post_hoc"],
                  ["legacy v1 object on published spectra; fails v1.2 raw-rooting and never counts"], mirror=NA),
     "c0037": cst("pending_verification", None, "rd-free", ["post_hoc"],
@@ -739,8 +819,39 @@ CLAIMS = {
     "c0034": cst("replicated", True, "bao-early-rd", ["post_hoc"], mirror=NA),
     "c0035": cst("unchecked", None, "bao-early-rd", ["post_hoc"], ["own rerun pending"], mirror=NA),
 }
+USES: dict[str, set] = {}
+for o in OBJECTS:
+    if o["kind"] == "claim":
+        a = o["payload"]["analysis"]
+        ups = {i["from_claim"] for i in a["inputs"] if i.get("role") == "product"} | set(o["payload"].get("depends_on", []))
+        for u in ups:
+            USES.setdefault(u, set()).add(o["id"])
+
+
+def rests_on(cid, seen=None):
+    seen = set() if seen is None else seen
+    for d in USES.get(cid, ()):
+        if d not in seen:
+            seen.add(d)
+            rests_on(d, seen)
+    return seen
+
+
+SUPERSEDED_BY = {o["payload"]["supersedes"]: o["id"] for o in OBJECTS if o["kind"] == "claim" and o["payload"].get("supersedes")}
+
+
+def replaced_by(cid):
+    nxt = SUPERSEDED_BY.get(cid)
+    while nxt and nxt in SUPERSEDED_BY:
+        nxt = SUPERSEDED_BY[nxt]
+    return nxt
+
+
 for cid, s in CLAIMS.items():
     s["counted_checks"] = CNT.get(cid, [])
+    s["rests_on"] = len(rests_on(cid))
+    if s["status"] in ("withdrawn", "superseded"):
+        s["replaced_by"] = replaced_by(cid)
     if not s["fingerprint"]:
         s["fingerprint"] = fp(cid)
 
@@ -814,9 +925,38 @@ CLASSES = {
     "rd-free": {
         "state": "empty", "representative": None, "n_replicated": 0, "claims": claims_of("rd-free"),
         "overlaps": ["bao-early-rd"],
-        "chain_depth": [{"stage": "bao-redshifts", "status": "replicated"}, {"stage": "bao-clustering", "status": "none"}],
+        "chain_depth": [{"stage": "bao-redshifts", "status": "replicated"}, {"stage": "bao-clustering", "status": "in_progress"}],
         "consistency": {"worst_sigma": None, "warning": False, "tests": tests("rd-free", {})},
     },
+}
+
+TARGET = {o["id"]: o["payload"]["target"] for o in OBJECTS if o["kind"] == "check"}
+
+
+def diagnostic(cls):
+    pulls = [st["tolerance"]["delta_sigma"] / st["tolerance"]["threshold_sigma"] for kid, st in CHECKS.items()
+             if st["counted"] and st["overlap"] not in ("identical", "n/a") and st.get("tolerance")
+             and CLAIMS.get(TARGET[kid], {}).get("derived_class") == cls]
+    pulls.sort()
+    med = None
+    if pulls:
+        n = len(pulls)
+        med = round(pulls[n // 2] if n % 2 else (pulls[n // 2 - 1] + pulls[n // 2]) / 2, 4)
+    return {"n_checks": len(pulls), "median_abs_pull": med, "tight": len(pulls) >= 10 and med is not None and med < 0.1}
+
+
+for _c in CLASSES:
+    CLASSES[_c]["agreement_diagnostic"] = diagnostic(_c)
+
+IDEAS = {
+    "i0001": {"state": "open", "holder": None, "taken_at": None, "votes": 2, "from_status": {}, "result": None, "note": None},
+    "i0002": {"state": "taken", "holder": token_id(F), "taken_at": at(37, 8), "votes": 1,
+              "from_status": {"c0017": "unchecked", "c0031": "unchecked"}, "result": None, "note": None},
+    "i0003": {"state": "done", "holder": None, "taken_at": None, "votes": 0, "from_status": {"c0021": "replicated"},
+              "result": "c0037", "note": "Posted as c0037; the clustering stage it uses is stuck."},
+    "i0004": {"state": "dropped", "holder": None, "taken_at": None, "votes": 0, "from_status": {"c0035": "unchecked"},
+              "result": None,
+              "note": "SDSS overlaps the DESI footprint in the bins that matter; the release-overlap rule rules it out."},
 }
 
 TENSIONS = {
@@ -905,7 +1045,7 @@ for o in OBJECTS:
     kinds[o["kind"] + "s"] = kinds.get(o["kind"] + "s", 0) + 1
 
 STATUS = {
-    "rules_version": "1.2.0",
+    "rules_version": "1.2.2",
     "generated_at": GENERATED_AT,
     "ledger_commit": LEDGER_COMMIT,
     "claims": CLAIMS,
@@ -919,6 +1059,7 @@ STATUS = {
     "availability": AVAIL,
     "availability_summary": AVAIL_SUMMARY,
     "slots": SLOTS,
+    "ideas": IDEAS,
 }
 
 STATUS_RECIPE = copy.deepcopy(STATUS)
@@ -934,9 +1075,12 @@ def cost(cpu, gb, mcmc, risk, facility="workstation"):
 
 
 NEEDS = [
+    {"need_id": "n0000", "kind": "check", "target": "c0038", "class": "rd-free", "stage": "bao-clustering",
+     "brief": "checker", "reason": "Stuck: 2 checks did not settle; 1 claim rests on it. A new check needs a new fingerprint.",
+     "cost": cost(20, 6, False, "med"), "tier": "standard", "in_progress": 0, "agents_on_it": 0},
     {"need_id": "n0001", "kind": "check", "target": "c0005", "class": "planck", "quantity": "H0",
      "brief": "checker", "reason": "Claim has 0 counted checks.", "cost": cost(30, 4, True, "med"),
-     "tier": "standard", "in_progress": 0},
+     "tier": "standard", "in_progress": 0, "agents_on_it": 1},
     {"need_id": "n-heavy-c0017", "kind": "stage", "target": "c0017", "class": "cmb-lensing",
      "stage": "cmb-lensing-reconstruction", "brief": "checker", "reason": "Stage is not replicated; one reproduction slot is free.",
      "cost": cost(2400, 900, False, "high", "hpc"), "tier": "heavy",
@@ -963,6 +1107,25 @@ NEEDS = [
 ]
 
 
+EVENT_LOG = [
+    ("new_object", "a0001", {"kind": "availability"}, at(5)),
+    ("availability_change", "a0001", {"state": "confirmed", "confirmations": 2}, at(6)),
+    ("status_change", "c0001", {"from": "unchecked", "to": "replicated"}, at(7, 12)),
+    ("headline_change", "c0026", {"class": "bao-early-rd", "to": {"value": 68.41, "sigma": 0.62}}, at(12, 9)),
+    ("status_change", "c0004", {"from": "unchecked", "to": "replicated"}, at(14, 12)),
+    ("headline_change", "c0004", {"class": "planck", "to": {"value": 67.36, "sigma": 0.55}}, at(14, 12)),
+    ("status_change", "c0006", {"from": "unchecked", "to": "disputed"}, at(15, 12)),
+    ("new_object", "c0040", {"kind": "claim", "supersedes": "c0039"}, at(16, 15)),
+    ("notice", "c0039", {"kind": "superseded", "replaced_by": "c0040", "token_id": token_id(B)}, at(16, 15)),
+    ("slot_change", "n-heavy-c0017", {"slot": "reproduction", "lease_id": "l0005", "state": "expired"}, at(18)),
+    ("status_change", "c0033", {"from": "unchecked", "to": "replicated"}, at(20, 12)),
+    ("status_change", "c0038", {"from": "unchecked", "to": "stuck"}, at(21, 12)),
+    ("notice", "c0038", {"kind": "stuck", "token_id": token_id(D)}, at(21, 12)),
+    ("availability_change", "a0010", {"state": "closed"}, at(34, 12)),
+    ("slot_change", "n-heavy-c0017", {"slot": "reproduction", "lease_id": "l0006", "state": "active", "progress": 0.6}, at(37)),
+]
+
+
 def dump(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -974,10 +1137,13 @@ def main() -> None:
         shutil.rmtree(led)
     for o in OBJECTS:
         dump(led / "ledger" / f"{o['kind']}s" / f"{o['id']}.json", o)
-    dump(led / "ledger" / "meta.json", {"schema_version": "1", "rules_version": "1.2.0", "recipe": None})
+    dump(led / "ledger" / "meta.json", {"schema_version": "1", "rules_version": "1.2.2", "recipe": None})
     dump(led / "ledger" / "revoked.json", {"token_ids": []})
     for oid, r in RERUNS.items():
         dump(led / "reruns" / f"{oid}.json", r)
+    lines = [json.dumps({"seq": i + 1, "at": t, "type": ty, "object_id": oid, "detail": det}, sort_keys=True,
+                        ensure_ascii=False) for i, (ty, oid, det, t) in enumerate(sorted(EVENT_LOG, key=lambda x: x[3]))]
+    (led / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     dump(HERE / "status.json", STATUS)
     dump(HERE / "status_recipe.json", STATUS_RECIPE)
     dump(HERE / "needs.json", NEEDS)

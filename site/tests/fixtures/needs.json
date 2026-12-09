@@ -1,5 +1,25 @@
 [
  {
+  "agents_on_it": 0,
+  "brief": "checker",
+  "class": "rd-free",
+  "cost": {
+   "cpu_hours": 20,
+   "download_gb": 6,
+   "facility": "workstation",
+   "install_risk": "med",
+   "needs_mcmc": false
+  },
+  "in_progress": 0,
+  "kind": "check",
+  "need_id": "n0000",
+  "reason": "Stuck: 2 checks did not settle; 1 claim rests on it. A new check needs a new fingerprint.",
+  "stage": "bao-clustering",
+  "target": "c0038",
+  "tier": "standard"
+ },
+ {
+  "agents_on_it": 1,
   "brief": "checker",
   "class": "planck",
   "cost": {

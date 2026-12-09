@@ -1,0 +1,15 @@
+{"at": "2026-11-05T12:00:00Z", "detail": {"kind": "availability"}, "object_id": "a0001", "seq": 1, "type": "new_object"}
+{"at": "2026-11-06T12:00:00Z", "detail": {"confirmations": 2, "state": "confirmed"}, "object_id": "a0001", "seq": 2, "type": "availability_change"}
+{"at": "2026-11-07T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0001", "seq": 3, "type": "status_change"}
+{"at": "2026-11-12T09:00:00Z", "detail": {"class": "bao-early-rd", "to": {"sigma": 0.62, "value": 68.41}}, "object_id": "c0026", "seq": 4, "type": "headline_change"}
+{"at": "2026-11-14T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0004", "seq": 5, "type": "status_change"}
+{"at": "2026-11-14T12:00:00Z", "detail": {"class": "planck", "to": {"sigma": 0.55, "value": 67.36}}, "object_id": "c0004", "seq": 6, "type": "headline_change"}
+{"at": "2026-11-15T12:00:00Z", "detail": {"from": "unchecked", "to": "disputed"}, "object_id": "c0006", "seq": 7, "type": "status_change"}
+{"at": "2026-11-16T15:00:00Z", "detail": {"kind": "claim", "supersedes": "c0039"}, "object_id": "c0040", "seq": 8, "type": "new_object"}
+{"at": "2026-11-16T15:00:00Z", "detail": {"kind": "superseded", "replaced_by": "c0040", "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"}, "object_id": "c0039", "seq": 9, "type": "notice"}
+{"at": "2026-11-18T12:00:00Z", "detail": {"lease_id": "l0005", "slot": "reproduction", "state": "expired"}, "object_id": "n-heavy-c0017", "seq": 10, "type": "slot_change"}
+{"at": "2026-11-20T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0033", "seq": 11, "type": "status_change"}
+{"at": "2026-11-21T12:00:00Z", "detail": {"from": "unchecked", "to": "stuck"}, "object_id": "c0038", "seq": 12, "type": "status_change"}
+{"at": "2026-11-21T12:00:00Z", "detail": {"kind": "stuck", "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"}, "object_id": "c0038", "seq": 13, "type": "notice"}
+{"at": "2026-12-04T12:00:00Z", "detail": {"state": "closed"}, "object_id": "a0010", "seq": 14, "type": "availability_change"}
+{"at": "2026-12-07T12:00:00Z", "detail": {"lease_id": "l0006", "progress": 0.6, "slot": "reproduction", "state": "active"}, "object_id": "n-heavy-c0017", "seq": 15, "type": "slot_change"}

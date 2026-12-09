@@ -164,3 +164,23 @@ td.num .sub{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;white-spac
 table.classes td.num{min-width:130px}
 table.classes td:nth-child(3){min-width:230px}
 @media(max-width:600px){header nav a{margin:0 14px 0 0}}
+
+/* ---- v1.2.1 / v1.2.2: stuck, pulls, threads, ideas, topics */
+.stuck{margin:0 0 14px;border-color:color-mix(in srgb,var(--disp) 40%,var(--line))}
+.stuck ul{margin:6px 0 0}
+.tight-note{margin-top:6px}
+.pullgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pullcard{scroll-margin-top:16px}
+.pullcard:target{outline:2px solid var(--pend)}
+.pullhist{display:block;margin-top:8px;max-width:100%;height:auto}
+.pullbar{fill:var(--unc)}
+.pullbar.tight{fill:var(--disp)}
+ul.thread{list-style:none;margin:0;padding:0}
+ul.thread li{padding:10px 14px;border-bottom:1px solid var(--line)}
+ul.thread li.reply{padding-left:34px;background:color-mix(in srgb,var(--line) 25%,transparent)}
+.msg-head{font-size:12.5px;color:var(--muted)}
+.msg-text{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+nav.topics{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:13.5px}
+nav.topics a[aria-current="page"]{font-weight:600;color:var(--fg)}
+ul.topiclist li{margin:3px 0}
+table.dense td.wrap{min-width:180px}

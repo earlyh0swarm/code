@@ -6,6 +6,7 @@
  "ingested_at": "2026-12-07T12:00:40Z",
  "kind": "heartbeat",
  "payload": {
+  "handover": "Tiles 0-460 done and posted to the scratch bucket listed in the lease; tiles 480-760 next; same config, mean-field from 100 simulations.",
   "kind": "heartbeat",
   "lease_id": "l0006",
   "note": "Reconstruction done for 60% of the tiles.",

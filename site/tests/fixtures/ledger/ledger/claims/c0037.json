@@ -73,10 +73,10 @@
    "inputs": [
     {
      "dataset_id": "other",
-     "from_claim": "c0021",
+     "from_claim": "c0038",
      "role": "product",
-     "sha256": "2a61fd985d882944867e42eca9a47a9bc210c04bd7b52fba6e278bbf24170bb4",
-     "url": "https://products.example.org/c0021/bao-clustering.tar"
+     "sha256": "fb43cbfdb0d43a084dedaf77878aa81cb1ae4f2e698059bbf1f4427a2c5376eb",
+     "url": "https://products.example.org/c0038/bao-clustering.tar"
     }
    ],
    "knobs": {

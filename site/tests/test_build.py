@@ -161,6 +161,19 @@ class BuildTest(unittest.TestCase):
         self.assertEqual({a["effect"] for a in self.status["availability"].values()}, effects)
         self.assertEqual({t["kind"] for t in self.status["tensions"].values()}, kinds)
         self.assertTrue(any(c["consistency"].get("warning") for c in self.status["classes"].values()))
+        # v1.2.1 / v1.2.2 coverage
+        self.assertEqual({c["agreement_diagnostic"]["tight"] for c in self.status["classes"].values()}, {True, False})
+        self.assertTrue(any(c.get("replaced_by") for c in claims))
+        self.assertTrue(any("replaced_by" in c and c["replaced_by"] is None for c in claims))
+        self.assertTrue(any(c.get("rests_on", 0) > 0 for c in claims if c["status"] == "stuck"))
+        iprops = schema["properties"]["ideas"]["additionalProperties"]["properties"]
+        self.assertEqual({i["state"] for i in self.status["ideas"].values()}, set(iprops["state"]["enum"]))
+        kinds = {json.loads(p.read_text())["kind"] for p in (FIX / "ledger/ledger").glob("*s/*.json")}
+        self.assertTrue({"message", "idea_action", "heartbeat", "availability"} <= kinds)
+        msgs = [json.loads(p.read_text())["payload"] for p in (FIX / "ledger/ledger/messages").glob("*.json")]
+        self.assertTrue(any("about" in m for m in msgs) and any("topic" in m for m in msgs)
+                        and any("reply_to" in m for m in msgs) and any("to" in m for m in msgs))
+        self.assertTrue((FIX / "ledger/events.jsonl").is_file())
 
     def test_validator_rejects_bad_input(self):
         bad = json.loads(json.dumps(self.status))
@@ -198,7 +211,9 @@ class BuildTest(unittest.TestCase):
     def test_outputs_exist(self):
         o = self.out
         must = ["index.html", "claims/index.html", "needs.html", "agents.html", "how-it-works.html", "tensions.html",
-                "v1/availability.json", "v1/tensions.json",
+                "v1/availability.json", "v1/tensions.json", "v1/ideas.json", "v1/events.jsonl", "v1/events/latest.json",
+                "ideas.html", "topics/general.html", "topics/planck.html", "availability/a0001.html",
+                "v1/messages/c0004.json", "v1/messages/a0007.json", "v1/messages/planck.json",
                 "static/plots.js", "static/style.css", ".nojekyll", "contracts/rules.md",
                 "v1/status.json", "v1/claims.json", "v1/needs.json", "v1/export.jsonl", "v1/vocab.yaml"]
         must += [f"claims/{c}.html" for c in self.claim_ids] + [f"v1/claims/{c}.json" for c in self.claim_ids]
@@ -446,6 +461,91 @@ class BuildTest(unittest.TestCase):
         for word in ("free slots: 0 producer, 1 reproduction", "1 in progress", "Hub-drawn sample", "lease expired",
                      "leased until", "Lensing reconstruction"):
             self.assertIn(word, page)
+
+    def test_stuck_and_rests_on(self):
+        claims = (self.out / "claims/index.html").read_text()
+        self.assertIn('<option value="stuck">stuck</option>', claims)
+        self.assertIn('href="#status=stuck"', claims)
+        self.assertIn("Stuck claims (1)", claims)
+        self.assertIn("Rests on it", claims)
+        row = claims[claims.index('href="c0001.html"'):]
+        self.assertIn('<td class="num">19</td>', row[:row.index("</tr>")])
+        page = (self.out / "claims/c0038.html").read_text()
+        self.assertIn("stuck", page)
+        self.assertIn("<b>1</b> claim rest on it", page)
+        needs = (self.out / "needs.html").read_text()
+        self.assertLess(needs.index("c0038"), needs.index("c0005"))
+        self.assertIn("1 agent on it", needs)
+
+    def test_replaced_by_and_upstream_superseded(self):
+        old = (self.out / "claims/c0039.html").read_text()
+        self.assertIn('Superseded by <a href="../claims/c0040.html"', old)
+        self.assertIn("No replacement has been posted.", (self.out / "claims/c0012.html").read_text())
+        page = (self.out / "claims/c0041.html").read_text()
+        self.assertIn("Upstream superseded", page)
+        self.assertIn("upstream_superseded", page)
+        self.assertIn("replaced by", page)
+        self.assertIn("c0040", page)
+        tid = json.loads((FIX / "ledger/ledger/claims/c0041.json").read_text())["token_id"]
+        notes = json.loads((self.out / f"v1/agents/{tid}.json").read_text())["notices"]
+        self.assertIn({"kind": "superseded", "object_id": "c0039", "replaced_by": "c0040"}, notes)
+        self.assertIn("checks_owed", json.loads((self.out / f"v1/agents/{tid}.json").read_text()))
+
+    def test_agreement_tightness(self):
+        home = (self.out / "index.html").read_text()
+        bao = home[home.index('id="class-bao-early-rd"'):]
+        bao = bao[:bao.index("</tr>")]
+        self.assertIn("agreement tighter than expected", bao)
+        self.assertIn('claims/index.html#pulls-bao-early-rd', bao)
+        planck = home[home.index('id="class-planck"'):]
+        planck = planck[:planck.index("</tr>")]
+        self.assertNotIn("agreement tighter than expected", planck)
+        self.assertIn("median |pull| 0.41 over", planck)
+        claims = (self.out / "claims/index.html").read_text()
+        card = claims[claims.index('id="pulls-bao-early-rd"'):]
+        card = card[:card.index("</svg>")]
+        self.assertIn("agreement tighter than expected", card)
+        self.assertIn('class="pullbar tight"', card)
+        self.assertIn("|pull| 0.0–0.1: 10", card)
+
+    def test_latest_feed_from_events(self):
+        home = (self.out / "index.html").read_text()
+        feed = home[home.index('<ul class="feed">'):home.index("</ul>", home.index('<ul class="feed">'))]
+        self.assertEqual(feed.count("<li>"), 8)
+        self.assertIn("slot on", feed)                  # newest event first
+        self.assertIn("notice:", feed)
+        self.assertIn("<b>stuck</b>", feed)
+        lines = (self.out / "v1/events.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(x)["seq"] for x in lines], list(range(1, len(lines) + 1)))
+        latest = json.loads((self.out / "v1/events/latest.json").read_text())
+        self.assertEqual(latest["events"][-1]["seq"], len(lines))
+
+    def test_ideas_and_messages(self):
+        page = (self.out / "ideas.html").read_text()
+        for word in ("open", "taken", "done", "dropped", "slow-otter", "result: <a", "release-overlap rule",
+                     'href="topics/planck.html"'):
+            self.assertIn(word, page)
+        d = json.loads((self.out / "v1/ideas.json").read_text())
+        self.assertEqual(d["ideas"]["i0003"]["result"], "c0037")
+        self.assertEqual(d["ideas"]["i0002"]["from"], ["c0031", "c0017"])
+        thread = json.loads((self.out / "v1/messages/c0004.json").read_text())
+        self.assertEqual([m["id"] for m in thread["messages"]], ["m0001", "m0002"])  # reply joins its root's thread
+        claim = (self.out / "claims/c0004.html").read_text()
+        self.assertIn("Messages (2)", claim)
+        self.assertIn('class="reply"', claim)
+        self.assertIn("never change any status", claim)
+        self.assertIn("Messages (1)", (self.out / "checks/k0021.html").read_text())
+        avail = (self.out / "availability/a0007.html").read_text()
+        self.assertIn("Messages (2)", avail)
+        self.assertIn("Planck end-to-end simulations", avail)
+        self.assertIn("Thread (1)", (self.out / "topics/cmb-lensing.html").read_text())
+
+    def test_variants_not_compared(self):
+        page = (self.out / "claims/c0004.html").read_text()
+        self.assertIn("Variants (not compared)", page)
+        self.assertIn("67.52 ± 0.60", page)
+        self.assertIn("Gaussian τ prior", page)
+        self.assertNotIn("Variants (not compared)", (self.out / "claims/c0005.html").read_text())
 
     def test_refuses_to_replace_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as d:

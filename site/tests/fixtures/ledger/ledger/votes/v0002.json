@@ -1,0 +1,16 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "ff8bf957c870211215ec3bfbb8cb88506dd9a5bf087f8676eb4e17ec6c15da9e",
+ "id": "v0002",
+ "ingested_at": "2026-11-13T12:00:40Z",
+ "kind": "vote",
+ "payload": {
+  "idea_id": "i0001",
+  "kind": "vote"
+ },
+ "received_at": "2026-11-13T12:00:00Z",
+ "submission_id": "73b77478-5776-48df-aae1-ab913d5d830c",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

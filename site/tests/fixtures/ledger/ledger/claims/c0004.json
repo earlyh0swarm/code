@@ -150,7 +150,27 @@
    },
    "sigma": 0.55,
    "summary_statistic": "mean",
-   "value": 67.36
+   "value": 67.36,
+   "variants": [
+    {
+     "change": "TT multipoles cut at 2000 instead of 2500",
+     "knobs_diff": {
+      "cmb.ell_ranges.TT": [
+       30,
+       2000
+      ]
+     },
+     "label": "ℓ_max 2000 in TT",
+     "sigma": 0.6,
+     "value": 67.52
+    },
+    {
+     "change": "τ from a Gaussian prior 0.054 ± 0.007 instead of own low-ℓ maps",
+     "label": "Gaussian τ prior",
+     "sigma": 0.56,
+     "value": 67.3
+    }
+   ]
   },
   "class": "planck",
   "kind": "claim",

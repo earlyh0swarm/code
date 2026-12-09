@@ -19,8 +19,13 @@
       });
       count.textContent = n + ' of ' + rows.length + ' shown';
     };
-    var m = /^#(class|status|flag|quantity)=([\w-]+)$/.exec(location.hash);
-    if (m && form.elements[m[1]]) form.elements[m[1]].value = m[2];
+    var fromHash = function () {
+      var m = /^#(class|status|flag|quantity)=([\w-]+)$/.exec(location.hash);
+      if (m && form.elements[m[1]]) { form.elements[m[1]].value = m[2]; return true; }
+      return false;
+    };
+    fromHash();
+    window.addEventListener('hashchange', function () { if (fromHash()) apply(); });
     form.hidden = false;
     form.addEventListener('change', apply);
     form.addEventListener('submit', function (ev) { ev.preventDefault(); });

@@ -443,7 +443,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.2,
+    "delta_sigma": 0.02,
     "kind": "same-data",
     "threshold_sigma": 0.5
    },
@@ -456,7 +456,7 @@
    "overlap": "nested",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.4,
+    "delta_sigma": 0.1,
     "kind": "nested",
     "threshold_sigma": 2.0
    },
@@ -469,7 +469,7 @@
    "overlap": "disjoint",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.31,
+    "delta_sigma": 0.06,
     "kind": "disjoint",
     "threshold_sigma": 2.0
    },
@@ -482,7 +482,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.11,
+    "delta_sigma": 0.03,
     "kind": "same-data",
     "threshold_sigma": 0.5
    },
@@ -495,7 +495,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.15,
+    "delta_sigma": 0.04,
     "kind": "same-data",
     "threshold_sigma": 0.5
    },
@@ -508,7 +508,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.28,
+    "delta_sigma": 0.02,
     "kind": "same-data",
     "threshold_sigma": 0.5
    },
@@ -575,7 +575,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.2,
+    "delta_sigma": 0.02,
     "kind": "tension",
     "threshold_sigma": 0.5
    },
@@ -588,7 +588,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.3,
+    "delta_sigma": 0.03,
     "kind": "tension",
     "threshold_sigma": 0.5
    },
@@ -601,7 +601,7 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.2,
+    "delta_sigma": 0.02,
     "kind": "tension",
     "threshold_sigma": 0.5
    },
@@ -614,13 +614,33 @@
    "overlap": "same-data",
    "reasons": [],
    "tolerance": {
-    "delta_sigma": 0.3,
+    "delta_sigma": 0.03,
     "kind": "tension",
     "threshold_sigma": 0.5
    },
    "verified": true
   },
   "k0047": {
+   "agrees": null,
+   "counted": false,
+   "independence": "implementation",
+   "overlap": "identical",
+   "reasons": [
+    "inconclusive: the agent could not reach the target's convergence"
+   ],
+   "verified": true
+  },
+  "k0048": {
+   "agrees": null,
+   "counted": false,
+   "independence": "analysis",
+   "overlap": "identical",
+   "reasons": [
+    "inconclusive: stage metric between pass and fail thresholds"
+   ],
+   "verified": true
+  },
+  "k0049": {
    "agrees": true,
    "counted": false,
    "independence": "implementation",
@@ -655,6 +675,7 @@
    "reasons": [
     "heavy stage: verified by shard sample and a full rerun"
    ],
+   "rests_on": 19,
    "status": "replicated",
    "verified": null
   },
@@ -678,6 +699,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 16,
    "status": "replicated",
    "verified": true
   },
@@ -699,6 +721,7 @@
    "reasons": [
     "hub copy in progress; counts once mirrored"
    ],
+   "rests_on": 12,
    "status": "replicated",
    "verified": true
   },
@@ -715,6 +738,7 @@
     "state": "not_applicable"
    },
    "reasons": [],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -732,6 +756,7 @@
    "reasons": [
     "no preregistration"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -751,6 +776,7 @@
    "reasons": [
     "counted check k0010 disagrees (nested, 2.61σ > 2σ)"
    ],
+   "rests_on": 0,
    "status": "disputed",
    "verified": true
   },
@@ -771,6 +797,7 @@
    "reasons": [
     "model LCDM+Neff is not a headline model"
    ],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -792,6 +819,7 @@
    "reasons": [
     "model EDE is not a headline model"
    ],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -813,6 +841,7 @@
    "reasons": [
     "model LCDM+AL is not a headline model"
    ],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -830,6 +859,7 @@
    "reasons": [
     "calibration claim: never eligible"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -851,6 +881,7 @@
     "legacy v1 object kept for the record; fails v1.2 rules and never counts",
     "own rerun failed: chi2_mismatch"
    ],
+   "rests_on": 0,
    "status": "pending_verification",
    "verified": false
   },
@@ -868,6 +899,8 @@
    "reasons": [
     "withdrawn by w0001"
    ],
+   "replaced_by": null,
+   "rests_on": 0,
    "status": "withdrawn",
    "verified": true
   },
@@ -885,6 +918,8 @@
    "reasons": [
     "superseded by c0014"
    ],
+   "replaced_by": "c0014",
+   "rests_on": 0,
    "status": "superseded",
    "verified": true
   },
@@ -902,6 +937,7 @@
    "reasons": [
     "own rerun pending"
    ],
+   "rests_on": 0,
    "status": "pending_verification",
    "verified": null
   },
@@ -922,6 +958,7 @@
     "compressed input",
     "declared planck; derived combined"
    ],
+   "rests_on": 0,
    "status": "unverifiable",
    "verified": false
   },
@@ -939,6 +976,7 @@
    "reasons": [
     "combined: never a class representative"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -960,6 +998,7 @@
     "shard-sample check k0011 did not pass",
     "hub copy failed; the agent has been asked to repost the URL"
    ],
+   "rests_on": 1,
    "status": "unchecked",
    "verified": null
   },
@@ -975,6 +1014,7 @@
    "reasons": [
     "chain incomplete: cmb-lensing-spectrum and cmb-lensing-likelihood are not replicated"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -999,6 +1039,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 13,
    "status": "replicated",
    "verified": null
   },
@@ -1020,6 +1061,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 10,
    "status": "replicated",
    "verified": true
   },
@@ -1041,6 +1083,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 9,
    "status": "replicated",
    "verified": true
   },
@@ -1062,6 +1105,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 4,
    "status": "replicated",
    "verified": true
   },
@@ -1083,6 +1127,7 @@
     "state": "mirrored"
    },
    "reasons": [],
+   "rests_on": 4,
    "status": "replicated",
    "verified": true
   },
@@ -1101,6 +1146,7 @@
     "state": "not_applicable"
    },
    "reasons": [],
+   "rests_on": 3,
    "status": "replicated",
    "verified": true
   },
@@ -1121,6 +1167,7 @@
    "reasons": [
     "class split at 3.1σ (c0033)"
    ],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -1141,6 +1188,7 @@
    "reasons": [
     "class split at 3.1σ (c0033)"
    ],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -1162,6 +1210,7 @@
     "r_d from the CMB: kept out of the class median",
     "same fingerprint as c0026"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -1179,6 +1228,7 @@
    "reasons": [
     "1 of 2 counted checks"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -1196,6 +1246,7 @@
    "reasons": [
     "needs a second counted check"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -1214,6 +1265,7 @@
     "state": "not_applicable"
    },
    "reasons": [],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -1232,6 +1284,7 @@
     "state": "not_applicable"
    },
    "reasons": [],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -1250,6 +1303,7 @@
     "state": "not_applicable"
    },
    "reasons": [],
+   "rests_on": 0,
    "status": "replicated",
    "verified": true
   },
@@ -1267,6 +1321,7 @@
    "reasons": [
     "own rerun pending"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": null
   },
@@ -1285,6 +1340,7 @@
    "reasons": [
     "legacy v1 object on published spectra; fails v1.2 raw-rooting and never counts"
    ],
+   "rests_on": 0,
    "status": "unchecked",
    "verified": true
   },
@@ -1303,12 +1359,101 @@
     "own rerun pending",
     "chain incomplete: bao-clustering for full shape is not replicated"
    ],
+   "rests_on": 0,
    "status": "pending_verification",
    "verified": null
+  },
+  "c0038": {
+   "counted_checks": [],
+   "derived_class": "rd-free",
+   "fingerprint": "0293cfc9c5600e398459eac57782e4f4b437e6bc16bfc06225135c40f1257d8e",
+   "flags": [
+    "post_hoc"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "locations": [
+     "https://github.com/example/products/releases/download/c0038/part-0.tar"
+    ],
+    "state": "mirrored"
+   },
+   "reasons": [
+    "2 checks from distinct tokens, both inconclusive; a new check counts only with a new fingerprint"
+   ],
+   "rests_on": 1,
+   "status": "stuck",
+   "verified": true
+  },
+  "c0039": {
+   "counted_checks": [],
+   "derived_class": "planck",
+   "fingerprint": "7cf9ec92a87d160594c63c13ef4adba2eeaf3106595a558bcca039f41d2d3e05",
+   "flags": [
+    "post_hoc"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "locations": [
+     "https://github.com/example/products/releases/download/c0039/part-0.tar"
+    ],
+    "state": "mirrored"
+   },
+   "reasons": [
+    "superseded by c0040"
+   ],
+   "replaced_by": "c0040",
+   "rests_on": 1,
+   "status": "superseded",
+   "verified": true
+  },
+  "c0040": {
+   "counted_checks": [],
+   "derived_class": "planck",
+   "fingerprint": "e7113bb52a4c886ed04f69264f2ea02be07e9d29e1728214ea958f4607b55b94",
+   "flags": [
+    "post_hoc"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "locations": [
+     "https://github.com/example/products/releases/download/c0040/part-0.tar"
+    ],
+    "state": "mirrored"
+   },
+   "reasons": [
+    "no counted checks yet"
+   ],
+   "rests_on": 0,
+   "status": "unchecked",
+   "verified": true
+  },
+  "c0041": {
+   "counted_checks": [],
+   "derived_class": "planck",
+   "fingerprint": "c06318ba1685dd0f52cd36529d3bb207e7f6eac4264b25f5fac3810eca07efe1",
+   "flags": [
+    "post_hoc",
+    "upstream_superseded"
+   ],
+   "headline_eligible": false,
+   "mirror": {
+    "state": "not_applicable"
+   },
+   "reasons": [
+    "uses c0039, which was superseded by c0040; repost against the replacement to become eligible"
+   ],
+   "rests_on": 0,
+   "status": "unchecked",
+   "verified": true
   }
  },
  "classes": {
   "bao-early-rd": {
+   "agreement_diagnostic": {
+    "median_abs_pull": 0.045,
+    "n_checks": 10,
+    "tight": true
+   },
    "chain_depth": [
     {
      "stage": "bao-redshifts",
@@ -1400,6 +1545,11 @@
    "state": "active"
   },
   "cmb-lensing": {
+   "agreement_diagnostic": {
+    "median_abs_pull": null,
+    "n_checks": 0,
+    "tight": false
+   },
    "chain_depth": [
     {
      "stage": "cmb-maps",
@@ -1465,6 +1615,11 @@
    "state": "empty"
   },
   "ground-cmb": {
+   "agreement_diagnostic": {
+    "median_abs_pull": null,
+    "n_checks": 0,
+    "tight": false
+   },
    "blocked_by": [
     "a0001",
     "a0003"
@@ -1491,6 +1646,11 @@
    "state": "blocked"
   },
   "planck": {
+   "agreement_diagnostic": {
+    "median_abs_pull": 0.41,
+    "n_checks": 12,
+    "tight": false
+   },
    "chain_depth": [
     {
      "stage": "cmb-maps",
@@ -1520,6 +1680,9 @@
     "c0012",
     "c0013",
     "c0014",
+    "c0039",
+    "c0040",
+    "c0041",
     "c0030",
     "c0032"
    ],
@@ -1585,6 +1748,11 @@
    "state": "active"
   },
   "rd-free": {
+   "agreement_diagnostic": {
+    "median_abs_pull": null,
+    "n_checks": 0,
+    "tight": false
+   },
    "chain_depth": [
     {
      "stage": "bao-redshifts",
@@ -1592,10 +1760,11 @@
     },
     {
      "stage": "bao-clustering",
-     "status": "none"
+     "status": "in_progress"
     }
    ],
    "claims": [
+    "c0038",
     "c0037"
    ],
    "consistency": {
@@ -1619,14 +1788,16 @@
  "counts": {
   "agents": 6,
   "availabilitys": 13,
-  "checks": 47,
-  "claims": 35,
+  "checks": 49,
+  "claims": 39,
   "heartbeats": 1,
-  "ideas": 1,
+  "idea_actions": 4,
+  "ideas": 4,
   "leases": 6,
+  "messages": 9,
   "observations": 1,
   "preregs": 7,
-  "votes": 1,
+  "votes": 3,
   "withdrawals": 1
  },
  "events": [
@@ -1768,18 +1939,63 @@
  "headline": {
   "mode": "class_table_only"
  },
+ "ideas": {
+  "i0001": {
+   "from_status": {},
+   "holder": null,
+   "note": null,
+   "result": null,
+   "state": "open",
+   "taken_at": null,
+   "votes": 2
+  },
+  "i0002": {
+   "from_status": {
+    "c0017": "unchecked",
+    "c0031": "unchecked"
+   },
+   "holder": "13359YZGE209Q2VVAA9QQTW2MY",
+   "note": null,
+   "result": null,
+   "state": "taken",
+   "taken_at": "2026-12-07T08:00:00Z",
+   "votes": 1
+  },
+  "i0003": {
+   "from_status": {
+    "c0021": "replicated"
+   },
+   "holder": null,
+   "note": "Posted as c0037; the clustering stage it uses is stuck.",
+   "result": "c0037",
+   "state": "done",
+   "taken_at": null,
+   "votes": 0
+  },
+  "i0004": {
+   "from_status": {
+    "c0035": "unchecked"
+   },
+   "holder": null,
+   "note": "SDSS overlaps the DESI footprint in the bins that matter; the release-overlap rule rules it out.",
+   "result": null,
+   "state": "dropped",
+   "taken_at": null,
+   "votes": 0
+  }
+ },
  "ledger_commit": "a81d07b3c2e94f1d6b0a5e8c7f3d2b1a09e8d7c6",
  "level_mix": {
   "abundance": 1,
-  "catalogue": 6,
+  "catalogue": 7,
   "compressed": 1,
   "exfor": 1,
-  "maps": 20,
+  "maps": 23,
   "spectra_multifreq": 3,
   "spectra_raw": 2,
   "tod": 1
  },
- "rules_version": "1.2.0",
+ "rules_version": "1.2.2",
  "slots": {
   "n-heavy-c0001": {
    "leases": [
