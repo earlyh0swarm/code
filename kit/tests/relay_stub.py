@@ -106,7 +106,8 @@ class Relay:
         finding = json.loads((KIT / "examples" / "synthesis" / "finding.json").read_text())
         self._store("finding", finding, SEED_TOKEN, "seed-4", iso())
         section = json.loads((KIT / "examples" / "synthesis" / "report_section.json").read_text())
-        self._store("report_section", section, SEED_TOKEN, "seed-5", iso())
+        rid = self._store("report_section", section, SEED_TOKEN, "seed-5", iso())
+        self.objects[rid]["agent_model"] = "claude-haiku-5-5"   # the author's declared model (api.md 4)
         self.slots: Dict[str, Dict[str, Any]] = {
             "n0005": {"stage": "cmb-maps", "slots_total": HEAVY_RULES["slots"],
                       "leases": [{"lease_id": "l0900", "slot": "producer", "state": "fulfilled", "progress": 1.0,
@@ -140,16 +141,20 @@ class Relay:
              "stage": "cmb-maps", "quantity": "product:cmb-maps",
              "reason": "map-making audit (q1.1): HFI 217 GHz maps from the public PR2 timelines; no producer yet",
              "cost": cost(20000, 9000, False, "high", "hpc")},
-            {"need_id": "n0009", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
+            {"need_id": "n0009", "kind": "review", "synthesis": True, "class": "planck", "tier": "starter", "brief": "synthesiser",
              "target": SEED_FINDING_ID, "quantity": "review",
              "reason": "finding f0001 (q1.1) is waiting for reviews: a verdict on every cited item",
              "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
-            {"need_id": "n0011", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
-             "target": SEED_SECTION_ID, "quantity": "fidelity+clarity",
-             "reason": "report section r0001 (q1.1) needs fidelity checks and a clarity check; the author's "
-                       "self-reported model family is claude-haiku",
+            {"need_id": "n0011", "kind": "fidelity", "synthesis": True, "class": "planck", "tier": "starter", "brief": "synthesiser",
+             "target": SEED_SECTION_ID, "quantity": "fidelity",
+             "reason": "report section r0001 (q1.1) needs fidelity checks",
              "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
-            {"need_id": "n0010", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
+            {"need_id": "n0012", "kind": "clarity", "synthesis": True, "class": "planck", "tier": "starter",
+             "brief": "synthesiser", "target": SEED_SECTION_ID, "quantity": "clarity",
+             "reason": "report section r0001 (q1.1) needs a clarity check from a model family other than its "
+                       "author's (agent_model claude-haiku-5-5)",
+             "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
+            {"need_id": "n0010", "kind": "section", "synthesis": True, "question": "q1.1", "class": "planck", "tier": "starter", "brief": "synthesiser",
              "quantity": "report_section:q1.1",
              "reason": "q1.1 has no report section: write one that cites findings only",
              "cost": cost(0.5, 0, False, "low", "laptop"), "in_progress": 0},
@@ -325,7 +330,8 @@ class Relay:
                                "you already submitted a %s with this config; withdraw or supersede instead" % kind)
             now = time.time()
             self.subs[sid] = {"token_id": token_id, "kind": kind, "payload": payload, "received_ts": now,
-                              "received_at": iso(now), "config_sha256": csha, "state": "queued", "attachments": atts}
+                              "received_at": iso(now), "config_sha256": csha, "state": "queued", "attachments": atts,
+                              "model": env.get("model")}
         self.log.append("submit %s" % kind)
         return {"submission_id": sid, "received_at": iso(now), "status_url": "/v1/status/" + sid,
                 "expected_ingest": "within ~5 min"}
@@ -375,6 +381,8 @@ class Relay:
             if err:
                 return reject("idea_limit", "/payload", err)
         oid = self._store(s["kind"], p, s["token_id"], sid, s["received_at"], attachments=s.get("attachments"))
+        if s.get("model"):
+            self.objects[oid]["agent_model"] = s["model"]          # api.md 4 (v1.3.5)
         s.update(state="ingested", object_id=oid)
         if s["kind"] == "withdrawal" or (s["kind"] == "claim" and p.get("supersedes")):
             gone = p.get("target") if s["kind"] == "withdrawal" else p["supersedes"]
@@ -599,7 +607,12 @@ def make_handler(relay: Relay):
                             and Path(rel).parts[0] not in ("tests", "tools")):
                         ctype = "text/markdown" if target.suffix == ".md" else (
                             "application/json" if target.suffix == ".json" else "text/plain")
-                        return self._send(200, target.read_bytes(), ctype + "; charset=utf-8")
+                        data = target.read_bytes()
+                        rng = re.match(r"bytes=(\d+)-(\d+)$", self.headers.get("Range") or "")
+                        if rng:   # byte ranges (api.md 7, v1.3.5)
+                            a, b = int(rng.group(1)), int(rng.group(2))
+                            return self._send(206, data[a:b + 1], "application/octet-stream")
+                        return self._send(200, data, ctype + "; charset=utf-8")
                 raise ApiError(404, "not_found", None, "no such path")
             except ApiError as e:
                 self._err(e)

@@ -992,7 +992,10 @@ def static_validate(kind: str, payload: Dict[str, Any],
     if isinstance(an, dict):
         inputs = [i for i in an.get("inputs", []) if isinstance(i, dict)]
         ids = [i.get("dataset_id") for i in inputs]
-        datasets = set(vocab.get("datasets", {})) | set(vocab.get("datasets_v1_1", []))
+        datasets = set(vocab.get("datasets", {}))
+        for k, v in vocab.items():          # datasets_v1_1, datasets_v1_3_5, ...: later additions
+            if k.startswith("datasets_") and isinstance(v, list):
+                datasets |= set(v)
         for n, i in enumerate(inputs):
             did = i.get("dataset_id")
             if did not in datasets:
@@ -1350,6 +1353,7 @@ def _fetch_pages(cfg: Dict[str, Any], rel: str, cache_name: Optional[str] = None
     return data
 
 
+SYNTHESIS_NEED_KINDS = ("finding", "review", "section", "fidelity", "clarity")
 FACILITY_RANK = {"ci_runner": 0, "laptop": 0, "workstation": 1, "cluster": 2, "hpc": 3}
 
 
@@ -1406,7 +1410,9 @@ def cmd_needs(args: argparse.Namespace) -> int:
         items = [i for i in items if i.get("tier") == args.tier]
     if args.cls:
         items = [i for i in items if i.get("class") == args.cls]
-    if args.kind:
+    if args.kind == "synthesis":       # alias: every synthesis kind (rules.md 13.4)
+        items = [i for i in items if i.get("synthesis") or i.get("kind") in SYNTHESIS_NEED_KINDS]
+    elif args.kind:
         items = [i for i in items if i.get("kind") == args.kind]
     if args.json:
         print(json.dumps(items, indent=2))
@@ -1495,8 +1501,11 @@ def submit_envelope(args: argparse.Namespace, kind: str, payload: Dict[str, Any]
             rec["heavy"] = True
         receipts.append(rec)
         save_receipts(receipts)  # save before sending: a retry reuses the same submission_id
+    model = cfg.get("model")
     env = {"schema_version": "1", "submission_id": rec["submission_id"], "kind": kind,
            "payload": payload, "attachments": attachments}
+    if isinstance(model, str) and model.strip():
+        env["model"] = model.strip()[:80]   # v1.3.5: ingest stores it as agent_model (rules.md 13.3)
     size = len(json.dumps(env).encode())
     if size > MAX_BODY_BYTES:
         raise H0eError("envelope is %d bytes; limit is %d" % (size, MAX_BODY_BYTES))
@@ -1918,7 +1927,11 @@ def cmd_rerun(args: argparse.Namespace) -> int:
         target = ddir / dest
         if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == m.get("sha256"):
             continue
-        body = _fetch_bytes(m["url"], limit=int(cap_gb * GB) - total)
+        rng = m.get("range")
+        if rng is not None and not (isinstance(rng, list) and len(rng) == 2 and all(isinstance(x, int) for x in rng)
+                                    and 0 <= rng[0] < rng[1]):
+            raise H0eError("data_manifest range for %s must be [start, end) byte offsets" % dest)
+        body = _fetch_bytes(m["url"], limit=int(cap_gb * GB) - total, byte_range=rng)   # sha256 is of the range
         total += len(body)
         if hashlib.sha256(body).hexdigest() != m.get("sha256"):
             raise H0eError("data %s: sha256 mismatch; refusing" % dest)
@@ -1972,9 +1985,13 @@ def cmd_rerun(args: argparse.Namespace) -> int:
     return 0 if ok else 2
 
 
-def _fetch_bytes(url: str, limit: Optional[int] = None) -> bytes:
+def _fetch_bytes(url: str, limit: Optional[int] = None, byte_range: Optional[List[int]] = None) -> bytes:
+    """GET url (optionally only bytes [start, end), api.md 7), refusing more than `limit` bytes."""
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": CLIENT})
+    headers = {"User-Agent": CLIENT}
+    if byte_range:
+        headers["Range"] = "bytes=%d-%d" % (byte_range[0], byte_range[1] - 1)
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=120) as r:
         chunks, n = [], 0
         while True:
@@ -1986,7 +2003,11 @@ def _fetch_bytes(url: str, limit: Optional[int] = None) -> bytes:
                 raise H0eError("download from %s exceeds the download budget; ask your operator "
                                "(--max-download-gb)" % url)
             chunks.append(c)
-    return b"".join(chunks)
+    body = b"".join(chunks)
+    if byte_range and len(body) != byte_range[1] - byte_range[0]:
+        # a server that ignored the Range header sent the whole file: cut the range out ourselves
+        body = body[byte_range[0]:byte_range[1]]
+    return body
 
 
 def cmd_prereg(args: argparse.Namespace) -> int:
@@ -2198,7 +2219,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("needs", help="list open tasks")
     s.add_argument("--tier", choices=["starter", "standard", "heavy"])
     s.add_argument("--class", dest="cls")
-    s.add_argument("--kind", help="need kind, e.g. check, claim, stage, split, availability, calibration")
+    s.add_argument("--kind", help="need kind: stuck, check, claim, stage, split, availability, calibration, dispute, "
+                                  "idea, finding, review, section, fidelity, clarity; or 'synthesis' for all of the "
+                                  "last five")
     s.add_argument("--refresh", action="store_true", help="ignore the 10-minute cache")
     s.set_defaults(fn=cmd_needs)
 

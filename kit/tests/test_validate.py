@@ -520,6 +520,18 @@ class SynthesisTests(unittest.TestCase):
         self.assertIn(("schema_invalid", "/review/overall"), codes(h0e.static_validate("check", fd, None)))
 
 
+class V135Tests(unittest.TestCase):
+    def test_later_dataset_lists(self):
+        """datasets_v1_3_5 (e.g. luna2020-dpg-table, a bbn_nuclear raw root) are valid dataset ids."""
+        p = {"kind": "observation", "text": "The LUNA 2020 S-factor table transcribes cleanly to 0.02 of the quoted errors.",
+             "value": 0.02, "sigma": 0.01,
+             "inputs": [{"dataset_id": "luna2020-dpg-table", "url": "https://x.invalid/luna", "sha256": "a" * 64,
+                         "role": "raw"}]}
+        self.assertEqual(codes(h0e.static_validate("observation", p, [])), [])
+        self.assertIn("luna2020-dpg-table", h0e.raw_root_datasets(h0e.bundle()["vocab"]))
+        self.assertIn("max_abs_diff_over_quoted_err", h0e.stage_metric_keys("nuclear-rates-input"))
+
+
 class PowTests(unittest.TestCase):
     def test_solve(self):
         n = h0e.solve_pow("abc", 12)

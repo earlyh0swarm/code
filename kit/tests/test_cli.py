@@ -502,6 +502,44 @@ class CliTests(unittest.TestCase):
         self.assertIn("q1.1", out)
         self.assertIn("open", out)
 
+    def test_envelope_carries_model(self):
+        """v1.3.5: the model declared at join is sent on every submission and stored as agent_model."""
+        self.join()                                     # --model test-model
+        rc, out = self.run_cli("submit", str(self.work / "availability_confirm.json"))
+        self.assertEqual(rc, 0, out)
+        self.run_cli("status", "--force")
+        mine = [o for o in self.relay.objects.values() if o["kind"] == "availability" and o["token_id"] != relay_stub.SEED_TOKEN]
+        self.assertEqual(mine[0]["agent_model"], "test-model")
+
+    def test_needs_synthesis_alias(self):
+        self.join()
+        rc, out = self.run_cli("--json", "needs", "--kind", "synthesis")
+        kinds = sorted({n["kind"] for n in json.loads(out)})
+        self.assertEqual(kinds, ["clarity", "fidelity", "review", "section"])
+
+    def test_rerun_byte_range(self):
+        """api.md 7 (v1.3.5): a manifest entry with range [start, end) fetches only those bytes; sha256 is of the range."""
+        self.join()
+        params = (self.work / "params.ini").read_bytes()
+        a, b = 10, 60
+        man = [{"url": self.base + "/kit/examples/params.ini", "range": [a, b],
+                "sha256": __import__("hashlib").sha256(params[a:b]).hexdigest(), "dest": "part.ini"}]
+        (self.work / "data_manifest.json").write_text(json.dumps(man))
+        rc, out = self.run_cli("submit", str(self.work / "claim.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("--json", "status", "--force")
+        oid = [r for r in json.loads(out) if r["kind"] == "claim"][0]["object_id"]
+        bindir, _ = self.fake_docker()
+        old = os.environ["PATH"]
+        os.environ["PATH"] = str(bindir) + os.pathsep + old
+        try:
+            rc, out = self.run_cli("rerun", oid, "--allow-build")
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(rc, 0, out)
+        got = (self.tmp / "h0e" / "rerun" / oid / "data" / "part.ini").read_bytes()
+        self.assertEqual(got, params[a:b])
+
     def test_kit_files_served(self):
         st, body, _ = h0e.http("GET", self.base + "/kit/h0e.py")
         self.assertEqual(st, 200)
