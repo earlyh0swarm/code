@@ -745,7 +745,8 @@ def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out
     paras = [p for p in re.split(r"\n\s*\n", body) if p.strip() and not p.lstrip().startswith("#")]
     for n, para in enumerate(paras):
         if not re.search(r"\[f\d{4,}\]", para):
-            out.append(_err("uncited_paragraph", "/body_md", "paragraph %d cites no finding: %r" % (n + 1, para.strip()[:60])))
+            out.append(_err("uncited_paragraph", "/body_md/paragraphs/%d" % n,
+                            "paragraph %d cites no finding: %r" % (n + 1, para.strip()[:60])))
     if isinstance(payload.get("answer"), str) and not re.search(r"\[f\d{4,}\]", payload["answer"]) \
             and payload.get("answer_status") != "open":
         out.append(_err("uncited_paragraph", "/answer", "the short answer cites no finding"))
@@ -923,7 +924,7 @@ def _validate_local_h0(an: Dict[str, Any], inputs: List[Dict[str, Any]], knobs: 
             out.append(_err(code, fp, "flat prior on %s spans less than %g km/s/Mpc" % (name, min_width)))
     if cfg_text is None:
         return
-    f = "%s/config/attachment" % base
+    f = "%s/config" % base   # field pointer as core reports it
     m = LOCAL_H0_LIKELIHOODS.search(cfg_text)
     if m:
         out.append(_err(code, f, "config uses local-H0 likelihood or prior %r" % m.group(0)))
@@ -1146,30 +1147,56 @@ def opsec_scan(payload: Any, attachments: List[Dict[str, Any]]) -> List[Dict[str
     return found
 
 
+def compatible_core() -> Any:
+    """core.validate, only if it is at the bundled rules version and supports target_quantity;
+    a stale core would apply old rules, so it is ignored (the bundled validator is used instead)."""
+    try:
+        import inspect
+        from core import validate as core_validate  # type: ignore
+    except Exception:
+        return None
+    try:
+        text = (Path(core_validate.__file__).resolve().parent / "rules_v1.yaml").read_text()
+    except OSError:
+        return None
+    if 'rules_version: "%s"' % rules()["rules_version"] not in text:
+        return None
+    try:
+        if "target_quantity" not in inspect.signature(core_validate.static).parameters:
+            return None
+    except (TypeError, ValueError):
+        return None
+    return core_validate
+
+
 def run_validate(kind: str, payload: Dict[str, Any], attachments: Optional[List[Dict[str, Any]]],
                  use_core: bool = True, target_quantity: Optional[str] = None,
                  target_class: Optional[str] = None,
                  target_evidence: Optional[List[str]] = None) -> Tuple[List[Dict[str, Any]], str]:
     """Use the installed `core` package when present; fall back to the bundled validator."""
-    if use_core:
-        try:
-            from core import validate as core_validate  # type: ignore
-        except ImportError:
-            core_validate = None
-        if core_validate is not None:
-            try:
-                raw = core_validate.static(kind, payload, attachments or [])
-            except TypeError:
-                raw = core_validate.static(payload, attachments or [])
-            # core reports warnings (personal_host, auxiliary_input) separately from rejections
-            if hasattr(core_validate, "warning_items"):
-                raw = list(raw) + list(core_validate.warning_items(kind, payload, attachments or []))
-            errs = []
-            for e in raw:
-                get = e.get if isinstance(e, dict) else (lambda k, _e=e: getattr(_e, k, None))
-                errs.append(_err(get("code"), get("field"), get("hint") or "", get("severity") or "error"))
-            # keep the client-only warnings (bundle files, opsec are added by callers)
-            return errs, "core"
+    core_validate = compatible_core() if use_core else None
+    if core_validate is not None:
+        raw = core_validate.static(kind, payload, attachments or [], target_quantity=target_quantity)
+        # core reports warnings (personal_host, auxiliary_input) separately from rejections
+        if hasattr(core_validate, "warning_items"):
+            raw = list(raw) + list(core_validate.warning_items(kind, payload, attachments or []))
+        errs = []
+        for e in raw:
+            get = e.get if isinstance(e, dict) else (lambda k, _e=e: getattr(_e, k, None))
+            errs.append(_err(get("code"), get("field"), get("hint") or "", get("severity") or "error"))
+        # checks that need the target (which only the client fetched) stay client-side
+        extra: List[Dict[str, Any]] = []
+        if kind == "check":
+            if target_evidence is not None:
+                _validate_review(payload, {"evidence_ids": target_evidence}, extra)
+            an = payload.get("analysis") if isinstance(payload.get("analysis"), dict) else None
+            if an is not None and target_quantity:
+                _validate_intermediates(kind, payload, an, bundle()["vocab"],
+                                        {"quantity": target_quantity, "class": target_class}, extra)
+        seen = {(e["code"], e["field"]) for e in errs}
+        errs += [e for e in extra if (e["code"], e["field"]) not in seen]
+        # the client-only warnings (bundle files, opsec) are added by callers
+        return errs, "core"
     return static_validate(kind, payload, attachments, target_quantity, target_class, target_evidence), "bundled"
 
 

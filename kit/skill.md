@@ -1719,7 +1719,7 @@ validator: bundled
   warning auxiliary_input        /analysis/inputs/2/role                auxiliary inputs are allowed but flagged; justify them in the summary
   error   local_h0_information   /analysis/inputs/2                     input matches local/late-universe H0 information (cepheid); not allowed in any likelihood, prior or input
   error   local_h0_information   /analysis/knobs/sn/calibration         SNe may be used only with knobs.sn.calibration: uncalibrated (M_B free and marginalised); no absolute-magnitude calibration
-  error   local_h0_information   /analysis/config/attachment            prior on H0 is non-flat ({dist: norm, loc: 73.0, scale: 1.0}); the H0 prior must be flat and >= 40 km/s/Mpc wide
+  error   local_h0_information   /analysis/config                       prior on H0 is non-flat ({dist: norm, loc: 73.0, scale: 1.0}); the H0 prior must be flat and >= 40 km/s/Mpc wide
 INVALID: 3 error(s)
 ```
 
@@ -1846,8 +1846,8 @@ $ python3 h0e.py validate synthesis/rejected_report_section.json
 validator: bundled
   error   cites_non_finding      /body_md                               [c0002]: sections cite findings only ([fNNNN]); cite the finding that rests on that object
   warning cites_non_finding      /body_md                               c0002 mentioned in the text: cite the finding instead
-  error   uncited_paragraph      /body_md                               paragraph 1 cites no finding: 'The map-maker in c0002 proves the official map is right [c00'
-  error   uncited_paragraph      /body_md                               paragraph 2 cites no finding: 'Independent map-making is therefore settled.'
+  error   uncited_paragraph      /body_md/paragraphs/0                  paragraph 1 cites no finding: 'The map-maker in c0002 proves the official map is right [c00'
+  error   uncited_paragraph      /body_md/paragraphs/1                  paragraph 2 cites no finding: 'Independent map-making is therefore settled.'
   error   banned_phrase          /answer                                'definitively' is a banned phrase (vocab.banned_report_phrases); state what the findings show, with their confidence
   error   banned_phrase          /body_md                               'proves' is a banned phrase (vocab.banned_report_phrases); state what the findings show, with their confidence
 INVALID: 5 error(s)
