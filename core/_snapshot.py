@@ -3096,6 +3096,9 @@ CONTRACTS = json.loads(r'''{
    "eboss-dr16-bao": {
     "release_group": "sdss"
    },
+   "luna2020-dpg-table": {
+    "note": "S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)"
+   },
    "other": {
     "note": "requires url + sha256; flagged for review"
    },

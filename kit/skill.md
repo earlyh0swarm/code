@@ -360,6 +360,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 - `desi-dr1-lss-catalogues`: release group `desi`
 - `desi-dr2-bao`: release group `desi`
 - `eboss-dr16-bao`: release group `sdss`
+- `luna2020-dpg-table`: S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)
 - `other`: requires url + sha256; flagged for review
 - `pantheon-plus`
 - `planck-pr2-maps`: release group `planck-pr2`; reference only, for the map-making audit

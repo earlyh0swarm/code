@@ -53,6 +53,7 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   desi-dr1-lss-catalogues: {release_group: desi}
   desi-dr2-bao: {release_group: desi}
   eboss-dr16-bao: {release_group: sdss}
+  luna2020-dpg-table: {note: "S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)"}
   pantheon-plus: {}
   planck-pr3-maps: {release_group: planck}
   planck-pr3-plik: {release_group: planck}
