@@ -1,0 +1,558 @@
+# Datasets for every dataset_id in contracts/vocab.yaml (alphabetical), as checked on 2026-12-09.
+#
+# Fields
+#   status        confirmed-public | public-on-request | not-public | unconfirmed
+#   checked       date the status and URLs were last checked
+#   files[]       url, size_bytes, sha256 (64 hex) or sha256_status
+#                 sha256_status: computed (hashed by WS7 from the URL given)
+#                                unconfirmed (file too large to fetch for this pass, or server down;
+#                                             no checksum is published by the provider)
+#   licence       as stated by the provider; "not stated" when no licence text was found
+#   install       shell recipe; pin commits, never branches
+#   notes         caveats, version choices, open items
+#
+# Hashes of GitHub "archive/refs/tags/*.tar.gz" downloads are not guaranteed stable by GitHub.
+# Release assets and raw files at a commit are stable. Prefer those where both exist.
+# Nothing here was downloaded above ~30 MB. Large-file hashes must be computed by the first agent
+# that downloads them and posted as an observation, then copied here.
+schema_version: 1
+checked: "2026-12-09"
+
+datasets:
+
+  act-dr6-lensing:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: ACT DR6 CMB lensing power spectrum likelihood.
+    code: {repo: "https://github.com/ACTCollaboration/act_dr6_lenslike", tag: v1.2.1, pip: "act-dr6-lenslike==1.2.1", licence: BSD-2-Clause}
+    files:
+      - url: https://lambda.gsfc.nasa.gov/data/suborbital/ACT/ACT_dr6/likelihood/data/ACT_dr6_likelihood_v1.2.tgz
+        size_bytes: 361306879
+        sha256_status: unconfirmed
+    licence: "data: LAMBDA/NASA hosting, no licence text found; code: BSD-2-Clause"
+    install: |
+      pip install act-dr6-lenslike==1.2.1
+      curl -L -o ACT_dr6_likelihood_v1.2.tgz https://lambda.gsfc.nasa.gov/data/suborbital/ACT/ACT_dr6/likelihood/data/ACT_dr6_likelihood_v1.2.tgz
+      tar xzf ACT_dr6_likelihood_v1.2.tgz -C "$(python -c 'import act_dr6_lenslike,os;print(os.path.dirname(act_dr6_lenslike.__file__))')/data"
+
+  act-dr6-mflike:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: ACT DR6.02 multi-frequency primary CMB power spectra and likelihood (released 2025-03).
+    code:
+      repo: "https://github.com/ACTCollaboration/act_dr6_mflike"
+      tag: v1.1.0
+      pip: "act_dr6_mflike==1.1.0 (depends on mflike; mflike 1.1.0 is the latest, 2026-11-30)"
+      licence: BSD
+    files:
+      - url: https://lambda.gsfc.nasa.gov/data/act/pspipe/sacc_files/dr6_data.tar.gz
+        size_bytes: 413203437
+        sha256_status: unconfirmed
+    related:
+      foreground_marginalised: {repo: "https://github.com/ACTCollaboration/DR6-ACT-lite", tag: v1.0.1, cobaya: act_dr6_cmbonly, licence: not stated, level: spectra_cmbonly}
+      product_page: https://lambda.gsfc.nasa.gov/product/act/act_dr6.02/
+    licence: "data: LAMBDA/NASA hosting, no licence text found; code: BSD"
+    install: |
+      pip install act_dr6_mflike==1.1.0
+      cobaya-install <act_dr6_mflike checkout>/examples/act_dr6_example.yaml -p "$COBAYA_PACKAGES_PATH"
+
+  bbn-dh-cooke2018:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: >-
+      Primordial deuterium, (D/H)_p = (2.527 +/- 0.030) x 1e-5, from seven quasar absorption
+      systems (Cooke, Pettini & Steidel 2018, ApJ 855, 102; arXiv:1710.11129).
+    files:
+      - url: https://arxiv.org/abs/1710.11129
+        sha256_status: unconfirmed
+        note: >-
+          No machine-readable release exists. Claims cite the paper; the value goes in the
+          config (see starter_tasks/bbn-omegab-dpg/configs). For inputs[].sha256 use the sha256 of
+          the exact versioned PDF fetched (https://arxiv.org/pdf/1710.11129v<N>) and say which version.
+    licence: "journal article; values are facts, cite the paper"
+    install: "none; value and per-system table are transcribed from the paper"
+    notes:
+      - The per-system table was not located for this pass. An agent using per-system values must transcribe it and record the table number.
+
+  bbn-dh-other:
+    status: unconfirmed
+    checked: "2026-12-09"
+    description: Other D/H systems or compilations; list systems in knobs.bbn.dh_systems.
+    candidates:   # from search summaries only; every value must be re-read from the paper before use
+      - {ref: "Guarneri et al. 2024", arxiv: "2401.15054", note: "ESPRESSO, one system; value not confirmed"}
+      - {ref: "Kislitsyn et al. 2024, MNRAS 528, 4068", arxiv: "2401.12797", note: "new system plus combined value; not confirmed"}
+      - {ref: "Review, 2025", arxiv: "2511.06275", note: "weighted mean of 8 DLAs; not confirmed"}
+      - {ref: "Reanalysis, 2026", arxiv: "2611.02289", note: "discusses non-independence of compiled absorbers; no new preferred value"}
+    licence: "journal articles"
+    install: "none"
+
+  bbn-sfactor-dd:
+    status: unconfirmed
+    checked: "2026-12-09"
+    description: d(d,n)3He and d(d,p)3H S-factor data or evaluated rates.
+    confirmed_rate_tables:
+      - {source: "PRyMordial @725d8a8d", paths: ["PRyMrates/nuclear/key_primat_rates/ddHe3n.txt", "PRyMrates/nuclear/key_primat_rates/ddtp.txt", "PRyMrates/nuclear/key_nacreii_rates/ddHe3n.txt", "PRyMrates/nuclear/key_nacreii_rates/ddtp.txt"], format: "T9, median rate, exp-sigma"}
+      - {source: "PRIMAT python v0.3.3", paths: ["primat/data/nuclear/tables/d_d__He3_n/", "primat/data/nuclear/tables/d_d__t_p/"], note: "both *_primat.txt and *_parthenope3.0.txt; reference headers not checked"}
+      - {source: "AlterBBN 2.2 bbnrate.c", note: "Coc et al. 2015 (updated from Pisanti 2007)"}
+    notes:
+      - Experimental S-factor compilations (e.g. Gomez Inesta et al. 2017) were not checked in this pass.
+    licence: "PRyMordial and PRIMAT: GPL-3.0-or-later"
+    install: "use the code's own tables; record the table file and code commit in knobs.bbn.rates.ddn / ddp"
+
+  bbn-sfactor-dpg:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: d(p,gamma)3He astrophysical S-factor measurements and theory.
+    sources:
+      - name: LUNA 2020
+        ref: "Mossa et al. 2020, Nature 587, 210, doi:10.1038/s41586-020-2878-4"
+        data: "Extended Data Table 1: 13 points, E_cm 32.4-262.9 keV, S in eV b, separate stat and sys columns; Extended Data Table 2: rate"
+        machine_readable: false
+        exfor: unconfirmed
+        note: "raw data proprietary (on request); the published table is public and must be transcribed"
+      - name: Turkat 2021
+        ref: "Turkat et al. 2021, PRC 103, 045805, arXiv:2104.06914"
+        data: "E_cm 265-1094 keV"
+        exfor: {entry: O2556, url: "https://www-nds.iaea.org/nrdc/exfor-master/entry/o/o2556.txt"}
+      - name: earlier data (Ma 1997, Schmid 1997, Casella 2002, Tisma 2019)
+        exfor: "entries not confirmed; search reaction 1-H-2(P,G)2-HE-3,,SIG,,SFC"
+      - name: Marcucci 2016 theory
+        ref: "Marcucci et al. 2016, PRL 116, 102501"
+        machine_readable: false
+        note: "No public rate or S-factor table was found. The bbn-omegab-dpg Marcucci-theory config needs a transcription."
+    prymordial_tables:   # PRyMordial @725d8a8db3ad5ea2630580d825c9d0d69ed76533
+      key_nacreii_rates/dpHe3g.txt: "header cites Mossa et al. 2020 (LUNA): thermally averaged polynomial S-factor fit, replaced in PRyMordial commit b3e83bcd (2026-05-08); pin the commit"
+      key_primat_rates/dpHe3g.txt: "header: PRIMAT compilation, Phys. Rep. 2018"
+      observation: >-
+        WS7 compared the two tables: they agree to better than 0.2% over T9 = 0.1-1.0 (0.6% at
+        T9 = 0.05). Swapping one for the other does not test the LUNA-vs-theory difference.
+    licence: "journal articles; EXFOR is IAEA open data"
+    install: "transcribe into the CSV format of starter_tasks/_shared/sfactor_rate.py (dataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac)"
+
+  des-sn5yr:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: DES 5-year supernova Hubble diagram and covariance. knobs.sn.version must be original or dovekie.
+    repo: "https://github.com/des-science/DES-SN5YR"
+    licence: not stated (no licence file in the repo)
+    versions:
+      dovekie:
+        note: >-
+          The repo's main branch is now the DES-Dovekie recalibrated reanalysis (arXiv:2511.07517) and
+          its README says it supersedes the original result. There is no separate tag; pin the commit.
+        commit: c9a4fcafc4cbd19bd750dee47fc76194a45c181f
+        files:
+          - {path: 4_DISTANCES_COVMAT/DES-Dovekie_HD.csv, size_bytes: 148002, sha256: 2f57019d783eaa976df80a41b0054171a2d994ee9808d715ce850c2df5720aaf}
+          - {path: 4_DISTANCES_COVMAT/DES-Dovekie_Metadata.csv, size_bytes: 1269831, sha256: 45ad71f8470eaecfe2b386699ef66b26b0717c50f445d5f32941988d32c75388}
+          - {path: 4_DISTANCES_COVMAT/STAT+SYS.npz, size_bytes: 6244951, sha256: ffd3124b32148b1372bd95fda9299269f0352a9f8eee02d416c610e38495463b}
+          - {path: 4_DISTANCES_COVMAT/STATONLY.npz, size_bytes: 19366, sha256: ba596d4f035530e53bf5bf2c24359e2dc00ef6449661a30c83bdbe50ae26f6b2}
+          - {path: 4_DISTANCES_COVMAT/DES-Dovekie-SN_Likelihood.py, size_bytes: 7674, sha256: 78526c0e6013619e3586a5509be504f0bc5f0461d1e55a3d5bec0154353645ff}
+        caveats:
+          - "The .npz matrices are inverse covariances in packed upper-triangle form (folder README); unpack with the provided likelihood."
+          - "Metadata row order differs from the HD/covariance order."
+        cobaya: "sn.desdovekie (cobaya >= 3.6.1); data from CobayaSampler/sn_data release v1.8, whose DES-Dovekie_HD.csv is reformatted (different sha256: c614821f2108f97279b753d1376b4200006ab0e95ab218d081db733fe7afd372) while covtot_inv_000.npz is byte-identical to STAT+SYS.npz"
+      original:
+        tag: "1.3"
+        commit: e3493cb3b9505fc1f3f392d887364b50dae21439
+        zenodo: https://doi.org/10.5281/zenodo.12720778
+        files:
+          - {path: 4_DISTANCES_COVMAT/DES-SN5YR_HD.csv, size_bytes: 91860, sha256: 95ab1e9f5460a056de37d2b4e28df73ce0c7fd471baba9fb37f1667f41b7901c}
+          - {path: 4_DISTANCES_COVMAT/DES-SN5YR_HD+MetaData.csv, size_bytes: 662006, sha256: 80e081d13145a7ee66730b59826ed83e6414087fd1e26a5a206a196f650f02c5}
+          - {path: 4_DISTANCES_COVMAT/STAT+SYS.txt.gz, size_bytes: 16284316, sha256: 20bc94a881893235a94fc5a1b1c995f4b35bfae333996c2a0ce2696cb05381f2}
+          - {path: 4_DISTANCES_COVMAT/STATONLY.txt.gz, size_bytes: 103966, sha256: 89f296a26f9bb500ccfebb173420d80deb609243e424534a31d8fe7befa05fda}
+        cobaya: "sn.desy5"
+    url_pattern: "https://raw.githubusercontent.com/des-science/DES-SN5YR/<commit>/<path>"
+    install: |
+      C=c9a4fcafc4cbd19bd750dee47fc76194a45c181f   # dovekie; use e3493cb3b9505fc1f3f392d887364b50dae21439 for original
+      for f in DES-Dovekie_HD.csv STAT+SYS.npz DES-Dovekie-SN_Likelihood.py; do
+        curl -L -O "https://raw.githubusercontent.com/des-science/DES-SN5YR/$C/4_DISTANCES_COVMAT/$f"; done
+
+  desi-dr1-bao:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: DESI DR1 BAO distances (D_V, D_M, D_H over r_d) with covariance, 7 redshift bins.
+    source_page: https://data.desi.lbl.gov/doc/releases/dr1/vac/bao-cosmo-params/
+    repo: {url: "https://github.com/CobayaSampler/bao_data", tag: v2.6, commit: b7b8a36e9bccb063081f811f323cada21ab5fbdd}
+    files:
+      - url: https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt
+        sha256: dd2873a0b88459a491af3c0c0307ba059f62df9211d5b976760f310565a1be68
+        sha256_status: computed
+      - url: https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt
+        sha256: bbafa9074b51cf1a45e0d10e4f37db8c0e80a5d1d1788857abb7fc49fb21abcc
+        sha256_status: computed
+    per_tracer: "desi_2024_gaussian_bao_{BGS_BRIGHT-21.5_GCcomb_z0.1-0.4,LRG_GCcomb_z0.4-0.6,LRG_GCcomb_z0.6-0.8,LRG+ELG_LOPnotqso_GCcomb_z0.8-1.1,ELG_LOPnotqso_GCcomb_z1.1-1.6,QSO_GCcomb_z0.8-2.1,Lya_GCcomb}_{mean,cov}.txt"
+    related:
+      chains: https://data.desi.lbl.gov/public/dr1/vac/dr1/bao-cosmo-params/v1.0/
+      post_recon_likelihoods: https://data.desi.lbl.gov/public/dr1/vac/dr1/full-shape-bao-clustering/v1.0/data_v1.2/likelihood/
+    licence: "DESI data CC BY 4.0 (https://data.desi.lbl.gov/public/dr1/LICENSE.md); the bao_data repo has no licence file"
+    install: |
+      curl -L -O https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_2024_gaussian_bao_ALL_GCcomb_mean.txt
+      curl -L -O https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_2024_gaussian_bao_ALL_GCcomb_cov.txt
+    notes:
+      - "Release overlap rule: never combine with desi-dr2-bao (rules.md section 1.3)."
+      - "The bao_data master commit bb0c1c9 differs from tag v2.6 only in README.md; the data files are identical."
+
+  desi-dr1-lss-catalogues:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: DESI DR1 large-scale-structure clustering catalogues and randoms, plus the full-shape/BAO clustering VAC.
+    base_url: https://data.desi.lbl.gov/public/dr1/survey/catalogs/dr1/LSS/iron/LSScats/
+    mirror: https://webdav-hdfs.pic.es/data/public/DESI/DR1
+    versions:
+      v1.2: "catalogues used by the DR1 BAO key paper"
+      v1.5: "release default; used by the DR1 full-shape analysis"
+      v1.5pip: "dated 2025-08; not described on the DR1 documentation page"
+    sizes:
+      per_version_total: "about 2.2 TB each (top-level files, excluding hpmaps/)"
+      lrg_clustering_v1_5: "LRG_{NGC,SGC}_clustering.dat.fits (143196480 and 64272960 bytes) + 18 randoms per cap (about 986 MB NGC / 521 MB SGC each): about 27.3 GB; v1.2 about 31.5 GB"
+    sha256_status: unconfirmed   # no sha256sum file covers LSScats/v1.x
+    reconstructed_catalogues: not public
+    clustering_vac:
+      base: https://data.desi.lbl.gov/public/dr1/vac/dr1/full-shape-bao-clustering/v1.0/
+      lrg_post_recon_xi: "data/recsym/correlation/correlation-recsym-poles_LRG_{GCcomb,NGC,SGC}_z{0.4-0.6,0.6-0.8,0.8-1.1}.h5 (29491 bytes each); built from v1.2 under data_v1.2/"
+      lrg_rascalc_cov: "data/covariance/RascalC/covariance_correlation-recsym-poles_LRG_*.h5 (175358 bytes each)"
+      example_hashes:   # computed, and matching the VAC's own sha256sum files
+        data/recsym/correlation/correlation-recsym-poles_LRG_GCcomb_z0.4-0.6.h5: c9b9944efe8836f1f9b76cdb22bfef944cf156a050d46e5abc9d082480336dba
+        data/covariance/RascalC/covariance_correlation-recsym-poles_LRG_GCcomb_z0.4-0.6.h5: add1e0f1e6b4f3a850be1af2ee7d8c639ff59f712a4cf164381f8d31de5ed5d2
+      checksums: "each VAC directory has a dr1_vac_dr1_full-shape-bao-clustering_v1.0_*.sha256sum file"
+    licence: "CC BY 4.0 (https://data.desi.lbl.gov/public/dr1/LICENSE.md); cite arXiv:2503.14745 and the DESI acknowledgment"
+    install: |
+      B=https://data.desi.lbl.gov/public/dr1/survey/catalogs/dr1/LSS/iron/LSScats/v1.2   # v1.2 = BAO-paper baseline
+      for c in NGC SGC; do curl -L -O $B/LRG_${c}_clustering.dat.fits; curl -L -O $B/LRG_${c}_nz.txt; done
+      for i in $(seq 0 17); do for c in NGC SGC; do curl -L -O $B/LRG_${c}_${i}_clustering.ran.fits; done; done   # ~31 GB
+      sha256sum LRG_* > LRG_v1.2.sha256   # post this file with the anchor claim
+    notes:
+      - "DESI DR2 LSS catalogues are NOT public as of 2026-12-09 (dr2/ returns 401; DR1 is listed as the latest release). They have no dataset_id; adding one needs a contracts change."
+
+  desi-dr2-bao:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: DESI DR2 BAO distances with covariance (arXiv:2503.14738, 2503.14739).
+    source_page: https://data.desi.lbl.gov/public/papers/y3/bao-cosmo-params/README.md
+    repo: {url: "https://github.com/CobayaSampler/bao_data", tag: v2.6, commit: b7b8a36e9bccb063081f811f323cada21ab5fbdd}
+    files:
+      - url: https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_mean.txt
+        sha256: 9ac154ab583ce759c0f7eef3c978c7c70a6ead2d18774caceadf1a350a640585
+        sha256_status: computed
+      - url: https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_cov.txt
+        sha256: 252a143274c8a07c78694c119617d36594f6d7965d00319ca611c6ffb886e509
+        sha256_status: computed
+    per_tracer: "desi_bao_dr2/desi_gaussian_bao_{BGS_BRIGHT-21.35_GCcomb,LRG_GCcomb_z0.4-0.6,LRG_GCcomb_z0.6-0.8,LRG+ELG_LOPnotqso_GCcomb,ELG_LOPnotqso_GCcomb_z1.1-1.6,QSO_GCcomb,Lya_GCcomb}_{mean,cov}.txt"
+    content: "13 rows: D_V at z=0.295; D_M and D_H at 0.510, 0.706, 0.934, 1.321, 1.484, 2.33"
+    chains: https://data.desi.lbl.gov/public/papers/y3/bao-cosmo-params/
+    licence: "DESI data CC BY 4.0; the bao_data repo has no licence file"
+    install: |
+      R=https://raw.githubusercontent.com/CobayaSampler/bao_data/b7b8a36e9bccb063081f811f323cada21ab5fbdd/desi_bao_dr2
+      curl -L -O $R/desi_gaussian_bao_ALL_GCcomb_mean.txt; curl -L -O $R/desi_gaussian_bao_ALL_GCcomb_cov.txt
+    notes:
+      - "Used by starter_tasks/bao-bbn. Cobaya 3.6.2 requires the bao_data v2.6 marker (run.sh writes version.dat)."
+
+  eboss-dr16-bao:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: SDSS-IV eBOSS DR16 BAO-only likelihoods (LRG, ELG, QSO, Lya auto and cross) plus the DR12 LRG bins packaged with them.
+    source_page: https://www.sdss.org/science/final-bao-and-rsd-measurements/
+    base_url: https://svn.sdss.org/public/data/eboss/DR16cosmo/tags/v1_0_1/likelihoods/BAO-only/
+    files:   # sha256 computed from tag v1_0_1
+      - {name: sdss_DR16_LRG_BAO_DMDH.txt, sha256: b3317e7590799fad71a9a707023d0743c14d87399d6bb4129965d6a5732d91be}
+      - {name: sdss_DR16_LRG_BAO_DMDH_covtot.txt, sha256: 1a45e106f8e2bbf8742a6c3d4a9c11bdc288801fc6824e0db8cfbab4290f6160}
+      - {name: sdss_DR16_QSO_BAO_DMDH.txt, sha256: 9d3a43515d009d5c836728d4af1f1d02887fcdd874aba098c597f1f47693bbe6}
+      - {name: sdss_DR16_QSO_BAO_DMDH_covtot.txt, sha256: c0d8bab47132045139c5bbd0ebfd8464434e1354371ceeeca70bb90ecbcee383}
+      - {name: sdss_DR16_ELG_BAO_DVtable.txt, sha256: ebbd6b7a2946cf1903bac9e699702e6aa57a631799bb70421c8e7a55cb3d2c1f}
+      - {name: sdss_DR16_LYAUTO_BAO_DMDHgrid.txt, sha256: 946c6e0ab0005c77a46132c0e821131dec506370fd8896a99b2346828d7ddfa0}
+      - {name: sdss_DR16_LYxQSO_BAO_DMDHgrid.txt, sha256: 0441c8c7dac365ec915a5197d7666d60442ff271a8c2cc916a85a243819781f1}
+      - {name: sdss_DR12_LRG_BAO_DMDH.txt, sha256: ccdbe5ad44016ea09e10e30f0178eb75b756417730b7b53c611ac896623c5f81}
+      - {name: sdss_DR12_LRG_BAO_DMDH_covtot.txt, sha256: fd2a67856f0ffa7267cff5245b579dcdb4b5cd461849377a2f8e9582a7679544}
+    sizes: "each < 200 KB"
+    licence: not stated (no licence text found on sdss.org)
+    install: |
+      S=https://svn.sdss.org/public/data/eboss/DR16cosmo/tags/v1_0_1/likelihoods/BAO-only
+      for f in sdss_DR16_LRG_BAO_DMDH.txt sdss_DR16_LRG_BAO_DMDH_covtot.txt sdss_DR16_QSO_BAO_DMDH.txt sdss_DR16_QSO_BAO_DMDH_covtot.txt sdss_DR16_ELG_BAO_DVtable.txt sdss_DR16_LYAUTO_BAO_DMDHgrid.txt sdss_DR16_LYxQSO_BAO_DMDHgrid.txt sdss_DR12_LRG_BAO_DMDH.txt sdss_DR12_LRG_BAO_DMDH_covtot.txt; do curl -L -O "$S/$f"; done
+    notes:
+      - "The cobaya bao_data copies of the LRG, QSO and ELG files are byte-identical; its Lya grid files lack header lines (data spot-checked as identical)."
+      - "Combining with DESI requires knobs.bao.tracers to declare non-overlapping redshift bins (rules.md section 1.3)."
+
+  other:
+    status: n/a
+    description: Any input not listed above. The claim must give url + sha256; the object is flagged for review.
+
+  pantheon-plus:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Pantheon+ supernova distances and covariance.
+    repo: {url: "https://github.com/PantheonPlusSH0ES/DataRelease", commit: 82af1443540fa9e046c317545c9b93cbbad573f8}
+    files:
+      - path: Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES.dat
+        size_bytes: 579283
+        sha256: 1cb0fc379ef066afdc2ffd1857681cc478024570d8a3eba284fb645775198cf8
+        sha256_status: computed
+      - path: Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES_STAT+SYS.cov
+        size_bytes: 33284960
+        sha256_status: unconfirmed
+        git_blob: d1a1498154e7ba826df14bdbef35ebcb7f5efba1
+    url_pattern: "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/<commit>/<path>"
+    cobaya: "sn.pantheonplus (sn_data v1.8 holds identical blobs)"
+    licence: not stated (no licence file)
+    install: |
+      C=82af1443540fa9e046c317545c9b93cbbad573f8
+      curl -L -O "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/$C/Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES.dat"
+      curl -L -O "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/$C/Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES_STAT+SYS.cov"
+    notes:
+      - "Recent commits (to 2026-12-03) only add host_data_wJWST.dat and README edits; the distance directory last changed 2022-07-05 (7fc68054)."
+
+  planck-pr3-lowl:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck 2018 low-ell TT (Commander) and EE (SimAll) likelihoods.
+    files:
+      - url: https://pla.esac.esa.int/pla-sl/data-action?COSMOLOGY.COSMOLOGY_OID=151902
+        name: COM_Likelihood_Data-baseline_R3.00.tar.gz
+        sha256_status: unconfirmed
+        note: "The PLA download endpoint returned HTTP 500/503 on 2026-12-09; size not obtained."
+      - url: https://github.com/CobayaSampler/planck_native_data/releases/download/v1/planck_2018_lowT.zip
+        size_bytes: 5523441
+        sha256: ca6310b737c314131e45144be85cfa0e526401e6f49592c79fcc799a43659e6d
+        sha256_status: computed
+        note: "native Python equivalent of the Commander TT likelihood (cobaya planck_2018_lowl.TT)"
+      - url: https://github.com/CobayaSampler/planck_native_data/releases/download/v1/planck_2018_lowE.zip
+        size_bytes: 841455
+        sha256: 7537a97805952b862198b4319bf2dbc286200b945631f96583f254fd42a4183c
+        sha256_status: computed
+        note: "SimAll EE probability table (cobaya planck_2018_lowl.EE)"
+    licence: "ESA Planck Legacy Archive terms (free use with acknowledgement and citation); the planck_native_data repo states no licence"
+    install: "cobaya-install planck_2018_lowl.TT planck_2018_lowl.EE -p \"$COBAYA_PACKAGES_PATH\"  (or see starter_tasks/baseline for offline staging)"
+
+  planck-pr3-maps:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck PR3 frequency maps (full and half-mission), likelihood masks, RIMO and beam window functions.
+    base_url: https://irsa.ipac.caltech.edu/data/Planck/release_3/
+    files:
+      - {path: all-sky-maps/maps/HFI_SkyMap_100_2048_R3.01_halfmission-1.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: all-sky-maps/maps/HFI_SkyMap_100_2048_R3.01_halfmission-2.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: all-sky-maps/maps/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: all-sky-maps/maps/HFI_SkyMap_143_2048_R3.01_halfmission-2.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: all-sky-maps/maps/HFI_SkyMap_217_2048_R3.01_halfmission-1.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: all-sky-maps/maps/HFI_SkyMap_217_2048_R3.01_halfmission-2.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
+      - {path: "ancillary-data/masks/COM_Mask_Likelihood-{temperature,polarization}-{100,143,217}-hm{1,2}_2048_R3.00.fits", size_bytes: 201335040, sha256_status: unconfirmed, note: "12 files, size sampled for 3"}
+      - {path: ancillary-data/HFI_RIMO_R3.00.fits, size_bytes: 1005120, sha256: deb55a5c6f76a8578e86c122f56c3f61998b803818b09c4f3e709897881fe222, sha256_status: computed}
+      - {path: ancillary-data/HFI_RIMO_BEAMS_R3.01.tar.gz, size_bytes: 86556876, sha256_status: unconfirmed, note: "beam window functions"}
+      - {path: ancillary-data/LFI_RIMO_R3.31.fits, size_bytes: 771840, sha256: a4794d80b378e00aef1b5e324e2759c3fa791873f2a3edcb53c93678a48dd94b, sha256_status: computed}
+    totals: "six 100/143/217 half-mission maps: about 12.1 GB; the 12 likelihood masks: about 2.4 GB"
+    licence: "ESA Planck Legacy Archive terms"
+    install: |
+      M=https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/maps
+      for f in 100 143 217; do for h in 1 2; do curl -L -O $M/HFI_SkyMap_${f}_2048_R3.01_halfmission-${h}.fits; done; done
+    notes:
+      - "LFI has no files named halfmission; LFI uses full-ringhalf-{1,2}, year-* and survey-* splits."
+      - "Mirror: pla.esac.esa.int (downloads failing on 2026-12-09)."
+
+  planck-pr3-plik:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck 2018 high-ell plik likelihood (multi-frequency, nuisance parameters sampled).
+    files:
+      - url: https://pla.esac.esa.int/pla-sl/data-action?COSMOLOGY.COSMOLOGY_OID=151902
+        name: COM_Likelihood_Data-baseline_R3.00.tar.gz
+        member: baseline/plc_3.0/hi_l/plik/plik_rd12_HM_v22b_TTTEEE.clik
+        sha256_status: unconfirmed
+        note: "PLA download endpoint failing on 2026-12-09 (HTTP 500/503); size not obtained; not mirrored on IRSA."
+      - url: https://pla.esac.esa.int/pla-sl/data-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz
+        name: COM_Likelihood_Code-v3.0_R3.10.tar.gz
+        sha256_status: unconfirmed
+        note: "clik code; R3.10 fixes the CMB-marginalised lensing likelihood. Not needed with cobaya >= 3.6 (clipy)."
+    runtime: "cobaya 3.6.2 evaluates .clik files with clipy (pure Python; CobayaSampler/clipy tag v0.16 = commit 4260853bbc6a6e998896ef2b22b48161209562c5, MIT). No clik compilation is needed. The PyPI package clipy-like (0.15) is the same project; the PyPI package 'clipy' is unrelated."
+    licence: "ESA Planck Legacy Archive terms; clipy MIT; cobaya LGPL-3.0-or-later"
+    install: "cobaya-install planck_2018_highl_plik.TTTEEE -p \"$COBAYA_PACKAGES_PATH\"  (or see starter_tasks/baseline for offline staging)"
+    notes:
+      - "The fixture claim in contracts/fixtures uses a FILE_ID URL with a placeholder hash; the first verified baseline should post the real sha256."
+
+  planck-pr3-plik-lite:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck 2018 foreground-marginalised (CMB-only) high-ell likelihood.
+    files:
+      - url: https://pla.esac.esa.int/pla-sl/data-action?COSMOLOGY.COSMOLOGY_OID=151902
+        member: baseline/plc_3.0/hi_l/plik_lite/plik_lite_v22_TTTEEE.clik
+        sha256_status: unconfirmed
+      - url: https://github.com/CobayaSampler/planck_native_data/releases/download/v1/plik_lite_2018_AL.zip
+        size_bytes: 1546224
+        sha256: 06304103221bc692e280fb4ac92b9834fd3f6e2e27a7926fed71aadfabc08fe7
+        sha256_status: computed
+        note: "data for the native Python version, cobaya planck_2018_highl_plik.TTTEEE_lite_native"
+    related:
+      planck_lite_py: {url: "https://github.com/heatherprince/planck-lite-py", note: "independent Python implementation; no tags, no licence, last push 2019"}
+    licence: "ESA Planck Legacy Archive terms"
+    install: "cobaya-install planck_2018_highl_plik.TTTEEE_lite_native -p \"$COBAYA_PACKAGES_PATH\""
+
+  planck-pr4-camspec:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: CamSpec high-ell likelihood on PR4 (NPIPE) maps.
+    files:
+      - url: https://github.com/CobayaSampler/planck_native_data/releases/download/v1/CamSpec_NPIPE.zip
+        size_bytes: 85421478
+        sha256_status: unconfirmed
+    cobaya: "planck_NPIPE_highl_CamSpec.{TT,TE,EE,TTEE,TTTEEE} (bundled with cobaya, native Python)"
+    licence: "cobaya LGPL-3.0-or-later; planck_native_data states no licence"
+    install: "cobaya-install planck_NPIPE_highl_CamSpec.TTTEEE -p \"$COBAYA_PACKAGES_PATH\""
+
+  planck-pr4-hillipop:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: HiLLiPoP high-ell likelihood on PR4 maps.
+    code: {repo: "https://github.com/planck-npipe/hillipop", tag: v4.3.1, pip: "planck-2020-hillipop==4.3.1", licence: GPL-3.0}
+    files:
+      - {url: "https://portal.nersc.gov/cfs/cmb/planck2020/likelihoods/planck_2020_hillipop_TTTEEE_v4.2.tar.gz", size_bytes: 6869822846, sha256_status: unconfirmed}
+      - {url: "https://portal.nersc.gov/cfs/cmb/planck2020/likelihoods/planck_2020_hillipop_TT_v4.2.tar.gz", size_bytes: 886575961, sha256_status: unconfirmed}
+    cobaya: "planck_2020_hillipop.{TT,TE,EE,TTTEEE,TT_bin,TTTEEE_bin}"
+    licence: "GPL-3.0 (code); data: NERSC portal, no separate licence stated"
+    install: "pip install planck-2020-hillipop==4.3.1 && cobaya-install planck_2020_hillipop.TTTEEE -p \"$COBAYA_PACKAGES_PATH\""
+
+  planck-pr4-lensing:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck PR4 CMB lensing likelihood.
+    code: {repo: "https://github.com/carronj/planck_PR4_lensing", package: "planckpr4lensing 1.0.3 (not on PyPI)", licence: "no repo licence; pyproject declares LGPL-3.0-or-later"}
+    files:
+      - url: https://github.com/carronj/planck_PR4_lensing/releases/download/Data/NPIPE.zip
+        size_bytes: 5372836
+        sha256: 68e2d22aee32fa044828f3d6e4e4392c2e12505d1221ab22cb83aac4f5d625be
+        sha256_status: computed
+      - url: https://github.com/carronj/planck_PR4_lensing/releases/download/Data/PR42018like_maps.tar
+        size_bytes: 252317696
+        sha256_status: unconfirmed
+    cobaya: "planckpr4lensing.PlanckPR4Lensing | planckpr4lensing.PlanckPR4LensingMarged"
+    install: "pip install git+https://github.com/carronj/planck_PR4_lensing@<commit>   # pin a commit"
+    licence: "LGPL-3.0-or-later (declared in pyproject)"
+
+  planck-pr4-lollipop:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: LoLLiPoP low-ell polarisation likelihood on PR4 maps.
+    code: {repo: "https://github.com/planck-npipe/lollipop", tag: v4.1.2, pip: "planck-2020-lollipop==4.1.2", licence: GPL-3.0}
+    files:
+      - url: https://portal.nersc.gov/cfs/cmb/planck2020/likelihoods/planck_2020_lollipop.tar.gz
+        size_bytes: 6217890
+        sha256: 115564f7acc239f1d47ecac264c93baa702f15f814497211bd24f7ebf9f19a3c
+        sha256_status: computed
+    cobaya: "planck_2020_lollipop.{lowlE,lowlB,lowlEB}"
+    licence: GPL-3.0 (code)
+    install: "pip install planck-2020-lollipop==4.1.2 && cobaya-install planck_2020_lollipop.lowlE -p \"$COBAYA_PACKAGES_PATH\""
+    notes:
+      - "Recorded in knobs.cmb.tau as a declared likelihood; rules.md section 1.6 accepts lowl_EE_official or a Gaussian prior, so a contracts clarification may be needed for LoLLiPoP (see CHANGES-PROPOSED)."
+
+  planck-pr4-npipe-maps:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Planck PR4 (NPIPE) frequency maps, including detector-set and ring-half splits.
+    locations:
+      - https://portal.nersc.gov/cfs/cmb/planck2020/frequency_maps/   # Single-frequency, Multi-detector, Single-detector
+      - https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/maps/   # R4.00 files alongside R3
+    files:
+      - {example: HFI_SkyMap_143-1-3-5-7_2048_R4.00_full.fits, size_bytes: 2013275520, sha256_status: unconfirmed}
+      - {example: HFI_SkyMap_143-2-4-6_2048_R4.00_full.fits, size_bytes: 2013275520, sha256_status: unconfirmed}
+    notes:
+      - "No files are literally named A/B. PLAN.md's 'PR4 A/B maps' is read here as the detector-set splits (e.g. 143-1-3-5-7 vs 143-2-4-6, 217-1-3-5-7 vs 217-2-4-6-8). Unconfirmed: the anchor procedure asks the agent to state the split used."
+    licence: "ESA/Planck terms; the NERSC portal states no separate licence"
+    install: "curl -L -O <location>/<file>   # about 2 GB per map"
+
+  sdss-dr12-bao:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: BOSS DR12 consensus BAO (Alam et al. 2017, arXiv:1607.03155).
+    files:
+      - url: https://data.sdss.org/sas/dr12/boss/papers/clustering/ALAM_ET_AL_2016_consensus_and_individual_Gaussian_constraints.tar.gz
+        size_bytes: 5044
+        sha256: 23c82f1b17279176167d7de62dac197be36f41c135fa38116f43abec771aac32
+        sha256_status: computed
+        note: "also matches the published sha1 7037e143d36a8aafad63f88e9c57d3adeb81fb50 (boss_papers_clustering.sha1sum)"
+    members:
+      COMBINEDDR12_BAO_consensus_dM_Hz/BAO_consensus_covtot_dM_Hz.txt: 05c04829c8edc117870efe809494593a23de6c35547f8b66760a5250804b65cf
+    cobaya: "sdss_dr12_consensus_bao (bao_data copy of the covariance is identical)"
+    licence: not stated
+    install: "curl -L -O https://data.sdss.org/sas/dr12/boss/papers/clustering/ALAM_ET_AL_2016_consensus_and_individual_Gaussian_constraints.tar.gz"
+    notes:
+      - "With eBOSS DR16, use only the first two DR12 bins (sdss_DR12_LRG_BAO_DMDH*.txt under eboss-dr16-bao)."
+
+  spt3g-d1:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: SPT-3G D1 TT/TE/EE band powers, full covariance, likelihood (candl) and maps.
+    likelihood_code:
+      repo: "https://github.com/Lbalkenhol/candl"
+      tag: v2.2.0
+      pip: "candl-like==2.2.0 (the PyPI package 'candl' is unrelated)"
+      licence: MIT
+    data_repo:
+      repo: "https://github.com/SouthPoleTelescope/spt_candl_data"
+      tag: v3.0.1
+      licence: not stated
+      install: "git clone https://github.com/SouthPoleTelescope/spt_candl_data.git && cd spt_candl_data && git checkout v3.0.1 && pip install ."
+      shortcuts: "spt_candl_data.SPT3G_D1_TnE, spt_candl_data.SPT3G_D1_TnE_lite"
+    files:   # under SPT3G_D1_TnE_v0/ at tag v3.0.1
+      - {path: SPT3G_D1_TnE_bdp.txt, size_bytes: 35387, sha256: 07d22cf59016b7e92a81c5c7ef6ca7de3fa392d101feb5569174b8f09c6ecde5, sha256_status: computed}
+      - {path: SPT3G_D1_TnE_cov.dat, size_bytes: 49371057, sha256_status: unconfirmed, git_blob: 46dc5aeefd5e44223bcfc36525c7cd4bc5c70074, note: "full multi-frequency covariance: public"}
+      - {path: lite/SPT3G_D1_TnE_lite_bdp.txt, size_bytes: 4965, sha256: 8f624eba6eefc30818aec1b09ed129c55ed798bba6300cdab41472f8d3728d67, sha256_status: computed}
+      - {path: lite/SPT3G_D1_TnE_lite_cov.txt, size_bytes: 978778, sha256: 173a0ff4779b19c5f575b4cebbd7ad840e59f293824aa7ea6793e96b8f057589, sha256_status: computed}
+    maps:
+      status: confirmed-public
+      released: "2026-03-23 (arXiv:2603.20163)"
+      page: https://lambda.gsfc.nasa.gov/product/spt/spt_3gd1/spt_3gd1_maps_prod_table.html
+      contents: "HEALPix Nside 8192 T/Q/U + weights; full maps 95/150/220 GHz (~2.65 GB each), 6 half maps (~975 MB each), 90 1/30 maps, sign-flip and pre-null splits"
+      ancillary: "Globus collection 0bf0cefa-568a-4b37-861d-32c9102ce7d6 (d1_midell_tqu_healpix): beams, transfer functions, masks (2.8 GB), real maps (2.4 TB), sims (3.3 TB)"
+      not_public: "2.25-arcmin ZEA lensing maps (on request)"
+    lambda_page: https://lambda.gsfc.nasa.gov/product/spt/spt_3gd1/
+    licence: "candl MIT; data: LAMBDA/NASA hosting, no licence text found"
+    notes:
+      - "The data repo README marks the D1 kk lensing likelihood in v3.0.x as buggy (fixed in 3.1.0, not yet released on 2026-12-09)."
+      - "A map-level ground-cmb anchor is now technically possible; v1 defines none (PLAN.md section 5)."
+
+  union3:
+    status: confirmed-public
+    checked: "2026-12-09"
+    description: Union3 / UNITY1.5 supernova distances (arXiv:2311.12098).
+    repo: {url: "https://github.com/rubind/union3_release", tag: v1.0.1, commit: d12d011df389a2492ee57e9a13cbb9c134c59401, licence: MIT}
+    files:
+      - {path: mu_mat_union3_cosmo=2_mu.fits, size_bytes: 8640, sha256: ef98b7dde1025ee7134f3242aaea3f1f0ed3f2b29a718458c550a8e4e24d0349, sha256_status: computed, note: "row 0 = z, col 0 = mu, rest = inverse covariance"}
+    later_versions:   # on main @ f5c387349b68f3535fdabf0fbc4f45cd407f9084 (2026-04-02)
+      - {path: "mu_mat_union3.1_UNITY1.7_template_cosmo=2_0_mu.fits", sha256: ce1cc90f9206d98c2398e79885c612777e679cf9a5cbf041ce8d420920afbc2e}
+      - {path: "mu_mat_union3.1_UNITY1.8_template_cosmo=2_0_mu.fits", sha256: bfebb15f64f2c39eb33fca91a6b370cfaebbe8946fcdd58c8d1019ea302482b9}
+    cobaya: "sn.union3 (sn_data v1.8 Union3/: original Union3/UNITY1.5 compressed product; cobaya has no Union3.1). Numerical equivalence with the .fits file is unconfirmed."
+    licence: MIT
+    install: "curl -L -O 'https://raw.githubusercontent.com/rubind/union3_release/d12d011df389a2492ee57e9a13cbb9c134c59401/mu_mat_union3_cosmo=2_mu.fits'"
+    notes:
+      - "knobs.sn.version should name the Union release (3.0/UNITY1.5, 3.1/UNITY1.7, 3.1/UNITY1.8)."
+
+codes:   # analysis codes the starter bundles pin (alphabetical)
+  AlterBBN: {version: "2.2", url: "https://alterbbn.hepforge.org/downloads/?f=alterbbn_v2.2.tgz", size_bytes: 4499370, sha256: 46b94253cde6afce15ddb9367fa454bac91b25c9a1d3412cc19e512ec3515c17, licence: not stated, note: "d(p,g) rate predates LUNA 2020"}
+  CAMB: {pip: "camb==1.6.5", note: "1.6.6 has no macOS x86_64 wheel; 2.0.x is a new major series, not used by the bundles"}
+  CLASS: {pip: "classy==3.3.4.0", note: "sdist only; needs a C compiler and Cython"}
+  clipy: {repo: "https://github.com/CobayaSampler/clipy", tag: v0.16, commit: 4260853bbc6a6e998896ef2b22b48161209562c5, licence: MIT}
+  cobaya: {pip: "cobaya==3.6.2", licence: LGPL-3.0-or-later}
+  desi-kp-cosmological-likelihoods: {repo: "https://github.com/cosmodesi/desi-kp-cosmological-likelihoods", commit: 7d51f4f86dc3bee6bf10f1a684913c943a89a844, licence: BSD-3-Clause}
+  desilike: {repo: "https://github.com/cosmodesi/desilike", commit: 4c77845a48fe444b1e8f7f4ce406072071b0ed01, licence: BSD-3-Clause}
+  LINX: {repo: "https://github.com/cgiovanetti/LINX", tag: v0.2.1, licence: MIT, note: "JAX, differentiable BBN; rate options not checked"}
+  PArthENoPE: {version: "3.0", url: "https://parthenope.na.infn.it/", status: public-on-request, note: "tarball sent by email on request; implements the LUNA 2020 d(p,g) rate; licence unconfirmed"}
+  PRIMAT: {pip: "primat==0.3.3", repo: "https://github.com/CyrilPitrou/primat", licence: GPL-3.0-or-later, note: "default d(p,g) table cites Moscoso et al. 2021 (Bayesian, LUNA-including); a PArthENoPE 3.0 table is selectable via the small_parthenope network"}
+  PRyMordial: {repo: "https://github.com/vallima/PRyMordial", commit: 725d8a8db3ad5ea2630580d825c9d0d69ed76533, licence: GPL-3.0-or-later, note: "not on PyPI; no tags; rate sets PRIMAT (default) or NACRE II via nacreii_flag"}
+  pycorr: {repo: "https://github.com/cosmodesi/pycorr", tag: "1.0.0", commit: 518cb61529f0b8f54649ac046baed7295410d794, note: "the PyPI package 'pycorr' is unrelated"}
+  pymaster: {pip: "pymaster==2.6"}
+  pyrecon: {repo: "https://github.com/cosmodesi/pyrecon", tag: "1.0.0", commit: e28db142b33827dbfdcc6e0e0232a1fbef032922, note: "the PyPI package 'pyrecon' is unrelated"}
+
+not_in_vocab:   # public products with no dataset_id yet (would need a contracts change)
+  desi-dr1-full-shape:
+    status: confirmed-public
+    checked: "2026-12-09"
+    source_page: https://data.desi.lbl.gov/doc/releases/dr1/vac/full-shape-bao-clustering/
+    base: https://data.desi.lbl.gov/public/dr1/vac/dr1/full-shape-bao-clustering/v1.0/
+    fiducial_likelihoods: "data/likelihood/likelihood_spectrum-poles-rotated+bao-recon_syst-rotation-hod-photo_{tracer}_GCcomb_z*_thetacut0.05.h5 (30-760 KB each; HDF5, read with lsstypes)"
+    example_sha256: {"LRG z0.4-0.6 FS+BAO likelihood (published)": c7825581ad703217df993ac2283af25530a35a33bb6d20dbbc6ea6c2f4ecbf91}
+    checksums: "per-directory sha256sum files"
+    chains: https://data.desi.lbl.gov/public/dr1/vac/dr1/full-shape-cosmo-params/v1.0/
+    licence: CC BY 4.0
+    note: "Needed for the rd-free class (k_eq / full-shape). Proposed as dataset_id desi-dr1-full-shape in contracts/CHANGES-PROPOSED.md."
+  desi-dr2-lss-catalogues:
+    status: not-public
+    checked: "2026-12-09"
+    evidence: "https://data.desi.lbl.gov/public/dr2/ returns HTTP 401; /doc/releases/dr2/ returns 404; /doc/releases/ lists DR1 (2025-03-19) as latest; the DR2 BAO README says the products will follow 'when the full DR2 is released'. No release date found."

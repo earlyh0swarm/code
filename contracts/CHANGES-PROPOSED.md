@@ -172,3 +172,50 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
     Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.
 
 **WS1 status after the v1.1.1 integration (coordinator decisions applied):** items 1, 2 and the `sn.calibration` part of 13 are done in this branch. Also fixed here: the relay and the kit now merge `core.validate.warning_items()` with `static()`, and core's `dh-abundance` metric is `dlog_dh_over_sigma`, the kit's name (a test now guards the two lists). Still open, and blocking before M4: 3 (freeze the stage-metric names and say where checkers post them; WS7 bundles depend on it), 5 (the `evaluate`/`needs`/`load_config` signatures in api.md §6, so ingest has a contract for `ledger_commit`/`previous_status`), 6 (recipe format, needed to switch the headline to `recipe` mode) and 4 (`dataset_id` for product inputs, which every chain claim must fill). The rest can wait for v1.2.
+## WS7 (science), 2026-12-09
+
+WS7 code works against local stand-ins for each of these; nothing in `contracts/` was edited.
+
+1. **Where the spot check finds the best fit (api.md §7).** The contract says to re-minimise
+   from `analysis.bestfit.params` but not where run.sh reads them. Proposal: the trusted step
+   writes `analysis.bestfit.params` to `/work/bestfit.json` and the whole ledger object to
+   `/work/object.json`, and sets `H0E_BESTFIT=/work/bestfit.json`. The WS7 bundles read
+   `$H0E_BESTFIT`, then `/work/bestfit.json`, then `/work/object.json`. Proposal: attachments
+   are placed together in one directory, and run.sh is invoked from that directory or by path.
+2. **Spot checks for quantities other than H0.** `spotcheck.json` has `h0_reminimised` only. For
+   `quantity: omega_b` (the BBN starter task), WS7 writes the re-minimised ω_b h² into
+   `h0_reminimised` and adds `"quantity_param": "ombh2"`. Proposal: rename the field to
+   `quantity_reminimised` with a required `quantity_param`, keeping `h0_reminimised` as an alias
+   in v1. The scorer then compares with `analysis.bestfit.params[quantity_param]` when that
+   parameter is sampled, or with `analysis.value` when it is derived.
+3. **Overlap by dataset, not only by hash (rules.md §2).** Different packagings of the same data
+   (plik vs CamSpec vs plik_lite on PR3 maps; cobaya's copy of DESI DR2 vs DESI's; the
+   reformatted DES-Dovekie HD file in cobaya `sn_data`) have different hashes. They are classed
+   `disjoint`, so a 1σ disagreement passes. Proposal:
+   - add an optional `same_data_as` map in vocab.yaml (e.g. planck-pr3-plik, planck-pr3-plik-lite,
+     planck-pr3-lowl → planck-pr3-maps; the PR4 likelihoods → planck-pr4-npipe-maps);
+   - define overlap on those groups first and hashes second.
+
+   Details: science/calibration/notes.md §2.2.
+4. **New dataset_id `desi-dr1-full-shape`** (release_group desi). The DR1 full-shape clustering
+   VAC is public with published sha256 files; the `rd-free` class needs it. DESI DR2 LSS
+   catalogues are not public, so no id is needed for them yet.
+5. **Derived class of a BBN-only claim.** rules.md §2 has no case for inputs that are only `bbn-*`
+   (the `bbn-omegab-dpg` starter task, quantity omega_b). Proposal: derive `bao-early-rd`, the
+   class whose BBN leg it feeds. Such claims are never headline-eligible because quantity ≠ H0.
+6. **`knobs.cmb.tau` for PR4 LoLLiPoP.** rules.md §1.6 allows `lowl_EE_official` or
+   `gaussian:<m>,<s>`. State whether LoLLiPoP counts as `lowl_EE_official`, or add a value
+   `lollipop`.
+7. **`bbn.rates.dpg` labels.** PRyMordial's PRIMAT d(p,γ) table matches its LUNA-2020 table to
+   0.2% over 0.1–1 GK. Labelling either one `Marcucci-theory` would be wrong. Proposal: the kit
+   brief tells agents to record the exact rate table (file and code commit) in the claim summary.
+   Optionally add `PRIMAT2018` and `PRIMAT2021` to the enum.
+8. **bbn-dpg-rate pass test (rules.md §6). Needs a human decision.** The pass test compares the
+   refit central rate with the reference's quoted error only. With LUNA data alone the refit's
+   own error is similar in size, so honest refits can fail. Proposal: pass if
+   |R_fit/R_ref − 1| < sqrt(σ_ref² + σ_fit²) over 0.05–0.5 GK, with `frac_err_fit` added to
+   `anchor_result`.
+9. **Unknown download size in `needs.json`.** Allow `cost.download_gb: null` with a note while a
+   provider is down. The PLA likelihood tarball size could not be read on 2026-12-09.
+10. **Tolerance calibration hook.** Allow per-class overrides of the `same-data` tolerance in
+    `rules_v1.yaml`; Planck likelihood swaps may need about 0.7σ (science/calibration/plan.md C3).

@@ -1,0 +1,106 @@
+# Starter task index (alphabetical). Cost fields follow needs.json in contracts/api.md section 5:
+# cost: {cpu_hours, download_gb, needs_mcmc, install_risk: low|med|high}, tier: starter|standard|heavy.
+#
+# "measured" numbers come from WS7 test runs on a 4-core x86_64 laptop (outside Docker, same pinned
+# versions); "estimate" numbers are not yet measured and must be replaced at M3 (see calibration/plan.md).
+# spotcheck_minutes is the budget-relevant number for WS4 (default timeout 45 min).
+
+tasks:
+
+  bao-bbn:
+    dir: bao-bbn
+    kind: claim
+    class: bao-early-rd
+    quantity: H0
+    level: distances          # BAO distances; D/H enters at abundance level inside the same likelihood
+    likelihood_impl: mixed    # official DESI DR2 BAO likelihood + own D/H likelihood
+    summary: >-
+      DESI DR2 BAO (all tracers) with omega_b from primordial D/H (Cooke et al. 2018) through
+      PRyMordial with the LUNA 2020 d(p,g) rate and PRIMAT d+d rates. Flat LCDM, one massive
+      neutrino of 0.06 eV, N_eff 3.044. r_d from CAMB.
+    inputs: [bbn-dh-cooke2018, desi-dr2-bao]
+    knobs_hint: {rd_source: bbn, bao: {release: desi-dr2, tracers: [all], reconstruction: true, template: desi-dr2-published-compressed, covariance: published}, bbn: {code: PRyMordial, rates: {dpg: LUNA2020}}}
+    cost: {cpu_hours: 0.15, download_gb: 0.0, needs_mcmc: true, install_risk: low}
+    tier: starter
+    measured:
+      run: "6.0 min wall, 1 process (MCMC to R-1 = 0.0087, n_eff 668, then minimiser)"
+      spotcheck: "2.4 min (2 min of it is building the D/H table)"
+      result: "H0 = 68.33 +/- 0.45 (mean); best fit 68.32; omega_b = 0.02192 +/- 0.00022; chi2_BAO = 10.28 for 13 points"
+      spotcheck_result: "|dchi2| = 8e-5; |dH0| = 0.0008 (0.002 sigma) with H0E_OFFSET_SEED=11"
+    env: Dockerfile (python 3.11 slim, cobaya 3.6.2, camb 1.6.5, PRyMordial @725d8a8d)
+
+  baseline:
+    dir: baseline
+    kind: claim
+    class: planck
+    quantity: H0
+    level: spectra_multifreq
+    likelihood_impl: official
+    summary: >-
+      Planck PR3 (2018) TT,TE,EE + low-ell TT + low-ell EE, flat LCDM, official likelihoods (plik
+      TTTEEE via clipy; cobaya's native Python low-ell TT and SimAll EE), CAMB. The onboarding gate
+      (rules.md section 7) compares the posterior mean with 67.27 at 0.1 sigma.
+    inputs: [planck-pr3-lowl, planck-pr3-plik]
+    reference: {H0: 67.27, sigma: 0.60, source: "Planck 2018 VI, Table 2, TT,TE,EE+lowE"}
+    cost: {cpu_hours: 40, download_gb: 1.0, needs_mcmc: true, install_risk: med}
+    tier: standard
+    estimate:
+      run: "10-20 h wall on 4 cores (cobaya drag sampling; R-1 < 0.01). Use H0E_NPROC=4 for 4 MPI chains."
+      spotcheck: "5-10 min: one CAMB + plik evaluation takes about 1 s; BOBYQA over 6 cosmology parameters needs 70-150 evaluations"
+      download_gb: "upper bound; the PLA tarball size could not be read on 2026-12-09"
+    measured:
+      spotcheck_lowl_only: "47 s, 68 evaluations, with plik removed (tests staging, CAMB and the minimiser; not the plik path)"
+    blockers:
+      - "data_manifest.json lacks the sha256 of COM_Likelihood_Data-baseline_R3.00.tar.gz (PLA returned HTTP 500 on 2026-12-09). The first agent to download it posts the hash as an observation."
+    env: Dockerfile (python 3.11 slim, cobaya 3.6.2, camb 1.6.5, classy 3.3.4.0, clipy @v0.16)
+
+  bbn-omegab-dpg:
+    dir: bbn-omegab-dpg
+    kind: claim
+    class: bao-early-rd       # derived class for a BBN-only omega_b claim is unresolved; see CHANGES-PROPOSED
+    quantity: omega_b
+    level: abundance
+    likelihood_impl: own
+    summary: >-
+      omega_b h^2 from Cooke et al. 2018 D/H with PRyMordial, once per d(p,g) rate:
+      configs/luna2020.yaml and configs/marcucci-theory.yaml. Only bbn.rates.dpg differs.
+    inputs: [bbn-dh-cooke2018, bbn-sfactor-dpg]
+    variants:
+      luna2020:
+        status: ready
+        measured:
+          run: "1.7 min (24 PRyMordial runs: 15-point grid + 9 for the rate-error propagation)"
+          spotcheck: "1.7 min (rebuilds the same grid; the re-minimisation itself is instant)"
+          result: "omega_b = 0.021919 +/- 0.000217 (posterior max; PRIMAT d+d rates); theory sigma on D/H 0.028e-5"
+          spotcheck_result: "|dchi2| = 3e-8; |d omega_b| < 1e-6 (0.00 sigma) with H0E_OFFSET_SEED=3"
+          note: "An earlier version evaluated PRyMordial point by point and showed a 0.04-0.06 sigma noise floor (calibration/notes.md section 1); the cubic fit to the grid removes it."
+      marcucci-theory:
+        status: blocked
+        reason: "No public machine-readable Marcucci et al. 2016 S-factor was found. dpg_theory.csv is a header-only template; run.sh fails until it is filled by transcription."
+    cost: {cpu_hours: 0.05, download_gb: 0.0, needs_mcmc: false, install_risk: low}
+    tier: starter
+    env: Dockerfile (same image as bao-bbn)
+
+  class-vs-camb:
+    dir: class-vs-camb
+    kind: check
+    check_type: reanalysis
+    target: "a verified baseline claim"
+    class: planck
+    quantity: H0
+    level: spectra_multifreq
+    likelihood_impl: official
+    summary: >-
+      The baseline with CLASS (HyRec) in place of CAMB and theta_s in place of theta_MC. Same data
+      and likelihoods; independence = implementation (theory.code). Expected agreement well inside
+      the identical-overlap tolerance (0.1 sigma + MC).
+    inputs: [planck-pr3-lowl, planck-pr3-plik]
+    cost: {cpu_hours: 60, download_gb: 1.0, needs_mcmc: true, install_risk: med}
+    tier: standard
+    estimate:
+      run: "15-30 h wall on 4 cores (CLASS is slower per point than CAMB at these settings)"
+      spotcheck: "8-15 min"
+    blockers:
+      - "Same PLA hash gap as baseline."
+      - "classy has no wheels; the Dockerfile builds it from the sdist (needs build-essential)."
+    env: Dockerfile (same image as baseline)

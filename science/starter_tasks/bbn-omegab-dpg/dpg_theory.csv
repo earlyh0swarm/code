@@ -1,0 +1,9 @@
+# d(p,g)3He astrophysical S-factor from the ab initio calculation of Marcucci et al. 2016
+# (PRL 116, 102501). NO PUBLIC MACHINE-READABLE TABLE WAS FOUND (checked 2026-12-09).
+# To use the Marcucci-theory configuration, transcribe the theory curve here at the
+# energies of the LUNA 2020 points (E_cm 32-263 keV) and above (to ~1 MeV), one row
+# per energy. Leave stat_eV_b as the quoted theory uncertainty at that energy and
+# sys_frac as 0 unless the paper quotes a common normalisation error.
+# The bundle refuses to run while this file has no data rows. Record the source
+# figure/table and the transcription method in the claim summary.
+dataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac

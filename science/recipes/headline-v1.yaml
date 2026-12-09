@@ -1,0 +1,35 @@
+# headline-v1: combination recipe for the H0 headline (PLAN.md section 2; rules.md section 5).
+#
+# STATUS: DRAFT. NOT SIGNED OFF. Do not set ledger/meta.json.recipe to "headline-v1" until a human
+# reviewer has replaced `status: DRAFT` with `status: SIGNED` and filled `signoff`. Every number
+# below is an assumption from science/calibration/notes.md section 4, produced by
+# science/calibration/cross_class_corr.py.
+recipe: headline-v1
+status: DRAFT
+signoff: null              # {date: YYYY-MM-DD, by: <pseudonym>, commit: <code commit>}
+quantity: H0
+model: LCDM
+method: gls                # generalised least squares over class representatives
+
+# Order of rows and columns in `correlation` (alphabetical, as in vocab.yaml).
+classes: [bao-early-rd, ground-cmb, planck, rd-free]
+
+correlation:
+  - [1.00, 0.00, 0.00, 0.08]
+  - [0.00, 1.00, 0.29, 0.00]
+  - [0.00, 0.29, 1.00, 0.00]
+  - [0.08, 0.00, 0.00, 1.00]
+
+# Reviewer's sensitivity ranges. The site may show the headline at both ends as a band
+# (a v1.x feature; the rules engine only needs `correlation`).
+sensitivity:
+  bao-early-rd__rd-free: {draft: 0.08, low: 0.00, high: 0.21, driver: "same-data correlation of BAO-feature and shape H0 estimators; measure on mocks (plan C5)"}
+  ground-cmb__planck: {draft: 0.29, low: 0.13, high: 0.40, driver: "ACT vs SPT mix of the ground-cmb representative and the ACT-Planck sky overlap"}
+  other_pairs: {draft: 0.00, low: 0.00, high: 0.05, driver: "only shared priors (e.g. n_s, tau); no shared data"}
+
+# Inputs and outputs
+sigma_source: representative   # sigma of each class = the class representative's median sigma (rules.md section 5)
+min_classes: 2                 # with fewer non-null classes the headline row is not shown
+missing_class: drop            # drop the row and column of a class whose representative is null
+report: [value, sigma, chi2, dof, pte, weights]
+pte_warning_below: 0.01        # the site styles the headline as "classes disagree" below this PTE

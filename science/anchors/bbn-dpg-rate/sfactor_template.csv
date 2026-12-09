@@ -1,0 +1,6 @@
+# d(p,g)3He S-factor points. One row per measured energy; E in the centre-of-mass frame.
+# stat_eV_b: point-to-point (uncorrelated) 1-sigma; sys_frac: the dataset's common
+# normalisation uncertainty as a fraction (enters as a fully correlated block).
+# Sources: LUNA 2020 = Mossa et al. 2020, Nature 587, 210, Extended Data Table 1 (transcribe);
+#          Turkat 2021 = EXFOR entry O2556. Record the table and version used in the claim.
+dataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac
