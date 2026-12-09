@@ -148,21 +148,32 @@ def _raw_rooted(payload, analysis, abase, vocab):
     return out
 
 
-def _sizes(analysis, abase):
-    """rules.md 1.9. Shards carry no size, so a shard is over the limit for certain when a
-    product's average shard size (size / number of shards) exceeds it; an unsharded
-    product is a single shard."""
+def _sizes(analysis, abase, quantity, vocab):
+    """rules.md 1.9 sizes and 9.4 heavy-stage shards (aligned with core). Shards carry no size,
+    so for a sharded product the stub also flags shard_too_large when size / len(shards)
+    exceeds the limit (some shard must then be over it; core does not, see CHANGES-PROPOSED)."""
     out, nums = [], _numbers()
     max_shard, max_product = nums["max_shard_gb"] * 1e9, nums["max_product_gb"] * 1e9
+    ptype = quantity.split(":", 1)[1] if str(quantity or "").startswith("product:") else None
+    heavy = vocab.get("heavy_stages") or {}
     for n, prod in enumerate(analysis.get("products") or []):
         ptr = f"{abase}/products/{n}"
         size, shards = prod["size"], prod.get("shards") or []
-        if size / max(1, len(shards)) > max_shard:
-            out.append(_err("shard_too_large", f"{ptr}/shards" if shards else f"{ptr}/size",
-                            f"each shard must be at most {nums['max_shard_gb']:g} GB; split into more shards"))
         if size > max_product:
             out.append(_err("product_too_large", f"{ptr}/size",
                             f"a product must be at most {nums['max_product_gb']:g} GB; split it into several products"))
+        elif size / max(1, len(shards)) > max_shard:
+            out.append(_err("shard_too_large", f"{ptr}/shards" if shards else f"{ptr}/size",
+                            f"each shard must be at most {nums['max_shard_gb']:g} GB; list (more) shards"))
+        if ptype in heavy and prod["product_type"] == ptype:
+            kinds = set(heavy[ptype].get("shard_kinds") or [])
+            if not shards:
+                out.append(_err("schema_invalid", f"{ptr}/shards", f"heavy stage {ptype} must list every shard as <shard_kind>:<id>"))
+            for j, sh in enumerate(shards):
+                kind = sh["shard_id"].split(":", 1)[0]
+                if kind not in kinds:
+                    out.append(_err("vocab_unknown", f"{ptr}/shards/{j}/shard_id",
+                                    f"shard kind {kind!r} is not one of {sorted(kinds)} for {ptype}"))
     return out
 
 
@@ -179,9 +190,41 @@ def _tension(payload, vocab):
     return out
 
 
+_TRACER_RE = re.compile(r"\A(desi|sdss):[A-Za-z0-9_+.-]+:z(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\Z")
+
+
+def _tracer_intervals(tracers):
+    """'<desi|sdss>:<label>:z<min>-<max>' -> {"desi": [(lo, hi)], "sdss": [...]}, or None if malformed."""
+    if not isinstance(tracers, list) or not tracers:
+        return None
+    out = {"desi": [], "sdss": []}
+    for t in tracers:
+        m = _TRACER_RE.match(t) if isinstance(t, str) else None
+        if not m:
+            return None
+        out[m.group(1)].append((float(m.group(2)), float(m.group(3))))
+    return out
+
+
+def _quantity(payload, vocab):
+    """Rule 1 for claims: known quantity / product type, and the vocab units for plain quantities."""
+    q = payload["quantity"]
+    if q.startswith(("calibration:", "tension:")):
+        return []
+    if q.startswith("product:"):
+        if q.split(":", 1)[1] not in (vocab.get("product_types") or {}):
+            return [_err("vocab_unknown", "/quantity", f"unknown product type {q.split(':', 1)[1]!r}")]
+        return []
+    units = (vocab.get("quantities") or {}).get(q)
+    if units is None:
+        return [_err("vocab_unknown", "/quantity", f"unknown quantity {q!r}")]
+    if payload.get("units") != units:
+        return [_err("vocab_unknown", "/units", f"units for {q} must be {units!r}")]
+    return []
+
+
 _CITATION_RE = re.compile(r"\[([a-z])(\d{4,})\]")
-_HEADING_RE = re.compile(r"\A(\s*#{1,6}\s.*\n?)+\Z")
-_SECTION_TEXT_FIELDS = ("answer", "body_md", "dissent", "what_would_change")
+_SECTION_TEXT_FIELDS = ("answer", "body_md", "dissent")
 
 
 def _question(payload, vocab):
@@ -191,28 +234,26 @@ def _question(payload, vocab):
 
 
 def _report_section(payload, vocab):
-    """rules.md 13.3 static checks: uncited_paragraph, cites_non_finding, banned_phrase."""
+    """rules.md 13.3 static checks, aligned with core: cites_non_finding and banned_phrase on
+    answer/body_md/dissent; uncited_paragraph per body_md paragraph (a one-line heading is not a
+    paragraph). Banned phrases match whole words (core matches substrings; see CHANGES-PROPOSED)."""
     out = []
-    paragraphs = [p for p in re.split(r"\n\s*\n", payload["body_md"]) if p.strip()]
-    for n, para in enumerate(paragraphs, 1):
-        if _HEADING_RE.match(para.strip() + "\n"):
-            continue  # a heading on its own is not a paragraph
-        if not any(m.group(1) == "f" for m in _CITATION_RE.finditer(para)):
-            out.append(_err("uncited_paragraph", "/body_md", f"paragraph {n} cites no finding; cite one as [fNNNN]"))
     for field in _SECTION_TEXT_FIELDS:
-        seen = set()
-        for m in _CITATION_RE.finditer(payload.get(field) or ""):
-            ref = m.group(0)
-            if m.group(1) != "f" and ref not in seen:
-                seen.add(ref)
-                out.append(_err("cites_non_finding", f"/{field}", f"{ref} is not a finding; sections cite findings only"))
-    texts = [(f"/{f}", payload.get(f) or "") for f in _SECTION_TEXT_FIELDS]
-    texts += [(f"/open_problems/{i}", t) for i, t in enumerate(payload.get("open_problems") or [])]
-    texts.append(("/confidence/reason", payload["confidence"]["reason"]))
-    for ptr, text in texts:
+        text = payload.get(field)
+        if not isinstance(text, str):
+            continue
+        for m in _CITATION_RE.finditer(text):
+            if m.group(1) != "f":
+                out.append(_err("cites_non_finding", f"/{field}", f"{m.group(0)} is not a finding; sections cite findings only"))
         for phrase in vocab.get("banned_report_phrases") or []:
             if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.I):
-                out.append(_err("banned_phrase", ptr, f"'{phrase}' is not allowed in report text; state what the findings show"))
+                out.append(_err("banned_phrase", f"/{field}", f"'{phrase}' is not allowed in report text; state what the findings show"))
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", payload["body_md"]) if p.strip()]
+    for i, para in enumerate(paragraphs):
+        if para.startswith("#") and "\n" not in para:
+            continue  # a heading line is not a paragraph
+        if not any(m.group(1) == "f" for m in _CITATION_RE.finditer(para)):
+            out.append(_err("uncited_paragraph", f"/body_md/paragraphs/{i}", "every paragraph cites at least one finding as [fNNNN]"))
     return out
 
 
@@ -250,6 +291,8 @@ def static(kind, payload, attachments):
     for block, spec in knob_spec.items():
         if block in knobs and isinstance(spec, dict) and isinstance(knobs[block], dict):
             _vocab_knob_errors(knobs[block], f"{kbase}/{block}", spec, errors)
+    if kind == "claim":
+        errors += _quantity(payload, vocab)
     if kind == "claim" and payload["quantity"].startswith("tension:"):
         errors += _tension(payload, vocab)
 
@@ -273,9 +316,13 @@ def static(kind, payload, attachments):
     if any(d.startswith("desi-dr1") for d in ids) and any(d.startswith("desi-dr2") for d in ids):
         errors.append(_err("release_overlap", f"{abase}/inputs", "DESI DR1 and DR2 cannot be combined; DR2 contains DR1"))
     if any(d.startswith(("sdss-", "eboss-")) for d in ids) and any(d.startswith("desi-") for d in ids):
-        if not (knobs.get("bao") or {}).get("tracers"):
+        iv = _tracer_intervals((knobs.get("bao") or {}).get("tracers"))
+        clash = iv is None or not iv["desi"] or not iv["sdss"] or any(
+            lo1 < hi2 and lo2 < hi1 for lo1, hi1 in iv["desi"] for lo2, hi2 in iv["sdss"])
+        if clash:
             errors.append(_err("release_overlap", f"{abase}/inputs",
-                               "SDSS/eBOSS with DESI needs knobs.bao.tracers listing only non-overlapping redshift bins"))
+                               "SDSS/eBOSS cannot be combined with DESI unless knobs.bao.tracers declares only "
+                               "non-overlapping bins as '<desi|sdss>:<label>:z<min>-<max>'"))
     if set(ids) & _PR3_HIGHL and set(ids) & _PR4_HIGHL:
         errors.append(_err("release_overlap", f"{abase}/inputs", "Planck PR3 and PR4 high-ell cannot be combined"))
     # v1.3.4: the PR2 map-making audit never shares a chain with PR3/PR4 (direct inputs only;
@@ -335,7 +382,7 @@ def static(kind, payload, attachments):
 
     # 9. product sizes
     if analysis is not None:
-        errors += _sizes(analysis, abase)
+        errors += _sizes(analysis, abase, payload.get("quantity"), vocab)
 
     # 11. required intermediates (H0 claims; the relay cannot tell whether a check posts H0)
     if kind == "claim" and payload["quantity"] == "H0":
@@ -347,7 +394,7 @@ def static(kind, payload, attachments):
                                    f"H0 claims in class {declared_class} must post intermediates: {', '.join(required)}"))
 
     # warnings: auxiliary inputs (1.8) and personal hosts (1.10)
-    if kind == "claim" and not calibration:
+    if kind == "claim":
         for n, inp in enumerate(inputs):
             if inp["role"] == "auxiliary":
                 errors.append(_err("auxiliary_input", f"{abase}/inputs/{n}/role", "auxiliary input; justify it in the summary", warning=True))
