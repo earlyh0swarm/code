@@ -1776,6 +1776,28 @@ def v12_product_sizes_and_shards():
 
 
 @static_case
+def v135_shard_sizes():
+    """v1.3.5: each shard may declare its size (bytes); core checks every shard against storage.max_shard_gb
+    and their sum against storage.max_product_gb."""
+    GBy = 10 ** 9
+    def prod(shard_sizes, size=10 ** 6):
+        return _claim(product("cmb-maps", AUDIT_TOD, tag=f"s{len(shard_sizes)}", size=size, shards=MAP_SHARDS[:len(shard_sizes)],
+                              shard_sizes=shard_sizes), quantity="product:cmb-maps", units="n/a")
+    ok = prod([int(1.5 * GBy)] * 4, size=6 * GBy)
+    big_shard = prod([int(1.5 * GBy), 3 * GBy], size=int(4.5 * GBy))
+    within = prod([int(1.9 * GBy)] * 12, size=10 ** 6)                       # 22.8 GB in shards: within the limit
+    too_many = _claim(product("cmb-maps", AUDIT_TOD, tag="many", size=10 ** 6,
+                              shards=[f"time_chunk:2013-{n:03d}" for n in range(30)], shard_sizes=[int(1.9 * GBy)] * 30),
+                      quantity="product:cmb-maps", units="n/a")              # 57 GB in shards, product size understated
+    declared = prod([int(1.9 * GBy)] * 2, size=60 * GBy)                     # product size already over: one error
+    return [("claim", ok, [], [], []),
+            ("claim", big_shard, [], [("shard_too_large", "/analysis/products/0/shards/1/size")], []),
+            ("claim", within, [], [], []),
+            ("claim", too_many, [], [("product_too_large", "/analysis/products/0/shards")], []),
+            ("claim", declared, [], [("product_too_large", "/analysis/products/0/size")], [])]
+
+
+@static_case
 def v12_heavy_lease_fields():
     """§9.3: a lease on a heavy need gives slot, method and facility; hours is ignored."""
     ok = {"kind": "lease", "need_id": "stage:cmb-maps", "slot": "producer", "facility": "hpc",

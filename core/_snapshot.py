@@ -1047,6 +1047,11 @@ CONTRACTS = json.loads(r'''{
        "pattern": "^[a-z_]+:[A-Za-z0-9._:-]+$",
        "type": "string"
       },
+      "size": {
+       "description": "v1.3.5: shard size in bytes (optional). When present, core enforces storage.max_shard_gb per shard (shard_too_large) and storage.max_product_gb on the sum (product_too_large); ingest's mirror job verifies the actual size against it.",
+       "minimum": 0,
+       "type": "integer"
+      },
       "url": {
        "format": "uri",
        "type": "string"

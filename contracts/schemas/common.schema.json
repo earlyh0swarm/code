@@ -558,6 +558,11 @@
         "url": {
           "type": "string",
           "format": "uri"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "v1.3.5: shard size in bytes (optional). When present, core enforces storage.max_shard_gb per shard (shard_too_large) and storage.max_product_gb on the sum (product_too_large); ingest's mirror job verifies the actual size against it."
         }
       }
     },

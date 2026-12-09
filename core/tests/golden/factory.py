@@ -132,7 +132,7 @@ def combined(value: float = 67.8, sigma: float = 0.4) -> dict:
 
 
 def product(ptype: str, inputs: list[dict], tag: str = "", metrics: dict | None = None, level: str = "tod",
-            shards: list[str] | None = None, size: int = 1000) -> dict:
+            shards: list[str] | None = None, size: int = 1000, shard_sizes: list[int] | None = None) -> dict:
     """A product-stage analysis (rules.md §5). value/sigma are placeholders the schema requires."""
     a = generic(0.0, 1.0, inputs, {}, level=level, cfg="prod" + ptype + tag)
     a["summary_statistic"] = "map"
@@ -143,6 +143,8 @@ def product(ptype: str, inputs: list[dict], tag: str = "", metrics: dict | None 
         out["stage_metrics"] = metrics
     if shards is not None:
         out["shards"] = [{"shard_id": s, "sha256": sha(ptype + tag + s)} for s in shards]
+        for sh, n in zip(out["shards"], shard_sizes or []):
+            sh["size"] = n
     a["products"] = [out]
     return a
 
