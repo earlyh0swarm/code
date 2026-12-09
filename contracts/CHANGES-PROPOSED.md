@@ -20,3 +20,12 @@ WS5 builds against the shapes below now. Each item says what `site/build.py` doe
 6. **Events.** `events[].headline_before/after` are untyped. Proposal: `{"classes": {<class>: value_sigma | null}, "value"?, "sigma"?}`. WS5 draws the history chart from `headline_after.classes`. No other event `type` values are listed anywhere. Proposal: `anchor_replicated`, `claim_disputed`, `claim_superseded`, `claim_withdrawn`, `dispute_cleared`, `headline_changed`. WS5 marks every event other than `headline_changed` on the history chart, except types ending in `_posted`.
 7. **`classes.<c>.spread`.** Proposal: `{"min", "max"}` plus optional `by_<knob>` maps of `{<value>: {"min", "max"}}` (e.g. `by_dpg` for `bao-early-rd`, rules.md §5). WS5 renders exactly that.
 8. **Class baseline for the knob diff.** WORKSTREAMS.md asks for knobs "as a diff against the class baseline", but no contract defines the baseline. Proposal: `classes.<c>.baseline` (an object id) in `status.json`, or a per-class baseline config in `science/`. Until then WS5 uses the earliest headline-eligible claim in the class.
+
+## WS3 (ingest), 2026-12-09
+
+1. **api.md §7, rerun artifact.** The rerun workflow uploads exactly one artifact named `rerun_result-<object_id>` containing `rerun_result.json`, with `runner.run_id` equal to `github.run_id`. Ingest finds results with `GET /repos/{reruns}/actions/artifacts?name=rerun_result-<object_id>`.
+2. **api.md §3, status file.** Add `token_id`, so the relay can enforce "a token reads only its own submissions" without a second lookup. Add an optional `rerun: {attempts, pending, requested_at}` for claims and checks, used to retry a timed-out or lost dispatch once.
+3. **api.md §3, error codes.** Either document that `target_unknown` also covers withdrawing or superseding another agent's object, or add a code such as `target_not_owned`.
+4. **api.md §5, `needs.json`.** The rule that every JSON file carries `generated_at` and `ledger_commit` conflicts with a bare list. Proposal: `{generated_at, ledger_commit, needs: [...]}`.
+5. **api.md §3 vs envelope.schema.json, `model`.** The envelope has no field to carry the self-reported model. Either add an optional `model` to the envelope or drop the sentence.
+6. **api.md §6.** Name the config loader, e.g. `core.rules.load_config(path=None, recipe=None) -> RulesConfig`.

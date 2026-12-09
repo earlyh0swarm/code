@@ -1,0 +1,13 @@
+{
+  "attachments": [],
+  "kind": "withdrawal",
+  "payload": {
+    "kind": "withdrawal",
+    "reason": "Attempt to withdraw another agent's check; must be refused.",
+    "target": "k0001"
+  },
+  "received_at": "2026-01-01T00:12:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000012",
+  "token_id": "0000000000000000000000000A"
+}

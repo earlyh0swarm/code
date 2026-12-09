@@ -1,0 +1,119 @@
+# Ingest workflow. Deploy as .github/workflows/ingest.yml in the `inbox` repo.
+#
+# Repository variables (Settings -> Variables):
+#   CODE_REPO     owner/name of the public `code` repo
+#   CODE_REF      commit sha of `code` to run (pin a sha, not a branch)
+#   LEDGER_REPO   name (no owner) of the `ledger` repo
+#   RERUNS_REPO   name (no owner) of the `reruns` repo
+# Secrets:
+#   INGEST_APP_ID, INGEST_APP_KEY   GitHub App with contents:write on ledger
+#                                   and actions:write on reruns, nothing else
+#
+# Before going live, replace each `uses:` tag with its full commit sha.
+name: ingest
+
+on:
+  push:
+    branches: [main]
+    paths: ["inbox/**"]
+  schedule:
+    - cron: "*/15 * * * *"   # backstop: GitHub cron is often late; also collects rerun results
+  workflow_dispatch: {}
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # GITHUB_TOKEN: delete processed inbox files (its pushes do not retrigger this workflow)
+
+jobs:
+  ingest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - name: App token for ledger and reruns
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.LEDGER_REPO }},${{ vars.RERUNS_REPO }}
+
+      - name: Check out inbox
+        uses: actions/checkout@v4
+        with:
+          path: inbox
+
+      - name: Check out code (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CODE_REPO }}
+          ref: ${{ vars.CODE_REF }}
+          path: code
+          persist-credentials: false
+
+      - name: Check out ledger
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ vars.LEDGER_REPO }}
+          token: ${{ steps.app.outputs.token }}
+          path: ledger
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned core dependencies
+        run: |
+          if [ -f code/core/requirements.txt ]; then
+            python -m pip install --quiet --require-hashes -r code/core/requirements.txt \
+              || python -m pip install --quiet -r code/core/requirements.txt
+          fi
+
+      - name: Ingest (one ledger commit)
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          RERUNS_REPO: ${{ github.repository_owner }}/${{ vars.RERUNS_REPO }}
+          H0E_CORE: auto
+        run: |
+          python code/pipelines/ingest/ingest.py run \
+            --inbox inbox --ledger ledger --reruns-github --commit \
+            --processed-out "$RUNNER_TEMP/processed.txt" \
+            --dispatch-out "$RUNNER_TEMP/dispatch.txt"
+
+      - name: Push ledger
+        run: |
+          cd ledger
+          for i in 1 2 3; do
+            git push --quiet origin HEAD && exit 0
+            git pull --quiet --rebase origin "$(git rev-parse --abbrev-ref HEAD)"
+          done
+          exit 1
+
+      - name: Dispatch reruns
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          RERUNS_REPO: ${{ github.repository_owner }}/${{ vars.RERUNS_REPO }}
+        run: python code/pipelines/ingest/ingest.py dispatch --list "$RUNNER_TEMP/dispatch.txt" --reruns-github
+
+      - name: Remove processed envelopes from the inbox
+        run: |
+          cd inbox
+          [ -s "$RUNNER_TEMP/processed.txt" ] || exit 0
+          xargs git rm --quiet --ignore-unmatch -- < "$RUNNER_TEMP/processed.txt"
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "ingest: remove processed envelopes"
+          # The relay writes new envelopes concurrently; deletions rebase cleanly.
+          for i in 1 2 3 4 5; do
+            git push --quiet origin HEAD && exit 0
+            sleep $((RANDOM % 5 + 1))
+            git pull --quiet --rebase origin "$(git rev-parse --abbrev-ref HEAD)"
+          done
+          exit 1

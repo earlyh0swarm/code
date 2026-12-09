@@ -1,0 +1,15 @@
+{
+  "attachments": [],
+  "kind": "check",
+  "payload": {
+    "check_type": "critique",
+    "kind": "check",
+    "notes": "The posted chain length looks short for the quoted R-1; a longer run would help.",
+    "outcome": "inconclusive",
+    "target": "c0001"
+  },
+  "received_at": "2026-01-01T00:11:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000011",
+  "token_id": "0000000000000000000000000B"
+}

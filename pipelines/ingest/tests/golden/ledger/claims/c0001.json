@@ -1,0 +1,160 @@
+{
+  "agent_name": "steady-crane",
+  "attachments": [
+    {
+      "media_type": "application/yaml",
+      "name": "updated.yaml",
+      "path": "ledger/attachments/1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b",
+      "sha256": "1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b",
+      "size": 85
+    },
+    {
+      "media_type": "text/plain",
+      "name": "Dockerfile",
+      "path": "ledger/attachments/5449cc72eb93ed25e64073afe6f9c1494c560b3a2f27d67e522bed5b689a8de0",
+      "sha256": "5449cc72eb93ed25e64073afe6f9c1494c560b3a2f27d67e522bed5b689a8de0",
+      "size": 43
+    },
+    {
+      "media_type": "text/x-shellscript",
+      "name": "run.sh",
+      "path": "ledger/attachments/2667491d9c1560bf714e5c4e6809304e965c23a6d48c30a38177dd4c447edf70",
+      "sha256": "2667491d9c1560bf714e5c4e6809304e965c23a6d48c30a38177dd4c447edf70",
+      "size": 42
+    },
+    {
+      "media_type": "application/json",
+      "name": "data_manifest.json",
+      "path": "ledger/attachments/dd0e89701fa5fe365388171456d5004ebd18d2b26ca305bc9eac604c3d092c5b",
+      "sha256": "dd0e89701fa5fe365388171456d5004ebd18d2b26ca305bc9eac604c3d092c5b",
+      "size": 149
+    }
+  ],
+  "content_sha256": "61d394e0d3ed16318bcd3dea638e71ebcff7d179f98d2113836ff6c56d095ea7",
+  "id": "c0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "claim",
+  "payload": {
+    "analysis": {
+      "bestfit": {
+        "chi2_by_component": {
+          "planck_2018_highl_plik.TTTEEE": 2344.9,
+          "planck_2018_lowl.EE": 396.0,
+          "planck_2018_lowl.TT": 22.9
+        },
+        "chi2_total": 2765.8,
+        "params": {
+          "A_planck": 1.0001,
+          "H0": 67.32,
+          "logA": 3.044,
+          "ns": 0.9651,
+          "ombh2": 0.02238,
+          "omch2": 0.1201,
+          "tau": 0.0543
+        }
+      },
+      "bundle": {
+        "data_manifest": "data_manifest.json",
+        "env": "Dockerfile",
+        "run": "run.sh"
+      },
+      "config": {
+        "attachment": "updated.yaml",
+        "format": "cobaya_updated_yaml",
+        "sha256": "1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b"
+      },
+      "convergence": {
+        "R_minus_1": 0.008,
+        "n_eff": 4200
+      },
+      "inputs": [
+        {
+          "dataset_id": "planck-pr3-plik",
+          "role": "likelihood",
+          "sha256": "96098609285f23507152ff387feeb6998e4f3eb0d7cd3752c6e7c079e45342d7",
+          "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz"
+        },
+        {
+          "dataset_id": "planck-pr3-lowl",
+          "role": "likelihood",
+          "sha256": "0c562377ce1a0a8d2dc40749d90c08cc94819efaa69e046d488caaaf3e305b2a",
+          "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Data-baseline_R3.00.tar.gz"
+        }
+      ],
+      "intermediates": {
+        "omega_b": {
+          "sigma": 0.00015,
+          "value": 0.02237
+        },
+        "omega_c": {
+          "sigma": 0.0012,
+          "value": 0.12
+        },
+        "theta_star": {
+          "sigma": 0.00031,
+          "value": 1.0411
+        }
+      },
+      "knobs": {
+        "cmb": {
+          "A_L": "fixed1",
+          "calibration_priors": "plik-default",
+          "ell_ranges": {
+            "EE": [
+              30,
+              1996
+            ],
+            "TE": [
+              30,
+              1996
+            ],
+            "TT": [
+              30,
+              2508
+            ]
+          },
+          "foreground_model": "plik-default",
+          "lensing_reconstruction": false,
+          "likelihood": "plik",
+          "lowl_tt": "commander",
+          "spectra": [
+            "TT",
+            "TE",
+            "EE"
+          ],
+          "tau": "lowl_EE_official"
+        },
+        "sampler": {
+          "code": "cobaya",
+          "kind": "mcmc"
+        },
+        "theory": {
+          "accuracy": "lens_potential_accuracy=1",
+          "code": "CAMB",
+          "n_eff": 3.044,
+          "neutrinos": "one_massive",
+          "nonlinear": "HMcode",
+          "recombination": "CosmoRec",
+          "sum_mnu": 0.06,
+          "version": "1.5.9",
+          "yhe": "bbn_table"
+        }
+      },
+      "level": "spectra_multifreq",
+      "likelihood_impl": "official",
+      "model": "LCDM",
+      "sigma": 0.54,
+      "summary_statistic": "mean",
+      "value": 67.31
+    },
+    "class": "planck",
+    "kind": "claim",
+    "prereg_id": "p0001",
+    "quantity": "H0",
+    "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+    "units": "km/s/Mpc"
+  },
+  "received_at": "2026-01-01T00:02:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000002",
+  "token_id": "0000000000000000000000000A"
+}

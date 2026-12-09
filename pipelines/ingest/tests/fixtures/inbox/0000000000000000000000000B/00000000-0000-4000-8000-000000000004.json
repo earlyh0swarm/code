@@ -1,0 +1,15 @@
+{
+  "attachments": [],
+  "kind": "observation",
+  "payload": {
+    "about": [
+      "c0001"
+    ],
+    "kind": "observation",
+    "text": "The baseline value is within 0.1 sigma of the published Planck 2018 number."
+  },
+  "received_at": "2026-01-01T00:04:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000004",
+  "token_id": "0000000000000000000000000B"
+}

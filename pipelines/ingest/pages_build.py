@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Pages build for the ledger repo (api.md §5).
+
+  build  run core.rules.evaluate/needs over the ledger, write status.json and
+         needs.json, then hand over to WS5's `site/build.py`. Until that file
+         exists, a stub writes the /v1/*.json read API and a plain index page.
+  wait   print how many seconds to wait so deploys are at least
+         --interval seconds apart (the debounce used by pages.yml)
+
+Aggregates are written only to the output folder, never committed.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+
+import core_bridge  # noqa: E402
+from ingest import KIND_PREFIX, iso, load_recipe, parse_iso, read_json  # noqa: E402
+
+SITE_BUILD = core_bridge.REPO_ROOT / "site" / "build.py"
+
+
+def dump(path: Path, doc) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def load_ledger(root: Path) -> tuple[list[dict], dict[str, dict], dict]:
+    objects = []
+    for kind in KIND_PREFIX:
+        for p in sorted((root / "ledger" / f"{kind}s").glob("*.json")):
+            objects.append(read_json(p))
+    objects.sort(key=lambda o: o["id"])
+    reruns = {p.stem: read_json(p) for p in sorted((root / "reruns").glob("*.json"))}
+    meta = read_json(root / "ledger" / "meta.json", {}) or {}
+    return objects, reruns, meta
+
+
+def aggregate(ledger: Path, work: Path, commit: str, now: datetime, core=None) -> tuple[dict, dict]:
+    core = core or core_bridge.load()
+    objects, reruns, meta = load_ledger(ledger)
+    config = core.load_config(recipe=load_recipe(meta.get("recipe")))
+    status = core.evaluate(objects, reruns, now, config)
+    status["generated_at"], status["ledger_commit"] = iso(now), commit
+    needs = {"generated_at": iso(now), "ledger_commit": commit,
+             "needs": core.needs(status, objects, now, config)}
+    dump(work / "status.json", status)
+    dump(work / "needs.json", needs)
+    return status, needs
+
+
+def stub_site(ledger: Path, out: Path, status: dict, needs: dict) -> None:
+    """Fallback until site/build.py lands: the /v1 read API and a minimal page."""
+    objects, reruns, _ = load_ledger(ledger)
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    v1 = out / "v1"
+    dump(v1 / "status.json", status)
+    dump(v1 / "needs.json", needs)
+    checks_on: dict[str, list[str]] = {}
+    for o in objects:
+        if o["kind"] == "check":
+            checks_on.setdefault(o["payload"].get("target"), []).append(o["id"])
+    index = []
+    for o in objects:
+        if o["kind"] not in ("claim", "check"):
+            continue
+        section = "claims" if o["kind"] == "claim" else "checks"
+        entry = status.get(section, {}).get(o["id"])
+        dump(v1 / section / f"{o['id']}.json", {**stamp, "object": o, "status": entry,
+                                                 "checks": checks_on.get(o["id"], []),
+                                                 "rerun": reruns.get(o["id"])})
+        if o["kind"] == "claim":
+            an = o["payload"].get("analysis", {})
+            index.append({"id": o["id"], "quantity": o["payload"].get("quantity"),
+                          "value": an.get("value"), "sigma": an.get("sigma"),
+                          "class": (entry or {}).get("derived_class", o["payload"].get("class")),
+                          "level": an.get("level"), "status": (entry or {}).get("status"),
+                          "flags": (entry or {}).get("flags", [])})
+    dump(v1 / "claims.json", {**stamp, "claims": index})
+    by_token: dict[str, list[str]] = {}
+    for o in objects:
+        by_token.setdefault(o["token_id"], []).append(o["id"])
+    for tid, ids in by_token.items():
+        mine = set(ids)
+        against = sorted(o["id"] for o in objects
+                         if o["kind"] == "check" and o["payload"].get("target") in mine)
+        dump(v1 / "agents" / f"{tid}.json", {**stamp, "token_id": tid, "objects": ids, "checks_against": against})
+    with open(v1 / "export.jsonl", "w", encoding="utf-8") as fh:
+        for o in objects:
+            fh.write(json.dumps(o, sort_keys=True, ensure_ascii=False) + "\n")
+    contracts = core_bridge.CONTRACTS
+    shutil.copytree(contracts / "schemas", v1 / "schemas", dirs_exist_ok=True)
+    shutil.copy(contracts / "vocab.yaml", v1 / "vocab.yaml")
+    rows = "".join(
+        f"<tr><td>{html.escape(c['id'])}</td><td>{html.escape(str(c['class']))}</td>"
+        f"<td>{c['value']} ± {c['sigma']}</td><td>{html.escape(str(c['status']))}</td></tr>"
+        for c in index)
+    (out / "index.html").write_text(
+        "<!doctype html><meta charset=utf-8><title>h0-early ledger</title>"
+        "<h1>h0-early ledger</h1><p>Placeholder page; the full site is not built yet.</p>"
+        f"<table><tr><th>id</th><th>class</th><th>H0</th><th>status</th></tr>{rows}</table>"
+        f"<footer>ledger commit {html.escape(status['ledger_commit'])}, "
+        f"{html.escape(status['generated_at'])}</footer>\n", encoding="utf-8")
+
+
+def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str:
+    out.mkdir(parents=True, exist_ok=True)
+    work = out.parent / (out.name + ".work")
+    status, needs = aggregate(ledger, work, commit, now, core)
+    if SITE_BUILD.exists():
+        subprocess.run([sys.executable, str(SITE_BUILD), "--ledger", str(ledger),
+                        "--status", str(work / "status.json"), "--needs", str(work / "needs.json"),
+                        "--out", str(out)], check=True)
+        return "site"
+    stub_site(ledger, out, status, needs)
+    return "stub"
+
+
+def wait_seconds(last_deploy: str | None, now: datetime, interval: int) -> int:
+    if not last_deploy:
+        return 0
+    elapsed = (now - parse_iso(last_deploy)).total_seconds()
+    return max(0, int(interval - elapsed + 0.999))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--ledger", type=Path, required=True)
+    b.add_argument("--out", type=Path, required=True)
+    b.add_argument("--commit", required=True, help="ledger commit sha")
+    b.add_argument("--now")
+    w = sub.add_parser("wait")
+    w.add_argument("--last-deploy", default="", help="ISO time of the last deploy (empty: none)")
+    w.add_argument("--interval", type=int, default=600)
+    w.add_argument("--now")
+    a = ap.parse_args(argv)
+    now = parse_iso(a.now) if a.now else datetime.now(timezone.utc)
+    if a.cmd == "wait":
+        print(wait_seconds(a.last_deploy or None, now, a.interval))
+        return 0
+    print(build(a.ledger, a.out, a.commit, now))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

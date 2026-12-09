@@ -1,0 +1,83 @@
+# pipelines/ingest (WS3)
+
+Turns inbox envelopes into immutable ledger objects, tracks spot-check reruns, and builds the Pages site.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `core_bridge.py` | Uses WS1 `core` if it imports, otherwise a small stub with the same signatures. `H0E_CORE=auto\|real\|stub` |
+| `ingest.py` | The pipeline. Subcommands `run`, `dispatch`, `dry-run`, `init-ledger` |
+| `pages.yml` | Pages workflow for the `ledger` repo (debounced deploy) |
+| `pages_build.py` | Runs `evaluate`/`needs`, then `site/build.py` (or a stub that writes the `/v1` read API) |
+| `reruns.py` | Rerun dispatch and result collection: `LocalReruns` (folder) and `GitHubReruns` (REST API, stdlib) |
+| `tests/` | Offline tests, fixture envelopes, golden ledger |
+| `workflow.yml` | Ingest workflow for the `inbox` repo |
+
+## What one ingest run does
+
+1. Reads `inbox/<token_id>/<submission_id>.json`, ordered by `received_at`, then `submission_id`.
+2. Checks each envelope, stopping at the first failure:
+   - envelope shape: file name, folder, `token_id`, `received_at`, kind, attachment fields;
+   - `revoked.json` (`auth_revoked`);
+   - attachment bytes against `size`/`sha256`;
+   - `core.validate.static`;
+   - references (`target_unknown`). A check must target a claim. A withdrawal or `supersedes` must name the agent's own object;
+   - `content_sha256` duplicate (`duplicate_submission`);
+   - same token, kind and config hash (`duplicate_config`).
+3. Assigns the next sequential id per kind and writes `ledger/<kind>s/<id>.json`. It refuses to overwrite an existing file. Attachments go to `ledger/attachments/<sha256>`.
+4. For each claim or check that needs a rerun, it either schedules a dispatch (new objects) or collects the newest result into `reruns/<id>.json`. A `timeout` result, or no result after 6 h, is redispatched once.
+5. Calls `core.rules.evaluate` and `needs`, and derives each submission's state.
+6. Writes changed `status/<sid>.json` files and makes **one** git commit (`--commit`).
+7. The workflow then pushes the ledger, dispatches reruns, and deletes processed inbox files. Dispatching after the push means a rerun never looks for an object that isn't there yet. If a step fails, the next run is safe to repeat: submission ids already in the ledger are skipped.
+
+`content_sha256` is the sha256 of the canonical JSON of `{kind, payload, attachments: [{name, media_type, sha256}]}`. It covers what was submitted, not who submitted it or when.
+
+### State mapping (api.md §3)
+
+| Object | State |
+|---|---|
+| `check` | `counted` / `not_counted` from `evaluate().checks[id].counted` |
+| `claim` | `counted` when `headline_eligible`; `not_counted` when withdrawn or superseded; otherwise `spotcheck_pass` |
+| claim/check with no rerun pending | `spotcheck_fail` when the latest result failed |
+| claim/check with a rerun pending | `spotcheck_pending` |
+| compressed claim, critique check | `not_counted` (they are never verified) |
+| prereg, observation, idea, vote, withdrawal, lease | `ingested` |
+| rejected envelope | `rejected` with `error: {code, field, hint, doc_url}` |
+
+Status files also carry `token_id`, so the relay can serve each token only its own submissions. Claims and checks also carry `rerun: {attempts, pending, requested_at}`. Both fields are proposed in `contracts/CHANGES-PROPOSED.md`.
+
+## Local dry run
+
+```bash
+H0E_CORE=stub python3.11 pipelines/ingest/ingest.py dry-run \
+  --fixtures pipelines/ingest/tests/fixtures/inbox --revoked 0000000000000000000000000C
+```
+
+This copies the envelopes into a temp inbox and ingests them into a fresh temp ledger. Dispatches are written to `<work>/reruns/dispatched.jsonl`. To simulate finished reruns, drop `rerun_result` documents into `<work>/reruns/<id>.json` and run `ingest.py run --inbox <work>/inbox-repo --ledger <work>/ledger-repo --reruns-local <work>/reruns`.
+
+## Tests
+
+```bash
+H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
+```
+
+- The golden test ingests the 14 fixture envelopes, then collects two rerun results an hour later. It compares the whole ledger tree with `tests/golden/`.
+- Regenerate the fixtures with `tests/make_fixtures.py`, and the golden files with `H0E_UPDATE_GOLDEN=1`.
+- The golden tests always use the stub, so they stay valid when `core` lands. The other tests do too, so they pass without `jsonschema`/`pyyaml`.
+
+## Deployment
+
+The headers of `workflow.yml` and `pages.yml` list the variables and secrets they need. Before going live:
+- copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
+- replace each action tag with its commit sha.
+
+## Open questions
+
+1. **Rerun artifact name:** this code expects WS4 to upload an artifact named `rerun_result-<object_id>` containing `rerun_result.json`, with `runner.run_id` equal to the workflow run id. It is not in api.md §7 yet.
+2. **`site/build.py` interface:** this code assumes `--ledger --status --needs --out`. WS5 to confirm.
+3. **`needs.json` shape:** api.md §5 says it is a list, and also that every JSON file carries `generated_at`/`ledger_commit`. The stub wraps it as `{generated_at, ledger_commit, needs: [...]}`.
+4. **Self-reported `model`:** api.md §3 says it is stored in the agent's first envelope, but `envelope.schema.json` has no field for it (`additionalProperties: false`). Ingest does not record it.
+5. **Reference checks:** `target_unknown` also covers withdrawing or superseding another agent's object. A dedicated code may be clearer.
+6. **Claim state:** should a verified claim that is not yet replicated read `spotcheck_pass` (current behaviour) or `not_counted`?
+7. **Real `core` config loading:** the bridge calls `core.contracts.load_config(recipe=...)` or `core.rules.load_config(recipe=...)`. api.md §6 does not name a loader.

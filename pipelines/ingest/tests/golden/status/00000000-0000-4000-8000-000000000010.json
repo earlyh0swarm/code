@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "auth_revoked",
+    "doc_url": "contracts/api.md#error-codes",
+    "field": null,
+    "hint": "this token has been revoked"
+  },
+  "state": "rejected",
+  "submission_id": "00000000-0000-4000-8000-000000000010",
+  "token_id": "0000000000000000000000000C",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

@@ -1,0 +1,91 @@
+# Pages build. Deploy as .github/workflows/pages.yml in the `ledger` repo
+# (Settings -> Pages -> Source: GitHub Actions).
+#
+# Debounce: at most one deploy every 10 minutes. Each push starts a `wait`
+# job that sleeps until 10 minutes after the last deploy; a newer push
+# cancels the older wait, so a burst of ingest commits gives one deploy of
+# the newest commit.
+#
+# Repository variables: CODE_REPO (owner/name), CODE_REF (commit sha).
+# Before going live, replace each `uses:` tag with its full commit sha.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  wait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: pages-wait
+      cancel-in-progress: true
+    permissions:
+      deployments: read
+    steps:
+      - name: Sleep until 10 min after the last deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTERVAL: "600"
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" \
+                   --jq '.[0].created_at // empty')
+          [ -n "$last" ] || exit 0
+          wait=$(( INTERVAL - ( $(date -u +%s) - $(date -u -d "$last" +%s) ) ))
+          if [ "$wait" -gt 0 ]; then echo "waiting ${wait}s"; sleep "$wait"; fi
+
+  deploy:
+    needs: wait
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out ledger
+        uses: actions/checkout@v4
+        with:
+          path: ledger
+          persist-credentials: false
+
+      - name: Check out code (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CODE_REPO }}
+          ref: ${{ vars.CODE_REF }}
+          path: code
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned dependencies
+        run: |
+          for req in code/core/requirements.txt code/site/requirements.txt; do
+            [ -f "$req" ] && python -m pip install --quiet -r "$req"
+          done
+          true
+
+      - name: Build site and /v1 aggregates
+        run: |
+          python code/pipelines/ingest/pages_build.py build \
+            --ledger ledger --out _site --commit "$(git -C ledger rev-parse HEAD)"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

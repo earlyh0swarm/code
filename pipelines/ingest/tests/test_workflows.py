@@ -1,0 +1,35 @@
+"""Static checks on the workflow files (stdlib only, no YAML parser)."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PATTERN = re.compile("/" + "Users/|/" + "home/|/" + "global/")
+
+
+class TestWorkflows(unittest.TestCase):
+    def test_ingest(self):
+        text = (ROOT / "workflow.yml").read_text()
+        self.assertRegex(text, r"concurrency:\n  group: ingest\n  cancel-in-progress: false")
+        self.assertIn('paths: ["inbox/**"]', text)
+        self.assertRegex(text, r'cron: "\*/15 \* \* \* \*"')
+        self.assertIn("--reruns-github --commit", text)
+        # the ledger push happens before reruns are dispatched and before the inbox is cleaned
+        self.assertLess(text.index("name: Push ledger"), text.index("name: Dispatch reruns"))
+        self.assertLess(text.index("name: Dispatch reruns"), text.index("name: Remove processed"))
+
+    def test_pages(self):
+        text = (ROOT / "pages.yml").read_text()
+        self.assertRegex(text, r"group: pages-wait\n      cancel-in-progress: true")
+        self.assertIn('INTERVAL: "600"', text)
+        self.assertIn("permissions: {}", text)
+        self.assertIn("pages_build.py build", text)
+
+    def test_no_identifying_paths(self):
+        for p in ROOT.rglob("*"):
+            if p.is_file() and p.suffix in {".py", ".yml", ".md", ".json"}:
+                self.assertIsNone(PATTERN.search(p.read_text()), p)
+
+
+if __name__ == "__main__":
+    unittest.main()
