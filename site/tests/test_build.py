@@ -662,6 +662,11 @@ class BuildTest(unittest.TestCase):
                                "detail": {"key": "question:q2", "previous": {"answer_status": "open", "current_section": None},
                                           "value": {"answer_status": "contested", "current_section": "r0004"}}})
         self.assertEqual((q["type"], q["detail"]["to"], q["detail"]["section_to"]), ("answer_change", "contested", "r0004"))
+        hl = b.normalize_event({"seq": 4, "at": "t", "type": "headline_changed", "object_id": "c0004",
+                                "headline_before": {"classes": {"planck": None}},
+                                "headline_after": {"classes": {"planck": {"value": 67.36, "sigma": 0.55}}}})
+        self.assertEqual(hl["type"], "headline_change")
+        self.assertEqual(hl["detail"]["to"]["classes"]["planck"]["value"], 67.36)
         dg = b.normalize_digest({"id": "d9", "at": "2026-01-01T00:00:00Z", "sections": {"q1": {"section": "r1", "answer_status": "open"},
                                                                                        "q2": {"section": None, "answer_status": "no_section"}},
                                  "changelog": {"findings_changed": [{"finding": "f1", "before": None, "after": "open"}],

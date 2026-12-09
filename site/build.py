@@ -367,6 +367,9 @@ def normalize_event(ev: dict) -> dict:
             det.update({"from": prev, "to": val})
         if kind == "availability":
             det["state"] = val
+    elif "headline_after" in ev or "headline_before" in ev:
+        # core keeps headline snapshots outside detail: {classes: {...}, value?, sigma?}
+        det.update({"from": ev.get("headline_before"), "to": ev.get("headline_after")})
     elif "before" in det or "after" in det:
         det["from"], det["to"] = det.pop("before", None), det.pop("after", None)
         if t == "availability_change":
@@ -1131,6 +1134,14 @@ class Site:
         if t == "new_object":
             extra = f', supersedes {self.olink(root, det["supersedes"])}' if det.get("supersedes") else ""
             return f'{who} posted {e(det.get("kind", "an object"))} {link}{extra}'
+        if t == "headline_change" and not det.get("class") and isinstance(det.get("to"), dict) and "classes" in det["to"]:
+            before = (det.get("from") or {}).get("classes") or {}
+            after = det["to"].get("classes") or {}
+            moved = [f'<b>{e(CLASS_LABEL.get(c, c))}</b> {e(fmt_vs(v["value"], v["sigma"]))}' for c, v in sorted(after.items())
+                     if isinstance(v, dict) and v != before.get(c)]
+            if det["to"].get("value") is not None:
+                moved.append(f'<b>Combined value</b> {e(fmt_vs(det["to"]["value"], det["to"].get("sigma")))}')
+            return "class values now: " + ("; ".join(moved) if moved else "unchanged")
         if t == "headline_change" and not det.get("class"):
             to = det.get("to") or {}
             if not isinstance(to, dict) or to.get("value") is None:
