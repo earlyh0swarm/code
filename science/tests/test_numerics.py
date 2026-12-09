@@ -153,12 +153,13 @@ class TestRecipe(unittest.TestCase):
         self.assertEqual(r["name"], "headline-v1")
         with open(f"{SCIENCE}/../contracts/vocab.yaml") as fh:
             vocab = yaml.safe_load(fh)
-        classes = sorted(set(vocab["classes"]) - {"combined"})
-        self.assertTrue(set(g.classes_of(r)) <= set(classes))
-        for a, row in r["correlation"].items():       # each pair once, upper triangle
-            for b in row:
-                self.assertLess(a, b)
+        classes = r["classes"]                         # core's format: ordered list + matrix
+        self.assertTrue(set(classes) <= set(vocab["classes"]) - {"combined"})
+        self.assertEqual(len(set(classes)), len(classes))
+        M = np.array(r["correlation"], dtype=float)
+        self.assertEqual(M.shape, (len(classes), len(classes)))
         R = np.array([[g.rho(r, a, b) for b in classes] for a in classes])
+        np.testing.assert_allclose(R, M)
         np.testing.assert_allclose(R, R.T)
         np.testing.assert_allclose(np.diag(R), 1)
         self.assertGreater(np.linalg.eigvalsh(R).min(), 0)
@@ -172,10 +173,15 @@ class TestRecipe(unittest.TestCase):
         self.assertAlmostEqual(res["chi2"], 8.0)
         self.assertAlmostEqual(res["pte"], 0.004677734981047266, places=10)
         self.assertIsNone(g.combine(rec, {"planck": [67.0, 0.5]}))
-        # correlated pair: GLS with rho = 0.29
-        res = g.combine(rec, {"planck": [67.0, 0.5], "ground-cmb": [68.0, 0.5]})
+        # correlated pair: GLS with the recipe's rho(cmb-lensing, planck)
+        r_cp = g.rho(rec, "cmb-lensing", "planck")
+        self.assertGreater(r_cp, 0)
+        res = g.combine(rec, {"planck": [67.0, 0.5], "cmb-lensing": [68.0, 0.5]})
         self.assertAlmostEqual(res["value"], 67.5)
-        self.assertAlmostEqual(res["sigma"], 0.5 * math.sqrt((1 + 0.29) / 2))
+        self.assertAlmostEqual(res["sigma"], 0.5 * math.sqrt((1 + r_cp) / 2))
+        # the older nested form still reads the same numbers
+        nested = {"correlation": {"cmb-lensing": {"planck": r_cp}}}
+        self.assertAlmostEqual(g.rho(nested, "planck", "cmb-lensing"), r_cp)
 
     def test_chi2_sf(self):
         import gls_reference as g
@@ -192,8 +198,10 @@ class TestCrossClass(unittest.TestCase):
         R = np.array(res["matrix"])
         with open(f"{SCIENCE}/recipes/headline-v1.yaml") as fh:
             rec = yaml.safe_load(fh)
-        want = np.array([[g.rho(rec, a, b) for b in res["classes"]] for a in res["classes"]])
-        np.testing.assert_allclose(R, want, atol=0.006)
+        block = cc.recipe_block(res, rec["classes"])
+        np.testing.assert_allclose(np.array(block["correlation"]), np.array(rec["correlation"]), atol=0.006)
+        # classes left out of the recipe (blocked) get zero correlation from gls_reference
+        self.assertEqual(g.rho(rec, "ground-cmb", "planck"), 0.0)
         self.assertAlmostEqual(res["components"]["dlnH0_dlnob_bao_early_rd"], 0.13 / 0.54, delta=0.01)
 
 

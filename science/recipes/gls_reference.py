@@ -61,16 +61,26 @@ def chi2_sf(x: float, k: int) -> float:
 
 
 def rho(recipe: dict, a: str, b: str) -> float:
-    """Pair correlation from core's nested format; missing pairs are 0."""
+    """Pair correlation. Core's format (what core.rules.load_config validates): `classes` is an
+    ordered list and `correlation` a symmetric matrix in that order. Classes not listed (e.g. a
+    blocked class) have zero correlation with everything. The older nested form
+    {a: {b: rho}} is still accepted."""
     if a == b:
         return 1.0
-    corr = recipe.get("correlation") or {}
-    return float((corr.get(a) or {}).get(b, (corr.get(b) or {}).get(a, 0.0)))
+    corr = recipe.get("correlation") or []
+    if isinstance(corr, dict):
+        return float((corr.get(a) or {}).get(b, (corr.get(b) or {}).get(a, 0.0)))
+    cls = list(recipe.get("classes") or [])
+    if a in cls and b in cls:
+        return float(corr[cls.index(a)][cls.index(b)])
+    return 0.0
 
 
 def classes_of(recipe: dict) -> list[str]:
-    corr = recipe.get("correlation") or {}
-    return sorted(set(corr) | {b for v in corr.values() for b in v})
+    corr = recipe.get("correlation") or []
+    if isinstance(corr, dict):
+        return sorted(set(corr) | {b for v in corr.values() for b in v})
+    return list(recipe.get("classes") or [])
 
 
 def combine(recipe: dict, reps: dict, min_classes: int = 2) -> dict | None:
