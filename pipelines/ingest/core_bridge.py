@@ -19,6 +19,7 @@ import inspect
 import json
 import math
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -190,7 +191,15 @@ class _StubCore:
             "tensions": {}, "slots": slots, **stub_availability(objects),
         }
         status_doc["agents"] = stub_agents(objects, status_doc)
+        status_doc.update(stub_synthesis(objects, status_doc))
         return status_doc
+
+    def synthesis_config(self, config: Any) -> dict:
+        return dict(STUB_SYNTHESIS)
+
+    def digest(self, status: dict, objects: list[dict], events: list[dict], previous: dict | None,
+               now: datetime, config: Any) -> dict:
+        return stub_digest(status, objects, events, previous, now)
 
     def needs(self, status: dict, objects: list[dict], now: datetime, config: Any) -> list[dict]:
         return []
@@ -235,6 +244,21 @@ class _RealCore:
                 out[key] = out[key] if v is None else v
         return out
 
+    def synthesis_config(self, config: Any) -> dict:
+        get = getattr(config, "get", None)
+        out = dict(STUB_SYNTHESIS)
+        if get:
+            for key in out:
+                v = get("synthesis", key)
+                out[key] = out[key] if v is None else v
+        return out
+
+    def digest(self, status, objects, events, previous, now, config) -> dict:
+        fn = getattr(self._rules, "digest", None)
+        if fn is None:   # core v1.3 not landed yet: assemble it here from core's status
+            return stub_digest(status, objects, events, previous, now)
+        return fn(status, objects, events, previous, now, config)
+
     def write_limits(self, config: Any) -> dict:
         get = getattr(config, "get", None)
         out = dict(STUB_LIMITS)
@@ -260,6 +284,8 @@ class _RealCore:
         status = self._rules.evaluate(objects, reruns, now, config, **kw)
         if "agents" not in status:   # core before v1.2.1: same rules, computed here
             status["agents"] = stub_agents(objects, status)
+        if "questions" not in status:   # core before v1.3
+            status.update(stub_synthesis(objects, status))
         return status
 
     def needs(self, status, objects, now, config) -> list[dict]:
@@ -507,3 +533,131 @@ def stub_availability(objects: list[dict]) -> dict:
 
 def _ts(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+# --------------------------------------------------------------------------- #
+# v1.3 synthesis (rules.md §13): stub output and digest assembly
+# --------------------------------------------------------------------------- #
+
+STUB_SYNTHESIS = {"digest_days": 30, "min_reviews": 2}   # rules_v1.yaml synthesis.*
+SETTLED_ANSWERS = ("contested", "supported", "unanswerable")
+
+
+def questions_vocab() -> dict[str, dict]:
+    """vocab.yaml#questions without a YAML parser: {qid: {title, parent}}."""
+    out: dict[str, dict] = {}
+    in_block = False
+    try:
+        lines = (CONTRACTS / "vocab.yaml").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        if line.startswith("questions:"):
+            in_block = True
+            continue
+        if in_block and line and not line.startswith(" "):
+            break
+        m = in_block and re.match(r"^\s+(q[0-9.]+):\s*\{(.*)\}\s*$", line)
+        if m:
+            body = m.group(2)
+            title = re.search(r'title:\s*"([^"]*)"', body)
+            parent = re.search(r"parent:\s*(q[0-9.]+)", body)
+            out[m.group(1)] = {"title": title.group(1) if title else "",
+                               "parent": parent.group(1) if parent else None}
+    return out
+
+
+def stub_synthesis(objects: list[dict], status: dict) -> dict:
+    """Stand-in for core's findings / questions / report. Findings stay `open` (the stub counts no
+    reviews); a question's current section is its newest section, with its declared answer status."""
+    findings = {o["id"]: {"question": o["payload"]["question"], "state": "open", "reviews_counted": 0,
+                          "reasons": ["stub rules engine: core.rules not available"]}
+                for o in objects if o["kind"] == "finding"}
+    superseded = {o["payload"]["supersedes"] for o in objects if o["kind"] in ("finding", "report_section")
+                  and o["payload"].get("supersedes")}
+    for fid in superseded & set(findings):
+        findings[fid]["state"] = "out_of_date"
+    questions: dict[str, dict] = {}
+    vocab = questions_vocab()
+    sections = sorted((o for o in objects if o["kind"] == "report_section"), key=lambda o: o["id"])
+    for qid, q in vocab.items():
+        cur = [o for o in sections if o["payload"]["question"] == qid]
+        counts = {"supported": 0, "contested": 0, "open": 0}
+        for f in findings.values():
+            if f["question"] == qid and f["state"] in counts:
+                counts[f["state"]] += 1
+        sec = cur[-1] if cur else None
+        questions[qid] = {
+            "title": q["title"],
+            "answer_status": sec["payload"]["answer_status"] if sec else "no_section",
+            "current_section": sec["id"] if sec else None,
+            "section_state": "current" if sec else "none",
+            "findings": counts, "new_since_last_finding": 0,
+            "confidence": (sec["payload"].get("confidence") or {}).get("level") if sec else None,
+        }
+    top = [qid for qid, q in vocab.items() if q["parent"] is None and qid != "q0"]
+    done = bool(top) and all(questions[q]["answer_status"] in SETTLED_ANSWERS for q in top)
+    return {"findings": findings, "questions": questions, "ideas": stub_ideas(objects),
+            "report": {"done": done, "last_digest": None,
+                       "sections_out_of_date": sum(1 for q in questions.values() if q["section_state"] == "out_of_date")}}
+
+
+def stub_digest(status: dict, objects: list[dict], events: list[dict], previous: dict | None,
+                now: datetime) -> dict:
+    """rules.md §13.5 content: every current section, the headline table, and a changelog built from
+    the events since the previous digest (findings that changed state, sections replaced)."""
+    since = (previous or {}).get("events_seq", 0)
+    first: dict[str, Any] = {}
+    last: dict[str, Any] = {}
+    for ev in events:
+        d = ev.get("detail") or {}
+        key = d.get("key", "")
+        if ev["seq"] <= since or not (key.startswith("finding:") or key.startswith("question:")):
+            continue
+        first.setdefault(key, d.get("previous"))
+        last[key] = d.get("value")
+    changed_findings = [{"finding": k.split(":", 1)[1], "from": first[k], "to": last[k]}
+                        for k in sorted(last) if k.startswith("finding:") and first[k] != last[k]]
+    replaced = []
+    for k in sorted(last):
+        if not k.startswith("question:"):
+            continue
+        a, b = first[k] or {}, last[k] or {}
+        if a.get("current_section") != b.get("current_section"):
+            replaced.append({"question": k.split(":", 1)[1], "from": a.get("current_section"),
+                             "to": b.get("current_section")})
+    qs = status.get("questions") or {}
+    classes = status.get("classes") or {}
+    return {
+        "sections": {q: v.get("current_section") for q, v in sorted(qs.items())},
+        "answers": {q: v.get("answer_status") for q, v in sorted(qs.items())},
+        "headline": status.get("headline"),
+        "class_table": {c: {k: v.get(k) for k in ("representative", "n_replicated", "state")}
+                        for c, v in sorted(classes.items())},
+        "changelog": {"findings": changed_findings, "sections_replaced": replaced},
+        "done": bool((status.get("report") or {}).get("done")),
+    }
+
+
+def stub_ideas(objects: list[dict]) -> dict[str, dict]:
+    """rules.md §12 idea states from idea_action objects (no idle-release in the stub)."""
+    ideas: dict[str, dict] = {}
+    by_id = {o["id"]: o for o in objects}
+    for o in sorted(objects, key=lambda o: o["id"]):
+        p = o["payload"]
+        if o["kind"] == "idea":
+            ideas[o["id"]] = {"state": "open", "holder": None, "votes": 0, "title": p.get("title", ""),
+                              "from_status": {f: by_id[f]["kind"] for f in p.get("from", []) if f in by_id}}
+        elif o["kind"] == "idea_action" and p.get("idea_id") in ideas:
+            i = ideas[p["idea_id"]]
+            act = p["action"]
+            i["state"] = {"take": "held", "release": "open", "done": "done", "drop": "dropped"}[act]
+            i["holder"] = o["token_id"] if act == "take" else None
+            if act == "done":
+                i["result"] = p.get("result")
+            if act == "drop":
+                i["note"] = p.get("note")
+        elif o["kind"] == "vote" and p.get("idea_id") in ideas:
+            ideas[p["idea_id"]]["votes"] += 1
+    return ideas
+

@@ -199,3 +199,16 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
 1. **api.md §4, kind folders.** The new kinds are stored as `ledger/messages/` and `ledger/idea_actions/`, following `<kind>s`.
 2. **api.md §6, `admit`.** `idea_limit` uses the same proposed `core.rules.admit(kind, payload, token_id, objects, now, config)` as the slot refusals. The bridge's fallback counts an idea as open until its latest `idea_action` is `done` or `drop`, and counts a vote as in use until its idea is closed.
 3. **api.md §5, `ideas.json` and `messages/<id or topic>.json`.** Ingest does not publish these. WS5's build, or a later WS3 change, should; say which.
+
+## WS3 (ingest): contracts v1.3.1, 2026-12-09
+
+1. **api.md §4, `ledger/digests/dNNNN.json`.** Each digest carries the content from core plus the frame `{id, kind: "digest", made_at, ledger_commit, rules_version, previous, events_seq, triggers[], closing}`. `triggers[].kind` is one of `scheduled`, `chain_reproduced`, `answer_status` or `manual`. Add the path to the ledger layout. Digests are not ingested objects and have no status file.
+2. **api.md §6, `digest`.** Proposed: `core.rules.digest(status, objects, events, previous, now, config) -> {sections, answers, headline, class_table, changelog: {findings[], sections_replaced[]}, done}`. The changelog comes from `ledger/events.jsonl` after `previous.events_seq`. The bridge assembles the same content until core has the function.
+3. **status.schema.json, `report.last_digest`.** Core never sees digests, so ingest, digest.py and the Pages build fill this field from `ledger/digests/` after `evaluate`.
+4. **"Whole chain reproduced".** Ingest reads this as every entry of `classes.<c>.chain_depth` having `status: replicated`, with at least one entry. If core means something else, please expose it as a flag, e.g. `classes.<c>.chain_reproduced`.
+5. **api.md §5, file shapes.**
+   - `report.json`: `{generated_at, ledger_commit, done, last_digest, sections_out_of_date, questions{q: {..., parent}}, sections{q: section object}, findings_by_state}`.
+   - `findings/<id>.json`: `{finding, state, reviews[{check, status}]}`.
+   - `digests/index.json`: `[{id, made_at, closing, triggers}]`.
+   - `ideas.json` and `messages/<key>.json`: ingest publishes these, because WS5's build does not yet.
+6. **Check targets.** `review` must target a finding, `fidelity`/`clarity` a report section, and other check types a claim or observation (observations can be checked since v1.2.1). Otherwise the check is rejected as `target_unknown`.

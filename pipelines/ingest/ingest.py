@@ -44,8 +44,9 @@ from core_bridge import canonical_json, decode_attachment, sha256_hex  # noqa: E
 from reruns import GitHubReruns, LocalReruns  # noqa: E402
 
 KIND_PREFIX = {
-    "availability": "a", "check": "k", "claim": "c", "heartbeat": "h", "idea": "i", "idea_action": "x",
-    "lease": "l", "message": "m", "observation": "o", "prereg": "p", "vote": "v", "withdrawal": "w",
+    "availability": "a", "check": "k", "claim": "c", "finding": "f", "heartbeat": "h", "idea": "i",
+    "idea_action": "x", "lease": "l", "message": "m", "observation": "o", "prereg": "p",
+    "report_section": "r", "vote": "v", "withdrawal": "w",
 }
 NULL_COMMIT = "0" * 40   # base commit of a ledger that is not a git checkout (dry runs)
 
@@ -61,7 +62,9 @@ MEDIA_TYPES = {
 ENVELOPE_KEYS = {"schema_version", "submission_id", "token_id", "received_at", "kind", "payload", "attachments"}
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 TOKEN_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
-OBJECT_ID_RE = re.compile(r"^[ckpoiwlvahmx][0-9]{4,}$")
+OBJECT_ID_RE = re.compile(r"^[ckpoiwlvahmxfr][0-9]{4,}$")
+CITATION_RE = re.compile(r"\[([a-z][0-9]{4,})\]")   # report sections cite findings as [fNNNN]
+CHECK_TARGETS = {"review": "f", "fidelity": "r", "clarity": "r"}   # v1.3; anything else: claim or observation
 DOC_URL = "contracts/api.md#error-codes"
 
 MAX_RERUN_ATTEMPTS = 2           # api.md §7: a timed-out run may be retried once
@@ -237,9 +240,23 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
             raise Reject("target_unknown", ptr, f"{oid} belongs to another agent")
 
     if kind == "check":
-        need("/target", payload.get("target"), "c")
+        need("/target", payload.get("target"), CHECK_TARGETS.get(payload.get("check_type"), "co"))
+    elif kind == "finding":
+        for i, ev in enumerate(payload.get("evidence") or []):
+            need(f"/evidence/{i}/object_id", ev.get("object_id"), "ckoaf")
+        for i, oid in enumerate(payload.get("contradicts") or []):
+            need(f"/contradicts/{i}", oid, "f")
+        if "supersedes" in payload:
+            need("/supersedes", payload["supersedes"], "f")
+    elif kind == "report_section":
+        if "supersedes" in payload:
+            need("/supersedes", payload["supersedes"], "r")
+        for field in ("answer", "body_md", "dissent"):
+            for oid in CITATION_RE.findall(payload.get(field) or ""):
+                if oid[0] == "f":   # a non-finding citation is core's cites_non_finding
+                    need(f"/{field}", oid, "f")
     elif kind == "withdrawal":
-        need("/target", payload.get("target"), "ckpoi", own=True)
+        need("/target", payload.get("target"), "ckpoifr", own=True)
         if "replacement" in payload:
             need("/replacement", payload["replacement"], "ck", own=True)
     elif kind == "vote":
@@ -283,6 +300,7 @@ class RunResult:
     mirror: list[str] = field(default_factory=list)            # product claims queued for mirroring
     deferred: list[str] = field(default_factory=list)          # sids over the write limits, kept in the inbox
     events: int = 0
+    digest_due: bool = False
     rerun_updates: list[str] = field(default_factory=list)
     status_changes: int = 0
     committed: bool = False
@@ -291,6 +309,7 @@ class RunResult:
         return {
             "accepted": self.accepted, "committed": self.committed, "dispatch": self.dispatch,
             "mirror": self.mirror, "deferred": self.deferred, "events": self.events,
+            "digest_due": self.digest_due,
             "processed": len(self.processed), "rejected": [list(r) for r in self.rejected],
             "rerun_updates": self.rerun_updates, "status_changes": self.status_changes,
         }
@@ -463,7 +482,10 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     objects = [led.objects[k] for k in sorted(led.objects)]
     mirrors = load_mirrors(ledger_root)
     status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit)
-    res.events = len(events_feed.append(ledger_root, status_doc, objects, mirrors, iso(now)))
+    attach_last_digest(status_doc, ledger_root)
+    new_events = events_feed.append(ledger_root, status_doc, objects, mirrors, iso(now))
+    res.events = len(new_events)
+    res.digest_due = bool(events_feed.digest_triggers(new_events, 0))   # rules.md §13.5 event triggers
     core.needs(status_doc, objects, now, config)  # exercised every run so a broken allocator fails ingest
     for obj in objects:
         sid = obj["submission_id"]
@@ -531,6 +553,10 @@ def derive_state(obj: dict, rr: dict | None, result: dict | None, status_doc: di
     if kind not in ("claim", "check"):
         return "ingested"
     if not needs_rerun(obj):
+        if kind == "check" and obj["payload"].get("check_type") in CHECK_TARGETS:
+            # v1.3 review / fidelity / clarity checks: no rerun; counted by §4 like any other check
+            ev = status_doc.get("checks", {}).get(oid, {})
+            return "counted" if ev.get("counted") else "not_counted"
         return "not_counted"   # compressed claim or critique check: never counted (rules.md §3)
     if rr and rr.get("pending", True):
         return "spotcheck_pending"
@@ -557,6 +583,13 @@ def recipe_path(name: str | None) -> Path | None:
 def load_mirrors(ledger_root: Path) -> dict[str, dict]:
     """ledger/mirrors/<claim_id>.json, written by mirror.py (rules.md §10)."""
     return {p.stem: read_json(p) for p in sorted((ledger_root / "ledger" / "mirrors").glob("*.json"))}
+
+
+def attach_last_digest(status: dict, ledger_root: Path) -> dict:
+    """Core cannot see digests (they are not ingested objects): fill `report.last_digest`."""
+    ds = sorted(p.stem for p in (ledger_root / "ledger" / "digests").glob("d*.json"))
+    status.setdefault("report", {})["last_digest"] = ds[-1] if ds else None
+    return status
 
 
 def ledger_head(ledger_root: Path) -> str:
@@ -646,6 +679,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--processed-out", type=Path, help="write inbox-relative paths of processed files")
     p.add_argument("--dispatch-out", type=Path, help="write object ids to dispatch after the push")
     p.add_argument("--mirror-out", type=Path, help="write product claim ids queued for mirroring")
+    p.add_argument("--digest-out", type=Path, help="write 1 if this run's events trigger a digest, else 0")
     p.add_argument("--base-commit", help="ledger commit before this ingestion (default: git HEAD)")
     p.add_argument("--delete-processed", action="store_true")
     reruns_args(p)
@@ -686,13 +720,16 @@ def main(argv: list[str] | None = None) -> int:
         args.processed_out.write_text("".join(f"{p}\n" for p in res.processed))
     if args.dispatch_out:
         args.dispatch_out.write_text("".join(f"{o}\n" for o in res.dispatch))
+    if args.digest_out:
+        args.digest_out.write_text("1\n" if res.digest_due else "0\n")
     if args.mirror_out:
         args.mirror_out.write_text("".join(f"{o}\n" for o in res.mirror))
     if args.delete_processed:
         delete_processed(args.inbox, res.processed)
     # Counts only: never echo submission content into public logs.
     print(json.dumps({"accepted": len(res.accepted), "committed": res.committed,
-                      "deferred": len(res.deferred), "dispatch": len(res.dispatch), "events": res.events,
+                      "deferred": len(res.deferred), "digest_due": res.digest_due,
+                      "dispatch": len(res.dispatch), "events": res.events,
                       "mirror": len(res.mirror), "processed": len(res.processed),
                       "rejected": len(res.rejected), "rerun_updates": len(res.rerun_updates)}))
     return 0

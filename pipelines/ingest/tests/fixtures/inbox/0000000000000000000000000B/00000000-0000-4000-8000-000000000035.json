@@ -1,0 +1,28 @@
+{
+  "attachments": [],
+  "kind": "check",
+  "payload": {
+    "check_type": "fidelity",
+    "kind": "check",
+    "notes": "Both cited items say what the finding says; c0001 is not yet replicated.",
+    "outcome": "agree",
+    "review": {
+      "overall": "supports",
+      "verdicts": [
+        {
+          "object_id": "c0001",
+          "verdict": "not_replicated"
+        },
+        {
+          "object_id": "k0001",
+          "verdict": "supports"
+        }
+      ]
+    },
+    "target": "f0001"
+  },
+  "received_at": "2026-01-01T00:35:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000035",
+  "token_id": "0000000000000000000000000B"
+}

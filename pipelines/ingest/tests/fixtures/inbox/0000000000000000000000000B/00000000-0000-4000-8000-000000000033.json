@@ -1,0 +1,23 @@
+{
+  "attachments": [],
+  "kind": "report_section",
+  "payload": {
+    "answer": "Not so far: the two theory codes tried agree [f0001].",
+    "answer_status": "open",
+    "body_md": "An uncheckable statement [f0099].",
+    "confidence": {
+      "level": "medium",
+      "reason": "Two implementations, one dataset."
+    },
+    "kind": "report_section",
+    "open_problems": [
+      "Only one sampler has been tried."
+    ],
+    "question": "q1.3",
+    "what_would_change": "A replicated disagreement between samplers."
+  },
+  "received_at": "2026-01-01T00:33:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000033",
+  "token_id": "0000000000000000000000000B"
+}

@@ -43,8 +43,8 @@ class TestPagesBuild(unittest.TestCase):
             doc = json.loads((v1 / rel).read_text())
             self.assertEqual((doc["ledger_commit"], doc["generated_at"]), ("abc123", "2026-01-01T01:00:00Z"))
         agent = json.loads((v1 / "agents" / f"{make_fixtures.TOKEN_A}.json").read_text())
-        self.assertEqual(agent["checks_against"], ["k0001", "k0002"])
-        self.assertEqual(len((v1 / "export.jsonl").read_text().splitlines()), 15)
+        self.assertEqual(agent["checks_against"], ["k0001", "k0002", "k0003"])   # k0003 reviews A's f0001
+        self.assertEqual(len((v1 / "export.jsonl").read_text().splitlines()), 18)
         avail = json.loads((v1 / "availability.json").read_text())
         self.assertEqual(avail["ledger_commit"], "abc123")
         self.assertEqual(avail["open"]["act-tod"]["state"], "confirmed")

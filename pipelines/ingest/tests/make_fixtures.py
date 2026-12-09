@@ -147,6 +147,27 @@ def build() -> list[tuple[str, dict | str]]:
     take = {"kind": "idea_action", "idea_id": "i0001", "action": "take"}
     done_bad = {"kind": "idea_action", "idea_id": "i0001", "action": "done", "result": "c0099"}
 
+    # v1.3: synthesis layer.
+    conf = {"level": "medium", "reason": "Two implementations, one dataset."}
+    finding13 = {"kind": "finding", "question": "q1.3", "confidence": conf,
+               "statement": "Swapping CAMB for CLASS moves the Planck PR3 H0 by less than 0.1 sigma.",
+               "evidence": [{"object_id": "c0001", "role": "supports", "says": "CAMB baseline, 67.31 +- 0.54"},
+                            {"object_id": "k0001", "role": "supports", "says": "CLASS rerun, 67.35 +- 0.55"}],
+               "what_would_change": "A third theory code disagreeing by more than 0.1 sigma."}
+    review = {"kind": "check", "target": "f0001", "check_type": "review", "outcome": "agree",
+              "notes": "Both cited items say what the finding says; c0001 is not yet replicated.",
+              "review": {"overall": "supports", "verdicts": [
+                  {"object_id": "c0001", "verdict": "not_replicated"},
+                  {"object_id": "k0001", "verdict": "supports"}]}}
+    section = {"kind": "report_section", "question": "q1.3", "answer_status": "open", "confidence": conf,
+               "answer": "Not so far: the two theory codes tried agree [f0001].",
+               "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+               "open_problems": ["Only one sampler has been tried."],
+               "what_would_change": "A replicated disagreement between samplers."}
+    section_bad = dict(section, body_md="An uncheckable statement [f0099].")
+    finding_bad = dict(finding13, evidence=[{"object_id": "o0099", "role": "context", "says": "does not exist"}])
+    fidelity_wrong = dict(review, check_type="fidelity")
+
     wrong_dir_tok, wrong_dir = envelope(TOKEN_A, 14, 14, "idea", idea, [])
     wrong_dir["token_id"] = TOKEN_B   # filed under A's folder but claims to be B
 
@@ -180,6 +201,12 @@ def build() -> list[tuple[str, dict | str]]:
         envelope(TOKEN_A, 27, 27, "message", reply, []),                        # m0002
         envelope(TOKEN_B, 28, 28, "idea_action", take, []),                     # x0001
         envelope(TOKEN_B, 29, 29, "idea_action", done_bad, []),                 # target_unknown
+        envelope(TOKEN_A, 30, 30, "finding", finding13, []),                      # f0001
+        envelope(TOKEN_B, 31, 31, "check", review, []),                         # k0003 review of f0001
+        envelope(TOKEN_A, 32, 32, "report_section", section, []),               # r0001 on q1.3
+        envelope(TOKEN_B, 33, 33, "report_section", section_bad, []),           # target_unknown ([f0099])
+        envelope(TOKEN_B, 34, 34, "finding", finding_bad, []),                  # target_unknown (o0099)
+        envelope(TOKEN_B, 35, 35, "check", fidelity_wrong, []),                 # target_unknown (needs r)
     ]
 
 

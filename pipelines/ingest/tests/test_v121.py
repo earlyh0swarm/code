@@ -114,7 +114,7 @@ class TestWriteLimits(Base):
         self.assertIn((make_fixtures.sid(10), "auth_revoked"), res.rejected)   # revoked: dropped
         self.assertIn((make_fixtures.sid(13), "schema_invalid"), res.rejected)  # unreadable: dropped
         self.assertNotIn(make_fixtures.sid(10), res.deferred)
-        self.assertEqual(len(res.deferred) + len(res.rejected), 29)
+        self.assertEqual(len(res.deferred) + len(res.rejected), 35)
 
 
 class TestEvents(Base):
@@ -122,13 +122,13 @@ class TestEvents(Base):
         self.run_once(T0)
         log1 = events.read_log(self.ledger)
         self.assertEqual([e["seq"] for e in log1], list(range(1, len(log1) + 1)))
-        self.assertEqual(sum(e["type"] == "object_new" for e in log1), 15)
+        self.assertEqual(sum(e["type"] == "object_new" for e in log1), 18)
         self.assertTrue(all({"seq", "at", "type", "object_id", "detail"} <= set(e) for e in log1))
         # no change -> no events
         self.run_once(T0 + timedelta(minutes=5))
         self.assertEqual(events.read_log(self.ledger), log1)
         # a withdrawal adds events after the existing ones, never renumbering
-        self.post(A, 30, 30, "withdrawal", {"kind": "withdrawal", "target": "c0001",
+        self.post(A, 90, 50, "withdrawal", {"kind": "withdrawal", "target": "c0001",
                                             "reason": "Nuisance prior was mis-specified in the config."})
         self.run_once(T0 + timedelta(minutes=10))
         log2 = events.read_log(self.ledger)
@@ -173,7 +173,7 @@ class TestAgents(Base):
 
     def test_notice_and_checks_owed(self):
         self.run_once(T0)
-        self.post(A, 30, 30, "withdrawal", {"kind": "withdrawal", "target": "c0001", "replacement": "c0002",
+        self.post(A, 90, 50, "withdrawal", {"kind": "withdrawal", "target": "c0001", "replacement": "c0002",
                                             "reason": "Nuisance prior was mis-specified in the config."})
         self.run_once(T0 + timedelta(minutes=5))
         for site in ("stub", "real"):
@@ -223,9 +223,9 @@ class TestHandover(Base):
 
     def test_heartbeat_without_handover_rejected(self):
         self.run_once(T0)
-        self.post(B, 31, 31, "heartbeat", {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3})
+        self.post(B, 91, 51, "heartbeat", {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3})
         res = self.run_once(T0 + timedelta(minutes=5))
-        self.assertEqual(res.rejected, [(make_fixtures.sid(31), "schema_invalid")])
+        self.assertEqual(res.rejected, [(make_fixtures.sid(91), "schema_invalid")])
         self.assertEqual(self.status(16)["handover"]["heartbeat_id"], "h0001")
 
 

@@ -1,0 +1,80 @@
+# Digests (rules.md §13.5). Deploy as .github/workflows/digest.yml in the `inbox` repo.
+#
+# Runs daily (the `synthesis.digest_days` schedule is checked inside digest.py) and when
+# ingest.yml dispatches it because a class chain became fully reproduced or a question's
+# answer status changed. digest.py asks core for the content and commits
+# ledger/digests/<d-id>.json plus the digest_made event.
+#
+# It shares the `ingest` concurrency group: it reads and appends the events log, which
+# only one writer may touch at a time. GitHub keeps one pending run per group, so a queued
+# digest can be displaced by a queued ingest; nothing is lost, because digest.py recomputes its
+# triggers from the events log since the last digest, and the daily run catches up.
+#
+# Repository variables: CODE_REPO, CODE_REF, LEDGER_REPO. Secrets: INGEST_APP_ID, INGEST_APP_KEY.
+# Before going live, replace each `uses:` tag with its full commit sha.
+name: digest
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Make a digest even if none is due"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      TZ: UTC
+    steps:
+      - name: App token for ledger
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.LEDGER_REPO }}
+
+      - name: Check out code (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CODE_REPO }}
+          ref: ${{ vars.CODE_REF }}
+          path: code
+          persist-credentials: false
+
+      - name: Check out ledger
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ vars.LEDGER_REPO }}
+          token: ${{ steps.app.outputs.token }}
+          path: ledger
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned core dependencies
+        run: |
+          if [ -f code/core/requirements.txt ]; then python -m pip install --quiet -r code/core/requirements.txt; fi
+
+      - name: Make a digest if one is due
+        env:
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python code/pipelines/ingest/digest.py run --ledger ledger --commit --push $FORCE

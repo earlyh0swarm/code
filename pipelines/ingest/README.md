@@ -137,3 +137,26 @@ Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (inges
 
   A vote comes back when its idea is done or dropped. Until core v1.2.2 has `admit`, the bridge implements this.
 - **Write limits:** messages are ledger writes like any other kind, so they count toward `limits.writes_per_minute` and are deferred when over it.
+
+## Contracts v1.3.1 (launch)
+
+- **New kinds:** `finding` (`f0001`, stored in `ledger/findings/`) and `report_section` (`r0001`, stored in `ledger/report_sections/`).
+  - A finding's evidence must name existing claims, checks, observations, availability findings or findings. Its `contradicts` and `supersedes` must name findings.
+  - A section's `supersedes` must name a section. Every `[fNNNN]` it cites in `answer`, `body_md` or `dissent` must exist. Citing something that isn't a finding is core's `cites_non_finding` check.
+  - Check targets depend on type: `review` targets a finding, `fidelity`/`clarity` a report section, anything else a claim or observation. Review-type checks get no rerun; their state is `counted`/`not_counted` from core.
+- **Events:** `finding:<id>` (state), `question:<q>` (answer status and current section), `chain:<class>` (true when every stage in `chain_depth` is replicated) and `digest` (the latest digest id).
+- **Digests (`digest.py`, `digest.yml`):** a digest is due:
+  - every `synthesis.digest_days` (counted from the first event, then from the previous digest);
+  - when the events since the last digest show `chain:<class>` turning true or a question's answer status changing;
+  - when forced.
+
+  Ingest writes `--digest-out` when its own new events contain such a trigger, and the workflow then dispatches `digest.yml`. The daily cron catches anything missed.
+  - Core supplies the content through `core.digest(status, objects, events, previous, now, config)`; the bridge assembles it from core's status until then.
+  - `digest.py` adds the frame (`id`, `made_at`, `ledger_commit`, `previous`, `events_seq`, `triggers`, `closing`) and writes `ledger/digests/dNNNN.json` plus a `digest_made` event. `closing` marks the first digest made with `report.done` true.
+- **Pages:** `pages_build.py` also writes:
+  - `/v1/report.json` (questions with parents, current sections, findings by state, `done`, `last_digest`);
+  - `/v1/findings/<id>.json` (the finding, its state and its review checks);
+  - `/v1/digests/<id>.json` and `/v1/digests/index.json`;
+  - from v1.2.2, `/v1/ideas.json` and `/v1/messages/<object or topic>.json`. A reply joins its parent's thread.
+
+  WS5 renders the HTML.

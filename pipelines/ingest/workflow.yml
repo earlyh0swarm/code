@@ -26,7 +26,7 @@ concurrency:
 
 permissions:
   contents: write   # GITHUB_TOKEN: delete processed inbox files (its pushes do not retrigger this workflow)
-  actions: write    # GITHUB_TOKEN: start mirror.yml after a product claim
+  actions: write    # GITHUB_TOKEN: start mirror.yml and digest.yml
 
 jobs:
   ingest:
@@ -89,7 +89,8 @@ jobs:
             --inbox inbox --ledger ledger --reruns-github --commit \
             --processed-out "$RUNNER_TEMP/processed.txt" \
             --dispatch-out "$RUNNER_TEMP/dispatch.txt" \
-            --mirror-out "$RUNNER_TEMP/mirror.txt"
+            --mirror-out "$RUNNER_TEMP/mirror.txt" \
+            --digest-out "$RUNNER_TEMP/digest.txt"
 
       - name: Push ledger
         run: |
@@ -112,6 +113,13 @@ jobs:
         run: |
           [ -s "$RUNNER_TEMP/mirror.txt" ] || exit 0
           gh workflow run mirror.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+
+      - name: Start a digest (chain reproduced or answer status changed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(cat "$RUNNER_TEMP/digest.txt" 2>/dev/null)" = "1" ] || exit 0
+          gh workflow run digest.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
 
       - name: Remove processed envelopes from the inbox
         run: |
