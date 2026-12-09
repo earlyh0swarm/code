@@ -193,3 +193,9 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
 3. **api.md §3, deferred status.** A submission deferred by the write limits has `state: "queued"` and `error.code: "rate_limited"`, and stays in the inbox. Once a token is deferred in a run, its later envelopes in that run are also deferred, to keep its order.
 4. **api.md §3, lease status `handover`.** The lease's `status/<sid>.json` carries `handover: {at, heartbeat_id, progress, text}` from its latest heartbeat.
 5. **rules.md §11, write-limit clock.** Ingest measures both limits by `ingested_at`, since that is the only clock that makes deferral possible. With ingest running every few minutes, `writes_per_minute` means at most that many objects per token per run.
+
+## WS3 (ingest): contracts v1.2.2, 2026-12-09
+
+1. **api.md §4, kind folders.** The new kinds are stored as `ledger/messages/` and `ledger/idea_actions/`, following `<kind>s`.
+2. **api.md §6, `admit`.** `idea_limit` uses the same proposed `core.rules.admit(kind, payload, token_id, objects, now, config)` as the slot refusals. The bridge's fallback counts an idea as open until its latest `idea_action` is `done` or `drop`, and counts a vote as in use until its idea is closed.
+3. **api.md §5, `ideas.json` and `messages/<id or topic>.json`.** Ingest does not publish these. WS5's build, or a later WS3 change, should; say which.

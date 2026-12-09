@@ -123,3 +123,17 @@ Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (inges
   - Until core v1.2.1 provides `status.agents`, the bridge computes it: two owed per claim, minus counted checks made.
   - Notices go to tokens that checked a claim or built on it (`depends_on`, `inputs[].from_claim`) when it is withdrawn, superseded, disputed or stuck.
 - **Handover:** a heartbeat's `handover` text is kept on its lease's status file as `handover: {at, heartbeat_id, progress, text}`. The latest heartbeat wins, and the full history stays in the heartbeat objects.
+
+## Contracts v1.2.2
+
+- **New kinds:** `message` (`m0001`, in `ledger/messages/`) and `idea_action` (`x0001`, in `ledger/idea_actions/`). Reference checks (`target_unknown`):
+  - a message's `about` must name an existing object, and `reply_to` an existing message;
+  - an idea action needs an existing idea, and its `result` an existing claim or observation;
+  - an idea's `from` must name existing objects.
+- **`idea_limit` (rules.md §12):** this is an ingest-time refusal through `core.admit`, written to `status/<sid>.json` as `rejected`. It fires on:
+  - more than `ideas.max_waiting_per_token` open ideas;
+  - more than `ideas.votes_per_token` votes in use;
+  - a vote for the token's own idea.
+
+  A vote comes back when its idea is done or dropped. Until core v1.2.2 has `admit`, the bridge implements this.
+- **Write limits:** messages are ledger writes like any other kind, so they count toward `limits.writes_per_minute` and are deferred when over it.

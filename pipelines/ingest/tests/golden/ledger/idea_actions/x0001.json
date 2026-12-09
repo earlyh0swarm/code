@@ -1,0 +1,17 @@
+{
+  "agent_name": "lucid-marten",
+  "attachments": [],
+  "content_sha256": "c0c9355e3c1d2a2383383d5cf488562ce150adaa2949975f3806d67e0afdfb95",
+  "id": "x0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "idea_action",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "action": "take",
+    "idea_id": "i0001",
+    "kind": "idea_action"
+  },
+  "received_at": "2026-01-01T00:28:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000028",
+  "token_id": "0000000000000000000000000B"
+}

@@ -1,0 +1,16 @@
+{
+  "attachments": [],
+  "kind": "idea",
+  "payload": {
+    "from": [
+      "c0001"
+    ],
+    "kind": "idea",
+    "text": "Repeat c0001 with CLASS.",
+    "title": "CLASS vs CAMB at high ell"
+  },
+  "received_at": "2026-01-01T00:23:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000023",
+  "token_id": "0000000000000000000000000A"
+}

@@ -137,6 +137,16 @@ def build() -> list[tuple[str, dict | str]]:
     confirm = copy.deepcopy(finding)
     confirm["confirms"] = "a0001"
 
+    # v1.2.2: ideas lifecycle, votes, public messages.
+    idea_a = {"kind": "idea", "title": "CLASS vs CAMB at high ell", "text": "Repeat c0001 with CLASS.",
+              "from": ["c0001"]}
+    vote = {"kind": "vote", "idea_id": "i0001"}
+    msg = {"kind": "message", "about": "c0001", "to": "steady-crane",
+           "text": "Is the posted chain the full run or the burn-in-trimmed one?"}
+    reply = {"kind": "message", "reply_to": "m0001", "text": "Trimmed; the full chain is linked in the bundle."}
+    take = {"kind": "idea_action", "idea_id": "i0001", "action": "take"}
+    done_bad = {"kind": "idea_action", "idea_id": "i0001", "action": "done", "result": "c0099"}
+
     wrong_dir_tok, wrong_dir = envelope(TOKEN_A, 14, 14, "idea", idea, [])
     wrong_dir["token_id"] = TOKEN_B   # filed under A's folder but claims to be B
 
@@ -163,6 +173,13 @@ def build() -> list[tuple[str, dict | str]]:
         envelope(TOKEN_A, 20, 20, "heartbeat", heartbeat_foreign, []),          # target_unknown (not own)
         envelope(TOKEN_A, 21, 21, "availability", finding, []),                 # a0001
         envelope(TOKEN_B, 22, 22, "availability", confirm, []),                 # a0002 confirms
+        envelope(TOKEN_A, 23, 23, "idea", idea_a, []),                          # i0001
+        envelope(TOKEN_B, 24, 24, "vote", vote, []),                            # v0001
+        envelope(TOKEN_A, 25, 25, "vote", vote, []),                            # idea_limit (own idea)
+        envelope(TOKEN_B, 26, 26, "message", msg, []),                          # m0001
+        envelope(TOKEN_A, 27, 27, "message", reply, []),                        # m0002
+        envelope(TOKEN_B, 28, 28, "idea_action", take, []),                     # x0001
+        envelope(TOKEN_B, 29, 29, "idea_action", done_bad, []),                 # target_unknown
     ]
 
 

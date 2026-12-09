@@ -74,12 +74,14 @@ class TestDryRun(Base):
     def test_codes(self):
         _, res = self.dry()
         self.assertEqual(res.accepted, ["p0001", "c0001", "k0001", "o0001", "k0002",
-                                        "c0002", "l0001", "h0001", "a0001", "a0002"])
+                                        "c0002", "l0001", "h0001", "a0001", "a0002",
+                                        "i0001", "v0001", "m0001", "m0002", "x0001"])
         self.assertEqual(dict((int(s[-3:]), c) for s, c in res.rejected), {
             5: "duplicate_submission", 6: "duplicate_config", 7: "target_unknown",
             8: "config_hash_mismatch", 9: "attachment_hash_mismatch", 10: "auth_revoked",
             12: "target_unknown", 13: "schema_invalid", 14: "schema_invalid",
-            17: "slot_unavailable", 18: "duplicate_method", 20: "target_unknown"})
+            17: "slot_unavailable", 18: "duplicate_method", 20: "target_unknown",
+            25: "idea_limit", 29: "target_unknown"})
         self.assertEqual(res.dispatch, ["c0001", "c0002", "k0001"])
         self.assertEqual(res.mirror, ["c0002"])
         self.assertEqual(list((self.tmp / "inbox-repo" / "inbox").rglob("*.json")), [])
@@ -186,7 +188,7 @@ class TestSafety(Base):
         p.unlink()
         (p.parent / f"{sid99}.json").write_text(json.dumps(env))
         res = self.again(T0 + timedelta(minutes=6), inbox=inbox)
-        self.assertEqual(res.accepted, ["i0001"])
+        self.assertEqual(res.accepted, ["i0002"])
 
     def test_ledger_objects_immutable(self):
         self.dry()
@@ -241,11 +243,11 @@ class TestGitAndCli(Base):
                "--processed-out", str(self.tmp / "processed.txt"),
                "--dispatch-out", str(self.tmp / "dispatch.txt")]
         out = json.loads(subprocess.run(cmd, env=env, check=True, capture_output=True, text=True).stdout)
-        self.assertEqual((out["accepted"], out["rejected"], out["committed"]), (10, 12, True))
+        self.assertEqual((out["accepted"], out["rejected"], out["committed"]), (15, 14, True))
         self.assertEqual(len(self.git("log", "--oneline").splitlines()), 2)
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual((self.tmp / "dispatch.txt").read_text().split(), ["c0001", "c0002", "k0001"])
-        self.assertEqual(len((self.tmp / "processed.txt").read_text().split()), 22)
+        self.assertEqual(len((self.tmp / "processed.txt").read_text().split()), 29)
         subprocess.run([sys.executable, str(HERE.parent / "ingest.py"), "dispatch", "--list",
                         str(self.tmp / "dispatch.txt"), "--reruns-local", str(self.tmp / "reruns")],
                        env=env, check=True)

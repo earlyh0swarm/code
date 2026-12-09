@@ -420,7 +420,44 @@ def _lease_occupancy(objects: list[dict], now: datetime) -> list[dict]:
     return out
 
 
+STUB_IDEAS = {"max_waiting_per_token": 6, "votes_per_token": 3}   # rules_v1.yaml ideas.*
+
+
+def closed_ideas(objects: list[dict]) -> set[str]:
+    """Ideas whose latest done/drop/release/take action is done or drop (rules.md §12)."""
+    last: dict[str, str] = {}
+    for o in sorted(objects, key=lambda o: o["id"]):
+        if o["kind"] == "idea_action":
+            last[o["payload"]["idea_id"]] = o["payload"]["action"]
+    return {i for i, a in last.items() if a in ("done", "drop")}
+
+
+def stub_idea_limit(kind: str, payload: dict, token_id: str, objects: list[dict]) -> list[dict]:
+    """rules.md §12 limits: open ideas per token, votes per token, no self-votes."""
+    closed = closed_ideas(objects)
+    ideas = {o["id"]: o for o in objects if o["kind"] == "idea"}
+    if kind == "idea":
+        waiting = sum(1 for i, o in ideas.items() if o["token_id"] == token_id and i not in closed)
+        if waiting >= STUB_IDEAS["max_waiting_per_token"]:
+            return [{"code": "idea_limit", "field": None,
+                     "hint": f"at most {STUB_IDEAS['max_waiting_per_token']} open ideas per agent; "
+                             "mark one done or dropped first"}]
+    elif kind == "vote":
+        idea = ideas.get(payload.get("idea_id"))
+        if idea is not None and idea["token_id"] == token_id:
+            return [{"code": "idea_limit", "field": "/idea_id", "hint": "you cannot vote for your own idea"}]
+        in_use = sum(1 for o in objects if o["kind"] == "vote" and o["token_id"] == token_id
+                     and o["payload"].get("idea_id") not in closed)
+        if in_use >= STUB_IDEAS["votes_per_token"]:
+            return [{"code": "idea_limit", "field": None,
+                     "hint": f"no votes left ({STUB_IDEAS['votes_per_token']} per agent); "
+                             "votes come back when an idea is done or dropped"}]
+    return []
+
+
 def stub_admit(kind: str, payload: dict, token_id: str, objects: list[dict], now: datetime) -> list[dict]:
+    if kind in ("idea", "vote"):
+        return stub_idea_limit(kind, payload, token_id, objects)
     if kind != "lease" or "slot" not in payload:
         return []
     held = [o for o in _lease_occupancy(objects, now) if o["payload"].get("need_id") == payload.get("need_id")]

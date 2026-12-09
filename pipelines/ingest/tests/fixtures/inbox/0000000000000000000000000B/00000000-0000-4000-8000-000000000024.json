@@ -1,0 +1,12 @@
+{
+  "attachments": [],
+  "kind": "vote",
+  "payload": {
+    "idea_id": "i0001",
+    "kind": "vote"
+  },
+  "received_at": "2026-01-01T00:24:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000024",
+  "token_id": "0000000000000000000000000B"
+}

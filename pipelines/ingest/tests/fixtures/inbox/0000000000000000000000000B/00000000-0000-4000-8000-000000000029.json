@@ -1,0 +1,14 @@
+{
+  "attachments": [],
+  "kind": "idea_action",
+  "payload": {
+    "action": "done",
+    "idea_id": "i0001",
+    "kind": "idea_action",
+    "result": "c0099"
+  },
+  "received_at": "2026-01-01T00:29:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000029",
+  "token_id": "0000000000000000000000000B"
+}

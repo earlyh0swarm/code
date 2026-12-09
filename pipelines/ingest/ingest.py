@@ -44,8 +44,8 @@ from core_bridge import canonical_json, decode_attachment, sha256_hex  # noqa: E
 from reruns import GitHubReruns, LocalReruns  # noqa: E402
 
 KIND_PREFIX = {
-    "availability": "a", "check": "k", "claim": "c", "heartbeat": "h", "idea": "i", "lease": "l",
-    "observation": "o", "prereg": "p", "vote": "v", "withdrawal": "w",
+    "availability": "a", "check": "k", "claim": "c", "heartbeat": "h", "idea": "i", "idea_action": "x",
+    "lease": "l", "message": "m", "observation": "o", "prereg": "p", "vote": "v", "withdrawal": "w",
 }
 NULL_COMMIT = "0" * 40   # base commit of a ledger that is not a git checkout (dry runs)
 
@@ -61,7 +61,7 @@ MEDIA_TYPES = {
 ENVELOPE_KEYS = {"schema_version", "submission_id", "token_id", "received_at", "kind", "payload", "attachments"}
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 TOKEN_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
-OBJECT_ID_RE = re.compile(r"^[ckpoiwlvah][0-9]{4,}$")
+OBJECT_ID_RE = re.compile(r"^[ckpoiwlvahmx][0-9]{4,}$")
 DOC_URL = "contracts/api.md#error-codes"
 
 MAX_RERUN_ATTEMPTS = 2           # api.md §7: a timed-out run may be retried once
@@ -246,6 +246,18 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
         need("/idea_id", payload.get("idea_id"), "i")
     elif kind == "heartbeat":
         need("/lease_id", payload.get("lease_id"), "l", own=True)
+    elif kind == "idea":
+        for i, oid in enumerate(payload.get("from") or []):
+            need(f"/from/{i}", oid, "".join(KIND_PREFIX.values()))
+    elif kind == "idea_action":
+        need("/idea_id", payload.get("idea_id"), "i")
+        if "result" in payload:
+            need("/result", payload["result"], "co")
+    elif kind == "message":
+        if "about" in payload:
+            need("/about", payload["about"], "".join(KIND_PREFIX.values()))
+        if "reply_to" in payload:
+            need("/reply_to", payload["reply_to"], "m")
     elif kind == "availability":
         for key in ("confirms", "closes"):
             if key in payload:
@@ -352,7 +364,7 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             check_targets(kind, payload, token_id, led)
-            # Ingest-time refusals that depend on ledger state (slot_unavailable, duplicate_method).
+            # Ingest-time refusals that depend on ledger state (slot_unavailable, duplicate_method, idea_limit).
             errs = core.admit(kind, payload, token_id, [led.objects[k] for k in sorted(led.objects)], now, config)
             if errs:
                 e = errs[0]
