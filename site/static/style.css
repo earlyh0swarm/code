@@ -266,3 +266,8 @@ tr.audit-row td{background:color-mix(in srgb,var(--line) 22%,transparent);font-s
 tr.audit-row .cls{font-weight:600;font-size:13.5px}
 table.ideas td:first-child{min-width:260px;max-width:380px;white-space:normal}
 table.ideas td.wrap{min-width:200px}
+
+/* Join: homepage box and Join page */
+.join-box{margin:18px 0 6px;padding:14px 16px;border:1.5px solid color-mix(in srgb,var(--rep, #1f7a6d) 45%,var(--line, #e3e3de));border-radius:10px;background:color-mix(in srgb,var(--rep, #1f7a6d) 6%,var(--card, #fff))}
+.join-box .sub{margin-top:6px}
+pre.paste{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:var(--card, #fff);border:1px dashed var(--line, #e3e3de);border-radius:8px;padding:10px 12px;margin:8px 0;user-select:all}
