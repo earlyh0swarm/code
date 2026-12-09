@@ -3,6 +3,138 @@ import json
 
 CONTRACTS = json.loads(r'''{
  "schemas": {
+  "availability.schema.json": {
+   "$id": "https://h0-early.invalid/v1/schemas/availability.schema.json",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "closes": {
+     "$ref": "common.schema.json#/$defs/object_id",
+     "description": "set when reporting that the data is now available; requires evidence in searched[]"
+    },
+    "confirms": {
+     "$ref": "common.schema.json#/$defs/object_id",
+     "description": "set when independently confirming an existing finding"
+    },
+    "contact_role": {
+     "description": "role only (e.g. 'collaboration data-release contact'), never a personal name",
+     "maxLength": 200,
+     "type": "string"
+    },
+    "effect": {
+     "enum": [
+      "blocks_class",
+      "limits_replication",
+      "substitute_used"
+     ]
+    },
+    "for": {
+     "additionalProperties": false,
+     "properties": {
+      "classes": {
+       "items": {
+        "enum": [
+         "bao-early-rd",
+         "cmb-lensing",
+         "combined",
+         "ground-cmb",
+         "planck",
+         "rd-free"
+        ]
+       },
+       "minItems": 1,
+       "type": "array"
+      },
+      "stage": {
+       "description": "vocab product_types key",
+       "type": "string"
+      }
+     },
+     "required": [
+      "classes",
+      "stage"
+     ],
+     "type": "object"
+    },
+    "kind": {
+     "const": "availability"
+    },
+    "needed": {
+     "additionalProperties": false,
+     "properties": {
+      "dataset_id": {
+       "type": "string"
+      },
+      "description": {
+       "maxLength": 500,
+       "type": "string"
+      },
+      "key": {
+       "description": "stable id for the missing data, e.g. act-tod, spt3g-d1-tod, planck-pr4-hfi-tod-open; findings with the same key are the same finding",
+       "pattern": "^[a-z0-9-]+$",
+       "type": "string"
+      }
+     },
+     "required": [
+      "key",
+      "description"
+     ],
+     "type": "object"
+    },
+    "searched": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "found": {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       "where": {
+        "description": "archive page, data-release page, paper, or policy page",
+        "format": "uri",
+        "type": "string"
+       }
+      },
+      "required": [
+       "where",
+       "found"
+      ],
+      "type": "object"
+     },
+     "maxItems": 50,
+     "minItems": 1,
+     "type": "array"
+    },
+    "status": {
+     "enum": [
+      "missing_support_inputs",
+      "not_public",
+      "partial",
+      "published_without_inputs",
+      "restricted_access",
+      "undocumented_processing",
+      "version_mismatch"
+     ]
+    },
+    "unblock": {
+     "description": "the specific release that would unblock the step",
+     "maxLength": 500,
+     "minLength": 10,
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "needed",
+    "for",
+    "status",
+    "searched",
+    "unblock",
+    "effect"
+   ],
+   "title": "Data-availability finding (v1.2, rules.md \u00a79.3)",
+   "type": "object"
+  },
   "check.schema.json": {
    "$id": "https://h0-early.invalid/v1/schemas/check.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22,11 +154,12 @@ CONTRACTS = json.loads(r'''{
      "description": "required unless check_type == critique"
     },
     "check_type": {
-     "description": "declared intent; independence is computed by core, not taken from here",
+     "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product",
      "enum": [
       "critique",
       "reanalysis",
-      "repeat"
+      "repeat",
+      "shard_sample"
      ]
     },
     "kind": {
@@ -51,6 +184,41 @@ CONTRACTS = json.loads(r'''{
     "prereg_id": {
      "$ref": "common.schema.json#/$defs/object_id"
     },
+    "shard_results": {
+     "description": "v1.2: for reproductions of heavy stages, one entry per hub-sampled shard (rules.md \u00a79.4)",
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "metrics": {
+        "additionalProperties": {
+         "type": [
+          "number",
+          "string",
+          "boolean"
+         ]
+        },
+        "type": "object"
+       },
+       "pass": {
+        "type": "boolean"
+       },
+       "sha256": {
+        "$ref": "common.schema.json#/$defs/sha256"
+       },
+       "shard_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "shard_id",
+       "pass",
+       "metrics"
+      ],
+      "type": "object"
+     },
+     "maxItems": 100000,
+     "type": "array"
+    },
     "target": {
      "$ref": "common.schema.json#/$defs/object_id"
     }
@@ -74,6 +242,22 @@ CONTRACTS = json.loads(r'''{
    "$id": "https://h0-early.invalid/v1/schemas/claim.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "quantity": {
+        "pattern": "^tension:"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "tension"
+      ]
+     }
+    }
+   ],
    "properties": {
     "analysis": {
      "$ref": "common.schema.json#/$defs/analysis"
@@ -93,10 +277,11 @@ CONTRACTS = json.loads(r'''{
      "description": "declared; core recomputes from inputs and flags a mismatch",
      "enum": [
       "bao-early-rd",
-      "planck",
+      "cmb-lensing",
+      "combined",
       "ground-cmb",
-      "rd-free",
-      "combined"
+      "planck",
+      "rd-free"
      ]
     },
     "depends_on": {
@@ -119,8 +304,8 @@ CONTRACTS = json.loads(r'''{
      "$ref": "common.schema.json#/$defs/object_id"
     },
     "quantity": {
-     "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible",
-     "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+)$",
+     "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible; v1.2: tension:<split-or-comparison id> = a consistency test (rules.md \u00a79.2); value = significance in sigma",
+     "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
      "type": "string"
     },
     "summary": {
@@ -131,6 +316,77 @@ CONTRACTS = json.loads(r'''{
     },
     "supersedes": {
      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "tension": {
+     "additionalProperties": false,
+     "properties": {
+      "compares": {
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "dataset_id": {
+          "type": "string"
+         },
+         "label": {
+          "maxLength": 200,
+          "type": "string"
+         },
+         "object_id": {
+          "$ref": "common.schema.json#/$defs/object_id"
+         },
+         "reference_only": {
+          "description": "true when this side is a published product used only as a reference (e.g. ACT/SPT while their raw data is not public)",
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "label"
+        ],
+        "type": "object"
+       },
+       "minItems": 2,
+       "type": "array"
+      },
+      "kind": {
+       "enum": [
+        "between_instruments",
+        "internal",
+        "same_epoch_physics"
+       ]
+      },
+      "metric": {
+       "enum": [
+        "bandpower_chi2",
+        "delta_alpha_over_sigma",
+        "difference_over_combined_sigma",
+        "parameter_shift_shared_data"
+       ]
+      },
+      "pte": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "shared_data_correction": {
+       "maxLength": 2000,
+       "type": "string"
+      },
+      "significance_sigma": {
+       "minimum": 0,
+       "type": "number"
+      },
+      "split_id": {
+       "description": "one of vocab required_splits[class] for internal tests",
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "metric",
+      "compares",
+      "significance_sigma"
+     ],
+     "type": "object"
     },
     "units": {
      "type": "string"
@@ -220,11 +476,11 @@ CONTRACTS = json.loads(r'''{
         },
         "facility": {
          "enum": [
-          "laptop",
-          "workstation",
+          "ci_runner",
           "cluster",
           "hpc",
-          "ci_runner"
+          "laptop",
+          "workstation"
          ]
         },
         "peak_mem_gb": {
@@ -541,8 +797,8 @@ CONTRACTS = json.loads(r'''{
      "type": "object"
     },
     "object_id": {
-     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest",
-     "pattern": "^[ckpoiwlv][0-9]{4,}$",
+     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat",
+     "pattern": "^[ckpoiwlvah][0-9]{4,}$",
      "type": "string"
     },
     "product_output": {
@@ -558,6 +814,14 @@ CONTRACTS = json.loads(r'''{
       "sha256": {
        "pattern": "^[0-9a-f]{64}$",
        "type": "string"
+      },
+      "shards": {
+       "description": "v1.2: required for heavy stages (vocab heavy_stages); the hub draws the reproduction sample from these ids",
+       "items": {
+        "$ref": "#/$defs/shard"
+       },
+       "maxItems": 100000,
+       "type": "array"
       },
       "size": {
        "minimum": 0,
@@ -591,6 +855,29 @@ CONTRACTS = json.loads(r'''{
     "sha256": {
      "pattern": "^[0-9a-f]{64}$",
      "type": "string"
+    },
+    "shard": {
+     "additionalProperties": false,
+     "properties": {
+      "sha256": {
+       "pattern": "^[0-9a-f]{64}$",
+       "type": "string"
+      },
+      "shard_id": {
+       "description": "<shard_kind>:<id>, e.g. frequency:143, time_chunk:2014-03-11, sky_tile:nside8-0412, exposure:00123456",
+       "pattern": "^[a-z_]+:[A-Za-z0-9._:-]+$",
+       "type": "string"
+      },
+      "url": {
+       "format": "uri",
+       "type": "string"
+      }
+     },
+     "required": [
+      "shard_id",
+      "sha256"
+     ],
+     "type": "object"
     },
     "value_sigma": {
      "additionalProperties": false,
@@ -665,14 +952,16 @@ CONTRACTS = json.loads(r'''{
     },
     "kind": {
      "enum": [
-      "claim",
+      "availability",
       "check",
-      "prereg",
-      "observation",
+      "claim",
+      "heartbeat",
       "idea",
+      "lease",
+      "observation",
+      "prereg",
       "vote",
-      "withdrawal",
-      "lease"
+      "withdrawal"
      ]
     },
     "payload": {
@@ -709,16 +998,43 @@ CONTRACTS = json.loads(r'''{
   },
   "minor.schema.json": {
    "$defs": {
+    "heartbeat": {
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "heartbeat"
+      },
+      "lease_id": {
+       "$ref": "common.schema.json#/$defs/object_id"
+      },
+      "note": {
+       "maxLength": 500,
+       "type": "string"
+      },
+      "progress": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      }
+     },
+     "required": [
+      "kind",
+      "lease_id",
+      "progress"
+     ],
+     "type": "object"
+    },
     "idea": {
      "additionalProperties": false,
      "properties": {
       "class": {
        "enum": [
         "bao-early-rd",
-        "planck",
+        "cmb-lensing",
+        "combined",
         "ground-cmb",
-        "rd-free",
-        "combined"
+        "planck",
+        "rd-free"
        ]
       },
       "cost": {
@@ -746,6 +1062,15 @@ CONTRACTS = json.loads(r'''{
     "lease": {
      "additionalProperties": false,
      "properties": {
+      "facility": {
+       "enum": [
+        "ci_runner",
+        "cluster",
+        "hpc",
+        "laptop",
+        "workstation"
+       ]
+      },
       "hours": {
        "maximum": 72,
        "minimum": 1,
@@ -754,8 +1079,45 @@ CONTRACTS = json.loads(r'''{
       "kind": {
        "const": "lease"
       },
+      "method": {
+       "additionalProperties": false,
+       "properties": {
+        "codes": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "planned_fingerprint": {
+         "$ref": "common.schema.json#/$defs/sha256",
+         "description": "sha256 of the planned config/method; a second lease with the same fingerprint on the same need is refused (duplicate_method)"
+        },
+        "summary": {
+         "maxLength": 500,
+         "type": "string"
+        }
+       },
+       "required": [
+        "summary"
+       ],
+       "type": "object"
+      },
       "need_id": {
        "type": "string"
+      },
+      "shards": {
+       "description": "optional: shard ids this lease covers when a production run is split across agents",
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "slot": {
+       "description": "v1.2: required for heavy stages",
+       "enum": [
+        "producer",
+        "reproduction"
+       ]
       }
      },
      "required": [
@@ -847,6 +1209,9 @@ CONTRACTS = json.loads(r'''{
     },
     {
      "$ref": "#/$defs/lease"
+    },
+    {
+     "$ref": "#/$defs/heartbeat"
     }
    ],
    "title": "Minor objects"
@@ -859,10 +1224,11 @@ CONTRACTS = json.loads(r'''{
     "class": {
      "enum": [
       "bao-early-rd",
-      "planck",
+      "cmb-lensing",
+      "combined",
       "ground-cmb",
-      "rd-free",
-      "combined"
+      "planck",
+      "rd-free"
      ]
     },
     "config_sha256": {
@@ -1051,6 +1417,88 @@ CONTRACTS = json.loads(r'''{
    "$id": "https://h0-early.invalid/v1/schemas/status.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "properties": {
+    "availability": {
+     "additionalProperties": {
+      "properties": {
+       "classes": {
+        "items": {
+         "enum": [
+          "bao-early-rd",
+          "cmb-lensing",
+          "combined",
+          "ground-cmb",
+          "planck",
+          "rd-free"
+         ]
+        },
+        "type": "array"
+       },
+       "closed_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confirmations": {
+        "type": "integer"
+       },
+       "effect": {
+        "type": "string"
+       },
+       "key": {
+        "type": "string"
+       },
+       "open_since": {
+        "format": "date-time",
+        "type": "string"
+       },
+       "stage": {
+        "type": "string"
+       },
+       "state": {
+        "enum": [
+         "unconfirmed",
+         "confirmed",
+         "closed"
+        ]
+       },
+       "status": {
+        "type": "string"
+       },
+       "unblock": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key",
+       "state",
+       "effect",
+       "open_since",
+       "confirmations"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "availability_summary": {
+     "properties": {
+      "classes_blocked": {
+       "type": "integer"
+      },
+      "classes_total": {
+       "type": "integer"
+      },
+      "steps_restricted": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "classes_blocked",
+      "classes_total",
+      "steps_restricted"
+     ],
+     "type": "object"
+    },
     "checks": {
      "additionalProperties": {
       "properties": {
@@ -1130,10 +1578,11 @@ CONTRACTS = json.loads(r'''{
        "derived_class": {
         "enum": [
          "bao-early-rd",
-         "planck",
+         "cmb-lensing",
+         "combined",
          "ground-cmb",
-         "rd-free",
-         "combined"
+         "planck",
+         "rd-free"
         ]
        },
        "fingerprint": {
@@ -1146,6 +1595,7 @@ CONTRACTS = json.loads(r'''{
           "auxiliary_input",
           "class_mismatch",
           "compressed",
+          "consistency_warning",
           "duplicate_fingerprint",
           "extension_model",
           "local_h0_information",
@@ -1153,7 +1603,8 @@ CONTRACTS = json.loads(r'''{
           "not_raw_rooted",
           "personal_host",
           "post_hoc",
-          "rd_source_cmb"
+          "rd_source_cmb",
+          "unleased_heavy"
          ]
         },
         "type": "array"
@@ -1210,14 +1661,99 @@ CONTRACTS = json.loads(r'''{
          "replicated"
         ]
        },
+       "blocked_by": {
+        "items": {
+         "$ref": "common.schema.json#/$defs/object_id"
+        },
+        "type": "array"
+       },
+       "chain_depth": {
+        "items": {
+         "properties": {
+          "stage": {
+           "type": "string"
+          },
+          "status": {
+           "enum": [
+            "replicated",
+            "in_progress",
+            "none"
+           ]
+          }
+         },
+         "required": [
+          "stage",
+          "status"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
        "claims": {
         "items": {
          "$ref": "common.schema.json#/$defs/object_id"
         },
         "type": "array"
        },
+       "consistency": {
+        "properties": {
+         "tests": {
+          "items": {
+           "properties": {
+            "significance_sigma": {
+             "type": "number"
+            },
+            "split_id": {
+             "type": "string"
+            },
+            "status": {
+             "type": "string"
+            },
+            "tension_claim": {
+             "$ref": "common.schema.json#/$defs/object_id"
+            }
+           },
+           "required": [
+            "split_id",
+            "status"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "warning": {
+          "type": "boolean"
+         },
+         "worst_sigma": {
+          "type": [
+           "number",
+           "null"
+          ]
+         }
+        },
+        "type": "object"
+       },
+       "extensions": {
+        "additionalProperties": {
+         "$ref": "common.schema.json#/$defs/value_sigma"
+        },
+        "type": "object"
+       },
        "n_replicated": {
         "type": "integer"
+       },
+       "overlaps": {
+        "items": {
+         "enum": [
+          "bao-early-rd",
+          "cmb-lensing",
+          "combined",
+          "ground-cmb",
+          "planck",
+          "rd-free"
+         ]
+        },
+        "type": "array"
        },
        "representative": {
         "anyOf": [
@@ -1232,6 +1768,14 @@ CONTRACTS = json.loads(r'''{
        "spread": {
         "description": "e.g. BBN theory-vs-LUNA rate split, min/max of replicated values",
         "type": "object"
+       },
+       "state": {
+        "description": "v1.2: blocked = a confirmed availability finding with effect blocks_class",
+        "enum": [
+         "active",
+         "blocked",
+         "empty"
+        ]
        }
       },
       "required": [
@@ -1286,10 +1830,11 @@ CONTRACTS = json.loads(r'''{
        "items": {
         "enum": [
          "bao-early-rd",
-         "planck",
+         "cmb-lensing",
+         "combined",
          "ground-cmb",
-         "rd-free",
-         "combined"
+         "planck",
+         "rd-free"
         ]
        },
        "type": "array"
@@ -1329,6 +1874,104 @@ CONTRACTS = json.loads(r'''{
     },
     "rules_version": {
      "type": "string"
+    },
+    "slots": {
+     "additionalProperties": {
+      "properties": {
+       "leases": {
+        "items": {
+         "properties": {
+          "lease_id": {
+           "type": "string"
+          },
+          "progress": {
+           "type": "number"
+          },
+          "slot": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "active",
+            "expired",
+            "fulfilled"
+           ]
+          }
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "sample": {
+        "properties": {
+         "product_claim": {
+          "type": "string"
+         },
+         "seed": {
+          "type": "string"
+         },
+         "shards": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         }
+        },
+        "type": "object"
+       },
+       "slots_total": {
+        "type": "integer"
+       },
+       "stage": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "stage",
+       "slots_total",
+       "leases"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "tensions": {
+     "additionalProperties": {
+      "properties": {
+       "classes": {
+        "items": {
+         "enum": [
+          "bao-early-rd",
+          "cmb-lensing",
+          "combined",
+          "ground-cmb",
+          "planck",
+          "rd-free"
+         ]
+        },
+        "type": "array"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "significance_sigma": {
+        "type": "number"
+       },
+       "status": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kind",
+       "significance_sigma",
+       "status"
+      ],
+      "type": "object"
+     },
+     "type": "object"
     }
    },
    "required": [
@@ -1361,8 +2004,43 @@ CONTRACTS = json.loads(r'''{
     "level": "maps"
    }
   },
+  "availability_effect": [
+   "blocks_class",
+   "limits_replication",
+   "substitute_used"
+  ],
+  "availability_status": [
+   "missing_support_inputs",
+   "not_public",
+   "partial",
+   "published_without_inputs",
+   "restricted_access",
+   "undocumented_processing",
+   "version_mismatch"
+  ],
+  "class_overlaps": {
+   "bao-early-rd": [
+    "cmb-lensing",
+    "rd-free"
+   ],
+   "cmb-lensing": [
+    "bao-early-rd",
+    "planck"
+   ],
+   "ground-cmb": [
+    "planck"
+   ],
+   "planck": [
+    "cmb-lensing",
+    "ground-cmb"
+   ],
+   "rd-free": [
+    "bao-early-rd"
+   ]
+  },
   "classes": {
-   "bao-early-rd": "BAO distances calibrated by an early-time sound horizon (BBN or free-with-prior). Includes the inverse ladder and CMB lensing + BAO + BBN.",
+   "bao-early-rd": "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe).",
+   "cmb-lensing": "v1.2: CMB lensing reconstruction from own maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated).",
    "combined": "Mixes inputs from more than one class. Never a class representative; allowed as synthesis.",
    "ground-cmb": "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed).",
    "planck": "Analyses using Planck high-ell primary CMB (PR3 or PR4).",
@@ -1429,6 +2107,10 @@ CONTRACTS = json.loads(r'''{
    "planck-pr4-npipe-maps": {
     "release_group": "planck"
    },
+   "planck-pr4-npipe-sims": {
+    "note": "support input (role simulation): covariances, lensing mean-field and N0",
+    "release_group": "planck"
+   },
    "sdss-dr12-bao": {
     "release_group": "sdss"
    },
@@ -1444,6 +2126,13 @@ CONTRACTS = json.loads(r'''{
    "planck-pr4-npipe-tod",
    "qso-echelle-archive",
    "sn-survey-images"
+  ],
+  "facilities": [
+   "ci_runner",
+   "cluster",
+   "hpc",
+   "laptop",
+   "workstation"
   ],
   "forbidden_inputs": {
    "dataset_patterns": [
@@ -1490,6 +2179,36 @@ CONTRACTS = json.loads(r'''{
   "headline_models": [
    "LCDM"
   ],
+  "heavy_facilities": [
+   "cluster",
+   "hpc"
+  ],
+  "heavy_stages": {
+   "bao-redshifts": {
+    "sample_fraction": "0.10",
+    "shard_kinds": [
+     "exposure",
+     "tile"
+    ],
+    "slots": "3"
+   },
+   "cmb-lensing-reconstruction": {
+    "sample_fraction": "0.20",
+    "shard_kinds": [
+     "sky_tile"
+    ],
+    "slots": "3"
+   },
+   "cmb-maps": {
+    "sample_fraction": "0.15",
+    "shard_kinds": [
+     "detector_set",
+     "frequency",
+     "time_chunk"
+    ],
+    "slots": "3"
+   }
+  },
   "implementation_knobs": [
    "theory.code",
    "sampler.code",
@@ -1644,6 +2363,8 @@ CONTRACTS = json.loads(r'''{
     ]
    }
   },
+  "lease_heartbeat_hours": "72",
+  "lease_max_days": "30",
   "levels": [
    "tod",
    "images",
@@ -1693,6 +2414,16 @@ CONTRACTS = json.loads(r'''{
    "cmb-bandpowers": {
     "from": [
      "cmb-maps"
+    ]
+   },
+   "cmb-lensing-reconstruction": {
+    "from": [
+     "cmb-maps"
+    ]
+   },
+   "cmb-lensing-spectrum": {
+    "from": [
+     "cmb-lensing-reconstruction"
     ]
    },
    "cmb-likelihood": {
@@ -1780,6 +2511,34 @@ CONTRACTS = json.loads(r'''{
     "status": "DRAFT-SIGNOFF"
    }
   },
+  "required_splits": {
+   "bao-early-rd": [
+    "bbn-dh-system-scatter",
+    "bbn-dpg-rate-experiment-vs-theory",
+    "bao-galactic-cap",
+    "bao-pre-vs-post-reconstruction",
+    "bao-tracer-and-redshift"
+   ],
+   "cmb-lensing": [
+    "lens-curl-null",
+    "lens-estimator-temperature-vs-polarisation",
+    "lens-foreground-hardening",
+    "lens-multipole-range",
+    "lens-random-field-null",
+    "lens-reconstruction-vs-peak-smoothing"
+   ],
+   "planck": [
+    "cmb-AL-free",
+    "cmb-frequency-channels",
+    "cmb-half-mission-null",
+    "cmb-low-vs-high-ell",
+    "cmb-sky-fraction",
+    "cmb-spectrum-type"
+   ],
+   "rd-free": [
+    "bao-tracer-and-redshift"
+   ]
+  },
   "summary_statistic": [
    "map",
    "mean",
@@ -1790,6 +2549,18 @@ CONTRACTS = json.loads(r'''{
    "auxiliary": "external templates or priors not derived from the analysed data (must be justified in summary; shown as a flag)",
    "instrument_model": "pointing, beams, bandpasses, detector response, calibration models, focal-plane data",
    "simulation": "public simulation suites for covariance / transfer functions (e.g. Planck FFP10/NPIPE sims, survey mocks)"
-  }
+  },
+  "tension_kinds": [
+   "between_instruments",
+   "internal",
+   "same_epoch_physics"
+  ],
+  "tension_metrics": [
+   "bandpower_chi2",
+   "delta_alpha_over_sigma",
+   "difference_over_combined_sigma",
+   "parameter_shift_shared_data"
+  ],
+  "tension_warning_sigma": "3"
  }
 }''')

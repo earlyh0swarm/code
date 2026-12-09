@@ -31,14 +31,16 @@
     },
     "kind": {
       "enum": [
-        "claim",
+        "availability",
         "check",
-        "prereg",
-        "observation",
+        "claim",
+        "heartbeat",
         "idea",
+        "lease",
+        "observation",
+        "prereg",
         "vote",
-        "withdrawal",
-        "lease"
+        "withdrawal"
       ]
     },
     "payload": {

@@ -50,10 +50,11 @@
         "class": {
           "enum": [
             "bao-early-rd",
-            "planck",
+            "cmb-lensing",
+            "combined",
             "ground-cmb",
-            "rd-free",
-            "combined"
+            "planck",
+            "rd-free"
           ]
         },
         "cost": {
@@ -120,6 +121,78 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 72
+        },
+        "slot": {
+          "enum": [
+            "producer",
+            "reproduction"
+          ],
+          "description": "v1.2: required for heavy stages"
+        },
+        "method": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "summary"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "planned_fingerprint": {
+              "$ref": "common.schema.json#/$defs/sha256",
+              "description": "sha256 of the planned config/method; a second lease with the same fingerprint on the same need is refused (duplicate_method)"
+            }
+          }
+        },
+        "facility": {
+          "enum": [
+            "ci_runner",
+            "cluster",
+            "hpc",
+            "laptop",
+            "workstation"
+          ]
+        },
+        "shards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "optional: shard ids this lease covers when a production run is split across agents"
+        }
+      }
+    },
+    "heartbeat": {
+      "type": "object",
+      "required": [
+        "kind",
+        "lease_id",
+        "progress"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "heartbeat"
+        },
+        "lease_id": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
         }
       }
     }
@@ -139,6 +212,9 @@
     },
     {
       "$ref": "#/$defs/lease"
+    },
+    {
+      "$ref": "#/$defs/heartbeat"
     }
   ]
 }

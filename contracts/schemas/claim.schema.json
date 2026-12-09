@@ -18,8 +18,8 @@
     },
     "quantity": {
       "type": "string",
-      "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+)$",
-      "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible"
+      "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
+      "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible; v1.2: tension:<split-or-comparison id> = a consistency test (rules.md \u00a79.2); value = significance in sigma"
     },
     "units": {
       "type": "string"
@@ -27,10 +27,11 @@
     "class": {
       "enum": [
         "bao-early-rd",
-        "planck",
+        "cmb-lensing",
+        "combined",
         "ground-cmb",
-        "rd-free",
-        "combined"
+        "planck",
+        "rd-free"
       ],
       "description": "declared; core recomputes from inputs and flags a mismatch"
     },
@@ -72,6 +73,93 @@
           "string"
         ]
       }
+    },
+    "tension": {
+      "type": "object",
+      "required": [
+        "kind",
+        "metric",
+        "compares",
+        "significance_sigma"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "between_instruments",
+            "internal",
+            "same_epoch_physics"
+          ]
+        },
+        "split_id": {
+          "type": "string",
+          "description": "one of vocab required_splits[class] for internal tests"
+        },
+        "metric": {
+          "enum": [
+            "bandpower_chi2",
+            "delta_alpha_over_sigma",
+            "difference_over_combined_sigma",
+            "parameter_shift_shared_data"
+          ]
+        },
+        "compares": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "object_id": {
+                "$ref": "common.schema.json#/$defs/object_id"
+              },
+              "dataset_id": {
+                "type": "string"
+              },
+              "reference_only": {
+                "type": "boolean",
+                "description": "true when this side is a published product used only as a reference (e.g. ACT/SPT while their raw data is not public)"
+              }
+            }
+          }
+        },
+        "significance_sigma": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pte": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "shared_data_correction": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "quantity": {
+            "pattern": "^tension:"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "tension"
+        ]
+      }
+    }
+  ]
 }

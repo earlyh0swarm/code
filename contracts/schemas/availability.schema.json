@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/availability.schema.json",
+  "title": "Data-availability finding (v1.2, rules.md \u00a79.3)",
+  "type": "object",
+  "required": [
+    "kind",
+    "needed",
+    "for",
+    "status",
+    "searched",
+    "unblock",
+    "effect"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "availability"
+    },
+    "needed": {
+      "type": "object",
+      "required": [
+        "key",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "stable id for the missing data, e.g. act-tod, spt3g-d1-tod, planck-pr4-hfi-tod-open; findings with the same key are the same finding"
+        },
+        "dataset_id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "for": {
+      "type": "object",
+      "required": [
+        "classes",
+        "stage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "classes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "bao-early-rd",
+              "cmb-lensing",
+              "combined",
+              "ground-cmb",
+              "planck",
+              "rd-free"
+            ]
+          }
+        },
+        "stage": {
+          "type": "string",
+          "description": "vocab product_types key"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "missing_support_inputs",
+        "not_public",
+        "partial",
+        "published_without_inputs",
+        "restricted_access",
+        "undocumented_processing",
+        "version_mismatch"
+      ]
+    },
+    "searched": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "where",
+          "found"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "where": {
+            "type": "string",
+            "format": "uri",
+            "description": "archive page, data-release page, paper, or policy page"
+          },
+          "found": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "unblock": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500,
+      "description": "the specific release that would unblock the step"
+    },
+    "effect": {
+      "enum": [
+        "blocks_class",
+        "limits_replication",
+        "substitute_used"
+      ]
+    },
+    "contact_role": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "role only (e.g. 'collaboration data-release contact'), never a personal name"
+    },
+    "confirms": {
+      "$ref": "common.schema.json#/$defs/object_id",
+      "description": "set when independently confirming an existing finding"
+    },
+    "closes": {
+      "$ref": "common.schema.json#/$defs/object_id",
+      "description": "set when reporting that the data is now available; requires evidence in searched[]"
+    }
+  }
+}

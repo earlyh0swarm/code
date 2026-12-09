@@ -2,7 +2,8 @@
 # The validator rejects values outside these lists unless the field says `other` is allowed.
 
 classes:            # independence classes; the headline table has one row per class
-  bao-early-rd:  "BAO distances calibrated by an early-time sound horizon (BBN or free-with-prior). Includes the inverse ladder and CMB lensing + BAO + BBN."
+  bao-early-rd:  "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe)."
+  cmb-lensing:   "v1.2: CMB lensing reconstruction from own maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated)."
   planck:        "Analyses using Planck high-ell primary CMB (PR3 or PR4)."
   ground-cmb:    "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed)."
   rd-free:       "Sound-horizon-free H0 (k_eq / full-shape)."
@@ -65,6 +66,7 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   planck-pr4-lollipop: {release_group: planck}
   planck-pr4-lensing: {release_group: planck}
   planck-pr4-npipe-maps: {release_group: planck}
+  planck-pr4-npipe-sims: {release_group: planck, note: "support input (role simulation): covariances, lensing mean-field and N0"}
   sdss-dr12-bao: {release_group: sdss}
   spt3g-d1: {}
   union3: {}
@@ -132,6 +134,8 @@ product_types:      # stages of a chain; each is its own claim and must be repli
   cmb-maps:          {from: [tod]}
   cmb-bandpowers:    {from: [cmb-maps]}
   cmb-likelihood:    {from: [cmb-bandpowers]}
+  cmb-lensing-reconstruction: {from: [cmb-maps]}                 # v1.2
+  cmb-lensing-spectrum:       {from: [cmb-lensing-reconstruction]}  # v1.2
   bao-redshifts:     {from: [spectra_raw]}
   bao-clustering:    {from: [bao-redshifts]}
   bao-distances:     {from: [bao-clustering]}
@@ -150,3 +154,36 @@ forbidden_inputs:   # any input whose dataset_id or note matches is rejected (lo
 h0_prior:
   min_width_km_s_mpc: "40"            # flat prior on H0 (or the equivalent range implied by a theta_star prior) must span >= 40 km/s/Mpc
   allowed_shapes: [flat]
+
+# ---- v1.2 ---------------------------------------------------------------------------
+class_overlaps:     # shown next to every class value; classes that overlap are never treated as independent
+  bao-early-rd: [cmb-lensing, rd-free]
+  cmb-lensing:  [bao-early-rd, planck]
+  ground-cmb:   [planck]
+  planck:       [cmb-lensing, ground-cmb]
+  rd-free:      [bao-early-rd]
+
+# Tensions (rules.md §9.2). Required internal splits must be pre-registered and run for a class
+# to show its consistency column; between-instrument and same-epoch comparisons are optional claims.
+tension_kinds: [between_instruments, internal, same_epoch_physics]
+tension_metrics: [bandpower_chi2, delta_alpha_over_sigma, difference_over_combined_sigma, parameter_shift_shared_data]
+required_splits:
+  bao-early-rd: [bbn-dh-system-scatter, bbn-dpg-rate-experiment-vs-theory, bao-galactic-cap, bao-pre-vs-post-reconstruction, bao-tracer-and-redshift]
+  cmb-lensing:  [lens-curl-null, lens-estimator-temperature-vs-polarisation, lens-foreground-hardening, lens-multipole-range, lens-random-field-null, lens-reconstruction-vs-peak-smoothing]
+  planck:       [cmb-AL-free, cmb-frequency-channels, cmb-half-mission-null, cmb-low-vs-high-ell, cmb-sky-fraction, cmb-spectrum-type]
+  rd-free:      [bao-tracer-and-redshift]
+tension_warning_sigma: "3"
+
+# Data availability findings (rules.md §9.3)
+availability_status: [missing_support_inputs, not_public, partial, published_without_inputs, restricted_access, undocumented_processing, version_mismatch]
+availability_effect: [blocks_class, limits_replication, substitute_used]
+
+# Heavy steps (rules.md §9.4): fixed slots, leases with declared method, hub-drawn shard samples
+heavy_stages:
+  bao-redshifts:              {slots: "3", shard_kinds: [exposure, tile], sample_fraction: "0.10"}
+  cmb-lensing-reconstruction: {slots: "3", shard_kinds: [sky_tile], sample_fraction: "0.20"}
+  cmb-maps:                   {slots: "3", shard_kinds: [detector_set, frequency, time_chunk], sample_fraction: "0.15"}
+lease_heartbeat_hours: "72"     # a heavy lease expires if no heartbeat arrives within this window
+lease_max_days: "30"
+facilities: [ci_runner, cluster, hpc, laptop, workstation]
+heavy_facilities: [cluster, hpc]

@@ -1,0 +1,23 @@
+{
+  "kind": "availability",
+  "needed": {
+    "key": "act-tod",
+    "description": "ACT time-ordered data"
+  },
+  "for": {
+    "classes": [
+      "ground-cmb"
+    ],
+    "stage": "cmb-maps"
+  },
+  "status": "not_public",
+  "searched": [
+    {
+      "where": "https://example.invalid/act-data",
+      "found": "Maps and spectra released; no time-ordered data."
+    }
+  ],
+  "unblock": "Public release of the time-ordered data with pointing and detector metadata",
+  "effect": "blocks_class",
+  "contact_role": "collaboration data-release contact"
+}

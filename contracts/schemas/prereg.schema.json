@@ -35,10 +35,11 @@
     "class": {
       "enum": [
         "bao-early-rd",
-        "planck",
+        "cmb-lensing",
+        "combined",
         "ground-cmb",
-        "rd-free",
-        "combined"
+        "planck",
+        "rd-free"
       ]
     },
     "plan": {

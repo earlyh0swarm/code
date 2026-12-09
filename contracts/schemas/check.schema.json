@@ -22,9 +22,10 @@
       "enum": [
         "critique",
         "reanalysis",
-        "repeat"
+        "repeat",
+        "shard_sample"
       ],
-      "description": "declared intent; independence is computed by core, not taken from here"
+      "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product"
     },
     "outcome": {
       "enum": [
@@ -48,6 +49,41 @@
     },
     "lease_id": {
       "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "shard_results": {
+      "type": "array",
+      "maxItems": 100000,
+      "description": "v1.2: for reproductions of heavy stages, one entry per hub-sampled shard (rules.md \u00a79.4)",
+      "items": {
+        "type": "object",
+        "required": [
+          "shard_id",
+          "pass",
+          "metrics"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shard_id": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "if": {

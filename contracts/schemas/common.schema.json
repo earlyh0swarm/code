@@ -9,8 +9,8 @@
     },
     "object_id": {
       "type": "string",
-      "pattern": "^[ckpoiwlv][0-9]{4,}$",
-      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest"
+      "pattern": "^[ckpoiwlvah][0-9]{4,}$",
+      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat"
     },
     "value_sigma": {
       "type": "object",
@@ -374,11 +374,11 @@
             },
             "facility": {
               "enum": [
-                "laptop",
-                "workstation",
+                "ci_runner",
                 "cluster",
                 "hpc",
-                "ci_runner"
+                "laptop",
+                "workstation"
               ]
             }
           }
@@ -460,6 +460,37 @@
             ]
           },
           "description": "per product type, see rules.md \u00a78"
+        },
+        "shards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shard"
+          },
+          "maxItems": 100000,
+          "description": "v1.2: required for heavy stages (vocab heavy_stages); the hub draws the reproduction sample from these ids"
+        }
+      }
+    },
+    "shard": {
+      "type": "object",
+      "required": [
+        "shard_id",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shard_id": {
+          "type": "string",
+          "pattern": "^[a-z_]+:[A-Za-z0-9._:-]+$",
+          "description": "<shard_kind>:<id>, e.g. frequency:143, time_chunk:2014-03-11, sky_tile:nside8-0412, exposure:00123456"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
         }
       }
     }

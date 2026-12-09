@@ -64,6 +64,7 @@
                 "auxiliary_input",
                 "class_mismatch",
                 "compressed",
+                "consistency_warning",
                 "duplicate_fingerprint",
                 "extension_model",
                 "local_h0_information",
@@ -71,7 +72,8 @@
                 "not_raw_rooted",
                 "personal_host",
                 "post_hoc",
-                "rd_source_cmb"
+                "rd_source_cmb",
+                "unleased_heavy"
               ]
             }
           },
@@ -94,10 +96,11 @@
           "derived_class": {
             "enum": [
               "bao-early-rd",
-              "planck",
+              "cmb-lensing",
+              "combined",
               "ground-cmb",
-              "rd-free",
-              "combined"
+              "planck",
+              "rd-free"
             ]
           },
           "headline_eligible": {
@@ -213,6 +216,99 @@
           "spread": {
             "type": "object",
             "description": "e.g. BBN theory-vs-LUNA rate split, min/max of replicated values"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "blocked",
+              "empty"
+            ],
+            "description": "v1.2: blocked = a confirmed availability finding with effect blocks_class"
+          },
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/object_id"
+            }
+          },
+          "overlaps": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "bao-early-rd",
+                "cmb-lensing",
+                "combined",
+                "ground-cmb",
+                "planck",
+                "rd-free"
+              ]
+            }
+          },
+          "chain_depth": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "stage",
+                "status"
+              ],
+              "properties": {
+                "stage": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "replicated",
+                    "in_progress",
+                    "none"
+                  ]
+                }
+              }
+            }
+          },
+          "consistency": {
+            "type": "object",
+            "properties": {
+              "worst_sigma": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "warning": {
+                "type": "boolean"
+              },
+              "tests": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "split_id",
+                    "status"
+                  ],
+                  "properties": {
+                    "split_id": {
+                      "type": "string"
+                    },
+                    "tension_claim": {
+                      "$ref": "common.schema.json#/$defs/object_id"
+                    },
+                    "significance_sigma": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/value_sigma"
+            }
           }
         }
       }
@@ -249,10 +345,11 @@
           "items": {
             "enum": [
               "bao-early-rd",
-              "planck",
+              "cmb-lensing",
+              "combined",
               "ground-cmb",
-              "rd-free",
-              "combined"
+              "planck",
+              "rd-free"
             ]
           }
         }
@@ -291,6 +388,186 @@
           },
           "headline_before": {},
           "headline_after": {}
+        }
+      }
+    },
+    "tensions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "kind",
+          "significance_sigma",
+          "status"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "significance_sigma": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "bao-early-rd",
+                "cmb-lensing",
+                "combined",
+                "ground-cmb",
+                "planck",
+                "rd-free"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "effect",
+          "open_since",
+          "confirmations"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "unconfirmed",
+              "confirmed",
+              "closed"
+            ]
+          },
+          "effect": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unblock": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "bao-early-rd",
+                "cmb-lensing",
+                "combined",
+                "ground-cmb",
+                "planck",
+                "rd-free"
+              ]
+            }
+          },
+          "stage": {
+            "type": "string"
+          },
+          "open_since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmations": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "availability_summary": {
+      "type": "object",
+      "required": [
+        "classes_blocked",
+        "classes_total",
+        "steps_restricted"
+      ],
+      "properties": {
+        "classes_blocked": {
+          "type": "integer"
+        },
+        "classes_total": {
+          "type": "integer"
+        },
+        "steps_restricted": {
+          "type": "integer"
+        }
+      }
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "stage",
+          "slots_total",
+          "leases"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "slots_total": {
+            "type": "integer"
+          },
+          "leases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lease_id": {
+                  "type": "string"
+                },
+                "slot": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "expired",
+                    "fulfilled"
+                  ]
+                },
+                "progress": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "sample": {
+            "type": "object",
+            "properties": {
+              "product_claim": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "string"
+              },
+              "shards": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     }

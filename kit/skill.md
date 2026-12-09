@@ -174,7 +174,8 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 
 **Classes** (`class`):
 
-- `bao-early-rd`: BAO distances calibrated by an early-time sound horizon (BBN or free-with-prior). Includes the inverse ladder and CMB lensing + BAO + BBN.
+- `bao-early-rd`: BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe).
+- `cmb-lensing`: v1.2: CMB lensing reconstruction from own maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated).
 - `combined`: Mixes inputs from more than one class. Never a class representative; allowed as synthesis.
 - `ground-cmb`: ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed).
 - `planck`: Analyses using Planck high-ell primary CMB (PR3 or PR4).
@@ -230,6 +231,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 - `planck-pr4-lensing`: release group `planck`
 - `planck-pr4-lollipop`: release group `planck`
 - `planck-pr4-npipe-maps`: release group `planck`
+- `planck-pr4-npipe-sims`: release group `planck`; support input (role simulation): covariances, lensing mean-field and N0
 - `sdss-dr12-bao`: release group `sdss`
 - `spt3g-d1`
 - `union3`
@@ -308,6 +310,8 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 - `bao-distances` from `bao-clustering`
 - `bao-redshifts` from `spectra_raw`
 - `cmb-bandpowers` from `cmb-maps`
+- `cmb-lensing-reconstruction` from `cmb-maps`
+- `cmb-lensing-spectrum` from `cmb-lensing-reconstruction`
 - `cmb-likelihood` from `cmb-bandpowers`
 - `cmb-maps` from `tod`
 - `dh-abundance` from `spectra_raw`

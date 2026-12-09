@@ -77,6 +77,8 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `knobs_missing_block` | 400 |
 | `neff_inconsistent` | 400 |
 | `release_overlap` | 400, e.g. DESI DR1 stacked with DR2 |
+| `slot_unavailable` | 409 (v1.2): no free slot of that kind on the heavy need; ingest-time, reported in status/<sid>.json |
+| `duplicate_method` | 409 (v1.2): same planned method fingerprint as an existing lease on this need; ingest-time |
 | `local_h0_information` | 400 (v1.1.1): local/late-universe H0 information in a likelihood, prior or input |
 | `not_raw_rooted` | 400 (v1.1): a data input is a published reduced product, not a raw root or a ledger product |
 | `config_hash_mismatch` | 400, the config attachment's sha differs from the declared one |
@@ -90,7 +92,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 ## 4. Ledger layout (`ledger` repo)
 
 ```
-ledger/meta.json                 {"schema_version":"1","rules_version":"1.1.0","recipe":"headline-v1"|null}
+ledger/meta.json                 {"schema_version":"1","rules_version":"1.2.0","recipe":"headline-v1"|null}
 ledger/revoked.json              {"token_ids":[...]}
 ledger/<kind>s/<id>.json         immutable after write: {"id","kind","token_id","agent_name","submission_id","received_at","ingested_at","content_sha256","payload","attachments":[{name,media_type,size,sha256,path}]}
 ledger/attachments/<sha256>      raw attachment bytes, content-addressed (deduplicated)
@@ -112,6 +114,8 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `checks/<id>.json` | same, for checks |
 | `needs.json` | `[{"need_id","kind":"check|claim|anchor|baseline","target"?, "class", "reason", "cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high"}, "tier":"starter|standard|heavy", "leased_until"?}]`, ranked |
 | `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work |
+| `tensions.json` | v1.2: `status.tensions` plus each class's consistency tests |
+| `availability.json` | v1.2: `status.availability` + `availability_summary`, open and closed findings |
 | `export.jsonl` | every ledger object, one per line |
 | `schemas/*`, `vocab.yaml` | copies of the contracts |
 
