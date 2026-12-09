@@ -1,11 +1,17 @@
-"""Static validation (rules.md §1). Pure, no I/O. Used by the relay, ingest and h0e.py.
+"""Static validation (rules.md §1, v1.2.0). Pure, no I/O. Used by the relay, ingest and h0e.py.
 
-static(kind, payload, attachments) returns rejection errors only. The `personal_host`
-warning (§1.7) is not a rejection; get it from warnings().
+static(kind, payload, attachments, *, target_quantity=None) returns rejection errors only.
+Warnings (`personal_host`, `auxiliary_input`) come from warning_items()/warnings().
 
 Attachments are envelope attachments: {name, media_type, size, sha256, content_b64?}.
 Passing an empty list means "payload only" (e.g. linting a payload before packaging):
-the config-attachment check (§1.5) is then skipped. See core/README.md.
+the config-attachment check (§1.5) and the config-prior scan (§1.7) are then skipped.
+
+`target_quantity` is the quantity of a check's target claim, when the caller knows it
+(ingest always does). Checks of `calibration:*` claims are exempt from raw-rooting (§1.8)
+and may use lowl_EE_official (§1.6); with target_quantity=None those two rules are left to
+the caller that knows the target. Numbers (storage, prior width) come from the shipped
+rules_v1.yaml, embedded in the snapshot.
 """
 from __future__ import annotations
 
@@ -23,8 +29,13 @@ from .fingerprint import derived_class
 MAX_ATTACHMENTS = 8
 MAX_ATTACHMENT_BYTES = 262144
 
-KINDS = ("check", "claim", "idea", "lease", "observation", "prereg", "vote", "withdrawal")
-_MINOR = ("idea", "lease", "observation", "vote", "withdrawal")
+KINDS = ("availability", "check", "claim", "finding", "heartbeat", "idea", "idea_action", "lease", "message",
+         "observation", "prereg", "report_section", "vote", "withdrawal")
+_MINOR = ("heartbeat", "idea", "idea_action", "lease", "message", "observation", "vote", "withdrawal")
+_OWN_SCHEMA = {"availability": "availability.schema.json", "finding": "finding.schema.json",
+               "report_section": "report_section.schema.json"}
+REVIEW_TYPES = ("clarity", "fidelity", "review")
+GB = 10 ** 9  # storage.* limits are decimal gigabytes of products[].size (bytes)
 
 
 class Error(TypedDict):
@@ -48,7 +59,10 @@ HINTS = {
     "sdss_desi": ("SDSS/eBOSS cannot be combined with DESI unless knobs.bao.tracers declares only "
                   "non-overlapping bins as '<desi|sdss>:<label>:z<min>-<max>'"),
     "pr3_pr4": "Planck PR3 and PR4 high-ell cannot be combined",
+    "pr2_audit": "PR2 (audit-track) inputs cannot be combined with PR3/PR4 inputs in one chain",
+    "tau_lowl": "lowl_EE_official is allowed only in calibration:* claims; use own_lowl or gaussian:<m>,<s> with an auxiliary input",
 }
+_CITE = re.compile(r"\[([a-z])(\d{4,})\]")
 
 _TAU = re.compile(r"^gaussian:(-?\d+(?:\.\d+)?(?:[eE]-?\d+)?),(\d+(?:\.\d+)?(?:[eE]-?\d+)?)$")
 _TRACER = re.compile(r"^(desi|sdss):[A-Za-z0-9_+.-]+:z(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$")
@@ -61,7 +75,7 @@ _PERSONAL_HOSTS = re.compile(
 )
 _TILDE_PATH = re.compile(r"^[a-z][a-z0-9+.-]*://[^/]+/~", re.IGNORECASE)
 _GITHUB_RAW = re.compile(r"^https?://(www\.)?github\.com/[^/]+/[^/]+/raw/", re.IGNORECASE)
-# rules.md §1.8 absolute paths; spelled in pieces so the repo opsec lint does not match this file
+# rules.md §1.10 absolute paths; spelled in pieces so the repo opsec lint does not match this file
 _ABS_PATH = re.compile("|".join("/" + d + "/" for d in ("Us" + "ers", "ho" + "me", "glo" + "bal")))
 
 
@@ -69,6 +83,8 @@ _ABS_PATH = re.compile("|".join("/" + d + "/" for d in ("Us" + "ers", "ho" + "me
 def _schema_errors(kind: str, payload: Any) -> list[Error]:
     if kind in _MINOR:
         errs = S.validate_doc(payload, "minor.schema.json", kind)
+    elif kind in _OWN_SCHEMA:
+        errs = S.validate_doc(payload, _OWN_SCHEMA[kind])
     else:
         errs = S.validate_doc(payload, f"{kind}.schema.json")
     return [_err("schema_invalid", ptr, msg) for ptr, msg in errs]
@@ -130,19 +146,33 @@ def _knob_vocab(knobs: dict, base: str) -> list[Error]:
     return out
 
 
-def _tau_rule(knobs: dict, base: str) -> list[Error]:
+def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Optional[list]) -> list[Error]:
+    """§1.6: own_lowl; gaussian:<m>,<s> listed as an auxiliary input; lowl_EE_official in calibration only.
+
+    calibration_ok: True for calibration runs (and checks of them), False otherwise, None when
+    unknown (a check whose target the caller did not supply). inputs=None: no inputs (prereg).
+    """
     cmb = knobs.get("cmb")
     if not isinstance(cmb, dict):
         return []
     tau = cmb.get("tau")
+    ptr = f"{base}/cmb/tau"
     if tau is None:
-        return [_err("knobs_missing_block", f"{base}/cmb/tau",
-                     "knobs.cmb.tau is required: lowl_EE_official or gaussian:<mean>,<sigma>")]
-    m = _TAU.match(tau) if isinstance(tau, str) else None
-    if tau == "lowl_EE_official" or (m and float(m.group(2)) > 0):
+        return [_err("knobs_missing_block", ptr,
+                     "knobs.cmb.tau is required: own_lowl, gaussian:<m>,<s>, or lowl_EE_official (calibration only)")]
+    if tau == "own_lowl":
         return []
-    return [_err("vocab_unknown", f"{base}/cmb/tau",
-                 "knobs.cmb.tau must be lowl_EE_official or gaussian:<mean>,<sigma> with sigma > 0")]
+    if tau == "lowl_EE_official":
+        if calibration_ok is False:
+            return [_err("tau_not_allowed", ptr, HINTS["tau_lowl"])]
+        return []
+    m = _TAU.match(tau) if isinstance(tau, str) else None
+    if not (m and float(m.group(2)) > 0):
+        return [_err("tau_not_allowed", ptr, "knobs.cmb.tau must be own_lowl, gaussian:<m>,<s> with s > 0 and an "
+                                             "auxiliary input, or lowl_EE_official (calibration only)")]
+    if inputs is not None and not any(isinstance(i, dict) and i.get("role") == "auxiliary" for i in inputs):
+        return [_err("tau_not_allowed", ptr, "a gaussian tau prior must also be listed as an input with role auxiliary")]
+    return []
 
 
 def _bbn_sn_required_fields(knobs: dict, base: str, ids: set[str]) -> list[Error]:
@@ -196,7 +226,7 @@ def _required_blocks(analysis: dict, declared_class: Optional[str], quantity: An
         need.append("cmb")
     if any(V.is_lss(d) for d in ids):
         need.append("bao")
-    if any(d.startswith("bbn-") for d in ids):
+    if any(V.is_bbn(d) for d in ids):  # bbn-*, qso-*, exfor-*
         need.append("bbn")
     if any(V.is_sn(d) for d in ids):
         need.append("sn")
@@ -235,6 +265,11 @@ def _release_overlap(analysis: dict) -> list[Error]:
             out.append(_err("release_overlap", "/analysis/inputs", HINTS["sdss_desi"]))
     if ids & V.PLANCK_HIGHL_PR3 and ids & V.PLANCK_HIGHL_PR4:
         out.append(_err("release_overlap", "/analysis/inputs", HINTS["pr3_pr4"]))
+    # v1.3.4: PR2-derived inputs (the audit track) never mix with PR3/PR4; PR2 maps as `reference` are fine
+    pr2 = {i.get("dataset_id") for i in analysis.get("inputs", []) if isinstance(i, dict)
+           and i.get("role") != "reference" and i.get("dataset_id") in V.PR2_DATASETS}
+    if pr2 and ids & V.PR3_PR4_DATASETS:
+        out.append(_err("release_overlap", "/analysis/inputs", HINTS["pr2_audit"]))
     return out
 
 
@@ -306,31 +341,167 @@ def _quantity_rules(payload: dict) -> list[Error]:
         if ptype not in V.PRODUCT_TYPES:
             return [_err("vocab_unknown", "/quantity", f"unknown product type {ptype!r}")]
         return []
-    if V.is_calibration(q):
+    if V.is_calibration(q) or V.tension_id(q) is not None:
         return []
-    aid = V.anchor_id(q)
-    if aid is None:
-        if q not in V.QUANTITIES:
-            return [_err("vocab_unknown", "/quantity", f"unknown quantity {q!r}")]
-        if payload.get("kind") == "claim" and payload.get("units") != V.QUANTITIES[q]:
-            return [_err("vocab_unknown", "/units", f"units for {q} must be {V.QUANTITIES[q]!r}")]
+    if q not in V.QUANTITIES:
+        return [_err("vocab_unknown", "/quantity", f"unknown quantity {q!r}")]
+    if payload.get("kind") == "claim" and payload.get("units") != V.QUANTITIES[q]:
+        return [_err("vocab_unknown", "/units", f"units for {q} must be {V.QUANTITIES[q]!r}")]
+    return []
+
+
+def _tension_rules(payload: dict) -> list[Error]:
+    """§8: internal splits name a required split; the value is the significance."""
+    t = payload.get("tension")
+    if V.tension_id(payload.get("quantity")) is None or not isinstance(t, dict):
         return []
-    if aid not in V.ANCHORS:
-        return [_err("vocab_unknown", "/quantity", f"unknown anchor {aid!r}")]
-    if payload.get("kind") != "claim":
-        return []
-    ar = payload.get("anchor_result")
-    if not isinstance(ar, dict):
-        return [_err("schema_invalid", "/anchor_result", "anchor claims require anchor_result")]
     out = []
-    for f in V.ANCHOR_FIELDS[aid]:
-        if not _num(ar.get(f)):
-            out.append(_err("schema_invalid", f"/anchor_result/{f}", "required numeric anchor_result field"))
+    if t.get("kind") == "internal" and not V.split_classes(t.get("split_id")):
+        out.append(_err("vocab_unknown", "/tension/split_id", "internal tensions name one of vocab.yaml required_splits"))
+    a = payload.get("analysis") or {}
+    if _num(a.get("value")) and _num(t.get("significance_sigma")) and abs(a["value"] - t["significance_sigma"]) > 1e-9:
+        out.append(_err("schema_invalid", "/analysis/value", "analysis.value must equal tension.significance_sigma"))
     return out
 
 
+def _reference_only_datasets(payload: dict) -> set[str]:
+    t = payload.get("tension")
+    if V.tension_id(payload.get("quantity")) is None or not isinstance(t, dict):
+        return set()
+    return {c["dataset_id"] for c in t.get("compares", []) if isinstance(c, dict)
+            and c.get("reference_only") is True and isinstance(c.get("dataset_id"), str)}
+
+
+def _products(analysis: dict, quantity: Any) -> list[Error]:
+    """§1.9 sizes; §9.4 heavy products list their shards with vocab shard kinds."""
+    out: list[Error] = []
+    max_shard = float(V.STORAGE.get("max_shard_gb", 2)) * GB
+    max_product = float(V.STORAGE.get("max_product_gb", 50)) * GB
+    ptype = V.product_type(quantity)
+    for i, prod in enumerate(analysis.get("products") or []):
+        if not isinstance(prod, dict):
+            continue
+        size, shards = prod.get("size"), prod.get("shards")
+        if _num(size) and size > max_product:
+            out.append(_err("product_too_large", f"/analysis/products/{i}/size",
+                            f"product exceeds storage.max_product_gb ({max_product / GB:g} GB); split it into several products"))
+        elif _num(size) and not shards and size > max_shard:
+            out.append(_err("shard_too_large", f"/analysis/products/{i}/size",
+                            f"a single-file product is one shard and exceeds storage.max_shard_gb ({max_shard / GB:g} GB); list shards"))
+        if ptype in V.HEAVY_STAGES and prod.get("product_type") == ptype:
+            kinds = set(V.HEAVY_STAGES[ptype].get("shard_kinds", []))
+            if not shards:
+                out.append(_err("schema_invalid", f"/analysis/products/{i}/shards",
+                                f"heavy stage {ptype} must list every shard as <shard_kind>:<id>"))
+            for j, sh in enumerate(shards or []):
+                kind = str((sh or {}).get("shard_id", "")).split(":", 1)[0]
+                if kind not in kinds:
+                    out.append(_err("vocab_unknown", f"/analysis/products/{i}/shards/{j}/shard_id",
+                                    f"shard kind {kind!r} is not one of {sorted(kinds)} for {ptype}"))
+    return out
+
+
+def _priors(analysis: dict) -> list[Error]:
+    """§1.7: structured priors on H0 / theta_star in analysis.priors."""
+    out: list[Error] = []
+    priors = analysis.get("priors")
+    if not isinstance(priors, dict):
+        return out
+    for name in sorted(priors):
+        if name not in configscan.H0_NAMES and name not in configscan.THETA_NAMES:
+            continue
+        pr = priors[name] if isinstance(priors[name], dict) else {}
+        ptr = f"/analysis/priors/{name}"
+        if pr.get("shape") != "flat":
+            out.append(_err("local_h0_information", ptr, f"prior on {name} must be flat (vocab h0_prior.allowed_shapes)"))
+            continue
+        problem = configscan.width_problem(name, pr.get("min"), pr.get("max"), V.H0_PRIOR_MIN_WIDTH)
+        if problem:
+            out.append(_err("local_h0_information", ptr, problem))
+    return out
+
+
+def _intermediates(analysis: dict, cls: Optional[str]) -> list[Error]:
+    """§1.11: H0 values carry vocab.required_intermediates.<derived_class>."""
+    need = V.REQUIRED_INTERMEDIATES.get(cls or "") or []
+    have = analysis.get("intermediates") if isinstance(analysis.get("intermediates"), dict) else {}
+    return [_err("intermediates_missing", f"/analysis/intermediates/{q}",
+                 f"H0 values in class {cls} must post {q} in analysis.intermediates (vocab required_intermediates)")
+            for q in need if q not in have]
+
+
+def h0_class(payload: dict, analysis: dict) -> Optional[str]:
+    """The class whose required intermediates apply: derived from the inputs, else the declared class
+    (a claim built only on ledger products: static cannot see the chain; the engine re-derives it)."""
+    cls = derived_class(analysis)
+    if cls == "combined" and payload.get("class") not in (None, "combined"):
+        return payload.get("class")
+    return None if cls == "combined" else cls
+
+
+def intermediates_findings(payload: dict, analysis: dict, cls: Optional[str] = None) -> list[Error]:
+    return _intermediates(analysis, cls if cls is not None else h0_class(payload, analysis))
+
+
+def _report_rules(payload: dict) -> list[Error]:
+    """§13.3 static checks on a report section: uncited_paragraph, cites_non_finding, banned_phrase."""
+    out: list[Error] = []
+    for fieldname in ("answer", "body_md", "dissent"):
+        text = payload.get(fieldname)
+        if not isinstance(text, str):
+            continue
+        for m in _CITE.finditer(text):
+            if m.group(1) != "f":
+                out.append(_err("cites_non_finding", f"/{fieldname}",
+                                f"report sections cite findings only ([fNNNN]); found [{m.group(1)}{m.group(2)}]"))
+        low = text.lower()
+        for phrase in V.BANNED_REPORT_PHRASES:
+            if phrase.lower() in low:
+                out.append(_err("banned_phrase", f"/{fieldname}", f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
+    body = payload.get("body_md")
+    if isinstance(body, str):
+        paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+        for i, para in enumerate(paras):
+            if para.startswith("#") and "\n" not in para:
+                continue  # a heading line is not a paragraph
+            if not any(m.group(1) == "f" for m in _CITE.finditer(para)):
+                out.append(_err("uncited_paragraph", f"/body_md/paragraphs/{i}",
+                                "every paragraph cites at least one finding as [fNNNN]"))
+    return out
+
+
+def cited_findings(payload: dict) -> list[str]:
+    """Finding ids cited as [fNNNN] in a report section, in order of first appearance."""
+    out: list[str] = []
+    for fieldname in ("answer", "body_md", "dissent"):
+        for m in _CITE.finditer(payload.get(fieldname) or ""):
+            fid = f"{m.group(1)}{m.group(2)}"
+            if m.group(1) == "f" and fid not in out:
+                out.append(fid)
+    return out
+
+
+def stage_need_id(ptype: str) -> str:
+    """The need id of a chain stage (one need per product to be made, rules.md §9.3)."""
+    return f"stage:{ptype}"
+
+
+def need_stage(need_id: Any) -> Optional[str]:
+    if isinstance(need_id, str) and need_id.startswith("stage:") and need_id[6:] in V.PRODUCT_TYPES:
+        return need_id[6:]
+    return None
+
+
+def _lease_rules(payload: dict) -> list[Error]:
+    """§9.3: a lease on a heavy need gives slot, method and facility."""
+    if need_stage(payload.get("need_id")) not in V.HEAVY_STAGES:
+        return []
+    return [_err("schema_invalid", f"/{f}", f"a lease on a heavy need must give {f}")
+            for f in ("slot", "method", "facility") if f not in payload]
+
+
 # --------------------------------------------------------------------------- public
-def static(kind: str, payload: dict, attachments: list[dict]) -> list[Error]:
+def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity: Optional[str] = None) -> list[Error]:
     """Validate one payload (rules.md §1). Returns [] when it may be accepted."""
     attachments = attachments or []
     if kind not in KINDS:
@@ -343,16 +514,25 @@ def static(kind: str, payload: dict, attachments: list[dict]) -> list[Error]:
     errors += _schema_errors(kind, payload)
     errors += _attachment_limits(attachments)
 
+    if kind == "lease":
+        errors += _lease_rules(payload)
     if kind == "prereg":
         knobs = payload.get("knobs")
+        q = payload.get("quantity")
         if isinstance(knobs, dict):
             errors += _knob_vocab(knobs, "/knobs")
-            errors += _tau_rule(knobs, "/knobs")
+            errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None)
             errors += _bbn_sn_required_fields(knobs, "/knobs", set())
             errors += _consistency(knobs, "/knobs", None)
         errors += _quantity_rules(payload)
 
     analysis = payload.get("analysis") if kind in ("claim", "check") else None
+    if kind == "claim":
+        calibration_ok: Optional[bool] = V.is_calibration(payload.get("quantity"))
+    elif target_quantity is not None:
+        calibration_ok = V.is_calibration(target_quantity)
+    else:
+        calibration_ok = None
     if isinstance(analysis, dict):
         knobs = analysis.get("knobs") if isinstance(analysis.get("knobs"), dict) else {}
         ids = {i.get("dataset_id") for i in analysis.get("inputs", []) if isinstance(i, dict)}
@@ -362,13 +542,22 @@ def static(kind: str, payload: dict, attachments: list[dict]) -> list[Error]:
         errors += _release_overlap(analysis)                              # §1.3
         errors += _consistency(knobs, "/analysis/knobs", analysis.get("model"))  # §1.4
         errors += _config_attachment(analysis, attachments)               # §1.5
-        errors += _tau_rule(knobs, "/analysis/knobs")                     # §1.6
         errors += _bbn_sn_required_fields(knobs, "/analysis/knobs", ids)
-        errors += _local_h0(analysis, attachments)                       # §1.7 (v1.1.1)
+        errors += _local_h0(analysis, attachments)                       # §1.7
+        errors += _priors(analysis)                                       # §1.7 (analysis.priors)
+        tension_target = kind == "check" and V.tension_id(target_quantity) is not None
+        if calibration_ok is False and not tension_target:  # a tension's reference sides are known to ingest/engine
+            errors += _raw_rooted(analysis, _reference_only_datasets(payload))  # §1.8
+        # §1.6 is reported after §1.8: the order contracts/fixtures/claim_rejected_release_overlap.json fixes
+        errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []))
+        errors += _products(analysis, payload.get("quantity"))            # §1.9, §9.4
+        if (kind == "claim" and payload.get("quantity") == "H0") or (kind == "check" and target_quantity == "H0"):
+            errors += intermediates_findings(payload, analysis)          # §1.11
     if kind == "claim":
         errors += _quantity_rules(payload)
-        if isinstance(analysis, dict):
-            errors += _raw_rooted(payload, analysis)                      # §8.1 (v1.1)
+        errors += _tension_rules(payload)
+    if kind == "report_section":
+        errors += _report_rules(payload)
     return _dedupe(errors)
 
 
@@ -401,15 +590,16 @@ def _local_h0(analysis: dict, attachments: list[dict]) -> list[Error]:
     return out
 
 
-def _raw_rooted(payload: dict, analysis: dict) -> list[Error]:
-    """rules.md §8.1: every input of a non-calibration claim is raw, a ledger product or support."""
-    if V.is_calibration(payload.get("quantity")):
-        return []
+def _raw_rooted(analysis: dict, reference_only: set[str]) -> list[Error]:
+    """rules.md §1.8: every input of a non-calibration claim or check is raw, a ledger product
+    or support. Tension sides marked reference_only (§8) are exempt."""
     out = []
     for i, inp in enumerate(analysis.get("inputs", [])):
         if not isinstance(inp, dict):
             continue
         role, ds = inp.get("role"), inp.get("dataset_id")
+        if ds in reference_only:
+            continue
         if role == "raw" and ds not in V.RAW_ROOTS:
             out.append(_err("not_raw_rooted", f"/analysis/inputs/{i}/dataset_id",
                             f"{ds!r} is not a raw root (vocab.yaml raw_roots)"))
@@ -479,9 +669,9 @@ def _pointer_strings(node: Any, ptr: str = ""):
 def warning_items(kind: str, payload: dict, attachments: list[dict]) -> list[dict]:
     """Non-rejecting findings, in the same shape as static() errors plus "severity": "warning".
 
-    - personal_host (rules.md §1.8): personal file-host URLs, absolute home paths in the
-      payload or in attachment contents;
-    - auxiliary_input (rules.md §8.1): an `auxiliary` input, allowed but flagged.
+    - personal_host (rules.md §1.10): personal file-host URLs (inputs, products, shards, chain),
+      absolute home paths in the payload or in attachment contents;
+    - auxiliary_input (rules.md §1.8): an `auxiliary` input, allowed but flagged.
     """
     if not isinstance(payload, dict):
         return []
@@ -491,6 +681,16 @@ def warning_items(kind: str, payload: dict, attachments: list[dict]) -> list[dic
         if isinstance(inp, dict) and isinstance(inp.get("url"), str) and is_personal_url(inp["url"]):
             out.append({**_err("personal_host", f"/analysis/inputs/{i}/url",
                                "URL looks like a personal file host; use a public archive"), "severity": "warning"})
+    for i, prod in enumerate(analysis.get("products") or []):
+        if not isinstance(prod, dict):
+            continue
+        if isinstance(prod.get("url"), str) and is_personal_url(prod["url"]):
+            out.append({**_err("personal_host", f"/analysis/products/{i}/url",
+                               "URL looks like a personal file host; use a public archive"), "severity": "warning"})
+        for j, sh in enumerate(prod.get("shards") or []):
+            if isinstance(sh, dict) and isinstance(sh.get("url"), str) and is_personal_url(sh["url"]):
+                out.append({**_err("personal_host", f"/analysis/products/{i}/shards/{j}/url",
+                                   "URL looks like a personal file host; use a public archive"), "severity": "warning"})
     chain = analysis.get("chain")
     if isinstance(chain, dict) and isinstance(chain.get("url"), str) and is_personal_url(chain["url"]):
         out.append({**_err("personal_host", "/analysis/chain/url",
@@ -503,7 +703,7 @@ def warning_items(kind: str, payload: dict, attachments: list[dict]) -> list[dic
         if raw and _ABS_PATH.search(raw.decode("utf-8", "replace")):
             out.append({**_err("personal_host", f"/attachments/{n}", "attachment contains an absolute home path"),
                         "severity": "warning"})
-    if kind == "claim":
+    if kind in ("claim", "check"):
         for i, inp in enumerate(analysis.get("inputs", [])):
             if isinstance(inp, dict) and inp.get("role") == "auxiliary":
                 out.append({**_err("auxiliary_input", f"/analysis/inputs/{i}/role",
@@ -513,7 +713,7 @@ def warning_items(kind: str, payload: dict, attachments: list[dict]) -> list[dic
 
 
 def warnings(kind: str, payload: dict, attachments: list[dict]) -> list[str]:
-    """Non-rejecting flag codes for the payload: currently only 'personal_host' (rules.md §1.8)."""
+    """Non-rejecting flag codes for the payload: currently only 'personal_host' (rules.md §1.10)."""
     codes = {w["code"] for w in warning_items(kind, payload, attachments)}
     return ["personal_host"] if "personal_host" in codes else []
 

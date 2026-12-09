@@ -1,0 +1,16 @@
+{
+  "description": "§9.3: producer/reproduction slots, split production over disjoint shards, slot_unavailable,\n    duplicate_method, heartbeat liveness (72 h) and the max_days cap (30 d); co-producers do not reproduce.",
+  "ingest_commits": {
+    "c0002": "04ebbe1edaf7b6bef38b4522c11e9d012629d134f62b206414ddacc7c20e48d6"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0002": {
+      "locations": [
+        "hub://products/c0002"
+      ],
+      "state": "mirrored"
+    }
+  },
+  "now": "2027-01-06T00:00:00Z"
+}

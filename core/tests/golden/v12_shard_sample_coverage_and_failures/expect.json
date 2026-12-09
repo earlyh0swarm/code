@@ -1,0 +1,13 @@
+{
+  "checks.k0001.agrees": false,
+  "checks.k0002.agrees": false,
+  "claims.c0002.flags": [
+    "unleased_heavy"
+  ],
+  "claims.c0002.status": "disputed",
+  "claims.c0004.flags": [
+    "duplicate_fingerprint",
+    "unleased_heavy"
+  ],
+  "claims.c0004.sample": null
+}

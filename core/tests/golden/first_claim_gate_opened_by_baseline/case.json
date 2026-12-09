@@ -1,5 +1,7 @@
 {
   "description": "first claim gate opened by baseline",
+  "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
   "now": "2026-12-01T10:00:00Z"
 }

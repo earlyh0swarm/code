@@ -1,0 +1,121 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "# Heading\n\nFirst paragraph, with its evidence cited [f0001]. It is written in plain words for a reader outside the project.\n\nSecond paragraph, also cited [f0002].",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "uncited_paragraph",
+        "field": "/body_md/paragraphs/1"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "First paragraph, with its evidence cited [f0001]. It is written in plain words for a reader outside the project.\n\nA second paragraph that cites nothing at all here.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "cites_non_finding",
+        "field": "/body_md"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "A paragraph citing a raw claim [c0001] and a finding [f0001], which is not allowed in sections. It is written in plain words for a reader outside the project.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "banned_phrase",
+        "field": "/body_md"
+      },
+      {
+        "code": "banned_phrase",
+        "field": "/body_md"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "This definitively settles the matter, citing [f0001] and more words for length here. It is written in plain words for a reader outside the project.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/dissent"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "contested",
+      "body_md": "A paragraph citing its finding [f0001] with enough words to pass the length limit. It is written in plain words for a reader outside the project.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  }
+]

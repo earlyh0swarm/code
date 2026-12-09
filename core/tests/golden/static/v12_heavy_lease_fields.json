@@ -1,0 +1,97 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "lease",
+    "payload": {
+      "facility": "hpc",
+      "kind": "lease",
+      "method": {
+        "planned_fingerprint": "62c66a7a5dd70c3146618063c344e531e6d4b59e379808443ce962b3abd63c5a",
+        "summary": "own map-making"
+      },
+      "need_id": "stage:cmb-maps",
+      "slot": "producer"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/slot"
+      },
+      {
+        "code": "schema_invalid",
+        "field": "/method"
+      },
+      {
+        "code": "schema_invalid",
+        "field": "/facility"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "lease",
+    "payload": {
+      "kind": "lease",
+      "need_id": "stage:cmb-maps"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "lease",
+    "payload": {
+      "hours": 24,
+      "kind": "lease",
+      "need_id": "stage:cmb-bandpowers"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "heartbeat",
+    "payload": {
+      "handover": "maps for 100 and 143 done; 217 next; files under /scratch on the producer side",
+      "kind": "heartbeat",
+      "lease_id": "l0001",
+      "progress": 0.5
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/handover"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "heartbeat",
+    "payload": {
+      "kind": "heartbeat",
+      "lease_id": "l0001",
+      "progress": 0.5
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/progress"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "heartbeat",
+    "payload": {
+      "handover": "maps for 100 and 143 done; 217 next; files under /scratch",
+      "kind": "heartbeat",
+      "lease_id": "l0001",
+      "progress": 1.5
+    }
+  }
+]

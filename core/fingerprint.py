@@ -126,25 +126,39 @@ def independence(a: dict, b: dict) -> Independence:
     return "none"
 
 
-def derived_class(analysis: dict) -> str:
-    ids = dataset_ids(analysis)
-    rd_source = (analysis.get("knobs") or {}).get("rd_source")
-    planck_hi = bool(ids & V.PLANCK_HIGHL)
-    ground = bool(ids & V.GROUND_PRIMARY)
-    lss = any(V.is_lss(d) for d in ids)
-    bbn = any(V.is_bbn(d) for d in ids)
-    sn = any(V.is_sn(d) for d in ids)
+def class_from_signals(signals: set[str], rd_source: Any = None) -> str:
+    """rules.md §2 precedence over the class signals of a chain's likelihood-level inputs.
 
-    if planck_hi:
-        return "combined" if (ground or lss or bbn or sn) else "planck"
-    if ground:
-        return "combined" if (lss or bbn or sn) else "ground-cmb"
-    if lss:
-        return "bao-early-rd" if (bbn or rd_source is not None) else "rd-free"
-    if bbn:
-        return "bao-early-rd"  # BBN leg (omega_b) of the BAO+BBN route
-    if any(d.startswith("planck-") for d in ids):
-        return "planck"  # Planck low-ell / lensing only
-    if any(d.startswith(("act-", "spt")) for d in ids):
-        return "ground-cmb"
+    Signals: planck, ground (primary CMB), lensing, lss, bbn, sn. TOD or maps that only
+    feed a lensing reconstruction never become a primary-CMB signal (the engine stops at the
+    lensing product), so they cannot make a lensing claim `planck`.
+    """
+    primary = signals & {"planck", "ground"}
+    if "lensing" in signals and not primary:
+        return "cmb-lensing"            # lensing + BBN omega_b + uncalibrated BAO/SN shapes
+    if "planck" in signals:
+        return "combined" if signals - {"planck"} else "planck"
+    if "ground" in signals:
+        return "combined" if signals - {"ground"} else "ground-cmb"
+    if "lss" in signals:
+        return "bao-early-rd" if ("bbn" in signals or rd_source is not None) else "rd-free"
+    if "bbn" in signals:
+        return "bao-early-rd"           # BBN leg (omega_b); inverse ladder with uncalibrated SNe
     return "combined"
+
+
+def input_signals(analysis: dict) -> set[str]:
+    """Signals of an analysis's own class-deciding, non-product inputs."""
+    out = set()
+    for i in _inputs(analysis):
+        if i.get("role") in V.CLASS_ROLES and i.get("role") != "product" and isinstance(i.get("dataset_id"), str):
+            sig = V.dataset_signal(i["dataset_id"])
+            if sig:
+                out.add(sig)
+    return out
+
+
+def derived_class(analysis: dict) -> str:
+    """Class from the analysis's own inputs. The engine adds the signals of product and
+    depends_on claims in the chain (see rules.evaluate); this is the single-object view."""
+    return class_from_signals(input_signals(analysis), (analysis.get("knobs") or {}).get("rd_source"))

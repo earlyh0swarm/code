@@ -1,0 +1,12 @@
+{
+  "classes.bao-early-rd.agreement_diagnostic": {
+    "median_abs_pull": null,
+    "n_checks": 0,
+    "tight": false
+  },
+  "classes.planck.agreement_diagnostic": {
+    "median_abs_pull": 0.007407,
+    "n_checks": 10,
+    "tight": true
+  }
+}

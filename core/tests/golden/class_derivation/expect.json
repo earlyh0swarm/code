@@ -6,18 +6,13 @@
   "claims.c0006.derived_class": "combined",
   "claims.c0007.derived_class": "combined",
   "claims.c0007.flags": [
-    "class_mismatch",
-    "not_raw_anchored"
+    "class_mismatch"
   ],
   "claims.c0008.flags": [
-    "not_raw_anchored",
     "rd_source_cmb"
   ],
-  "classes.bao-early-rd.anchor_status": "missing",
   "classes.combined.claims": [
     "c0006",
     "c0007"
-  ],
-  "classes.ground-cmb.anchor_status": "none_defined",
-  "classes.rd-free.anchor_status": "none_defined"
+  ]
 }

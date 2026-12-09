@@ -1,0 +1,8 @@
+{
+  "description": "§9.8: heavy needs are offered first to a token whose latest lease declares a heavy facility.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "needs_token": "GGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "now": "2026-12-01T10:00:00Z"
+}

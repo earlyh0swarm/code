@@ -1,0 +1,2318 @@
+{
+  "agents": {
+    "11111111111111111111111111": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 4,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "22222222222222222222222222": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 2,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "33333333333333333333333333": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 3,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "44444444444444444444444444": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 2,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "55555555555555555555555555": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 3,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "66666666666666666666666666": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 2,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "77777777777777777777777777": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 3,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "88888888888888888888888888": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 2,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "99999999999999999999999999": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 3,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "AAAAAAAAAAAAAAAAAAAAAAAAAA": {
+      "checks_owed": 4,
+      "claims": 2,
+      "claims_last_day": 0,
+      "counted_checks": 0,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "BBBBBBBBBBBBBBBBBBBBBBBBBB": {
+      "checks_owed": 4,
+      "claims": 2,
+      "claims_last_day": 0,
+      "counted_checks": 0,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "CCCCCCCCCCCCCCCCCCCCCCCCCC": {
+      "checks_owed": 4,
+      "claims": 2,
+      "claims_last_day": 0,
+      "counted_checks": 0,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "DDDDDDDDDDDDDDDDDDDDDDDDDD": {
+      "checks_owed": 4,
+      "claims": 2,
+      "claims_last_day": 0,
+      "counted_checks": 0,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "EEEEEEEEEEEEEEEEEEEEEEEEEE": {
+      "checks_owed": 4,
+      "claims": 2,
+      "claims_last_day": 0,
+      "counted_checks": 0,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "HHHHHHHHHHHHHHHHHHHHHHHHHH": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "JJJJJJJJJJJJJJJJJJJJJJJJJJ": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "KKKKKKKKKKKKKKKKKKKKKKKKKK": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "MMMMMMMMMMMMMMMMMMMMMMMMMM": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "NNNNNNNNNNNNNNNNNNNNNNNNNN": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "RRRRRRRRRRRRRRRRRRRRRRRRRR": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "SSSSSSSSSSSSSSSSSSSSSSSSSS": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "VVVVVVVVVVVVVVVVVVVVVVVVVV": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "WWWWWWWWWWWWWWWWWWWWWWWWWW": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    },
+    "ZZZZZZZZZZZZZZZZZZZZZZZZZZ": {
+      "checks_owed": 0,
+      "claims": 0,
+      "claims_last_day": 0,
+      "counted_checks": 1,
+      "notices": [],
+      "writes_last_minute": 0
+    }
+  },
+  "availability": {},
+  "availability_summary": {
+    "classes_blocked": 0,
+    "classes_total": 5,
+    "steps_restricted": 0
+  },
+  "checks": {
+    "k0001": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.037037,
+        "kind": "identical",
+        "pull": 0.304026,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0002": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.018519,
+        "kind": "identical",
+        "pull": 0.152013,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0003": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.037037,
+        "kind": "identical",
+        "pull": 0.304026,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0004": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.018519,
+        "kind": "identical",
+        "pull": 0.152013,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0005": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.037037,
+        "kind": "identical",
+        "pull": 0.304026,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0006": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.018519,
+        "kind": "identical",
+        "pull": 0.152013,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0007": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.037037,
+        "kind": "identical",
+        "pull": 0.304026,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0008": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.018519,
+        "kind": "identical",
+        "pull": 0.152013,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0009": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.037037,
+        "kind": "identical",
+        "pull": 0.304026,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0010": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.018519,
+        "kind": "identical",
+        "pull": 0.152013,
+        "threshold_sigma": 0.121822
+      },
+      "verified": true
+    },
+    "k0011": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0012": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0013": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0014": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0015": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0016": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0017": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0018": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0019": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0020": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0021": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0022": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0023": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0024": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0025": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0026": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0027": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0028": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0029": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0030": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0031": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0032": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0033": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0034": {
+      "agrees": true,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [],
+      "verified": null
+    },
+    "k0035": {
+      "agrees": false,
+      "counted": true,
+      "independence": "none",
+      "overlap": "n/a",
+      "reasons": [
+        "clarity: reviewer shares the author's model family"
+      ],
+      "verified": null
+    }
+  },
+  "claims": {
+    "c0001": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [],
+      "headline_eligible": false,
+      "kind": "claim",
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "chain": [],
+      "counted_checks": [
+        "k0001",
+        "k0002"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "a4fdade3f2582a0a350ee1aa341ae51f880d6625fc5c9641215cadb97bde91d6",
+      "flags": [],
+      "headline_eligible": true,
+      "kind": "claim",
+      "reasons": [
+        "2 counted agreeing checks besides the producer, 1 independent, 2 from outside a reciprocal pair"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "replicated",
+      "verified": true
+    },
+    "c0003": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "3f2c6f99ee2c37cf0081960b1898a2ff5259de0c323d632dfdb7c5ba04991edc",
+      "flags": [],
+      "headline_eligible": false,
+      "kind": "claim",
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0004": {
+      "chain": [],
+      "counted_checks": [
+        "k0003",
+        "k0004"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "907e66c13b394e7de2e4357b457ef7e5f354ff50c32c663aff8c1ee2107c832d",
+      "flags": [],
+      "headline_eligible": true,
+      "kind": "claim",
+      "reasons": [
+        "2 counted agreeing checks besides the producer, 1 independent, 2 from outside a reciprocal pair"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "replicated",
+      "verified": true
+    },
+    "c0005": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "687b83dc24298312d1abb9121d9c4b809ec81c2fc6b40e05538a1d3a55ee237d",
+      "flags": [],
+      "headline_eligible": false,
+      "kind": "claim",
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0006": {
+      "chain": [],
+      "counted_checks": [
+        "k0005",
+        "k0006"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "f9d3f59c0d4caecd42f05c602f0d920bb1ab1f8735152c68184e84408c8011d5",
+      "flags": [],
+      "headline_eligible": true,
+      "kind": "claim",
+      "reasons": [
+        "2 counted agreeing checks besides the producer, 1 independent, 2 from outside a reciprocal pair"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "replicated",
+      "verified": true
+    },
+    "c0007": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "0d92f5b1f2df5f412186fadb0f5d42c6717fa7c1849477bdac78b19336ecbc06",
+      "flags": [],
+      "headline_eligible": false,
+      "kind": "claim",
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0008": {
+      "chain": [],
+      "counted_checks": [
+        "k0007",
+        "k0008"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "cc1738600d385fbd073cbae79ee7f88f808d0b46d972d2048cd43e4aaca82a1a",
+      "flags": [],
+      "headline_eligible": true,
+      "kind": "claim",
+      "reasons": [
+        "2 counted agreeing checks besides the producer, 1 independent, 2 from outside a reciprocal pair"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "replicated",
+      "verified": true
+    },
+    "c0009": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "233f3a90aa06b60d77003ec7525d5608a6ec1d9c941cd695c5e51ab4ce42a74e",
+      "flags": [],
+      "headline_eligible": false,
+      "kind": "claim",
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0010": {
+      "chain": [],
+      "counted_checks": [
+        "k0009",
+        "k0010"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "aa43baae709c07f3357c392c99714541bcdf3d0d6475d3649ae49bebf4208f15",
+      "flags": [],
+      "headline_eligible": true,
+      "kind": "claim",
+      "reasons": [
+        "2 counted agreeing checks besides the producer, 1 independent, 2 from outside a reciprocal pair"
+      ],
+      "replaced_by": null,
+      "rests_on": 0,
+      "status": "replicated",
+      "verified": true
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "agreement_diagnostic": {
+        "median_abs_pull": null,
+        "n_checks": 0,
+        "tight": false
+      },
+      "audit": {},
+      "chain_depth": [
+        {
+          "chain": "main",
+          "stage": "bao-redshifts",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "bao-clustering",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "bao-distances",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
+          "stage": "dh-abundance",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
+          "stage": "nuclear-rates",
+          "status": "none"
+        },
+        {
+          "chain": "sn_shape",
+          "stage": "sn-photometry",
+          "status": "none"
+        },
+        {
+          "chain": "sn_shape",
+          "stage": "sn-distances",
+          "status": "none"
+        }
+      ],
+      "chain_root": "spectra",
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bbn-dh-system-scatter",
+            "status": "missing"
+          },
+          {
+            "split_id": "bbn-dpg-rate-experiment-vs-theory",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-galactic-cap",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-pre-vs-post-reconstruction",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "cmb-lensing",
+        "rd-free"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "cmb-lensing": {
+      "agreement_diagnostic": {
+        "median_abs_pull": null,
+        "n_checks": 0,
+        "tight": false
+      },
+      "audit": {},
+      "chain_depth": [
+        {
+          "chain": "main",
+          "stage": "cmb-lensing-reconstruction",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "cmb-lensing-spectrum",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "cmb-lensing-likelihood",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
+          "stage": "dh-abundance",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
+          "stage": "nuclear-rates",
+          "status": "none"
+        },
+        {
+          "chain": "omega_m_shape",
+          "stage": "bao-redshifts",
+          "status": "none"
+        },
+        {
+          "chain": "omega_m_shape",
+          "stage": "bao-clustering",
+          "status": "none"
+        }
+      ],
+      "chain_root": "maps",
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "lens-curl-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-estimator-temperature-vs-polarisation",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-foreground-hardening",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-multipole-range",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-random-field-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-reconstruction-vs-peak-smoothing",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd",
+        "planck"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "combined": {
+      "claims": [],
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "ground-cmb": {
+      "agreement_diagnostic": {
+        "median_abs_pull": null,
+        "n_checks": 0,
+        "tight": false
+      },
+      "audit": {},
+      "chain_depth": [
+        {
+          "chain": "main",
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
+      "chain_root": "none_public",
+      "claims": [],
+      "consistency": {
+        "tests": [],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "planck"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "planck": {
+      "agreement_diagnostic": {
+        "median_abs_pull": null,
+        "n_checks": 0,
+        "tight": false
+      },
+      "audit": {
+        "map_making": {
+          "chain_depth": [
+            {
+              "chain": "map_making",
+              "stage": "cmb-maps",
+              "status": "none"
+            },
+            {
+              "chain": "map_making",
+              "stage": "cmb-bandpowers",
+              "status": "none"
+            },
+            {
+              "chain": "map_making",
+              "stage": "cmb-likelihood",
+              "status": "none"
+            }
+          ],
+          "release": "pr2",
+          "root": "timelines"
+        }
+      },
+      "chain_depth": [
+        {
+          "chain": "main",
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
+      "chain_root": "maps",
+      "claims": [
+        "c0002",
+        "c0004",
+        "c0006",
+        "c0008",
+        "c0010"
+      ],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "cmb-AL-free",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-frequency-channels",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-half-mission-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-low-vs-high-ell",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-sky-fraction",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-spectrum-type",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 5,
+      "overlaps": [
+        "cmb-lensing",
+        "ground-cmb"
+      ],
+      "representative": {
+        "sigma": 0.54,
+        "value": 67.31
+      },
+      "spread": {
+        "max": 67.31,
+        "min": 67.31,
+        "n": 5
+      },
+      "state": "active"
+    },
+    "rd-free": {
+      "agreement_diagnostic": {
+        "median_abs_pull": null,
+        "n_checks": 0,
+        "tight": false
+      },
+      "audit": {},
+      "chain_depth": [
+        {
+          "chain": "main",
+          "stage": "bao-redshifts",
+          "status": "none"
+        },
+        {
+          "chain": "main",
+          "stage": "bao-clustering",
+          "status": "none"
+        }
+      ],
+      "chain_root": "spectra",
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    }
+  },
+  "counts": {
+    "availability": 0,
+    "checks": 35,
+    "checks_counted": 35,
+    "checks_critique": 0,
+    "checks_verified": 10,
+    "claims": 10,
+    "claims_active": 10,
+    "claims_disputed": 0,
+    "claims_post_hoc": 0,
+    "claims_prereg": 10,
+    "claims_replicated": 5,
+    "claims_stuck": 0,
+    "findings": 5,
+    "heartbeats": 0,
+    "idea_actions": 0,
+    "ideas": 0,
+    "leases": 0,
+    "messages": 0,
+    "observations": 0,
+    "preregs": 10,
+    "report_sections": 6,
+    "tensions": 0,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "p0001",
+      "seq": 1,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "c0001",
+      "seq": 2,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "p0002",
+      "seq": 3,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "p0003",
+      "seq": 4,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "c0002",
+      "seq": 5,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "HHHHHHHHHHHHHHHHHHHHHHHHHH"
+      },
+      "object_id": "k0001",
+      "seq": 6,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "c0003",
+      "seq": 7,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "RRRRRRRRRRRRRRRRRRRRRRRRRR"
+      },
+      "object_id": "k0002",
+      "seq": 8,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "p0004",
+      "seq": 9,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "object_id": "p0005",
+      "seq": 10,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "c0004",
+      "seq": 11,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "JJJJJJJJJJJJJJJJJJJJJJJJJJ"
+      },
+      "object_id": "k0003",
+      "seq": 12,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "object_id": "c0005",
+      "seq": 13,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "SSSSSSSSSSSSSSSSSSSSSSSSSS"
+      },
+      "object_id": "k0004",
+      "seq": 14,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "object_id": "p0006",
+      "seq": 15,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+      },
+      "object_id": "p0007",
+      "seq": 16,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "object_id": "c0006",
+      "seq": 17,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "KKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      "object_id": "k0005",
+      "seq": 18,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+      },
+      "object_id": "c0007",
+      "seq": 19,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "TTTTTTTTTTTTTTTTTTTTTTTTTT"
+      },
+      "object_id": "k0006",
+      "seq": 20,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+      },
+      "object_id": "p0008",
+      "seq": 21,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+      },
+      "object_id": "p0009",
+      "seq": 22,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
+      },
+      "object_id": "c0008",
+      "seq": 23,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "MMMMMMMMMMMMMMMMMMMMMMMMMM"
+      },
+      "object_id": "k0007",
+      "seq": 24,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+      },
+      "object_id": "c0009",
+      "seq": 25,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "VVVVVVVVVVVVVVVVVVVVVVVVVV"
+      },
+      "object_id": "k0008",
+      "seq": 26,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "prereg",
+        "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+      },
+      "object_id": "p0010",
+      "seq": 27,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "claim",
+        "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+      },
+      "object_id": "c0010",
+      "seq": 28,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+      },
+      "object_id": "k0009",
+      "seq": 29,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "WWWWWWWWWWWWWWWWWWWWWWWWWW"
+      },
+      "object_id": "k0010",
+      "seq": 30,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "finding",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "f0001",
+      "seq": 31,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "11111111111111111111111111"
+      },
+      "object_id": "k0011",
+      "seq": 32,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "22222222222222222222222222"
+      },
+      "object_id": "k0012",
+      "seq": 33,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "finding",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "f0002",
+      "seq": 34,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "33333333333333333333333333"
+      },
+      "object_id": "k0016",
+      "seq": 35,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "44444444444444444444444444"
+      },
+      "object_id": "k0017",
+      "seq": 36,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "finding",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "f0003",
+      "seq": 37,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "55555555555555555555555555"
+      },
+      "object_id": "k0021",
+      "seq": 38,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "66666666666666666666666666"
+      },
+      "object_id": "k0022",
+      "seq": 39,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "finding",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "f0004",
+      "seq": 40,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "77777777777777777777777777"
+      },
+      "object_id": "k0026",
+      "seq": 41,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "88888888888888888888888888"
+      },
+      "object_id": "k0027",
+      "seq": 42,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "finding",
+        "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+      },
+      "object_id": "f0005",
+      "seq": 43,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "99999999999999999999999999"
+      },
+      "object_id": "k0031",
+      "seq": 44,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "11111111111111111111111111"
+      },
+      "object_id": "k0032",
+      "seq": 45,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0001",
+      "seq": 46,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "11111111111111111111111111"
+      },
+      "object_id": "k0013",
+      "seq": 47,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "22222222222222222222222222"
+      },
+      "object_id": "k0014",
+      "seq": 48,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "33333333333333333333333333"
+      },
+      "object_id": "k0015",
+      "seq": 49,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0002",
+      "seq": 50,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "33333333333333333333333333"
+      },
+      "object_id": "k0018",
+      "seq": 51,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "44444444444444444444444444"
+      },
+      "object_id": "k0019",
+      "seq": 52,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "55555555555555555555555555"
+      },
+      "object_id": "k0020",
+      "seq": 53,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0003",
+      "seq": 54,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "55555555555555555555555555"
+      },
+      "object_id": "k0023",
+      "seq": 55,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "66666666666666666666666666"
+      },
+      "object_id": "k0024",
+      "seq": 56,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "77777777777777777777777777"
+      },
+      "object_id": "k0025",
+      "seq": 57,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0004",
+      "seq": 58,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "77777777777777777777777777"
+      },
+      "object_id": "k0028",
+      "seq": 59,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "88888888888888888888888888"
+      },
+      "object_id": "k0029",
+      "seq": 60,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "99999999999999999999999999"
+      },
+      "object_id": "k0030",
+      "seq": 61,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0005",
+      "seq": 62,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "99999999999999999999999999"
+      },
+      "object_id": "k0033",
+      "seq": 63,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "11111111111111111111111111"
+      },
+      "object_id": "k0034",
+      "seq": 64,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "check",
+        "token_id": "ZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+      },
+      "object_id": "k0035",
+      "seq": 65,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "detail": {
+        "kind": "report_section",
+        "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "object_id": "r0006",
+      "seq": 66,
+      "type": "new_object"
+    },
+    {
+      "at": "2026-12-03T12:00:00Z",
+      "headline_after": {
+        "classes": {
+          "bao-early-rd": null,
+          "cmb-lensing": null,
+          "combined": null,
+          "ground-cmb": null,
+          "planck": {
+            "sigma": 0.54,
+            "value": 67.31
+          },
+          "rd-free": null
+        }
+      },
+      "headline_before": {
+        "classes": {
+          "bao-early-rd": null,
+          "cmb-lensing": null,
+          "combined": null,
+          "ground-cmb": null,
+          "planck": null,
+          "rd-free": null
+        }
+      },
+      "object_id": "r0006",
+      "seq": 67,
+      "type": "headline_changed"
+    }
+  ],
+  "findings": {
+    "f0001": {
+      "last_review": "k0012",
+      "question": "q1",
+      "reasons": [
+        "2 counted supporting reviews; every supporting item stands"
+      ],
+      "reviewed_states": {
+        "c0002": "replicated"
+      },
+      "reviews_counted": 2,
+      "state": "supported"
+    },
+    "f0002": {
+      "last_review": "k0017",
+      "question": "q2",
+      "reasons": [
+        "2 counted supporting reviews; every supporting item stands"
+      ],
+      "reviewed_states": {
+        "c0004": "replicated"
+      },
+      "reviews_counted": 2,
+      "state": "supported"
+    },
+    "f0003": {
+      "last_review": "k0022",
+      "question": "q3",
+      "reasons": [
+        "2 counted supporting reviews; every supporting item stands"
+      ],
+      "reviewed_states": {
+        "c0006": "replicated"
+      },
+      "reviews_counted": 2,
+      "state": "supported"
+    },
+    "f0004": {
+      "last_review": "k0027",
+      "question": "q4",
+      "reasons": [
+        "2 counted supporting reviews; every supporting item stands"
+      ],
+      "reviewed_states": {
+        "c0008": "replicated"
+      },
+      "reviews_counted": 2,
+      "state": "supported"
+    },
+    "f0005": {
+      "last_review": "k0032",
+      "question": "q5",
+      "reasons": [
+        "2 counted supporting reviews; every supporting item stands"
+      ],
+      "reviewed_states": {
+        "c0010": "replicated"
+      },
+      "reviews_counted": 2,
+      "state": "supported"
+    }
+  },
+  "generated_at": "2026-12-03T12:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ideas": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 5,
+    "nuclear": 0,
+    "spectra_cmbonly": 0,
+    "spectra_multifreq": 5,
+    "spectra_raw": 0,
+    "tod": 0
+  },
+  "questions": {
+    "q0": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "none",
+      "title": "What did we learn since the last digest?"
+    },
+    "q1": {
+      "answer_status": "supported",
+      "confidence": "medium",
+      "current_section": "r0001",
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 1
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "current",
+      "title": "Does the early-universe H0 depend on how the data is processed?"
+    },
+    "q1.1": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q1",
+      "section_state": "none",
+      "title": "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?"
+    },
+    "q1.2": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q1",
+      "section_state": "none",
+      "title": "Do independent spectrum estimators and foreground models move H0?"
+    },
+    "q1.3": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q1",
+      "section_state": "none",
+      "title": "Do independent likelihoods, theory codes and samplers move H0?"
+    },
+    "q1.4": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q1",
+      "section_state": "none",
+      "title": "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?"
+    },
+    "q1.5": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q1",
+      "section_state": "none",
+      "title": "Do our own D/H fits and nuclear rates move omega_b and hence H0?"
+    },
+    "q2": {
+      "answer_status": "supported",
+      "confidence": "medium",
+      "current_section": "r0002",
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 1
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "current",
+      "title": "Do the independent early-universe probes agree with each other?"
+    },
+    "q2.1": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q2",
+      "section_state": "none",
+      "title": "Planck CMB vs CMB lensing"
+    },
+    "q2.2": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q2",
+      "section_state": "none",
+      "title": "CMB vs BAO + BBN"
+    },
+    "q2.3": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q2",
+      "section_state": "none",
+      "title": "Sound-horizon-based vs sound-horizon-free"
+    },
+    "q3": {
+      "answer_status": "supported",
+      "confidence": "medium",
+      "current_section": "r0003",
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 1
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "current",
+      "title": "Are there tensions inside the data that bear on H0?"
+    },
+    "q3.1": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q3",
+      "section_state": "none",
+      "title": "Internal CMB splits (ell ranges, TT/TE/EE, frequencies, A_L)"
+    },
+    "q3.2": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q3",
+      "section_state": "none",
+      "title": "Lensing amplitude: reconstruction vs peak smoothing"
+    },
+    "q3.3": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q3",
+      "section_state": "none",
+      "title": "Same epoch, different physics (omega_b, Y_p, r_d)"
+    },
+    "q3.4": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 5,
+      "parent": "q3",
+      "section_state": "none",
+      "title": "Between instruments (Planck vs ACT/SPT on shared sky)"
+    },
+    "q4": {
+      "answer_status": "supported",
+      "confidence": "medium",
+      "current_section": "r0004",
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 1
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "current",
+      "title": "How far can model assumptions move the early-universe H0?"
+    },
+    "q4.1": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q4",
+      "section_state": "none",
+      "title": "Extra relativistic species and neutrino mass"
+    },
+    "q4.2": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q4",
+      "section_state": "none",
+      "title": "Early dark energy and other pre-recombination changes"
+    },
+    "q4.3": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 0
+      },
+      "new_since_last_finding": 0,
+      "parent": "q4",
+      "section_state": "none",
+      "title": "Curvature and lensing amplitude"
+    },
+    "q5": {
+      "answer_status": "no_section",
+      "confidence": null,
+      "current_section": null,
+      "findings": {
+        "contested": 0,
+        "open": 0,
+        "supported": 1
+      },
+      "new_since_last_finding": 0,
+      "parent": null,
+      "section_state": "under_review",
+      "title": "What cannot be checked from public data, and what would it take?"
+    }
+  },
+  "report": {
+    "done": false,
+    "last_digest": null,
+    "sections": {
+      "r0001": {
+        "answer_status": "supported",
+        "cites": [
+          "f0001"
+        ],
+        "confidence": "medium",
+        "last_review": "k0014",
+        "out_of_date": false,
+        "qualifies": true,
+        "question": "q1",
+        "reasons": [
+          "2 counted passing fidelity check(s), 1 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {
+          "f0001": "supported"
+        }
+      },
+      "r0002": {
+        "answer_status": "supported",
+        "cites": [
+          "f0002"
+        ],
+        "confidence": "medium",
+        "last_review": "k0019",
+        "out_of_date": false,
+        "qualifies": true,
+        "question": "q2",
+        "reasons": [
+          "2 counted passing fidelity check(s), 1 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {
+          "f0002": "supported"
+        }
+      },
+      "r0003": {
+        "answer_status": "supported",
+        "cites": [
+          "f0003"
+        ],
+        "confidence": "medium",
+        "last_review": "k0024",
+        "out_of_date": false,
+        "qualifies": true,
+        "question": "q3",
+        "reasons": [
+          "2 counted passing fidelity check(s), 1 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {
+          "f0003": "supported"
+        }
+      },
+      "r0004": {
+        "answer_status": "supported",
+        "cites": [
+          "f0004"
+        ],
+        "confidence": "medium",
+        "last_review": "k0029",
+        "out_of_date": false,
+        "qualifies": true,
+        "question": "q4",
+        "reasons": [
+          "2 counted passing fidelity check(s), 1 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {
+          "f0004": "supported"
+        }
+      },
+      "r0005": {
+        "answer_status": "supported",
+        "cites": [
+          "f0005"
+        ],
+        "confidence": "medium",
+        "last_review": "k0034",
+        "out_of_date": false,
+        "qualifies": false,
+        "question": "q5",
+        "reasons": [
+          "2 counted passing fidelity check(s), 0 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {
+          "f0005": "supported"
+        }
+      },
+      "r0006": {
+        "answer_status": "supported",
+        "cites": [
+          "f0001"
+        ],
+        "confidence": "medium",
+        "last_review": null,
+        "out_of_date": false,
+        "qualifies": false,
+        "question": "q1",
+        "reasons": [
+          "0 counted passing fidelity check(s), 0 counted clarity check(s) from another model family (need 2 and 1)"
+        ],
+        "reviewed_states": {}
+      }
+    },
+    "sections_out_of_date": 0
+  },
+  "rules_version": "1.3.4",
+  "seen_through": [
+    "2026-12-03T02:00:00Z",
+    "r0006"
+  ],
+  "slots": {
+    "stage:bao-redshifts": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "bao-redshifts"
+    },
+    "stage:cmb-lensing-reconstruction": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-lensing-reconstruction"
+    },
+    "stage:cmb-maps": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-maps"
+    }
+  },
+  "tensions": {}
+}

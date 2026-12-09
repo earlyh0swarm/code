@@ -1,0 +1,7 @@
+{
+  "checks.k0001.counted": false,
+  "checks.k0001.verified": null,
+  "claims.c0002.status": "unchecked",
+  "claims.c0002.verified": null,
+  "claims.c0004.status": "pending_verification"
+}

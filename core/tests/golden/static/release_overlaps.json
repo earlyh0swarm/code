@@ -62,6 +62,32 @@
             "url": "https://data.example.org/sdss-dr12-bao"
           }
         ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
         "knobs": {
           "bao": {
             "covariance": "published",
@@ -179,6 +205,32 @@
             "url": "https://data.example.org/sdss-dr12-bao"
           }
         ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
         "knobs": {
           "bao": {
             "covariance": "published",
@@ -301,6 +353,32 @@
             "url": "https://data.example.org/sdss-dr12-bao"
           }
         ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
         "knobs": {
           "bao": {
             "covariance": "published",
@@ -405,10 +483,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -417,10 +495,10 @@
             "url": "https://data.example.org/hfi-beams"
           },
           {
-            "dataset_id": "planck-pr4-npipe-tod",
+            "dataset_id": "planck-pr4-npipe-maps",
             "role": "raw",
-            "sha256": "a3cb0f18fad330088e69bf9b18b0220dbf3b90fd854d070865cf4b33d69cd415",
-            "url": "https://data.example.org/planck-pr4-npipe-tod"
+            "sha256": "9c903c253733ed0a0da620ce26cf53302ad9bd18440013f2666783da454ff785",
+            "url": "https://data.example.org/planck-pr4-npipe-maps"
           }
         ],
         "intermediates": {
@@ -464,7 +542,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -482,7 +560,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,

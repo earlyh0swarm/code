@@ -1,104 +1,41 @@
-"""Rules engine (rules.md §2-§7). Pure and deterministic: same inputs, same output.
+"""Rules engine (rules.md v1.2.0, §2-§10). Pure and deterministic: same inputs, same output.
 
-evaluate() turns ledger objects + rerun results into status.schema.json.
-needs() turns that status back into the ranked needs list (api.md §5 needs.json).
+evaluate() turns ledger objects + rerun results (+ ingest-supplied mirror states and
+sample commits) into status.schema.json. needs() turns that status back into the ranked
+needs list (api.md §5 needs.json). lease_refusal() is the ingest-time lease decision (§9.3).
 
-The only I/O helper here is load_config(), which the *caller* uses to read
-core/rules_v1.yaml; evaluate() and needs() take the loaded RulesConfig.
+The only I/O helper is load_config(), which the *caller* uses to read core/rules_v1.yaml.
 """
 from __future__ import annotations
 
-import json
 import math
 import statistics
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
+from . import availability as A
+from . import heavy as H
+from . import ideas as I
+from . import limits as L
+from . import recipe as R
+from . import synthesis as S
 from . import vocab as V
-from .fingerprint import derived_class, fingerprint, independence, normalize, overlap
-from .validate import local_h0_findings
+from .agree import (agreement, criteria_pass, shard_sample_agreement, stage_agreement,  # noqa: F401
+                    tension_agreement)
+from .config import RulesConfig, as_config, dumps, iso, load_config, order_key, parse_ts  # noqa: F401
+from .fingerprint import class_from_signals, fingerprint, independence, normalize, overlap
+from .validate import REVIEW_TYPES, intermediates_findings, local_h0_findings, need_stage, stage_need_id
 from .validate import warnings as static_warnings
 
-RULES_FILE = "rules_v1.yaml"
 ACTIVE_EXCLUDED = ("superseded", "withdrawn")
-
-
-# =========================================================================== config
-@dataclass(frozen=True)
-class RulesConfig:
-    raw: dict = field(default_factory=dict)
-
-    @classmethod
-    def from_dict(cls, d: dict) -> "RulesConfig":
-        return cls(raw=json.loads(json.dumps(d)))  # private deep copy
-
-    def get(self, *path: str, default: Any = None) -> Any:
-        node: Any = self.raw
-        for p in path:
-            if not isinstance(node, dict) or p not in node:
-                return default
-            node = node[p]
-        return node
-
-    @property
-    def version(self) -> str:
-        return str(self.get("rules_version", default="1.0.0"))
-
-    def timeout_min(self, cls: str) -> int:
-        t = self.get("spotcheck", "timeout_minutes", default=None) or self.get("timeouts_min", default={}) or {}
-        return int(t.get(cls, t.get("default", 45)))
-
-
-def load_config(path: Optional[str] = None, recipe: Optional[str] = None) -> RulesConfig:
-    """Read rules_v1.yaml and, optionally, the headline recipe YAML.
-
-    This is the I/O boundary: call it outside the engine and pass the result in.
-    A loaded recipe is stored under the `recipe` key and used by evaluate() when
-    ledger/meta.json names a recipe and no explicit `recipe=` is passed.
-    """
-    import pathlib
-
-    import yaml  # PyYAML, pinned in core/requirements.txt
-
-    p = pathlib.Path(path) if path else pathlib.Path(__file__).with_name(RULES_FILE)
-    raw = yaml.safe_load(p.read_text(encoding="utf-8"))
-    if recipe:
-        raw["recipe"] = yaml.safe_load(pathlib.Path(recipe).read_text(encoding="utf-8"))
-    return RulesConfig.from_dict(raw)
-
-
-def _cfg(config: Any) -> RulesConfig:
-    if isinstance(config, RulesConfig):
-        return config
-    if isinstance(config, dict):
-        return RulesConfig.from_dict(config)
-    raise TypeError("config must be a RulesConfig or dict")
-
-
-# =========================================================================== time
-def parse_ts(s: Any) -> datetime:
-    if isinstance(s, datetime):
-        dt = s
-    elif isinstance(s, str) and s:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    else:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-
-
-def iso(dt: datetime) -> str:
-    dt = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _order(o: dict) -> tuple:
-    return (parse_ts(o.get("received_at")), str(o.get("id")))
-
-
-def dumps(status: Any) -> str:
-    """Canonical serialisation of engine output (byte-for-byte stable)."""
-    return json.dumps(status, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+BASELINE_QUANTITY = "calibration:planck-pr3-baseline"
+lease_refusal = H.lease_refusal
+idea_refusal = I.idea_refusal
+limit_refusal = L.limit_refusal
+digest = S.digest
+digest_due = S.digest_due
+_cfg = as_config
+_order = order_key
 
 
 # =========================================================================== small helpers
@@ -108,7 +45,14 @@ def _payload(o: dict) -> dict:
 
 
 def _analysis(o: dict) -> dict:
-    a = _payload(o).get("analysis")
+    """The analysis of a claim/check; for an observation, a minimal one built from its own fields."""
+    p = _payload(o)
+    if o.get("kind") == "observation":
+        a = {"inputs": p.get("inputs") or [], "knobs": {}, "summary_statistic": "map"}
+        if _num(p.get("value")) and _num(p.get("sigma")):
+            a.update(value=p["value"], sigma=p["sigma"])
+        return a
+    a = p.get("analysis")
     return a if isinstance(a, dict) else {}
 
 
@@ -120,106 +64,17 @@ def _num(x: Any) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
-def anchor_passes(aid: str, result: Any, cfg: RulesConfig) -> bool:
-    """rules.md §6 pass criteria for an anchor_result."""
-    return anchor_passes_criteria(cfg.get("anchors", aid), result)
-
-
-def _mc_factor(a: dict, b: dict) -> float:
-    total = 0.0
-    for x in (a, b):
-        if x.get("summary_statistic") in ("mean", "median"):
-            n = (x.get("convergence") or {}).get("n_eff")
-            if _num(n) and n > 0:
-                total += 1.0 / n
-    return math.sqrt(total)
-
-
-def _threshold(kind: str, sa: float, sc: float, mc: float, cfg: RulesConfig) -> float:
-    t = cfg.get("tolerances", default={})
-    if kind == "identical":
-        return t.get("identical_sigma", 0.1) * sc + sc * mc
-    if kind == "same-data":
-        return t.get("same_data_sigma", 0.5) * sc
-    if kind == "nested":
-        return t.get("nested_k", 2.0) * math.sqrt(abs(sa * sa - sc * sc))
-    return t.get("disjoint_k", 2.0) * math.sqrt(sa * sa + sc * sc)
-
-
-def agreement(check_a: dict, claim_a: dict, kind: str, cfg: RulesConfig) -> tuple[bool, dict, list[str]]:
-    """Agreement test (rules.md §2) on the value and on every shared intermediate."""
-    eps = cfg.get("tolerances", "float_eps", default=1e-12)
-    mc = _mc_factor(check_a, claim_a) if kind == "identical" else 0.0
-    xa, sa = check_a.get("value"), check_a.get("sigma")
-    xc, sc = claim_a.get("value"), claim_a.get("sigma")
-    if not (_num(xa) and _num(sa) and _num(xc) and _num(sc) and sc > 0):
-        return False, {"kind": kind}, ["value or sigma missing"]
-    thr = _threshold(kind, sa, sc, mc, cfg)
-    d = abs(xa - xc)
-    ok = d <= thr + eps
-    tol = {"kind": kind, "threshold_sigma": _r(thr / sc), "delta_sigma": _r(d / sc)}
-    failures = [] if ok else [f"value: |delta| = {_r(d / sc)} sigma > {_r(thr / sc)} sigma ({kind})"]
-    ia, ic = check_a.get("intermediates") or {}, claim_a.get("intermediates") or {}
-    for name in cfg.get("tolerances", "intermediates", default=[]):
-        p, q = ia.get(name), ic.get(name)
-        if not (isinstance(p, dict) and isinstance(q, dict)):
-            continue
-        if not all(_num(v) for v in (p.get("value"), p.get("sigma"), q.get("value"), q.get("sigma"))) \
-                or q["sigma"] <= 0:
-            continue
-        t2 = _threshold(kind, p["sigma"], q["sigma"], mc, cfg)
-        d2 = abs(p["value"] - q["value"])
-        if d2 > t2 + eps:
-            failures.append(f"{name}: |delta| = {_r(d2 / q['sigma'])} sigma > {_r(t2 / q['sigma'])} sigma ({kind})")
-    return not failures, tol, failures
-
-
-def stage_agreement(ptype: str, check_a: dict, cfg: RulesConfig) -> tuple[bool, list[str]]:
-    """rules.md §8.3: a check on a product:<ptype> claim agrees when the stage metrics it
-    posts (analysis.products[].stage_metrics for that type) meet the stage tolerances."""
-    crit = cfg.get("stages", ptype)
-    prods = [x for x in (check_a.get("products") or []) if isinstance(x, dict) and x.get("product_type") == ptype]
-    metrics = [x.get("stage_metrics") for x in prods if isinstance(x.get("stage_metrics"), dict)]
-    if not metrics:
-        return False, [f"stage_metrics for {ptype} missing"]
-    failures = [f"stage_metrics for {ptype} fail the stage tolerances ({', '.join(sorted(crit))})"
-                for m in metrics if not anchor_passes_criteria(crit, m)]
-    return not failures, failures
-
-
-def anchor_passes_criteria(crit: Any, result: Any) -> bool:
-    if not isinstance(crit, dict) or not isinstance(result, dict):
-        return False
-    for fname, rule in crit.items():
-        x = result.get(fname)
-        if not _num(x):
-            return False
-        if "ratio_with" in rule:
-            err = result.get(rule["ratio_with"])
-            if not _num(err) or err <= 0:
-                return False
-            x = x / err
-        if "abs_lt" in rule and not abs(x) < rule["abs_lt"]:
-            return False
-        if "lt" in rule and not x < rule["lt"]:
-            return False
-        if "gt" in rule and not x > rule["gt"]:
-            return False
-    return True
-
-
 def is_baseline(claim: dict, cfg: RulesConfig) -> bool:
-    """The `baseline` starter task: Planck PR3 TTTEEE+lowE LCDM H0 reproduction (rules.md §7).
-    v1.1 posts it as `calibration:*` (rules.md §8.2); quantity H0 is still accepted."""
+    """§9.9: a calibration:planck-pr3-baseline within gate.baseline_tolerance_sigma of gate.baseline_h0."""
     p, a = _payload(claim), _analysis(claim)
     g = cfg.get("gate", default={})
-    if not (p.get("quantity") == "H0" or V.is_calibration(p.get("quantity"))) or a.get("model") != "LCDM":
+    if p.get("quantity") != BASELINE_QUANTITY or a.get("model") != "LCDM":
         return False
     ids = {i.get("dataset_id") for i in a.get("inputs", []) if isinstance(i, dict)}
-    if ids != set(g.get("baseline_datasets", [])):
+    if g.get("baseline_datasets") and ids != set(g["baseline_datasets"]):
         return False
     spectra = ((a.get("knobs") or {}).get("cmb") or {}).get("spectra")
-    if normalize(spectra) != normalize(list(g.get("baseline_spectra", []))):
+    if g.get("baseline_spectra") and normalize(spectra) != normalize(list(g["baseline_spectra"])):
         return False
     v, s = a.get("value"), a.get("sigma")
     if not (_num(v) and _num(s)):
@@ -319,141 +174,283 @@ def evaluate(
     meta: Optional[dict] = None,
     recipe: Optional[dict] = None,
     previous_status: Optional[dict] = None,
+    mirrors: Optional[dict[str, dict]] = None,
+    ingest_commits: Optional[dict[str, str]] = None,
+    last_digest: Optional[dict] = None,
 ) -> dict:
-    """Compute status.schema.json from ledger objects and rerun results.
+    """Compute status.schema.json.
 
-    Keyword extras (all optional, all pure inputs): `ledger_commit` is echoed;
-    `meta` is ledger/meta.json; `recipe` is the parsed headline recipe; `previous_status`
-    supplies earlier events and the reference for `headline_changed` events.
+    objects          ledger objects (api.md §4), any order
+    reruns           object id -> latest rerun_result
+    now              evaluation time (naive = UTC)
+    config           RulesConfig (or dict) from load_config()
+    ledger_commit    echoed into the status
+    meta             ledger/meta.json (its `recipe` switches the headline to recipe mode)
+    recipe           headline recipe; defaults to config["recipe"] (load_config(recipe=...))
+    previous_status  the previous status: event history, and the memory behind "changed since
+                     the last review" (§13)
+    mirrors          product claim id -> {"state": pending|mirrored|failed, ...} (§10, from ingest)
+    ingest_commits   object id -> ledger commit before its ingestion (§9.5 seed, from ingest)
+    last_digest      the latest digest the hub froze (§13.5), or None
     """
-    cfg = _cfg(config)
-    reruns = reruns or {}
-    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=_order)
+    cfg = as_config(config)
+    reruns, mirrors, ingest_commits = reruns or {}, mirrors or {}, ingest_commits or {}
+    now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=order_key)
     by_id = {o["id"]: o for o in objs}
     rank = {o["id"]: i for i, o in enumerate(objs)}
     of_kind = lambda k: [o for o in objs if o.get("kind") == k]  # noqa: E731
-    claims, checks = of_kind("claim"), of_kind("check")
+    claims, checks, observations = of_kind("claim"), of_kind("check"), of_kind("observation")
+    subjects = sorted(claims + observations, key=lambda o: rank[o["id"]])   # objects that are checked and replicated
+    claim_ids = {c["id"] for c in claims}
+    subject_ids = {s["id"] for s in subjects}
+    window = timedelta(days=float(cfg.get("replication", "pair_window_days", default=7)))
+
+    def q_of(oid: str) -> Any:
+        return _payload(by_id[oid]).get("quantity") if oid in by_id else None
+
+    def is_claim(oid: str) -> bool:
+        return (by_id.get(oid) or {}).get("kind") == "claim"
 
     # ---- withdrawals and supersession (only by the same token)
     withdrawn: set[str] = set()
+    replacement: dict[str, str] = {}
     for w in of_kind("withdrawal"):
         t = by_id.get(_payload(w).get("target"))
         if t is not None and t.get("token_id") == w.get("token_id"):
             withdrawn.add(t["id"])
+            if _payload(w).get("replacement") in by_id:
+                replacement[t["id"]] = _payload(w)["replacement"]
     superseded: set[str] = set()
+    superseded_by: dict[str, str] = {}
     for c in claims:
         t = by_id.get(_payload(c).get("supersedes"))
         if t is not None and t.get("kind") == "claim" and t.get("token_id") == c.get("token_id") \
                 and c["id"] not in withdrawn and rank[c["id"]] > rank[t["id"]]:
             superseded.add(t["id"])
+            superseded_by[t["id"]] = c["id"]
+
+    def replaced_by(cid: str) -> Optional[str]:
+        """§4: the end of the supersede chain, for withdrawn or superseded claims."""
+        nxt = superseded_by.get(cid) or replacement.get(cid)
+        seen = {cid}
+        while nxt is not None and nxt not in seen:
+            seen.add(nxt)
+            later = superseded_by.get(nxt) or (replacement.get(nxt) if nxt in withdrawn else None)
+            if later is None:
+                return nxt
+            nxt = later
+        return nxt
+
+    # ---- products and heavy slots (§5, §9)
+    product_stage = {c["id"]: V.product_type(q_of(c["id"])) for c in claims
+                     if V.product_type(q_of(c["id"])) in V.PRODUCT_TYPES}
+    heavy_needs, admission = H.heavy_needs(objs, cfg, product_stage)
+    samples = {cid: H.product_sample(by_id[cid], pt, ingest_commits.get(cid), cfg)
+               for cid, pt in product_stage.items() if pt in V.HEAVY_STAGES}
+
+    def heavy_product(cid: Optional[str]) -> bool:
+        return product_stage.get(cid) in V.HEAVY_STAGES
+
+    # ---- provenance chains (§1.8, §2, §6)
+    memo: dict[str, tuple] = {}
+
+    def chain(oid: str, stack: tuple = ()) -> tuple[list[dict], list[str], Optional[str], frozenset]:
+        """(root inputs, upstream claim/observation ids, reason it is not raw-rooted or None, class signals)."""
+        if oid in memo:
+            return memo[oid]
+        o = by_id[oid]
+        p, a = _payload(o), _analysis(o)
+        roots: list[dict] = []
+        ups: list[str] = []
+        why: Optional[str] = None
+        signals: set[str] = set()
+        t = p.get("tension") if V.tension_id(p.get("quantity")) else None
+        if o.get("kind") == "check":  # a check of a tension inherits its reference-only sides (§8)
+            tgt = by_id.get(p.get("target"))
+            tp = _payload(tgt) if tgt is not None else {}
+            t = tp.get("tension") if V.tension_id(tp.get("quantity")) else None
+        reference_only = {c.get("dataset_id") for c in (t or {}).get("compares", [])
+                          if isinstance(c, dict) and c.get("reference_only") is True}
+
+        def follow(cid: str, via: str) -> None:
+            nonlocal why
+            if cid in stack or cid == oid:
+                why = why or f"chain cycle at {cid}"
+                return
+            sub_roots, sub_ups, sub_why, sub_sig = chain(cid, stack + (oid,))
+            ups.extend([cid] + [x for x in sub_ups if x not in ups])
+            if sub_why:
+                why = why or f"{cid}: {sub_why}"
+            pt = product_stage.get(cid)
+            if via == "product" and pt is not None:
+                sig = V.stage_signal(pt)
+                if sig == "primary":
+                    signals.update((sub_sig & {"planck", "ground"}) or {"planck"})
+                elif sig:
+                    signals.add(sig)  # lensing: the maps behind a reconstruction never decide the class
+                roots.extend(sub_roots)
+            else:
+                roots.extend(sub_roots)
+                if is_claim(cid):  # §4: observations never feed a class value
+                    signals.update(sub_sig)
+
+        for inp in a.get("inputs", []):
+            if not isinstance(inp, dict):
+                continue
+            role, ds = inp.get("role"), inp.get("dataset_id")
+            if ds in reference_only:
+                continue  # §8: a reference-only side never feeds the result
+            if role == "product":
+                fc = inp.get("from_claim")
+                if fc not in claim_ids or product_stage.get(fc) is None:
+                    why = why or f"product input from {fc!r}, which is not a product claim"
+                    continue
+                follow(fc, "product")
+                continue
+            roots.append(inp)
+            if role in V.CLASS_ROLES and isinstance(ds, str) and V.dataset_signal(ds):
+                signals.add(V.dataset_signal(ds))
+            if role == "raw" and ds not in V.RAW_ROOTS:
+                why = why or f"{ds!r} is not a raw root"
+            elif role not in V.ROOTED_ROLES:
+                why = why or f"input role {role!r} is a published reduced product"
+        deps = p.get("depends_on") if o.get("kind") == "claim" else None
+        for dep in deps if isinstance(deps, list) else []:
+            if dep not in subject_ids:
+                why = why or f"depends_on {dep!r}, which is not a known claim or observation"
+                continue
+            follow(dep, "depends_on")
+        res = (roots, sorted(set(ups), key=lambda x: rank[x]), why, frozenset(signals))
+        memo[oid] = res
+        return res
+
+    numeric_checks = [k for k in checks if _payload(k).get("check_type") not in REVIEW_TYPES]
+    chains = {o["id"]: chain(o["id"]) for o in subjects + numeric_checks}
+
+    def audit_track(cid: str) -> bool:
+        """§1.8: built from the audit roots (PR2 timelines)."""
+        return any(i.get("role") == "raw" and i.get("dataset_id") in V.AUDIT_ROOTS for i in chains[cid][0])
+
+    def release_mix(cid: str) -> bool:
+        """§1.3 (v1.3.4): PR2-derived inputs together with PR3/PR4 inputs in one chain."""
+        ds = {i.get("dataset_id") for i in chains[cid][0] if i.get("role") != "reference"}
+        return bool(ds & V.PR2_DATASETS) and bool(ds & V.PR3_PR4_DATASETS)
+
+    def class_of(cid: str) -> str:
+        pt = product_stage.get(cid)
+        roots, _, _, sig = chains[cid]
+        if pt is not None:
+            if pt in V.PRIMARY_CMB_STAGES:
+                own = {V.dataset_signal(i.get("dataset_id")) for i in roots if isinstance(i.get("dataset_id"), str)}
+                return "ground-cmb" if "ground" in (own | sig) and "planck" not in (own | sig) else "planck"
+            return V.STAGE_HOME.get(pt, "combined")
+        if not is_claim(cid):
+            return "combined"  # observations never feed a class
+        return class_from_signals(set(sig), (_analysis(by_id[cid]).get("knobs") or {}).get("rd_source"))
+
+    cls_of = {s["id"]: class_of(s["id"]) for s in subjects}
+    fp = {s["id"]: fingerprint(_analysis(s), b"") for s in subjects}
 
     def verified(o: dict) -> Optional[bool]:
+        p = _payload(o)
+        if o.get("kind") == "observation":
+            return None  # nothing to rerun; observations stand on their checks
         if o.get("kind") == "claim" and _analysis(o).get("level") == "compressed":
             return False
-        if o.get("kind") == "check" and _payload(o).get("check_type") == "critique":
-            return False
+        if o.get("kind") == "check" and p.get("check_type") in ("critique",) + REVIEW_TYPES:
+            return None if p.get("check_type") in REVIEW_TYPES else False
+        tgt = p.get("target")
+        if heavy_product(o["id"]) or (o.get("kind") == "check" and (heavy_product(tgt) or
+                                                                   (by_id.get(tgt) or {}).get("kind") == "observation")):
+            return None  # §3: heavy stages are not rerun on CI; checks of observations neither
         rr = reruns.get(o["id"])
         if not isinstance(rr, dict):
             return None
         return rr.get("pass") is True and rr.get("object_id", o["id"]) == o["id"]
 
-    # ---- v1.1 provenance chains (rules.md §8)
-    claim_ids = {c["id"] for c in claims}
-    heavy_stages = set(cfg.get("stages_heavy", default=[]) or [])
-
-    def ptype_of(cid: str) -> Optional[str]:
-        return V.product_type(_payload(by_id[cid]).get("quantity"))
-
-    def is_heavy(cid: str) -> bool:
-        return ptype_of(cid) in heavy_stages
-
-    def chain(cid: str, stack: tuple = ()) -> tuple[list[dict], list[str], Optional[str]]:
-        """(root inputs, upstream claim ids via from_claim and depends_on, reason it is not raw-rooted or None)."""
-        a = _analysis(by_id[cid])
-        roots: list[dict] = []
-        prods: list[str] = []
-        why: Optional[str] = None
-        if V.is_calibration(_payload(by_id[cid]).get("quantity")):
-            why = "calibration claim"
-        for inp in a.get("inputs", []):
-            if not isinstance(inp, dict):
-                continue
-            role = inp.get("role")
-            if role == "product":
-                fc = inp.get("from_claim")
-                if fc not in claim_ids or V.product_type(_payload(by_id[fc]).get("quantity")) is None:
-                    why = why or f"product input from {fc!r}, which is not a product claim"
-                    continue
-                if fc in stack or fc == cid:
-                    why = why or f"product chain cycle at {fc}"
-                    continue
-                sub_roots, sub_prods, sub_why = chain(fc, stack + (cid,))
-                roots += sub_roots
-                prods += [fc] + [x for x in sub_prods if x not in prods]
-                if sub_why:
-                    why = why or f"{fc}: {sub_why}"
-                continue
-            roots.append(inp)
-            if role == "raw" and inp.get("dataset_id") not in V.RAW_ROOTS:
-                why = why or f"{inp.get('dataset_id')!r} is not a raw root"
-            elif role not in V.ROOTED_ROLES:
-                why = why or f"input role {role!r} is a published reduced product"
-        # depends_on: claims this result builds on (e.g. an omega_b claim feeding BAO+BBN H0).
-        # They join the chain: they must be raw-rooted and, for eligibility, replicated.
-        deps = _payload(by_id[cid]).get("depends_on")
-        for dep in deps if isinstance(deps, list) else []:
-            if dep not in claim_ids:
-                why = why or f"depends_on {dep!r}, which is not a known claim"
-                continue
-            if dep in stack or dep == cid:
-                why = why or f"chain cycle at {dep}"
-                continue
-            sub_roots, sub_prods, sub_why = chain(dep, stack + (cid,))
-            roots += sub_roots
-            prods += [dep] + [x for x in sub_prods if x not in prods]
-            if sub_why:
-                why = why or f"{dep}: {sub_why}"
-        return roots, sorted(set(prods), key=lambda x: rank[x]), why
-
-    chains = {c["id"]: chain(c["id"]) for c in claims}
-
-    # ---- per-claim static properties
-    fp: dict[str, str] = {}
-    cls_of: dict[str, str] = {}
-    for c in claims:
-        a = _analysis(c)
-        fp[c["id"]] = fingerprint(a, b"")
-        aid = V.anchor_id(_payload(c).get("quantity"))
-        rooted_view = dict(a, inputs=chains[c["id"]][0])
-        cls_of[c["id"]] = V.ANCHORS[aid]["class"] if aid in V.ANCHORS else derived_class(rooted_view)
-
-    # ---- checks
+    # ---- checks (§4, §13 reviews) in ledger order, with the pair limit
     check_out: dict[str, dict] = {}
-    counted_on: dict[str, list[str]] = {c["id"]: [] for c in claims}
-    counted_fps: dict[str, set[str]] = {c["id"]: set() for c in claims}
-    check_agrees: dict[str, bool] = {}
-    check_fp: dict[str, str] = {}
+    counted_on: dict[str, list[str]] = {}
+    counted_fps: dict[str, set[str]] = {}
+    check_agrees: dict[str, Optional[bool]] = {}
+    pair_times: dict[tuple, list] = {}       # (checker, author) -> times of counted agreeing checks
+    max_pair = int(cfg.get("replication", "max_counted_per_pair", default=3))
+    stuck_after = int(cfg.get("replication", "stuck_after", default=2))
+    min_clarity = int(cfg.get("synthesis", "min_clarity", default=4))
+    seen_checks: dict[str, list[dict]] = {}   # target -> earlier non-critique checks (token, fp)
+
+    def pair_full(checker: Any, author: Any, t: datetime) -> bool:
+        return sum(1 for x in pair_times.get((checker, author), []) if t - window < x <= t) >= max_pair
+
     for k in checks:
         p, ka = _payload(k), _analysis(k)
-        entry: dict[str, Any] = {
-            "verified": verified(k), "overlap": "n/a", "independence": "none",
-            "agrees": None, "counted": False, "reasons": [],
-        }
+        ctype = p.get("check_type")
+        entry: dict[str, Any] = {"verified": verified(k), "overlap": "n/a", "independence": "none",
+                                 "agrees": None, "counted": False, "reasons": []}
         check_out[k["id"]] = entry
         target = by_id.get(p.get("target"))
-        if target is None or target.get("kind") != "claim":
-            entry["reasons"].append("target_unknown: target is not a known claim")
+        tkind = (target or {}).get("kind")
+        t_k = parse_ts(k.get("received_at"))
+        if ctype in REVIEW_TYPES:
+            want = "finding" if ctype == "review" else "report_section"
+            if target is None or tkind != want:
+                entry["reasons"].append(f"target_unknown: a {ctype} check targets a {want}")
+                continue
+            rv = p.get("review") or {}
+            if ctype == "review":
+                ok = {"supports": True, "does_not_support": False}.get(rv.get("overall"))
+            elif ctype == "fidelity":
+                ok = rv.get("overall") == "pass" and not rv.get("uncited_statements") and not rv.get("misrepresented")
+            else:
+                score = (rv.get("clarity") or {}).get("score")
+                fam_k, fam_a = S.model_family(S.agent_model(k)), S.model_family(S.agent_model(target))
+                ok = isinstance(score, int) and score >= min_clarity and fam_k is not None and fam_a is not None \
+                    and fam_k != fam_a
+                if fam_k is None or fam_a is None:
+                    entry["reasons"].append("clarity: model family unknown (agent_model missing)")
+                elif fam_k == fam_a:
+                    entry["reasons"].append("clarity: reviewer shares the author's model family")
+            entry["agrees"] = ok
+            check_agrees[k["id"]] = ok
+            blockers = []
+            if k["id"] in withdrawn:
+                blockers.append("withdrawn")
+            if k.get("token_id") == target.get("token_id"):
+                blockers.append("same token as the author")
+            if any(by_id[x].get("token_id") == k.get("token_id") and _payload(by_id[x]).get("check_type") == ctype
+                   for x in counted_on.get(target["id"], [])):
+                blockers.append(f"this token already has a counted {ctype} on it")
+            if ok and pair_full(k.get("token_id"), target.get("token_id"), t_k):
+                blockers.append(f"pair limit: {max_pair} counted agreeing checks on this author within the window")
+            entry["reasons"] += blockers
+            if not blockers:
+                entry["counted"] = True
+                counted_on.setdefault(target["id"], []).append(k["id"])
+                if ok:
+                    pair_times.setdefault((k.get("token_id"), target.get("token_id")), []).append(t_k)
             continue
-        if p.get("check_type") == "critique":
+        if target is None or tkind not in ("claim", "observation"):
+            entry["reasons"].append("target_unknown: target is not a known claim or observation")
+            continue
+        if ctype == "critique":
             entry["reasons"].append("critique: shown alongside, never verified or counted")
             continue
+        cid, ca = target["id"], _analysis(target)
+        ptype = product_stage.get(cid)
         if not ka:
             entry["reasons"].append("no analysis")
             continue
-        ca = _analysis(target)
         ov = overlap(ka, ca)
-        ptype = V.product_type(_payload(target).get("quantity"))
-        if ptype is not None and cfg.get("stages", ptype) is not None:
+        if tkind == "observation" and not (_num(ca.get("value")) and _num(ka.get("value"))):
+            ok, tol, failures = p.get("outcome") == "agree", {"kind": "observation"}, []  # "I see it too"
+        elif V.tension_id(q_of(cid)) is not None:
+            ok, tol, failures = tension_agreement(ka, ca, cfg)
+        elif ptype is not None and ctype == "shard_sample":
+            sample = (samples.get(cid) or {}).get("shards")
+            ok, failures = shard_sample_agreement(ptype, p, sample if heavy_product(cid) else None, cfg)
+            tol = {"kind": f"shard_sample:{ptype}"}
+        elif ptype is not None and cfg.get("stages", ptype) is not None:
             ok, failures = stage_agreement(ptype, ka, cfg)
             tol = {"kind": f"stage:{ptype}"}
         else:
@@ -462,56 +459,94 @@ def evaluate(
         entry["reasons"] += failures
         check_agrees[k["id"]] = ok
         kfp = fingerprint(ka, b"")
-        check_fp[k["id"]] = kfp
+        earlier = seen_checks.setdefault(cid, [])
 
-        cid = target["id"]
         blockers = []
         if k["id"] in withdrawn:
             blockers.append("withdrawn")
-        if entry["verified"] is None and not is_heavy(target["id"]):
-            blockers.append("not verified: spot-check rerun pending")
-        elif entry["verified"] is False:
-            blockers.append("not verified: spot-check rerun failed")
+        if ctype == "shard_sample" and not heavy_product(cid):
+            blockers.append("shard_sample applies to heavy stages only")
+        if not heavy_product(cid) and tkind == "claim":
+            if entry["verified"] is None:
+                blockers.append("not verified: spot-check rerun pending")
+            elif entry["verified"] is False:
+                blockers.append("not verified: spot-check rerun failed")
         if k.get("token_id") == target.get("token_id"):
-            blockers.append("same token as the claim")
+            blockers.append("same token as the claim (the producer)")
+        if heavy_product(cid):
+            need = heavy_needs[stage_need_id(ptype)]
+            if any(ls.slot == "producer" and ls.token == k.get("token_id") for ls in need.leases):
+                blockers.append("the token holds a producer lease on this need (a co-producer, not a reproduction)")
+            adm = admission.get(k["id"])
+            if adm and not adm["admitted"]:
+                blockers.append("unleased_heavy: no reproduction slot was free when it was ingested")
+            elif adm and adm["unleased"]:
+                entry["reasons"].append("unleased_heavy: accepted into a free reproduction slot")
         if kfp == fp[cid]:
             blockers.append("duplicate_fingerprint: same fingerprint as the claim")
-        elif kfp in counted_fps[cid]:
+        elif kfp in counted_fps.get(cid, set()):
             blockers.append("duplicate_fingerprint: same fingerprint as an already-counted check")
+        elif len({e["token"] for e in earlier}) >= stuck_after and any(e["fp"] == kfp for e in earlier):
+            blockers.append("stuck: a new check counts only with a fingerprint unlike every existing check")
         chain_k = (ka.get("chain") or {}).get("sha256")
-        if p.get("check_type") == "repeat" and chain_k and chain_k == (ca.get("chain") or {}).get("sha256"):
+        if ctype == "repeat" and chain_k and chain_k == (ca.get("chain") or {}).get("sha256"):
             blockers.append("chain reuse: repeat uses the claim's own chain")
+        k_why = chains[k["id"]][2]
+        if k_why and not V.is_calibration(q_of(cid)):
+            blockers.append("not_raw_rooted: " + k_why)
+        if ok and pair_full(k.get("token_id"), target.get("token_id"), t_k):
+            blockers.append(f"pair limit: {max_pair} counted agreeing checks on this author within "
+                            f"{window.days} days")
         entry["reasons"] += blockers
+        if k.get("token_id") != target.get("token_id"):
+            earlier.append({"token": k.get("token_id"), "fp": kfp})
         if not blockers:
             entry["counted"] = True
-            counted_on[cid].append(k["id"])
-            counted_fps[cid].add(kfp)
+            counted_on.setdefault(cid, []).append(k["id"])
+            counted_fps.setdefault(cid, set()).add(kfp)
+            if ok:
+                pair_times.setdefault((k.get("token_id"), target.get("token_id")), []).append(t_k)
 
-    # ---- first-claim gate inputs
+    def reciprocal(author: Any, checker: Any) -> bool:
+        """§4: two tokens with counted agreeing checks on each other's work within the window."""
+        a_b, b_a = pair_times.get((checker, author), []), pair_times.get((author, checker), [])
+        return any(abs(x - y) <= window for x in a_b for y in b_a)
+
+    # ---- first-claim gate (§9.9)
     baseline_ok = {c["id"]: is_baseline(c, cfg) for c in claims}
 
     def gate_open(c: dict) -> bool:
-        if baseline_ok[c["id"]] or V.is_calibration(_payload(c).get("quantity")):
+        if V.is_calibration(q_of(c["id"])):
             return True
         tok, r = c.get("token_id"), rank[c["id"]]
         for b in claims:
             if b.get("token_id") == tok and rank[b["id"]] < r and baseline_ok[b["id"]] \
                     and verified(b) is True and b["id"] not in withdrawn:
                 return True
-        for k in checks:
-            if k.get("token_id") == tok and rank[k["id"]] < r and check_out[k["id"]]["counted"]:
+        for k in numeric_checks:
+            tgt = by_id.get(_payload(k).get("target"))
+            if k.get("token_id") == tok and rank[k["id"]] < r and check_out[k["id"]]["counted"] \
+                    and tgt is not None and tgt.get("kind") == "claim" and not V.is_calibration(q_of(tgt["id"])):
                 return True
         return False
 
-    # ---- claim status
+    # ---- subject status (§4, §10)
     claim_out: dict[str, dict] = {}
-    for c in claims:
-        cid, p, a = c["id"], _payload(c), _analysis(c)
+    min_agree = cfg.get("replication", "min_agreeing", default=2)
+    min_clear = cfg.get("replication", "min_clearing", default=2)
+    replication_time: dict[str, Optional[str]] = {}
+    for c in subjects:
+        cid, a = c["id"], _analysis(c)
         reasons: list[str] = []
         v = verified(c)
-        counted = counted_on[cid]
+        heavy = heavy_product(cid)
+        obs = c.get("kind") == "observation"
+        counted = counted_on.get(cid, [])
         agreeing = [k for k in counted if check_agrees.get(k)]
         disagreeing = [k for k in counted if not check_agrees.get(k)]
+        distinct = {k.get("token_id") for k in checks if _payload(k).get("target") == cid
+                    and _payload(k).get("check_type") not in ("critique",) + REVIEW_TYPES
+                    and k.get("token_id") != c.get("token_id") and k["id"] not in withdrawn}
         if cid in withdrawn:
             status = "withdrawn"
             reasons.append("withdrawn by its author")
@@ -521,141 +556,235 @@ def evaluate(
         elif a.get("level") == "compressed":
             status = "unverifiable"
             reasons.append("compressed-level claims cannot be spot-checked")
-        elif v is False or (v is None and not is_heavy(cid)):
+        elif not heavy and not obs and v is not True:
             status = "pending_verification"
             reasons.append("own spot-check rerun " + ("pending" if v is None else "failed"))
-        elif not gate_open(c):
+        elif not obs and not gate_open(c):
             status = "pending_verification"
             reasons.append("first-claim gate: token holds no earlier verified baseline or counted check")
         else:
             standing = []
             for d in disagreeing:
                 later = [k for k in agreeing if rank[k] > rank[d]]
-                min_clear = cfg.get("replication", "min_clearing", default=2)
                 cleared = len(later) >= min_clear and any(
-                    independence(_analysis(by_id[k]), _analysis(by_id[d])) == "analysis" for k in later
-                )
+                    independence(_analysis(by_id[k]), _analysis(by_id[d])) == "analysis" for k in later)
                 if not cleared:
                     standing.append(d)
-            min_agree = cfg.get("replication", "min_agreeing", default=2)
             indep = [k for k in agreeing if check_out[k]["independence"] in ("implementation", "analysis")]
+            outside = [k for k in agreeing if not reciprocal(c.get("token_id"), by_id[k].get("token_id"))]
             if standing:
                 status = "disputed"
                 reasons.append("standing verified disagreement: " + ", ".join(standing))
-            elif len(agreeing) >= min_agree and indep:
+            elif len(agreeing) >= min_agree and (indep or obs) and outside:
                 status = "replicated"
-                reasons.append(f"{len(agreeing)} counted agreeing checks, {len(indep)} independent")
+                reasons.append(f"{len(agreeing)} counted agreeing checks besides the producer, {len(indep)} independent, "
+                               f"{len(outside)} from outside a reciprocal pair")
+                replication_time[cid] = by_id[max(agreeing, key=lambda x: rank[x])].get("received_at")
+            elif len(distinct) >= stuck_after:
+                status = "stuck"
+                reasons.append(f"{len(distinct)} tokens checked it without settling it; a new check needs a new "
+                               "fingerprint")
             else:
                 status = "unchecked"
-                reasons.append(f"{len(agreeing)} counted agreeing check(s); {min_agree} needed "
-                               "with at least one independent")
-        claim_out[cid] = {
-            "status": status, "verified": v, "flags": [], "reasons": reasons,
-            "counted_checks": list(counted), "fingerprint": fp[cid], "derived_class": cls_of[cid],
-        }
+                why_not = []
+                if agreeing and not outside:
+                    why_not.append("every agreeing checker is in a reciprocal pair with the author")
+                reasons.append(f"{len(agreeing)} counted agreeing check(s) besides the producer; {min_agree} needed "
+                               "with at least one independent" + (f" ({'; '.join(why_not)})" if why_not else ""))
+        out = {"status": status, "verified": v, "flags": [], "reasons": reasons,
+               "counted_checks": list(counted), "fingerprint": fp[cid], "derived_class": cls_of[cid],
+               "kind": c.get("kind")}
+        if cid in product_stage:
+            m = mirrors.get(cid) if isinstance(mirrors.get(cid), dict) else {"state": "pending"}
+            out["mirror"] = {k: m[k] for k in ("state", "locations", "error") if k in m}
+            if out["mirror"].get("state") != "mirrored" and status == "replicated":
+                out["status"] = "unchecked"
+                reasons.append(f"counts once the hub copy is complete (mirror state {out['mirror'].get('state')})")
+            adm = admission.get(cid)
+            if adm and not adm["admitted"] and out["status"] == "replicated":
+                out["status"] = "unchecked"
+            if adm and not adm["admitted"]:
+                reasons.append("unleased_heavy: no producer slot was free when it was ingested; it does not count")
+            if heavy:
+                out["sample"] = samples.get(cid)
+        if out["status"] != "replicated":
+            replication_time.pop(cid, None)
+        claim_out[cid] = out
 
-    # ---- anchors
     def active(cid: str) -> bool:
         return claim_out[cid]["status"] not in ACTIVE_EXCLUDED
 
-    anchor_state: dict[str, str] = {}
-    for aid in sorted(V.ANCHORS):
-        mine = [c for c in claims if V.anchor_id(_payload(c).get("quantity")) == aid and active(c["id"])]
-        if any(claim_out[c["id"]]["status"] == "replicated" and chains[c["id"]][2] is None
-               and anchor_passes(aid, _payload(c).get("anchor_result"), cfg) for c in mine):
-            anchor_state[aid] = "replicated"
-        elif mine:
-            anchor_state[aid] = "pending"
-        else:
-            anchor_state[aid] = "missing"
+    # ---- derived fields (§4): rests_on, replaced_by
+    users: dict[str, set[str]] = {}
+    for s in subjects:
+        for up in chains[s["id"]][1]:
+            users.setdefault(up, set()).add(s["id"])
+    for s in subjects:
+        out = claim_out[s["id"]]
+        out["rests_on"] = sum(1 for u in users.get(s["id"], ()) if is_claim(u))
+        out["replaced_by"] = replaced_by(s["id"]) if out["status"] in ACTIVE_EXCLUDED else None
 
-    # v1.1 §8.6: anchors become stage replications (product claims of the anchor stage types)
-    anchor_stages = cfg.get("anchor_stages", default={}) or {}
-
-    def stage_state(cls: str) -> list[str]:
-        types = set(anchor_stages.get(cls) or [])
-        mine = [c for c in claims if cls_of[c["id"]] == cls and ptype_of(c["id"]) in types and active(c["id"])]
-        if any(claim_out[c["id"]]["status"] == "replicated" and chains[c["id"]][2] is None for c in mine):
-            return ["replicated"]
-        return ["pending"] if mine else ["missing"]
-
-    def class_anchor_status(cls: str) -> str:
-        ids = [aid for aid, d in sorted(V.ANCHORS.items()) if d["class"] == cls]
-        if not ids and not anchor_stages.get(cls):
-            return "none_defined"
-        states = [anchor_state[a] for a in ids] + (stage_state(cls) if anchor_stages.get(cls) else [])
-        for s in ("replicated", "pending"):
-            if s in states:
-                return s
-        return "missing"
-
-    for c in claims:
-        aid = V.anchor_id(_payload(c).get("quantity"))
-        if aid in V.ANCHORS and not anchor_passes(aid, _payload(c).get("anchor_result"), cfg):
-            claim_out[c["id"]]["reasons"].append(f"anchor_result does not meet the {aid} pass criteria")
-
-    # ---- flags and eligibility
+    # ---- flags and eligibility (§4, §6)
     preregs = {o["id"]: o for o in of_kind("prereg")}
     seen_fp: set[str] = set()
-    for c in claims:
+    for c in subjects:
         cid, p, a = c["id"], _payload(c), _analysis(c)
         out = claim_out[cid]
         flags: set[str] = set()
         cls = cls_of[cid]
-        aid = V.anchor_id(p.get("quantity"))
-        _, chain_prods, not_rooted = chains[cid]
-        if not_rooted:
+        _, ups, why, _ = chains[cid]
+        calibration = V.is_calibration(p.get("quantity"))
+        is_h0 = is_claim(cid) and p.get("quantity") == "H0"
+        if why and not calibration:
             flags.add("not_raw_rooted")
-            out["reasons"].append("not_raw_rooted: " + not_rooted)
-        if any(isinstance(i, dict) and i.get("role") == "auxiliary" for i in chains[cid][0]):
+            out["reasons"].append("not_raw_rooted: " + why)
+        if any(isinstance(i, dict) and i.get("role") == "auxiliary" for i in a.get("inputs", [])):
             flags.add("auxiliary_input")
-        if local_h0_findings(a):  # objects ingested before v1.1.1; shown for context, never eligible
+        lh0 = local_h0_findings(a) if is_claim(cid) else []
+        if lh0:
             flags.add("local_h0_information")
-            out["reasons"].append("local_h0_information: " + local_h0_findings(a)[0]["hint"])
+            out["reasons"].append("local_h0_information: " + lh0[0]["hint"])
         if a.get("level") == "compressed":
             flags.add("compressed")
-        if fp[cid] in seen_fp:
+        if fp[cid] in seen_fp and is_claim(cid):
             flags.add("duplicate_fingerprint")
             out["reasons"].append("duplicate_fingerprint: an earlier claim has the same fingerprint")
-        if active(cid):
+        if active(cid) and is_claim(cid):
             seen_fp.add(fp[cid])
-        if a.get("model") not in V.HEADLINE_MODELS:
+        if is_claim(cid) and a.get("model") not in V.HEADLINE_MODELS:
             flags.add("extension_model")
         if p.get("class") is not None and p.get("class") != cls:
             flags.add("class_mismatch")
             out["reasons"].append(f"declared class {p.get('class')} differs from derived class {cls}")
-        if _is_result(p.get("quantity")) and class_anchor_status(cls) != "replicated":
-            flags.add("not_raw_anchored")
-        ph = _post_hoc_reason(c, preregs)
-        if ph:
-            flags.add("post_hoc")
-            out["reasons"].append("post_hoc: " + ph)
+        if is_claim(cid):
+            ph = _post_hoc_reason(c, preregs)
+            if ph:
+                flags.add("post_hoc")
+                out["reasons"].append("post_hoc: " + ph)
         if cls == "bao-early-rd" and (a.get("knobs") or {}).get("rd_source") == "cmb":
             flags.add("rd_source_cmb")
-        if "personal_host" in static_warnings("claim", p, []) or \
-                "personal_host" in (c.get("warnings") or []):
+        if "personal_host" in static_warnings("claim", p, []) or "personal_host" in (c.get("warnings") or []):
             flags.add("personal_host")
-        out["flags"] = sorted(flags)
+        if (admission.get(cid) or {}).get("unleased"):
+            flags.add("unleased_heavy")
+        gone = [x for x in ups if claim_out[x]["status"] in ACTIVE_EXCLUDED]
+        if gone:
+            flags.add("upstream_superseded")
+            out["reasons"].append("upstream_superseded: " + ", ".join(
+                f"{x} -> {claim_out[x]['replaced_by'] or 'withdrawn'}" for x in gone) + "; repost against the replacement")
+        audit = audit_track(cid)
+        if audit and is_h0:
+            flags.add("audit_track")
+            out["reasons"].append("audit_track: an H0 value from the PR2 map-making audit (q1.1); never in a class value")
+        mix = release_mix(cid)
+        if mix:
+            out["reasons"].append("release_overlap: PR2-derived products mixed with PR3/PR4 inputs in one chain")
+        missing = intermediates_findings(p, a, cls) if is_h0 and cls != "combined" else []
+        if missing:
+            out["reasons"].append("intermediates_missing: " + ", ".join(e["field"].rsplit("/", 1)[-1] for e in missing))
+        unreplicated = [x for x in ups if claim_out[x]["status"] != "replicated"]
+        out["chain"] = ups
         out["headline_eligible"] = (
-            out["status"] == "replicated"
+            is_h0
+            and out["status"] == "replicated"
             and a.get("model") in V.HEADLINE_MODELS
-            and a.get("level") != "compressed"
             and cls != "combined"
             and "rd_source_cmb" not in flags
-            and p.get("quantity") == "H0"
-            and not not_rooted                                                   # §8.5
-            and "local_h0_information" not in flags                              # §1.7
-            and all(claim_out[x]["status"] == "replicated" for x in chain_prods)
+            and not why and not calibration and not lh0
+            and not unreplicated and not gone and not audit and not mix and not missing
         )
-        unreplicated = [x for x in chain_prods if claim_out[x]["status"] != "replicated"]
-        if unreplicated and out["status"] == "replicated":
-            out["reasons"].append("chain stages not yet replicated: " + ", ".join(unreplicated))
+        if unreplicated and out["status"] == "replicated" and is_h0:
+            out["reasons"].append("chain claims not yet replicated: " + ", ".join(unreplicated))
+        out["flags"] = sorted(flags)
 
-    # ---- classes
+    # ---- tensions (§8)
+    tensions_out: dict[str, dict] = {}
+    for c in claims:
+        p = _payload(c)
+        if V.tension_id(p.get("quantity")) is None or not isinstance(p.get("tension"), dict):
+            continue
+        t = p["tension"]
+        classes = set(V.split_classes(t.get("split_id")))
+        for side in t.get("compares", []):
+            if isinstance(side, dict) and side.get("object_id") in cls_of and is_claim(side["object_id"]):
+                classes.add(cls_of[side["object_id"]])
+        if not classes and cls_of[c["id"]] != "combined":
+            classes.add(cls_of[c["id"]])
+        label = t.get("split_id") or " vs ".join(str(s.get("label")) for s in t.get("compares", []) if isinstance(s, dict))
+        tensions_out[c["id"]] = {"kind": t.get("kind"), "label": label,
+                                 "significance_sigma": _analysis(c).get("value", t.get("significance_sigma")),
+                                 "status": claim_out[c["id"]]["status"], "classes": sorted(classes - {"combined"}),
+                                 **({"split_id": t["split_id"]} if t.get("split_id") else {})}
+    warn_sigma = float(cfg.get("tensions", "warning_sigma", default=3.0))
+
+    def consistency(cls: str) -> dict:
+        tests = []
+        for split in V.REQUIRED_SPLITS.get(cls) or []:
+            cands = [tid for tid, e in tensions_out.items() if e.get("split_id") == split and e["kind"] == "internal"
+                     and cls in e["classes"] and active(tid)]
+            rep = [tid for tid in cands if claim_out[tid]["status"] == "replicated"]
+            pick = (rep or cands or [None])[-1]
+            if pick is None:
+                tests.append({"split_id": split, "status": "missing"})
+            else:
+                tests.append({"split_id": split, "tension_claim": pick, "status": claim_out[pick]["status"],
+                              "significance_sigma": tensions_out[pick]["significance_sigma"]})
+        touching = [e["significance_sigma"] for tid, e in tensions_out.items()
+                    if cls in e["classes"] and claim_out[tid]["status"] == "replicated" and _num(e["significance_sigma"])]
+        worst = _r(max(touching)) if touching else None
+        return {"tests": tests, "worst_sigma": worst, "warning": worst is not None and worst >= warn_sigma}
+
+    consistency_by = {cls: consistency(cls) for cls in V.RESULT_CLASSES}
+    for c in claims:
+        out = claim_out[c["id"]]
+        if out["headline_eligible"] and consistency_by.get(cls_of[c["id"]], {}).get("warning"):
+            out["flags"] = sorted(set(out["flags"]) | {"consistency_warning"})
+
+    # ---- availability (§7)
+    avail_out, blocked_by, avail_summary = A.findings(objs)
+
+    # ---- classes (§6)
+    non_heavy_leases = active_leases(objs, now, cfg)
+
+    def family_ok(cls: str, cid: str) -> bool:
+        if product_stage.get(cid) not in V.PRIMARY_CMB_STAGES:
+            return True
+        return cls_of[cid] == ("ground-cmb" if cls == "ground-cmb" else "planck")
+
+    def depth_rows(cls: str, stages: list[tuple[str, str]], audit: bool) -> list[dict]:
+        rows = []
+        for stage, name in stages:
+            prods = [cid for cid, pt in product_stage.items() if pt == stage and active(cid) and family_ok(cls, cid)
+                     and audit_track(cid) == audit]
+            if any(claim_out[cid]["status"] == "replicated" and not chains[cid][2] for cid in prods):
+                st = "replicated"
+            elif prods or (stage in V.HEAVY_STAGES and heavy_needs[stage_need_id(stage)].summary(now)["in_progress"]) \
+                    or stage_need_id(stage) in non_heavy_leases:
+                st = "in_progress"
+            else:
+                st = "none"
+            rows.append({"stage": stage, "status": st, "chain": name})
+        return rows
+
+    def diagnostic(cls: str) -> dict:
+        """§11: pulls of counted value-test checks with overlap other than identical (display only)."""
+        pulls = []
+        for k in numeric_checks:
+            e = check_out[k["id"]]
+            tgt = _payload(k).get("target")
+            tol = e.get("tolerance") or {}
+            if e["counted"] and cls_of.get(tgt) == cls and is_claim(tgt) and e["overlap"] not in ("identical", "n/a") \
+                    and _num(tol.get("pull")):
+                pulls.append(abs(tol["pull"]))
+        med = _r(statistics.median(pulls)) if pulls else None
+        tight = len(pulls) >= int(cfg.get("diagnostics", "min_checks", default=10)) and med is not None \
+            and med < float(cfg.get("diagnostics", "tight_pull_median", default=0.1))
+        return {"n_checks": len(pulls), "median_abs_pull": med, "tight": tight}
+
     classes_out: dict[str, dict] = {}
     reps: dict[str, Optional[dict]] = {}
     for cls in V.CLASSES:
-        members = [c for c in claims if cls_of[c["id"]] == cls and _is_result(_payload(c).get("quantity"))]
+        members = [c for c in claims if cls_of[c["id"]] == cls and V.is_result(q_of(c["id"]))]
         elig = [c for c in members if claim_out[c["id"]]["headline_eligible"]]
         vals = [_analysis(c)["value"] for c in elig]
         sigs = [_analysis(c)["sigma"] for c in elig]
@@ -670,24 +799,110 @@ def evaluate(
                     rate = (((_analysis(c).get("knobs") or {}).get("bbn") or {}).get("rates") or {}).get("dpg", "none")
                     by.setdefault(str(rate), []).append(_analysis(c)["value"])
                 spread["by_dpg"] = {k: {"min": _r(min(v)), "max": _r(max(v)), "n": len(v)} for k, v in sorted(by.items())}
-        classes_out[cls] = {
+        ext: dict[str, list[dict]] = {}
+        for c in members:
+            out, a = claim_out[c["id"]], _analysis(c)
+            if q_of(c["id"]) == "H0" and out["status"] == "replicated" and a.get("model") not in V.HEADLINE_MODELS \
+                    and not chains[c["id"]][2] and not audit_track(c["id"]) \
+                    and all(claim_out[x]["status"] == "replicated" for x in chains[c["id"]][1]):
+                ext.setdefault(str(a.get("model")), []).append(a)
+        entry: dict[str, Any] = {
             "representative": rep,
             "n_replicated": sum(1 for c in members if claim_out[c["id"]]["status"] == "replicated"
-                                and _payload(c).get("quantity") == "H0"),
+                                and q_of(c["id"]) == "H0"),
             "claims": [c["id"] for c in members],
-            "anchor_status": class_anchor_status(cls),
             "spread": spread,
+            "state": "blocked" if cls in blocked_by else ("active" if any(active(c["id"]) for c in members) else "empty"),
+            "overlaps": sorted(V.CLASS_OVERLAPS.get(cls) or []),
+            "extensions": {m: {"value": _r(statistics.median([x["value"] for x in xs])),
+                               "sigma": _r(statistics.median([x["sigma"] for x in xs]))} for m, xs in sorted(ext.items())},
         }
+        if cls in blocked_by:
+            entry["blocked_by"] = blocked_by[cls]
+        if cls != "combined":
+            entry["chain_root"] = V.chain_root(cls)
+            entry["chain_depth"] = depth_rows(cls, V.chain_stages(cls), audit=False)
+            entry["audit"] = {name: {"root": spec.get("root"), "release": spec.get("release"),
+                                     "chain_depth": depth_rows(cls, [(s, name) for s in spec.get("stages", [])], audit=True)}
+                              for name, spec in sorted(V.audit_chains(cls).items())}
+            entry["consistency"] = consistency_by[cls]
+            entry["agreement_diagnostic"] = diagnostic(cls)
+        classes_out[cls] = entry
 
-    # ---- headline
+    # ---- headline (§6): chi2/PTE only in recipe mode
     headline: dict[str, Any] = {"mode": "class_table_only"}
     recipe = recipe if recipe is not None else cfg.get("recipe")
     recipe_name = (meta or {}).get("recipe")
     if recipe_name and isinstance(recipe, dict):
-        combo = gls(reps, recipe)
+        rec = R.normalize(recipe)
+        use = {c: r for c, r in reps.items() if not rec["classes"] or c in rec["classes"]}
+        combo = gls(use, rec)
         headline = {"mode": "recipe", "recipe": str(recipe_name)}
+        if rec.get("status") == "DRAFT":
+            headline["draft"] = True
         if combo:
             headline.update(combo)
+
+    # ---- slots (§9)
+    slots_out: dict[str, dict] = {}
+    for need_id, need in sorted(heavy_needs.items()):
+        entry = need.summary(now)
+        current = [cid for cid, pt in product_stage.items() if pt == need.ptype and active(cid)]
+        current.sort(key=lambda x: rank[x])
+        if current and samples.get(current[0]):
+            entry["sample"] = samples[current[0]]
+        slots_out[need_id] = entry
+
+    # ---- ideas (§12) and synthesis (§13)
+    def status_of(oid: str) -> Optional[str]:
+        if oid in claim_out:
+            return claim_out[oid]["status"]
+        if oid in check_out:
+            return "counted" if check_out[oid]["counted"] else "not_counted"
+        return (by_id.get(oid) or {}).get("kind")
+
+    ideas_out, _refused_ideas = I.ideas_status(objs, now, cfg, status_of)
+    syn = S.synthesize(objs=objs, by_id=by_id, rank=rank, cfg=cfg,
+                       subject_status={k: v["status"] for k, v in claim_out.items()},
+                       check_out=check_out, counted_on=counted_on, check_agrees=check_agrees, avail_out=avail_out,
+                       cls_of=cls_of, product_stage=product_stage, tensions_out=tensions_out,
+                       replication_time=replication_time, withdrawn=withdrawn, reciprocal=reciprocal,
+                       previous_status=previous_status, last_digest=last_digest)
+
+    # ---- agents: checks owed, limits, notices (§9.1, §11, §4)
+    tokens = sorted({o.get("token_id") for o in objs if o.get("token_id")})
+    per_claim = int(cfg.get("needs", "checks_owed_per_claim", default=2))
+    agents: dict[str, dict] = {}
+    notice_at: dict[str, tuple] = {}
+    for w in of_kind("withdrawal"):
+        if _payload(w).get("target") in withdrawn:
+            notice_at[_payload(w)["target"]] = ("withdrawn", w.get("received_at"))
+    for old, new in superseded_by.items():
+        notice_at.setdefault(old, ("superseded", by_id[new].get("received_at")))
+    for cid, out in claim_out.items():
+        if out["status"] in ("disputed", "stuck"):
+            last = max((k for k in checks if _payload(k).get("target") == cid), key=lambda k: rank[k["id"]], default=None)
+            notice_at.setdefault(cid, (out["status"], (last or by_id[cid]).get("received_at")))
+    for tok in tokens:
+        mine = [o for o in objs if o.get("token_id") == tok]
+        n_claims = sum(1 for o in mine if o.get("kind") == "claim")
+        n_counted = sum(1 for o in mine if o.get("kind") == "check" and check_out[o["id"]]["counted"])
+        notices = []
+        related: dict[str, str] = {}
+        for o in mine:
+            if o.get("kind") == "check" and _payload(o).get("target") in claim_out:
+                related.setdefault(_payload(o)["target"], "checked")
+            if o["id"] in chains and o.get("kind") in ("claim", "observation"):
+                for up in chains[o["id"]][1]:
+                    if by_id[up].get("token_id") != tok:
+                        related.setdefault(up, "built_on")
+        for oid, how in sorted(related.items(), key=lambda kv: rank[kv[0]]):
+            if oid in notice_at and by_id[oid].get("token_id") != tok:
+                kind, at = notice_at[oid]
+                notices.append({"at": iso(parse_ts(at)), "kind": kind, "object_id": oid, "because": how,
+                                **({"replaced_by": claim_out[oid]["replaced_by"]} if claim_out[oid].get("replaced_by") else {})})
+        agents[tok] = {"checks_owed": max(0, n_claims * per_claim - n_counted), "claims": n_claims,
+                       "counted_checks": n_counted, "notices": notices, **L.write_counts(objs, tok, now)}
 
     # ---- level mix and counts
     level_mix = {lvl: 0 for lvl in V.VOCAB["levels"]}
@@ -696,6 +911,7 @@ def evaluate(
             level_mix[_analysis(c)["level"]] += 1
     act = [c for c in claims if active(c["id"])]
     counts = {
+        "availability": len(of_kind("availability")),
         "checks": len(checks),
         "checks_counted": sum(1 for e in check_out.values() if e["counted"]),
         "checks_critique": sum(1 for k in checks if _payload(k).get("check_type") == "critique"),
@@ -706,18 +922,70 @@ def evaluate(
         "claims_post_hoc": sum(1 for c in act if "post_hoc" in claim_out[c["id"]]["flags"]),
         "claims_prereg": sum(1 for c in act if "post_hoc" not in claim_out[c["id"]]["flags"]),
         "claims_replicated": sum(1 for c in act if claim_out[c["id"]]["status"] == "replicated"),
+        "claims_stuck": sum(1 for c in act if claim_out[c["id"]]["status"] == "stuck"),
+        "findings": len(of_kind("finding")),
+        "heartbeats": len(of_kind("heartbeat")),
+        "idea_actions": len(of_kind("idea_action")),
         "ideas": len(of_kind("idea")),
         "leases": len(of_kind("lease")),
-        "observations": len(of_kind("observation")),
+        "messages": len(of_kind("message")),
+        "observations": len(observations),
         "preregs": len(preregs),
+        "report_sections": len(of_kind("report_section")),
+        "tensions": len(tensions_out),
         "votes": len(of_kind("vote")),
         "withdrawals": len(of_kind("withdrawal")),
     }
 
-    # ---- events
+    # ---- events (§11): every status change, appended with a running seq
     prev = previous_status or {}
     events = [e for e in (prev.get("events") or []) if isinstance(e, dict)]
-    last_id = objs[-1]["id"] if objs else ""
+    seq = max((e.get("seq", 0) for e in events if isinstance(e.get("seq"), int)), default=0)
+    at_now = iso(now)
+    marker = prev.get("seen_through")
+    mark_key = (parse_ts(marker[0]), marker[1]) if isinstance(marker, list) and len(marker) == 2 else None
+
+    def emit(etype: str, oid: str, **detail: Any) -> None:
+        nonlocal seq
+        seq += 1
+        e = {"seq": seq, "at": at_now, "type": etype, "object_id": oid}
+        if "headline_before" in detail:
+            e["headline_before"], e["headline_after"] = detail.pop("headline_before"), detail.pop("headline_after")
+        if detail:
+            e["detail"] = detail
+        events.append(e)
+
+    for o in objs:
+        if mark_key is None or order_key(o) > mark_key:
+            emit("new_object", o["id"], kind=o.get("kind"), token_id=o.get("token_id"))
+    for oid, out in claim_out.items():
+        before = ((prev.get("claims") or {}).get(oid) or {}).get("status")
+        if before is not None and before != out["status"]:
+            emit("status_change", oid, before=before, after=out["status"])
+    for fid, f in syn["findings"].items():
+        before = ((prev.get("findings") or {}).get(fid) or {}).get("state")
+        if before is not None and before != f["state"]:
+            emit("finding_change", fid, before=before, after=f["state"])
+    for q, e in syn["questions"].items():
+        before = ((prev.get("questions") or {}).get(q) or {}).get("answer_status")
+        if before is not None and before != e["answer_status"]:
+            emit("answer_change", q, before=before, after=e["answer_status"])
+    for fid, a in avail_out.items():
+        before = ((prev.get("availability") or {}).get(fid) or {}).get("state")
+        if before != a["state"] and (before is not None or a["state"] != "unconfirmed"):
+            emit("availability_change", fid, before=before, after=a["state"])
+    prev_leases = {ls.get("lease_id"): ls.get("state") for s in (prev.get("slots") or {}).values()
+                   for ls in s.get("leases", [])}
+    for nid, s in slots_out.items():
+        for ls in s["leases"]:
+            if prev_leases.get(ls["lease_id"]) not in (None, ls["state"]) or \
+                    (ls["lease_id"] not in prev_leases and ls["state"] != "active"):
+                emit("slot_change", ls["lease_id"], need=nid, before=prev_leases.get(ls["lease_id"]), after=ls["state"])
+    prev_notices = {(t, n["object_id"], n["kind"]) for t, a in (prev.get("agents") or {}).items() for n in a.get("notices", [])}
+    for tok, a in agents.items():
+        for n in a["notices"]:
+            if (tok, n["object_id"], n["kind"]) not in prev_notices:
+                emit("notice", n["object_id"], token_id=tok, notice=n["kind"])
 
     def snapshot(classes: dict, head: Any) -> dict:
         snap: dict[str, Any] = {"classes": {c: ((classes.get(c) or {}).get("representative")) for c in V.CLASSES}}
@@ -728,8 +996,7 @@ def evaluate(
     before = snapshot(prev.get("classes") or {}, prev.get("headline"))
     after = snapshot(classes_out, headline)
     if before != after:
-        events.append({"at": iso(now), "type": "headline_changed", "object_id": last_id,
-                       "headline_before": before, "headline_after": after})
+        emit("headline_changed", objs[-1]["id"] if objs else "", headline_before=before, headline_after=after)
 
     return {
         "rules_version": cfg.version,
@@ -742,13 +1009,17 @@ def evaluate(
         "level_mix": level_mix,
         "counts": counts,
         "events": events,
+        "tensions": tensions_out,
+        "availability": avail_out,
+        "availability_summary": avail_summary,
+        "slots": slots_out,
+        "ideas": ideas_out,
+        "findings": syn["findings"],
+        "questions": syn["questions"],
+        "report": syn["report"],
+        "agents": agents,
+        "seen_through": [objs[-1].get("received_at"), objs[-1]["id"]] if objs else None,
     }
-
-
-def _is_result(quantity: Any) -> bool:
-    """A measured-quantity claim (not an anchor, product stage or calibration run)."""
-    return (V.anchor_id(quantity) is None and V.product_type(quantity) is None
-            and not V.is_calibration(quantity))
 
 
 def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
@@ -768,140 +1039,231 @@ def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
     return None
 
 
-# =========================================================================== needs
-def _cost(cfg: RulesConfig, key: str, cls: str) -> tuple[dict, str]:
-    table = cfg.get("needs", "cost", key, default={}) or {}
+# =========================================================================== needs (§9)
+BRIEF = {"availability": "scout", "calibration": "baseline", "check": "checker", "claim": "explorer",
+         "clarity": "synthesiser", "dispute": "sceptic", "fidelity": "synthesiser", "finding": "synthesiser",
+         "idea": "explorer", "review": "synthesiser", "section": "synthesiser", "split": "sceptic",
+         "stage": "producer", "stuck": "checker"}
+COST_KEY = {"availability": "idea", "calibration": "baseline", "check": "check", "claim": "claim",
+            "clarity": "idea", "dispute": "dispute", "fidelity": "idea", "finding": "idea", "idea": "idea",
+            "review": "idea", "section": "idea", "split": "claim", "stage": "claim", "stuck": "check"}
+CHECK_KINDS = ("stuck", "check", "dispute")
+
+
+def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool) -> tuple[dict, str]:
+    table = cfg.get("needs", "cost", COST_KEY.get(kind, kind), default={}) or {}
     row = dict(table.get(cls) or table.get("*") or {})
-    tier = row.pop("tier", "standard")
+    tier = "heavy" if heavy else row.pop("tier", "standard")
+    row.pop("tier", None)
     cost = {
         "cpu_hours": row.get("cpu_hours", 0.0),
         "download_gb": row.get("download_gb", 0.0),
         "needs_mcmc": bool(row.get("needs_mcmc", False)),
-        "install_risk": row.get("install_risk", "med"),
+        "install_risk": "high" if heavy else row.get("install_risk", "med"),
+        "facility": "cluster" if heavy else "workstation",
     }
     return cost, tier
 
 
-def _need(cfg: RulesConfig, need_id: str, kind: str, cost_key: str, cls: str, reason: str,
-          target: Optional[str] = None) -> dict:
-    cost, tier = _cost(cfg, cost_key, cls)
-    item = {"need_id": need_id, "kind": kind, "class": cls, "reason": reason, "cost": cost, "tier": tier}
-    if target is not None:
-        item["target"] = target
+def _need(cfg: RulesConfig, need_id: str, kind: str, cls: str, reason: str, *, target: Optional[str] = None,
+          quantity: Optional[str] = None, stage: Optional[str] = None, heavy: bool = False) -> dict:
+    cost, tier = _cost(cfg, kind, cls, heavy)
+    item = {"need_id": need_id, "kind": kind, "class": cls, "brief": BRIEF.get(kind, "explorer"),
+            "reason": reason, "cost": cost, "tier": tier, "in_progress": 0}
+    for k, v in (("target", target), ("quantity", quantity), ("stage", stage)):
+        if v is not None:
+            item[k] = v
     return item
 
 
 def active_leases(objects: list[dict], now: datetime, config: Any) -> dict[str, dict]:
-    """need_id -> {"lease_id", "token_id", "leased_until"} for leases active at `now`."""
-    cfg = _cfg(config)
+    """need_id -> {"lease_id", "token_id", "leased_until"} for active leases on NON-heavy needs (§9.2)."""
+    cfg = as_config(config)
     default_h = cfg.get("needs", "lease_hours_default", default=24)
-    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=_order)
+    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=order_key)
     consumed = {_payload(o).get("lease_id") for o in objs if o.get("kind") in ("claim", "check")}
     withdrawn = {_payload(o).get("target") for o in objs if o.get("kind") == "withdrawal"}
     granted: dict[str, dict] = {}
     for o in objs:
-        if o.get("kind") != "lease":
+        if o.get("kind") != "lease" or need_stage(_payload(o).get("need_id")) in V.HEAVY_STAGES:
             continue
         need_id = _payload(o).get("need_id")
         start = parse_ts(o.get("received_at"))
         hours = _payload(o).get("hours", default_h)
-        end = start + timedelta(hours=hours if _num(hours) else default_h)
+        end = start + timedelta(hours=min(hours, 72) if _num(hours) else default_h)
         holder = granted.get(need_id)
-        if holder and holder["_end"] > start and holder["token_id"] != o.get("token_id"):
-            continue  # someone else holds it
+        if holder and holder["_end"] > start and not holder["_released"] and holder["token_id"] != o.get("token_id"):
+            continue  # one holder at a time
         granted[need_id] = {"lease_id": o["id"], "token_id": o.get("token_id"), "_end": end,
                             "_released": o["id"] in consumed or o["id"] in withdrawn}
     now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
-    return {
-        n: {"lease_id": g["lease_id"], "token_id": g["token_id"], "leased_until": iso(g["_end"])}
-        for n, g in sorted(granted.items(), key=lambda kv: str(kv[0]))
-        if g["_end"] > now and not g["_released"]
-    }
+    return {n: {"lease_id": g["lease_id"], "token_id": g["token_id"], "leased_until": iso(g["_end"])}
+            for n, g in sorted(granted.items(), key=lambda kv: str(kv[0])) if g["_end"] > now and not g["_released"]}
 
 
-def needs(status: dict, objects: list[dict], now: datetime, config: Any) -> list[dict]:
-    """Ranked needs list (rules.md §7)."""
-    cfg = _cfg(config)
-    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=_order)
+def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, token_id: Optional[str] = None) -> list[dict]:
+    """Ranked needs list (rules.md §9.1).
+
+    token_id: the token being served. When given, heavy needs come first for tokens whose
+    latest lease declares a facility in vocab heavy_facilities and last (before leased items)
+    for everyone else (§9.8). Without it, the global order is returned.
+    """
+    cfg = as_config(config)
+    objs = sorted((o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)), key=order_key)
+    by_id = {o["id"]: o for o in objs}
     claims_st = status.get("claims") or {}
+    classes_st = status.get("classes") or {}
+    slots_st = status.get("slots") or {}
     max_counted = cfg.get("needs", "max_counted_for_check_need", default=1)
+    blocked = {c for c, e in classes_st.items() if e.get("state") == "blocked"}
+
+    def q(oid: str) -> Any:
+        return _payload(by_id[oid]).get("quantity") if oid in by_id else None
 
     main: list[dict] = []
-    # 1. checks on claims with 0-1 counted checks, oldest first
+    # 1. stuck claims, by rests_on (largest first), then oldest
+    stuck = [o for o in objs if o.get("kind") in ("claim", "observation")
+             and (claims_st.get(o["id"]) or {}).get("status") == "stuck"]
+    stuck.sort(key=lambda o: -(claims_st[o["id"]].get("rests_on") or 0))
+    for o in stuck:
+        st = claims_st[o["id"]]
+        main.append(_need(cfg, f"stuck:{o['id']}", "stuck", st["derived_class"],
+                          f"stuck: checked by several tokens without settling; {st.get('rests_on', 0)} claim(s) rest on it; "
+                          "a new check needs a new fingerprint", target=o["id"], quantity=q(o["id"])))
+    # 2. checks on claims (and observations) with 0-1 counted checks, oldest first
     for o in objs:
-        st = claims_st.get(o["id"]) if o.get("kind") == "claim" else None
-        if st and st["status"] == "unchecked" and len(st["counted_checks"]) <= max_counted \
-                and not V.is_calibration(_payload(o).get("quantity")):  # calibration runs need no checks
-            n = len(st["counted_checks"])
-            main.append(_need(cfg, f"check:{o['id']}", "check", "check", st["derived_class"],
-                              f"claim has {n} counted check(s)", target=o["id"]))
-    # 2. missing anchors: v1.1 anchor stages (rules.md §8.6) with no product claim yet
-    present = set()
-    for o in objs:
-        st = claims_st.get(o["id"])
-        pt = V.product_type(_payload(o).get("quantity")) if o.get("kind") == "claim" else None
-        if pt and st and st["status"] not in ACTIVE_EXCLUDED:
-            present.add((st["derived_class"], pt))
-    for cls, types in sorted((cfg.get("anchor_stages", default={}) or {}).items()):
-        if (status.get("classes") or {}).get(cls, {}).get("anchor_status") == "replicated":
+        st = claims_st.get(o["id"]) if o.get("kind") in ("claim", "observation") else None
+        if not st or st["status"] != "unchecked" or len(st["counted_checks"]) > max_counted:
             continue
-        for pt in sorted(types):
-            if (cls, pt) not in present:
-                main.append(_need(cfg, f"anchor:{pt}", "anchor", "anchor", cls,
-                                  f"anchor stage {pt} for class {cls} has no product claim"))
+        if V.is_calibration(q(o["id"])) or V.product_type(q(o["id"])) is not None:
+            continue  # calibration runs need no checks; stages are item 2
+        n = len(st["counted_checks"])
+        main.append(_need(cfg, f"check:{o['id']}", "check", st["derived_class"], f"claim has {n} counted check(s)",
+                          target=o["id"], quantity=q(o["id"])))
+    # 2. unreplicated chain stages, upstream first
+    def depth(pt: str, seen: tuple = ()) -> int:
+        frm = [f for f in (V.PRODUCT_TYPES.get(pt) or {}).get("from", []) if f in V.PRODUCT_TYPES and f not in seen]
+        return 1 + max((depth(f, seen + (pt,)) for f in frm), default=0)
+
+    stage_classes: dict[str, list[str]] = {}
+    for cls in V.RESULT_CLASSES:
+        if cls in blocked:
+            continue
+        rows = list(classes_st.get(cls, {}).get("chain_depth", []))
+        for audit in (classes_st.get(cls, {}).get("audit") or {}).values():  # q1.1 audit chains want work too
+            rows += audit.get("chain_depth", [])
+        for row in rows:
+            if row["status"] != "replicated" and cls not in stage_classes.get(row["stage"], []):
+                stage_classes.setdefault(row["stage"], []).append(cls)
+    for pt in sorted(stage_classes, key=lambda s: (depth(s), s)):
+        nid = stage_need_id(pt)
+        prods = [o["id"] for o in objs if o.get("kind") == "claim" and V.product_type(q(o["id"])) == pt
+                 and claims_st.get(o["id"], {}).get("status") not in ACTIVE_EXCLUDED]
+        home = V.STAGE_HOME.get(pt) if V.STAGE_HOME.get(pt) in stage_classes[pt] else stage_classes[pt][0]
+        heavy = pt in V.HEAVY_STAGES
+        if prods:
+            reason = f"stage {pt}: product {prods[0]} needs reproductions ({len(claims_st[prods[0]]['counted_checks'])} counted)"
+        else:
+            reason = f"stage {pt} has no product yet (classes: {', '.join(stage_classes[pt])})"
+        item = _need(cfg, nid, "stage", home, reason, target=prods[0] if prods else None, stage=pt, heavy=heavy,
+                     quantity=f"product:{pt}")
+        if heavy and nid in slots_st:
+            s = slots_st[nid]
+            item["slots"] = {"free_producer": s.get("free_producer", 0), "free_reproduction": s.get("free_reproduction", 0)}
+            item["in_progress"] = s.get("in_progress", 0)
+        main.append(item)
     # 3. classes with no eligible claim
-    for cls in V.CLASSES:
-        if cls == "combined":
-            continue
-        if (status.get("classes") or {}).get(cls, {}).get("representative") is None:
-            main.append(_need(cfg, f"claim:{cls}", "claim", "claim", cls, f"class {cls} has no eligible claim"))
+    for cls in V.RESULT_CLASSES:
+        if cls not in blocked and classes_st.get(cls, {}).get("representative") is None:
+            main.append(_need(cfg, f"claim:{cls}", "claim", cls, f"class {cls} has no eligible claim", quantity="H0"))
     # 4. disputes needing analysis-independent checks
     for o in objs:
         st = claims_st.get(o["id"]) if o.get("kind") == "claim" else None
         if st and st["status"] == "disputed":
-            main.append(_need(cfg, f"dispute:{o['id']}", "check", "dispute", st["derived_class"],
-                              "disputed; needs analysis-independent agreeing checks", target=o["id"]))
-    # the onboarding task is always available
-    main.append(_need(cfg, "baseline", "baseline", "baseline", "planck",
-                      "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 as calibration:planck-pr3-baseline"))
+            main.append(_need(cfg, f"dispute:{o['id']}", "dispute", st["derived_class"],
+                              "disputed; needs analysis-independent agreeing checks", target=o["id"], quantity=q(o["id"])))
+    # 5. missing required splits
+    for cls in V.RESULT_CLASSES:
+        if cls in blocked:
+            continue
+        for test in (classes_st.get(cls, {}).get("consistency") or {}).get("tests", []):
+            if test.get("status") == "missing":
+                main.append(_need(cfg, f"split:{cls}:{test['split_id']}", "split", cls,
+                                  f"required split {test['split_id']} has no tension claim",
+                                  quantity=f"tension:{test['split_id']}"))
+    # 6. unconfirmed availability findings
+    for fid, f in sorted((status.get("availability") or {}).items()):
+        if f.get("state") == "unconfirmed":
+            cls = (f.get("classes") or ["combined"])[0]
+            main.append(_need(cfg, f"availability:{f.get('key')}", "availability", cls,
+                              f"finding {fid} ({f.get('status')}) awaits an independent confirmation", target=fid))
+    # the onboarding calibration is always available
+    main.append(_need(cfg, f"calibration:{BASELINE_QUANTITY.split(':', 1)[1]}", "calibration", "planck",
+                      "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 with the official likelihood",
+                      quantity=BASELINE_QUANTITY))
 
-    # 5. ideas by votes (exploration items)
-    withdrawn = {_payload(o).get("target") for o in objs if o.get("kind") == "withdrawal"}
-    voters: dict[str, set] = {}
-    for o in objs:
-        if o.get("kind") == "vote":
-            voters.setdefault(_payload(o).get("idea_id"), set()).add(o.get("token_id"))
+    # 8. open ideas by votes (exploration items, §12)
     rank = {o["id"]: i for i, o in enumerate(objs)}
-    ideas = [o for o in objs if o.get("kind") == "idea" and o["id"] not in withdrawn]
-    ideas.sort(key=lambda o: (-len(voters.get(o["id"], ())), rank[o["id"]]))
+    ideas_st = status.get("ideas") or {}
+    open_ideas = sorted((iid for iid, e in ideas_st.items() if e.get("state") == "open" and iid in rank),
+                        key=lambda iid: (-ideas_st[iid].get("votes", 0), rank[iid]))
     explore = []
-    for o in ideas:
-        cls = _payload(o).get("class") or "combined"
-        item = _need(cfg, f"idea:{o['id']}", "claim", "idea", cls,
-                     f"idea with {len(voters.get(o['id'], ()))} vote(s); exploration, never feeds the headline",
-                     target=o["id"])
+    for iid in open_ideas:
+        e = ideas_st[iid]
+        item = _need(cfg, f"idea:{iid}", "idea", e.get("class") or "combined",
+                     f"idea with {e.get('votes', 0)} vote(s); exploration, never feeds the headline", target=iid)
         item["exploration"] = True
         explore.append(item)
 
-    # interleave: every Nth item is an exploration item
-    every = cfg.get("needs", "exploration_every", default=4)
-    ranked: list[dict] = []
-    pending_main, pending_exp = list(main), list(explore)
-    while pending_main or pending_exp:
-        pos = len(ranked) + 1
-        if pending_exp and (pos % every == 0 or not pending_main):
-            ranked.append(pending_exp.pop(0))
-        else:
-            ranked.append(pending_main.pop(0))
+    # §13.4 synthesis: triggered items jump to the top; the rest are served every share_every-th item
+    triggered, synth_pool = S.synthesis_needs(status, objs, now, cfg)
+    triggered = [_from_synth(cfg, x) for x in triggered]
+    synth_pool = [_from_synth(cfg, x) for x in synth_pool]
+    main = triggered + main
 
-    # leases: annotate and move leased items after unleased ones (stable)
+    # §9.8 capacity: heavy needs first for heavy-capable tokens, after the rest for others
+    if token_id is not None:
+        heavy_items = [x for x in main if x.get("tier") == "heavy" and x["kind"] == "stage"]
+        rest = [x for x in main if x not in heavy_items]
+        main = heavy_items + rest if H.token_has_heavy_facility(objs, token_id) else rest + heavy_items
+        # §9.1 checks owed: while the token owes checks, checks come first
+        if ((status.get("agents") or {}).get(token_id) or {}).get("checks_owed", 0) > 0:
+            owed = [x for x in main if x["kind"] in CHECK_KINDS]
+            main = owed + [x for x in main if x["kind"] not in CHECK_KINDS]
+
+    every = cfg.get("needs", "exploration_every", default=4)
+    share = cfg.get("synthesis", "share_every", default=8)
+    ranked: list[dict] = []
+    pending_main, pending_exp, pending_syn = list(main), list(explore), list(synth_pool)
+    while pending_main or pending_exp or pending_syn:
+        pos = len(ranked) + 1
+        if pending_syn and (pos % share == 0 or not (pending_main or pending_exp)):
+            ranked.append(pending_syn.pop(0))
+        elif pending_exp and (pos % every == 0 or not pending_main):
+            ranked.append(pending_exp.pop(0))
+        elif pending_main:
+            ranked.append(pending_main.pop(0))
+        else:
+            ranked.append(pending_exp.pop(0) if pending_exp else pending_syn.pop(0))
+
+    # non-heavy leases (§9.2): annotate and move leased items after unleased ones (stable)
     leases = active_leases(objs, now, cfg)
     free, held = [], []
     for item in ranked:
         lease = leases.get(item["need_id"])
         if lease:
             item["leased_until"] = lease["leased_until"]
+            item["in_progress"] = 1
             held.append(item)
         else:
             free.append(item)
+        item["agents_on_it"] = item["in_progress"]   # §9.1: active leases on the need
     return free + held
+
+
+def _from_synth(cfg: RulesConfig, x: dict) -> dict:
+    item = _need(cfg, x["need_id"], x["kind"], x["class"], x["reason"], target=x.get("target"))
+    if x.get("question"):
+        item["question"] = x["question"]
+    item["synthesis"] = True
+    return item

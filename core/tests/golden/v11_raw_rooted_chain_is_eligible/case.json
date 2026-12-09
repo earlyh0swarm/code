@@ -1,5 +1,23 @@
 {
-  "description": "TOD -> cmb-maps (heavy stage, no rerun) -> cmb-bandpowers -> H0, every stage replicated.",
+  "description": "v1.3.4 headline chain: published PR3 maps -> cmb-bandpowers -> cmb-likelihood -> H0, every stage replicated.",
+  "ingest_commits": {
+    "c0002": "04ebbe1edaf7b6bef38b4522c11e9d012629d134f62b206414ddacc7c20e48d6",
+    "c0004": "618e370e096453341c2387c4d9838e48bb673a1c2cbaabc2442645e4254e8db8"
+  },
   "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0002": {
+      "locations": [
+        "hub://products/c0002"
+      ],
+      "state": "mirrored"
+    },
+    "c0004": {
+      "locations": [
+        "hub://products/c0004"
+      ],
+      "state": "mirrored"
+    }
+  },
   "now": "2026-12-01T10:00:00Z"
 }

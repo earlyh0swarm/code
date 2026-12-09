@@ -1,11 +1,13 @@
 {
   "description": "headline recipe gls",
+  "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
   "meta": {
     "recipe": "headline-v1",
     "rules_version": "1.0.0",
     "schema_version": "1"
   },
+  "mirrors": {},
   "now": "2026-12-01T20:00:00Z",
   "previous_status": {
     "classes": {

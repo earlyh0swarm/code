@@ -1,13 +1,30 @@
 {
   "checks.k0001.counted": true,
+  "claims.c0002.rests_on": 2,
   "claims.c0002.status": "replicated",
-  "claims.c0002.verified": null,
+  "claims.c0004.rests_on": 1,
   "claims.c0004.status": "replicated",
+  "claims.c0006.chain": [
+    "c0002",
+    "c0004"
+  ],
   "claims.c0006.derived_class": "planck",
   "claims.c0006.flags": [],
   "claims.c0006.headline_eligible": true,
   "claims.c0006.status": "replicated",
-  "classes.planck.anchor_status": "replicated",
+  "classes.planck.chain_depth": [
+    {
+      "chain": "main",
+      "stage": "cmb-bandpowers",
+      "status": "replicated"
+    },
+    {
+      "chain": "main",
+      "stage": "cmb-likelihood",
+      "status": "replicated"
+    }
+  ],
+  "classes.planck.chain_root": "maps",
   "classes.planck.claims": [
     "c0006"
   ],

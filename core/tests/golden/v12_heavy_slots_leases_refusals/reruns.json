@@ -1,0 +1,15 @@
+{
+  "c0001": {
+    "bundle_sha256": "98c1d2e248fc239b33b081c9059e351301a844c0bbef1a3df5d90ba6e75a88ae",
+    "finished_at": "2026-12-01T01:00:00Z",
+    "object_id": "c0001",
+    "pass": true,
+    "runner": {
+      "image_digest": "sha256:b29814cf5792e684cd75d6a7fce7a67a11887e312f87ca2ac2496d81f365ff72",
+      "repo": "reruns",
+      "run_id": 1
+    },
+    "started_at": "2026-12-01T00:00:00Z",
+    "tests": {}
+  }
+}

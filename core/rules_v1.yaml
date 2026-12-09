@@ -121,7 +121,7 @@ needs:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
 
 # rules.md §6: headline recipe (written by WS7, frozen at M4). Loaded by the caller, not by core.
-recipe_path: recipes/headline-v1.yaml
+recipe_path: science/recipes/headline-v1.yaml   # DRAFT stub (format: core/recipe.py); WS7 owns the numbers
 
 # rules.md §11
 limits:

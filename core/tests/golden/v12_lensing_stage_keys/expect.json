@@ -1,0 +1,10 @@
+{
+  "checks.k0001.agrees": true,
+  "checks.k0001.tolerance.kind": "stage:cmb-lensing-reconstruction",
+  "checks.k0002.agrees": false,
+  "checks.k0003.agrees": true,
+  "checks.k0003.tolerance.kind": "stage:cmb-lensing-spectrum",
+  "checks.k0004.agrees": false,
+  "checks.k0005.agrees": true,
+  "checks.k0005.tolerance.kind": "identical"
+}

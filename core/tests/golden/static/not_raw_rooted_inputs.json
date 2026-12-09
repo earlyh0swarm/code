@@ -9,6 +9,10 @@
       {
         "code": "not_raw_rooted",
         "field": "/analysis/inputs/1/role"
+      },
+      {
+        "code": "tau_not_allowed",
+        "field": "/analysis/knobs/cmb/tau"
       }
     ],
     "expected_warnings": [],
@@ -305,10 +309,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-maps",
+            "dataset_id": "planck-pr3-plik",
             "role": "raw",
-            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
-            "url": "https://data.example.org/planck-pr3-maps"
+            "sha256": "a539edfa694aa07a3b83339f372e908ef0f997083d9352ce2214c3022885f841",
+            "url": "https://data.example.org/planck-pr3-plik"
           },
           {
             "dataset_id": "other",
@@ -358,7 +362,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -376,7 +380,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -436,10 +440,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -495,7 +499,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -513,7 +517,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -616,7 +620,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -634,7 +638,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -689,10 +693,10 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr3-maps",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "73da3747bc2fc1da6f1c8072109aea6f98c007ce42a26110589cc9291fb47d27",
+            "url": "https://data.example.org/planck-pr3-maps"
           },
           {
             "dataset_id": "other",
@@ -748,7 +752,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -766,7 +770,7 @@
             "yhe": "bbn_table"
           }
         },
-        "level": "tod",
+        "level": "maps",
         "likelihood_impl": "official",
         "model": "LCDM",
         "sigma": 0.54,
@@ -817,12 +821,38 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr2-tod-hfi",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
           }
         ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
         "knobs": {
           "sampler": {
             "code": "cobaya",
@@ -848,6 +878,56 @@
             "format": "fits",
             "product_type": "cmb-maps",
             "sha256": "5a4e94a6de11ba7e8d45137afc1cb9245886b86a966e43aa86ba2ed48782650e",
+            "shards": [
+              {
+                "sha256": "2ee46c33be5d96e0ec8cffc4e32ca43dbe36a70ce4d6ab21e1941d37fe0b8f2d",
+                "shard_id": "frequency:100"
+              },
+              {
+                "sha256": "178b7e618f0935305d32e0e90d9b2b6d91ed385f689ca8d791ffbb8a9f5875ab",
+                "shard_id": "frequency:143"
+              },
+              {
+                "sha256": "ddd8a1303a1b14c54c833a3d48959c8ba46909e40ea524fca20d88a495eb35e8",
+                "shard_id": "frequency:217"
+              },
+              {
+                "sha256": "cb923a4c33d97cb8979e041a64d55dfaed349c690e693a5864685e039a4ea798",
+                "shard_id": "frequency:353"
+              },
+              {
+                "sha256": "48cdffb3d04f8f0649a2edb09e390e16ee8279acdef3b853635eb2187983e409",
+                "shard_id": "time_chunk:2013-01"
+              },
+              {
+                "sha256": "6006b79015385f16e1b0e284e75714a69acb3871e03b27e2a8aa1e402d46b117",
+                "shard_id": "time_chunk:2013-02"
+              },
+              {
+                "sha256": "d6c7b9980a4058a302246c2ac84816129180272f151565cd4970b15b00617c13",
+                "shard_id": "time_chunk:2013-03"
+              },
+              {
+                "sha256": "a4a3fe176a17bc87392e2f2f07ccac76485e0d4703f350a8f5a65153e869a64e",
+                "shard_id": "time_chunk:2013-04"
+              },
+              {
+                "sha256": "49052f7a1ecc63cc544ccdd58b2370a55fd37b187334dc78666f13b187cb614d",
+                "shard_id": "time_chunk:2013-05"
+              },
+              {
+                "sha256": "a92467c97732cba015d112b0036fe5b8d11eafdd5611f3df02bdf3d732038d20",
+                "shard_id": "time_chunk:2013-06"
+              },
+              {
+                "sha256": "509112c1dbeed171ea0568dd086dab2b866d0a01ce79cfb516035689d6ee907f",
+                "shard_id": "time_chunk:2013-07"
+              },
+              {
+                "sha256": "7c210fd3d081ecfffbcad09819264188aee582613ac8fab21e4e633fda8e65c7",
+                "shard_id": "time_chunk:2013-08"
+              }
+            ],
             "size": 1000,
             "url": "https://data.example.org/cmb-maps.fits"
           }
@@ -905,12 +985,38 @@
         },
         "inputs": [
           {
-            "dataset_id": "planck-pr3-tod-hfi",
+            "dataset_id": "planck-pr2-tod-hfi",
             "role": "raw",
-            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
-            "url": "https://data.example.org/planck-pr3-tod-hfi"
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
           }
         ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
         "knobs": {
           "sampler": {
             "code": "cobaya",

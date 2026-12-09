@@ -1,0 +1,27 @@
+{
+  "availability.a0001.confirmations": 1,
+  "availability.a0001.posts": [
+    "a0001",
+    "a0002",
+    "a0005"
+  ],
+  "availability.a0001.state": "confirmed",
+  "availability.a0003.closed_at": "2026-12-01T10:00:00Z",
+  "availability.a0003.closing_post": "a0008",
+  "availability.a0003.state": "closed",
+  "availability.a0006.state": "unconfirmed",
+  "availability_summary": {
+    "classes_blocked": 1,
+    "classes_total": 5,
+    "steps_restricted": 0
+  },
+  "classes.ground-cmb.blocked_by": [
+    "a0001"
+  ],
+  "classes.ground-cmb.state": "blocked",
+  "needs_absent": [
+    "availability:act-tod",
+    "claim:ground-cmb"
+  ],
+  "needs_by_id.availability:spt-tod.target": "a0006"
+}

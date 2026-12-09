@@ -1,0 +1,11 @@
+{
+  "questions.q1.answer_status": "supported",
+  "questions.q1.current_section": "r0001",
+  "questions.q1.section_state": "current",
+  "questions.q2.findings.supported": 1,
+  "questions.q5.answer_status": "no_section",
+  "questions.q5.current_section": null,
+  "questions.q5.section_state": "under_review",
+  "report.done": false,
+  "report.sections.r0006.qualifies": false
+}

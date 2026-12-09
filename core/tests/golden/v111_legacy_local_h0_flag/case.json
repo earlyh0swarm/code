@@ -1,5 +1,7 @@
 {
   "description": "A claim ingested before v1.1.1 that carries local H0 information is flagged and never eligible.",
+  "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
   "now": "2026-12-01T10:00:00Z"
 }

@@ -19,7 +19,7 @@ def test_fixture(path):
     doc = json.loads(path.read_text())
     if "expected_errors" in doc:
         payload = doc["payload"]
-        # core is the reference implementation: codes, fields and hints match exactly
+        # core is the reference implementation: codes, fields, hints and order match exactly
         assert validate.static(payload["kind"], payload, []) == doc["expected_errors"]
     elif "schema_version" in doc:
         assert validate.envelope(doc) == []

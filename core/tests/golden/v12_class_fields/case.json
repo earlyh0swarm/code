@@ -1,0 +1,16 @@
+{
+  "description": "§6: state, overlaps, chain_depth, consistency, extensions; no chi2/PTE outside recipe mode.",
+  "ingest_commits": {
+    "c0006": "070b838bf75facd24648fe682371c49315707db3a57a96c8a910fa8b478351d5"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0006": {
+      "locations": [
+        "hub://products/c0006"
+      ],
+      "state": "mirrored"
+    }
+  },
+  "now": "2026-12-01T20:00:00Z"
+}

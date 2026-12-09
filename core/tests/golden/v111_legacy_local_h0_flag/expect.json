@@ -1,8 +1,7 @@
 {
   "claims.c0002.flags": [
     "auxiliary_input",
-    "local_h0_information",
-    "not_raw_anchored"
+    "local_h0_information"
   ],
   "claims.c0002.headline_eligible": false,
   "claims.c0002.status": "replicated",

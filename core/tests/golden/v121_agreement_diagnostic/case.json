@@ -1,0 +1,7 @@
+{
+  "description": "§11: per class, the median |pull| of counted non-identical checks; >= 10 checks with median < 0.1\n    shows \"agreement tighter than expected\" (display only).",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-02T06:00:00Z"
+}

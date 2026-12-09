@@ -1,0 +1,29 @@
+{
+  "claims.c0002.status": "replicated",
+  "claims.c0006.flags": [
+    "audit_track"
+  ],
+  "claims.c0006.headline_eligible": false,
+  "claims.c0006.status": "replicated",
+  "claims.c0008.headline_eligible": false,
+  "classes.planck.audit.map_making.chain_depth": [
+    {
+      "chain": "map_making",
+      "stage": "cmb-maps",
+      "status": "replicated"
+    },
+    {
+      "chain": "map_making",
+      "stage": "cmb-bandpowers",
+      "status": "replicated"
+    },
+    {
+      "chain": "map_making",
+      "stage": "cmb-likelihood",
+      "status": "none"
+    }
+  ],
+  "classes.planck.audit.map_making.root": "timelines",
+  "classes.planck.chain_depth.0.status": "none",
+  "classes.planck.representative": null
+}

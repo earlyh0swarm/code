@@ -1,0 +1,10 @@
+{
+  "counts.findings": 6,
+  "findings.f0001.reviews_counted": 2,
+  "findings.f0001.state": "supported",
+  "findings.f0002.state": "contested",
+  "findings.f0003.state": "refuted",
+  "findings.f0004.state": "contested",
+  "findings.f0005.state": "out_of_date",
+  "findings.f0006.state": "open"
+}

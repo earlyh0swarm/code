@@ -1,0 +1,32 @@
+{
+  "checks.k0005.agrees": false,
+  "claims.c0002.flags": [
+    "consistency_warning"
+  ],
+  "claims.c0002.headline_eligible": true,
+  "claims.c0004.status": "replicated",
+  "claims.c0006.flags": [],
+  "claims.c0006.status": "disputed",
+  "classes.planck.consistency.tests.0.status": "missing",
+  "classes.planck.consistency.tests.2": {
+    "significance_sigma": 3.2,
+    "split_id": "cmb-half-mission-null",
+    "status": "replicated",
+    "tension_claim": "c0004"
+  },
+  "classes.planck.consistency.warning": true,
+  "classes.planck.consistency.worst_sigma": 3.2,
+  "classes.planck.representative": {
+    "sigma": 0.54,
+    "value": 67.31
+  },
+  "needs_absent": [
+    "split:planck:cmb-half-mission-null"
+  ],
+  "tensions.c0004.classes": [
+    "planck"
+  ],
+  "tensions.c0004.significance_sigma": 3.2,
+  "tensions.c0006.kind": "between_instruments",
+  "tensions.c0006.label": "Planck vs ACT DR6"
+}

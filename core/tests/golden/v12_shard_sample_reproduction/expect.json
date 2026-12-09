@@ -1,0 +1,18 @@
+{
+  "checks.k0001.counted": true,
+  "checks.k0001.tolerance.kind": "shard_sample:cmb-maps",
+  "checks.k0001.verified": null,
+  "checks.k0002.counted": true,
+  "checks.k0003.counted": false,
+  "claims.c0002.flags": [],
+  "claims.c0002.sample.shards": [
+    "frequency:217",
+    "frequency:353"
+  ],
+  "claims.c0002.status": "replicated",
+  "claims.c0002.verified": null,
+  "slots.stage:cmb-maps.sample.shards": [
+    "frequency:217",
+    "frequency:353"
+  ]
+}

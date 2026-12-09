@@ -138,5 +138,92 @@ def test_stage_metric_names_match_kit():
     h0e = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h0e)
     for ptype, crit in CFG.get("stages").items():
+        if ptype not in h0e.STAGE_METRICS:
+            continue  # a stage the kit has not adopted yet is reported by the kit's own tests
         needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
         assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+
+
+def test_shard_draw_is_exact():
+    """§9.5: seed = sha256(content|commit|ingested_at); k = ceil(f*N); smallest sha256(seed|shard_id)."""
+    import hashlib
+    import math
+
+    from core import heavy
+    seed = heavy.sample_seed("a" * 64, "b" * 40, "2026-12-01T00:06:00Z")
+    assert seed == hashlib.sha256(("a" * 64 + "|" + "b" * 40 + "|2026-12-01T00:06:00Z").encode()).hexdigest()
+    shards = [f"frequency:{f}" for f in (30, 44, 70, 100, 143, 217, 353, 545, 857)] + ["time_chunk:x"]
+    got = heavy.draw_sample(seed, shards, 0.15)
+    want = sorted(shards, key=lambda s: hashlib.sha256((seed + "|" + s).encode()).hexdigest())[:math.ceil(0.15 * 10)]
+    assert got == want and len(got) == 2
+    assert heavy.draw_sample(seed, shards, 0.10) == want[:1]          # ceil(1.0) = 1, not 2
+    assert heavy.draw_sample(seed, list(reversed(shards)), 0.15) == got  # order of listing is irrelevant
+
+
+def test_lease_refusal_at_ingest():
+    """rules.lease_refusal(): the ingest-time decision, from the objects ingested before the lease."""
+    d = GOLDEN / "v12_heavy_slots_leases_refusals"
+    objects = [json.loads(x) for x in (d / "objects.jsonl").read_text().splitlines()]
+    objects.sort(key=rules.order_key)
+    refused = json.loads((d / "expected_status.json").read_text())["slots"]["stage:bao-redshifts"]["refused"]
+    for i, o in enumerate(objects):
+        if o["kind"] == "lease" and o["payload"]["need_id"] == "stage:bao-redshifts":
+            assert rules.lease_refusal(o, objects[:i], CFG) == refused.get(o["id"]), o["id"]
+    assert rules.lease_refusal({"id": "l9999", "kind": "lease", "payload": {"kind": "lease", "need_id": "check:c0001"}},
+                               objects, CFG) is None   # non-heavy needs are never refused
+
+
+def test_evaluate_signature_is_keyword_explicit():
+    import inspect
+    sig = inspect.signature(rules.evaluate)
+    assert list(sig.parameters)[:4] == ["objects", "reruns", "now", "config"]
+    assert all(sig.parameters[k].kind is inspect.Parameter.KEYWORD_ONLY
+               for k in ("ledger_commit", "meta", "recipe", "previous_status", "mirrors", "ingest_commits"))
+    assert inspect.signature(rules.needs).parameters["token_id"].kind is inspect.Parameter.KEYWORD_ONLY
+
+
+def test_idea_refusal_and_limit_refusal_at_ingest():
+    from core import ideas, limits
+    from core.tests.golden.factory import Ledger, tok
+    L = Ledger(auto_onboard=False)
+    i1 = L.idea(tok("A"), 1, "x")
+    own = {"id": "v9001", "kind": "vote", "token_id": tok("A"), "received_at": "2026-12-01T02:00:00Z",
+           "payload": {"kind": "vote", "idea_id": i1}}
+    assert ideas.idea_refusal(own, L.objects, CFG) == "idea_limit"           # own idea
+    other = dict(own, token_id=tok("B"))
+    assert ideas.idea_refusal(other, L.objects, CFG) is None
+    base = "2026-12-01T00:00:%02dZ"
+    objs = [{"id": f"m{n:04d}", "kind": "message", "token_id": tok("C"), "received_at": base % n,
+             "payload": {"kind": "message", "text": "hi"}} for n in range(30)]
+    nxt = {"id": "m0099", "kind": "message", "token_id": tok("C"), "received_at": base % 31, "payload": {}}
+    assert limits.limit_refusal(nxt, objs, CFG) == "rate_limited"             # 31 writes in a minute
+    assert limits.limit_refusal(dict(nxt, token_id=tok("D")), objs, CFG) is None
+
+
+def test_recipe_normalize_validates():
+    import pytest
+
+    from core import recipe
+    ok = recipe.normalize({"method": "gls", "classes": ["planck", "rd-free"], "correlation": [[1, 0.2], [0.2, 1]]})
+    assert ok["correlation"] == {"planck": {"rd-free": 0.2}, "rd-free": {"planck": 0.2}}
+    for bad in ({"method": "median"}, {"classes": ["planck", "combined"]},
+                {"classes": ["planck", "rd-free"], "correlation": [[1, 0.2], [0.3, 1]]},
+                {"classes": ["planck", "rd-free"], "correlation": [[1, 1.0], [1.0, 1]]}):
+        with pytest.raises(recipe.RecipeError):
+            recipe.normalize(bad)
+    stub = rules.load_config(recipe=str(CORE.parent / "science" / "recipes" / "headline-v1.yaml"))
+    assert stub.get("recipe")["status"] == "DRAFT"
+
+
+def test_digest_content_and_triggers():
+    d = GOLDEN / "v13_report_done"
+    objects = [json.loads(x) for x in (d / "objects.jsonl").read_text().splitlines()]
+    status = json.loads((d / "expected_status.json").read_text())
+    now = datetime(2026, 12, 4, tzinfo=timezone.utc)
+    first = rules.digest(status, objects, now, digest_id="d0001")
+    assert first["closing"] is True and first["sections"]["q1"]["answer_status"] == "supported"
+    assert len(first["changelog"]["findings_changed"]) == len(status["findings"])
+    assert rules.digest_due(status, None, now, CFG) == ["first digest"]
+    again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
+    assert again["changelog"] == {"findings_changed": [], "sections_replaced": []} and again["closing"] is False
+    assert rules.digest_due(status, dict(first, classes_reproduced=list(status["classes"])), now, CFG) == []

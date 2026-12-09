@@ -39,9 +39,11 @@ def test_golden_objects_are_statically_valid(d):
     objects, reruns, _ = _load(d)
     for o in objects:
         errs = validate.static(o["kind"], o["payload"], [])
-        # legacy (v1-style) and ground-cmb claims are deliberately not raw-rooted
-        # legacy (pre-v1.1 / pre-v1.1.1) claims are kept on purpose to exercise the engine flags
-        assert [e for e in errs if e["code"] not in ("not_raw_rooted", "local_h0_information")] == [], o["id"]
+        if str(o["payload"].get("quantity", "")).startswith("anchor:"):
+            continue  # a retired v1 anchor claim, kept on purpose: shown, never counted
+        # legacy (v1-style, pre-v1.1.1) and ground-cmb claims are kept on purpose to exercise the engine flags
+        legacy = ("not_raw_rooted", "local_h0_information", "tau_not_allowed")
+        assert [e for e in errs if e["code"] not in legacy] == [], o["id"]
     for oid, rr in reruns.items():
         assert schema.validate_doc(rr, "rerun_result.schema.json") == [], oid
 
@@ -49,7 +51,7 @@ def test_golden_objects_are_statically_valid(d):
 @pytest.mark.parametrize("path", STATIC, ids=lambda p: p.stem)
 def test_static_case(path):
     for row in json.loads(path.read_text()):
-        got = validate.static(row["kind"], row["payload"], row["attachments"])
+        got = validate.static(row["kind"], row["payload"], row["attachments"], **row.get("kwargs", {}))
         assert [{"code": e["code"], "field": e["field"]} for e in got] == row["expected_errors"]
         assert validate.warnings(row["kind"], row["payload"], row["attachments"]) == row["expected_warnings"]
 

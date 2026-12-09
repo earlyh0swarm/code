@@ -1,0 +1,7 @@
+{
+  "description": "§7: unconfirmed, confirmed by another token (blocks the class), closed only when a token other\n    than the closer confirms the closing post; same-key posts are the same finding.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T20:00:00Z"
+}

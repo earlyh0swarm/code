@@ -5,12 +5,9 @@
     "k0001",
     "k0002"
   ],
-  "claims.c0002.flags": [
-    "not_raw_anchored"
-  ],
+  "claims.c0002.flags": [],
   "claims.c0002.headline_eligible": true,
   "claims.c0002.status": "replicated",
-  "classes.planck.anchor_status": "missing",
   "classes.planck.n_replicated": 1,
   "classes.planck.representative": {
     "sigma": 0.54,

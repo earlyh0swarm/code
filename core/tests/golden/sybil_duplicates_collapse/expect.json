@@ -6,10 +6,9 @@
   "claims.c0002.counted_checks": [
     "k0001"
   ],
-  "claims.c0002.status": "unchecked",
+  "claims.c0002.status": "stuck",
   "claims.c0004.flags": [
-    "duplicate_fingerprint",
-    "not_raw_anchored"
+    "duplicate_fingerprint"
   ],
   "counts.checks_counted": 1
 }

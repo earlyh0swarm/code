@@ -1,0 +1,7 @@
+{
+  "description": "§4: observations can carry value/sigma, be checked (\"I see it too\") and replicated, and appear\n    in depends_on; they never feed a class value.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T20:00:00Z"
+}

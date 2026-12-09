@@ -1,0 +1,12 @@
+{
+  "claims.c0002.chain": [
+    "o0001"
+  ],
+  "claims.o0001.derived_class": "combined",
+  "claims.o0001.kind": "observation",
+  "claims.o0001.rests_on": 1,
+  "claims.o0001.status": "replicated",
+  "claims.o0002.status": "replicated",
+  "classes.combined.claims": [],
+  "counts.observations": 2
+}

@@ -1,5 +1,16 @@
 {
   "description": "v11 stage metrics decide agreement",
+  "ingest_commits": {
+    "c0002": "04ebbe1edaf7b6bef38b4522c11e9d012629d134f62b206414ddacc7c20e48d6"
+  },
   "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0002": {
+      "locations": [
+        "hub://products/c0002"
+      ],
+      "state": "mirrored"
+    }
+  },
   "now": "2026-12-01T10:00:00Z"
 }

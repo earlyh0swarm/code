@@ -132,7 +132,7 @@ def parse_yaml_subset(text: str) -> Optional[dict]:
 
 
 # --------------------------------------------------------------------------- findings
-def _width_problem(name: str, lo: Any, hi: Any, min_width: float) -> Optional[str]:
+def width_problem(name: str, lo: Any, hi: Any, min_width: float) -> Optional[str]:
     if not (_num(lo) and _num(hi)):
         return None  # unbounded on a side: wide enough
     if name in H0_NAMES:
@@ -184,16 +184,16 @@ def _cobaya(doc: dict, min_width: float, patterns: list[str]) -> list[str]:
         if prior is None:
             continue  # derived parameter, no prior
         if isinstance(prior, list) and len(prior) == 2:
-            p = _width_problem(name, prior[0], prior[1], min_width)
+            p = width_problem(name, prior[0], prior[1], min_width)
         elif isinstance(prior, dict):
             dist = str(prior.get("dist", "uniform")).lower()
             if dist not in FLAT_DISTS:
                 out.append(f"prior on {name} is {dist}, not flat")
                 continue
             if "min" in prior or "max" in prior:
-                p = _width_problem(name, prior.get("min"), prior.get("max"), min_width)
+                p = width_problem(name, prior.get("min"), prior.get("max"), min_width)
             elif _num(prior.get("loc")) and _num(prior.get("scale")):
-                p = _width_problem(name, prior["loc"], prior["loc"] + prior["scale"], min_width)
+                p = width_problem(name, prior["loc"], prior["loc"] + prior["scale"], min_width)
             else:
                 p = None
         else:
@@ -226,7 +226,7 @@ def _montepython(text: str, min_width: float, patterns: list[str]) -> list[str]:
             continue
         lo = vals[1] if len(vals) > 1 and _num(vals[1]) and vals[1] != -1 else None
         hi = vals[2] if len(vals) > 2 and _num(vals[2]) and vals[2] != -1 else None
-        p = _width_problem(name, lo, hi, min_width)
+        p = width_problem(name, lo, hi, min_width)
         if p:
             out.append(p)
     return out

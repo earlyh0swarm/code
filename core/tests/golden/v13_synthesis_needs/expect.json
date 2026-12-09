@@ -1,0 +1,7 @@
+{
+  "needs_by_id.finding:q0.kind": "finding",
+  "needs_by_id.review:f0001.brief": "synthesiser",
+  "needs_head": [
+    "review:f0001"
+  ]
+}

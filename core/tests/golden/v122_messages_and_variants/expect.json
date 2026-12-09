@@ -1,0 +1,6 @@
+{
+  "agents.CCCCCCCCCCCCCCCCCCCCCCCCCC.writes_last_minute": 2,
+  "checks.k0001.agrees": true,
+  "claims.c0002.status": "unchecked",
+  "counts.messages": 2
+}

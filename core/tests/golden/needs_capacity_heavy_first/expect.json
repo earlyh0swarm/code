@@ -1,0 +1,8 @@
+{
+  "needs_by_id.stage:cmb-maps.in_progress": 0,
+  "needs_head": [
+    "stage:bao-redshifts",
+    "stage:cmb-maps",
+    "stage:cmb-lensing-reconstruction"
+  ]
+}
