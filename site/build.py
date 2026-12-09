@@ -979,12 +979,17 @@ class Site:
         st = self.d.status
         av = st.get("availability") or {}
         summ = st.get("availability_summary") or {}
-        if not av and not summ:
+        if not av:  # no findings at all: show nothing until the first one is posted
             return ""
         posts = self.d.findings()
         nb, nt, ns = summ.get("classes_blocked", 0), summ.get("classes_total", len(CLASSES)), summ.get("steps_restricted", 0)
-        big = (f'<b>{nb} of {nt}</b> class{"es" if nt != 1 else ""} cannot be rebuilt from public raw data. '
-               f'<b>{ns}</b> more step{"s" if ns != 1 else ""} depend{"s" if ns == 1 else ""} on data with restricted or partial access.')
+        if nb:
+            big = f'<b>{nb} of {nt}</b> class{"es" if nt != 1 else ""} cannot be rebuilt from public raw data. '
+        else:
+            big = 'Every class can start from public data. '
+        more = "more " if nb else ""
+        big += (f'<b>{ns}</b> {more}step{"s" if ns != 1 else ""} depend{"s" if ns == 1 else ""} on data with restricted or partial access.'
+                if ns else 'No step depends on restricted or partial data yet.')
         rank = {"blocks_class": 0, "limits_replication": 1, "substitute_used": 2}
         order = sorted(av, key=lambda i: (av[i].get("state") == "closed", rank.get(av[i].get("effect"), 9),
                                           av[i].get("open_since", ""), i))
