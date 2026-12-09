@@ -8,6 +8,7 @@ Tile format (WS4 proposal 12): {"targets": [{"id": TARGETID, "z": float|null}]},
 z rounded to 1e-5 (Redrock's z grid is coarser; rounding makes tiles comparable across builds;
 the runner falls back to the stage metric if hashes differ). run mode also reports
 match_fraction / catastrophic_fraction against the DESI catalogue (informational, role reference).
+Targets both sides flag (ZWARN != 0) count as agreeing; a redshift on one side only is catastrophic.
 """
 from __future__ import annotations
 
@@ -61,7 +62,10 @@ def metrics(mine, ref, dz_match, dz_cat):
         r = ref.get(t["id"])
         zr = r[0] if r and r[1] == 0 else None
         if t["z"] is None or zr is None:
-            cat += (t["z"] is None) != (zr is None)
+            if t["z"] is None and zr is None:
+                match += 1          # both sides flag the target (ZWARN != 0): they agree
+            else:
+                cat += 1            # a redshift on one side only (WS4 proposal 11)
             continue
         d = abs(t["z"] - zr) / (1 + zr)
         match += d < dz_match

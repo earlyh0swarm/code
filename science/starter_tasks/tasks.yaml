@@ -76,12 +76,16 @@ tasks:
     class: bao-early-rd
     level: spectra_raw
     likelihood_impl: own
-    summary: "Own Redrock redshifts for the first 300 LRG targets of DESI DR1 main/dark healpix 10000; tile JSON per WS4 proposal 12; DESI catalogue as reference only."
+    summary: "Own Redrock redshifts for the LRG targets of DESI DR1 main/dark healpix 10000 (88 targets; cap 300); tile JSON per WS4 proposal 12; DESI catalogue as reference only."
     inputs: [desi-dr1-spectra]
-    cost: {cpu_hours: 0.7, download_gb: 0.19, needs_mcmc: false, install_risk: high}
+    cost: {cpu_hours: 0.1, download_gb: 0.19, needs_mcmc: false, install_risk: med}
     tier: starter
-    estimate: {run: "6-10 min on 4 cores (300 spectra x ~5 core-s, derived from published Redrock timings)"}
-    blockers: ["image not built by WS7 (desispec/redrock stack); first build must confirm the pins"]
+    measured:
+      run: "185 s wall, 4 processes, 5.4 GB peak RSS for 88 LRG targets (~8 core-s per spectrum incl. setup); pinned redrock/desispec/desiutil/desitarget + templates, outside Docker"
+      result: "match_fraction 1.0, catastrophic_fraction 0.0 vs the DESI catalogue (11 targets flagged ZWARN by both)"
+      subunit: "tile sha256 65d68ba2..., byte-identical on repeat (checked on a 30-target run)"
+      data: "coadd and reference catalogue sha256 match the pixel's published sha256sum"
+    blockers: ["Docker image not built by WS7; fitsio pinned to 1.4.2 because 1.2.4 has no cp311 Linux wheel"]
 
   exfor-dpg-rate:
     dir: exfor-dpg-rate

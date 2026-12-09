@@ -97,3 +97,17 @@ class TestZtfPhot(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRedshiftMetrics(unittest.TestCase):
+    def test_match_and_catastrophic(self):
+        p = os.path.join(TASKS, "desi-redshift-tile")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import rr_tile as r
+        mine = {"targets": [{"id": 1, "z": 0.5}, {"id": 2, "z": None}, {"id": 3, "z": 0.8}, {"id": 4, "z": None}, {"id": 5, "z": 1.0}]}
+        ref = {1: (0.5001, 0), 2: (0.7, 4), 3: (0.9, 0), 4: (0.6, 0), 5: (1.002, 0)}
+        m = r.metrics(mine, ref, 0.0033, 0.01)
+        # 1 match; 2 both flagged -> agree; 3 catastrophic; 4 one-sided -> catastrophic; 5 match (dz/(1+z)=0.001)
+        self.assertAlmostEqual(m["match_fraction"], 3 / 5)
+        self.assertAlmostEqual(m["catastrophic_fraction"], 2 / 5)
