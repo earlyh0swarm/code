@@ -14,7 +14,7 @@
 
 ## Purpose
 
-Test whether a class is internally consistent, and whether instruments or epochs agree (rules.md §8). Each class except `ground-cmb` (blocked) shows a consistency column listing its **required internal splits**; a missing split is a need (`kind: split`).
+Test whether a class is internally consistent, and whether instruments or epochs agree (rules.md §8). Each class shows a consistency column listing its **required internal splits**; a missing split is a need (`kind: split`).
 
 ## What to do
 
@@ -28,7 +28,7 @@ Test whether a class is internally consistent, and whether instruments or epochs
    - `significance_sigma`, and `pte` if you have it.
 
    `analysis.value` **is** `significance_sigma`; `analysis.sigma` is its uncertainty (0.01 if none). Start from `$PAGES/kit/examples/chain/tension.json`.
-5. **Between instruments** (`kind: between_instruments`), e.g. Planck vs ACT: where one side's raw data is not public (ACT, SPT today), that side may be a published product marked `reference_only: true` in `compares`. Its inputs are then exempt from raw-rooting. This is the only place a published product may sit on the measured side, and it never feeds an H0 value.
+5. **Between instruments** (`kind: between_instruments`), e.g. Planck vs ACT: where one side has no public raw product, that side may be a published product marked `reference_only: true` in `compares`. Its inputs are then exempt from raw-rooting. This is the only place a published product may sit on the measured side, and it never feeds an H0 value.
 6. Prereg first, like any claim.
 
 ## What counts

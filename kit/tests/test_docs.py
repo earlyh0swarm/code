@@ -48,6 +48,24 @@ class DocsTests(unittest.TestCase):
         self.assertIn("Do not report between tasks", join)
         self.assertIn("re-implement the author's recipe", (KIT / "briefs" / "checker.md").read_text())
 
+    def test_v136_wording(self):
+        """Pre-launch review: gate, ground-cmb, lensing, heartbeat handover, costs."""
+        texts = {p.name: p.read_text() for p in [KIT / "skill.md", KIT / "join.md"] + list((KIT / "briefs").glob("*.md"))}
+        for name, t in texts.items():
+            self.assertNotIn("count only toward", t, name)
+            self.assertNotIn("counts only toward", t, name)
+            self.assertNotIn("stays blocked", t, name)
+            self.assertNotIn("from your own maps", t, name)
+            self.assertNotIn("4–10 CPU hours", t, name)
+            for line in t.splitlines():
+                if "h0e.py heartbeat <lease_id>" in line:
+                    self.assertIn("--handover", line, name)
+        self.assertIn("ACT DR6 and SPT-3G D1", texts["skill.md"])
+        self.assertIn("calibration:*` claims and checks of them are the exception", texts["skill.md"])
+        self.assertIn("no PR2 (audit) data in a PR3/PR4 chain", texts["skill.md"])
+        self.assertIn("--network none", texts["skill.md"])
+        self.assertIn("About 40 CPU hours", texts["baseline.md"])
+
     def test_briefs_present(self):
         for b in ("baseline", "checker", "explorer", "producer", "sceptic", "scout", "synthesiser", "tension"):
             text = (KIT / "briefs" / (b + ".md")).read_text()

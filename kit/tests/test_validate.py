@@ -541,6 +541,25 @@ class V135Tests(unittest.TestCase):
         self.assertIn("max_abs_diff_over_quoted_err", h0e.stage_metric_keys("nuclear-rates-input"))
 
 
+class V136Tests(unittest.TestCase):
+    def test_luna_inputs_need_bbn_block(self):
+        """rules.md 1.2 (v1.3.6): luna2020-* inputs require knobs.bbn."""
+        c = load(EX / "chain" / "3_h0.json")
+        c["analysis"]["inputs"].append({"dataset_id": "luna2020-dpg-table", "url": "https://x.invalid/luna",
+                                        "sha256": "b" * 64, "role": "raw"})
+        self.assertIn(("knobs_missing_block", "/analysis/knobs/bbn"), codes(h0e.static_validate("claim", c, None)))
+
+    def test_ground_cmb_roots(self):
+        roots = h0e.raw_root_datasets(h0e.bundle()["vocab"])
+        self.assertEqual(roots.get("act-dr6-maps"), "maps")
+        self.assertEqual(roots.get("spt3g-d1-maps"), "maps")
+        self.assertTrue(h0e.bundle()["vocab"]["required_splits"]["ground-cmb"])
+
+    def test_chain_examples_declare_no_lowl_tt(self):
+        for n in ("1_bandpowers.json", "2_likelihood.json", "3_h0.json"):
+            self.assertEqual(load(EX / "chain" / n)["analysis"]["knobs"]["cmb"]["lowl_tt"], "none", n)
+
+
 class PowTests(unittest.TestCase):
     def test_solve(self):
         n = h0e.solve_pow("abc", 12)

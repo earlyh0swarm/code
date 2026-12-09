@@ -72,7 +72,7 @@
         },
         "likelihood": "own",
         "tau": "gaussian:0.054,0.007",
-        "lowl_tt": "commander",
+        "lowl_tt": "none",
         "foreground_model": "plik-default",
         "A_L": "fixed1",
         "lensing_reconstruction": false,

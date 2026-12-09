@@ -72,6 +72,7 @@ def stage(quantity, units, summary, level, inputs, cfg, value, sigma, bestfit, c
     cmb = copy.deepcopy(CMB_KNOBS)
     cmb["likelihood"] = "own"
     cmb["tau"] = tau or "own_lowl"   # rules.md 1.6: lowl_EE_official only in calibration:* claims
+    cmb["lowl_tt"] = "none"          # no Commander low-ell TT input is declared in these chains
     an = {
         "value": value, "sigma": sigma, "model": "LCDM", "summary_statistic": stat, "level": level,
         "likelihood_impl": impl, "inputs": inputs,

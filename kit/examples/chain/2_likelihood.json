@@ -64,7 +64,7 @@
         },
         "likelihood": "own",
         "tau": "own_lowl",
-        "lowl_tt": "commander",
+        "lowl_tt": "none",
         "foreground_model": "plik-default",
         "A_L": "fixed1",
         "lensing_reconstruction": false,
