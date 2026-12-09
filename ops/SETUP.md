@@ -46,7 +46,7 @@ Rules for every name you choose: nothing from your real name, handles, pets, pla
 ### 1.3 Password manager
 
 - [ ] Create a new vault (a new local KeePassXC database, or similar) owned by the dedicated user. Use a strong passphrase you have not used before.
-- [ ] Everything secret in this guide goes here: passwords, TOTP recovery codes, GitHub App private keys, relay HMAC keys, the denylist master copy. Never store these in the repo or in plain files on disk.
+- [ ] Everything secret in this guide goes here: passwords, TOTP recovery codes, GitHub App private keys, relay HMAC keys, and the optional denylist (step 7.3) if you keep one. Never store these in the repo or in plain files on disk.
 - [ ] Back up the vault file to an encrypted medium you control. Not to a cloud drive in your real name.
 
 ### 1.4 TOTP app
@@ -253,7 +253,7 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 
 | Where | Name | Kind | Value |
 |---|---|---|---|
-| `code` | `OPSEC_DENYLIST` | secret | private words, one per line (step 7.3) |
+| `code` | — | — | none; opsec-lint runs without secrets (step 7.3) |
 | `inbox` | `INGEST_APP_ID` | variable | ingest App ID |
 | `inbox` | `INGEST_APP_PRIVATE_KEY` | secret | ingest App `.pem` contents |
 | `inbox` | `LEDGER_REPO` | variable | `<owner>/ledger` |
@@ -272,7 +272,7 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 | Vercel | `GH_APP_ID`, `GH_APP_PRIVATE_KEY`, `GH_APP_INSTALLATION_ID` | env, sensitive | relay-write App |
 | Vercel | relay-read App equivalents | env, sensitive | names per `relay/README.md` (WS2) |
 | Vercel | `INBOX_REPO`, `LEDGER_REPO` | env | `<owner>/inbox`, `<owner>/ledger` |
-| Vault only | TOTP seeds, recovery codes, all `.pem`, `KEYS` history, `HF_TOKEN`, denylist master | — | never on disk in plain text |
+| Vault only | TOTP seeds, recovery codes, all `.pem`, `KEYS` history, `HF_TOKEN`, optional denylist | — | never on disk in plain text |
 
 WS2's `relay/README.md` is authoritative for the relay's env var names; WS3's ingest README for any extra inbox variables (including the exact names it expects for the Hugging Face and products settings).
 
@@ -287,18 +287,18 @@ Generate random secrets locally, never with an online generator:
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-### 7.3 The private denylist
+### 7.3 The denylist (optional, local only)
 
-The denylist holds words that would identify you if they appeared in the repo: your real name and its parts, usernames and handles you use elsewhere, your institution and department abbreviations, group and cluster names, your machine names, collaborators' names, past project names, your home town.
+opsec-lint does not need a denylist. Without one it still runs every other check (home paths, environment prefixes, emails, hostnames, commit identity and timezone, image and PDF metadata), and clean changes pass. CI never has a denylist.
 
-- [ ] Write it in the vault (master copy). One word or phrase per line. Matching is case-insensitive on word boundaries.
-- [ ] Paste it into the `code` repo secret `OPSEC_DENYLIST`. It is never committed and never printed: the linter reports only the count of matches, and GitHub masks secret values in logs.
-- [ ] Locally, keep a copy only inside the dedicated user, outside every repo, with tight permissions, and point the pre-commit hook at it:
+- [ ] **Never store a denylist as a GitHub secret** (or a Vercel env var, or any other hosted setting). The words that would identify you (your real name, handles, institution, machine names) are exactly what links the account to you. A secret holding them puts that link on GitHub's side, readable by whoever controls the account or its workflows.
+- [ ] Never commit one, in any repo.
+- [ ] If you want the extra check locally, you may keep a short word list in the vault and a copy outside every repo, readable only by the dedicated user, and point the pre-commit hook at it. One word or phrase per line; matching is case-insensitive on word boundaries, and hits are reported as a count only:
   ```bash
   chmod 600 ~/.config/ops-denylist
   echo 'export OPSEC_DENYLIST_FILE=~/.config/ops-denylist' >> ~/.profile
   ```
-- [ ] Fork PRs do not receive secrets, so they are linted without the denylist; the push to `main` after merge and the weekly scan run with it, and fail if the secret is missing.
+  Skipping this is fine; the hook and CI behave the same either way except for this one rule.
 
 ## 8. Vercel (relay)
 
@@ -363,7 +363,6 @@ The ledger is the record. Keep a copy that survives the loss of the GitHub accou
 | GitHub App private keys | Every 6 months: App settings → Generate a private key; update the secret/env; confirm a run succeeds; delete the old key in App settings | Same, at once; then review the App's recent activity and the repos' commit history |
 | `HF_TOKEN` | Every 6 months: create a new fine-grained token with the same single-repo scope; update the `inbox` secret; run ingest once (or wait for a product claim) and confirm the upload; then delete the old token in Hugging Face settings | Delete the token at once; check the dataset repo's commit history for uploads not made by ingest; re-verify every file's sha256 against the ledger and revert or delete anything that does not match; then issue a new token |
 | Releases on `products` | Covered by the ingest App key rotation above | Rotate the ingest App key; compare every release asset's sha256 with the ledger and delete mismatches |
-| `OPSEC_DENYLIST` | Whenever you think of a new word; then run the workflow manually to rescan history | — |
 | GitHub/Proton/Vercel/Hugging Face passwords, 2FA | Only if exposed | Change password, regenerate recovery codes, review sessions and SSH keys |
 | SSH key `id_ops` | Yearly | Remove from GitHub, generate a new one |
 
@@ -388,6 +387,7 @@ Walk through once without doing anything, and check each statement:
 - [ ] The Hugging Face account was created after the GitHub account, with the Proton address, and shows no link to anything else.
 - [ ] Only the ingest App can create Releases or tags on `products`.
 - [ ] No secret value appears in any file in any repo; all are in the vault, Actions secrets or Vercel env.
-- [ ] The first push happens only after opsec-lint passes with the denylist and `--commits`.
+- [ ] The first push happens only after opsec-lint passes with `--commits` (and with your local denylist, if you keep one).
+- [ ] No denylist exists as a GitHub secret, Vercel env var or committed file.
 - [ ] Alerts reach the Proton inbox without you watching GitHub.
 - [ ] A copy of the ledger survives the loss of the GitHub account.

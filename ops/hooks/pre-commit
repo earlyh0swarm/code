@@ -1,5 +1,6 @@
 #!/bin/sh
 # Local pre-commit hook: lint the staged versions of staged files.
 # Install once per clone:  git config core.hooksPath ops/hooks
-# The private denylist is read from OPSEC_DENYLIST_FILE if it is set.
+# Optional: a local denylist is read from OPSEC_DENYLIST_FILE if it is set;
+# without one the hook runs every other check and passes on clean changes.
 exec python3 ops/opsec_lint.py --staged

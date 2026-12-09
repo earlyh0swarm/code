@@ -296,12 +296,20 @@ class Repo(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertEqual({"home_path"}, rules(findings))
 
-    def test_require_denylist(self):
+    def test_no_denylist_is_clean(self):
+        # No denylist configured anywhere: clean files pass, other rules still fire.
         self.commit("a.txt", b"ok\n")
-        code, _, _ = quiet_run(["--root", str(self.repo), "--require-denylist"])
-        self.assertEqual(2, code)
-        code, _, _ = quiet_run(["--root", str(self.repo), "--require-denylist"], env={"OPSEC_DENYLIST": "zz"})
-        self.assertEqual(0, code)
+        for argv in ([], ["--staged"], ["--commits", "HEAD"]):
+            code, findings, _ = quiet_run(["--root", str(self.repo), *argv], env={})
+            self.assertEqual((0, []), (code, findings), argv)
+        (self.repo / "b.txt").write_text(f"{U}someone/x\n")
+        git(self.repo, "add", "b.txt")
+        code, findings, _ = quiet_run(["--root", str(self.repo), "--staged"], env={})
+        self.assertEqual((1, {"home_path"}), (code, rules(findings)))
+
+    def test_require_denylist_flag_removed(self):
+        with self.assertRaises(SystemExit):
+            quiet_run(["--root", str(self.repo), "--require-denylist"], env={})
 
 
 class SelfCheck(unittest.TestCase):
