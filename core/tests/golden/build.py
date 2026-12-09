@@ -1312,6 +1312,20 @@ def v13_finding_states():
 
 
 @case
+def v13_review_needs_every_verdict():
+    """§13.2: a review gives a verdict on every cited item; one that skips an item is not counted."""
+    L = Ledger()
+    c1, c2 = _replicated_set(L, 2, 1)
+    f = L.finding(A, 10, "q1.3", [(c1, "supports"), (c2, "context")])
+    full = L.review(tok("1"), 11, f, "review", "supports")
+    partial = L.review(tok("2"), 12, f, "review", "supports")
+    pv = next(o for o in L.objects if o["id"] == partial)["payload"]["review"]
+    pv["verdicts"] = pv["verdicts"][:1]                       # c2 has no verdict
+    return L, 20, {f"checks.{full}.counted": True, f"checks.{partial}.counted": False,
+                   f"findings.{f}.state": "open", f"findings.{f}.reviews_counted": 1}
+
+
+@case
 def v13_report_current_section_and_done():
     """§13.3/§13.6: a section is current with 2 passing fidelity checks and 1 clarity check (score >= 4) from
     another model family; the answer follows its findings; done when every top-level question has one."""
@@ -1810,12 +1824,16 @@ def v13_report_section_checks():
     raw = sec("A paragraph citing a raw claim [c0001] and a finding [f0001], which is not allowed in sections." + pad)
     banned = sec("This definitively settles the matter, citing [f0001] and more words for length here." + pad)
     contested = sec("A paragraph citing its finding [f0001] with enough words to pass the length limit." + pad)
+    elsewhere = sec("A paragraph citing its finding [f0001] with enough words to pass the length limit." + pad)
+    elsewhere["what_would_change"] = "Nothing: this proves the point."     # banned outside the body too
+    elsewhere["open_problems"] = ["Whether it definitively holds at low ell."]
     contested["answer_status"] = "contested"
     return [("report_section", ok, [], [], []),
             ("report_section", uncited, [], [("uncited_paragraph", "/body_md/paragraphs/1")], []),
             ("report_section", raw, [], [("cites_non_finding", "/body_md")], []),
             ("report_section", banned, [], [("banned_phrase", "/body_md"), ("banned_phrase", "/body_md")], []),
-            ("report_section", contested, [], [("schema_invalid", "/dissent")], [])]
+            ("report_section", contested, [], [("schema_invalid", "/dissent")], []),
+            ("report_section", elsewhere, [], [("banned_phrase", "/open_problems/0"), ("banned_phrase", "/what_would_change")], [])]
 
 
 @static_case
