@@ -24,6 +24,25 @@
           "items": {
             "$ref": "common.schema.json#/$defs/object_id"
           }
+        },
+        "value": {
+          "type": "number"
+        },
+        "sigma": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "common.schema.json#/$defs/input"
+          }
+        },
+        "quantity": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "what the value measures, if any"
         }
       }
     },
@@ -173,6 +192,7 @@
     "heartbeat": {
       "type": "object",
       "required": [
+        "handover",
         "kind",
         "lease_id",
         "progress"
@@ -193,6 +213,12 @@
         "note": {
           "type": "string",
           "maxLength": 500
+        },
+        "handover": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2000,
+          "description": "what is done, what is next, where intermediate files are"
         }
       }
     }

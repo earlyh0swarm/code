@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.2.0"
+rules_version: "1.2.1"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -12,6 +12,7 @@ tolerances:
   disjoint_k: 2.0             # |d| <= 2 * sqrt(sigma_A^2 + sigma_B^2)
   float_eps: 1.0e-12          # absolute slack for float rounding in comparisons
   intermediates: [Omega_m, omega_b, omega_c, rd, rd_h, theta_star]
+  checker_sigma_cap: true     # use min(sigma_K, sigma_C) for the checker
 
 # rules.md §3 + api.md §7: spot-check tolerances and timeouts, scored by the rerun runner (WS4).
 # Key names follow pipelines/rerun (WS4 CHANGES-PROPOSED item 6).
@@ -86,6 +87,9 @@ storage:
 replication:
   min_agreeing: 2             # counted agreeing checks with distinct fingerprints
   min_clearing: 2             # later counted agreeing checks needed to clear a dispute
+  stuck_after: 2              # non-critique checks from distinct tokens without settling
+  max_counted_per_pair: 3     # counted agreeing checks by one token on another's claims per window
+  pair_window_days: 7
 
 # rules.md §9.9: first-claim gate (calibration:planck-pr3-baseline)
 gate:
@@ -98,6 +102,7 @@ gate:
 needs:
   max_counted_for_check_need: 1     # "claims with 0-1 counted checks"
   exploration_every: 4              # every 4th item is an exploration item
+  checks_owed_per_claim: 2
   lease_hours_default: 24
   cost:                             # per need kind, then per class ("*" = any class)
     baseline:
@@ -117,3 +122,11 @@ needs:
 
 # rules.md §6: headline recipe (written by WS7, frozen at M4). Loaded by the caller, not by core.
 recipe_path: recipes/headline-v1.yaml
+
+# rules.md §11
+limits:
+  writes_per_minute: 30
+  claims_per_day: 20
+diagnostics:
+  min_checks: 10
+  tight_pull_median: 0.1

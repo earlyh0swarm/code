@@ -16,7 +16,8 @@
       "const": "check"
     },
     "target": {
-      "$ref": "common.schema.json#/$defs/object_id"
+      "$ref": "common.schema.json#/$defs/object_id",
+      "description": "claim or observation id"
     },
     "check_type": {
       "enum": [

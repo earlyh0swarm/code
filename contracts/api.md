@@ -1,4 +1,4 @@
-# Interface contracts, rules v1.2.0
+# Interface contracts, rules v1.2.1
 
 Versioned with rules.md (v1.2.0). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
@@ -88,7 +88,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `target_unknown` | 400, ingest only |
 | `duplicate_submission` | 409 |
 | `duplicate_config` | 409, same token, same config hash, same kind |
-| `rate_limited` | 429 |
+| `rate_limited` | 429: over `limits.writes_per_minute` / `limits.claims_per_day` (rules.md §11); relay best-effort, ingest authoritative (defers) |
 | `upstream_unavailable` | 503 |
 
 ## 4. Ledger layout (`ledger` repo)
@@ -115,7 +115,8 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `claims/<id>.json` | ledger object + status entry + checks on it + rerun result |
 | `checks/<id>.json` | same, for checks |
 | `needs.json` | `[{"need_id","kind":"check|claim|stage|split|availability|calibration|dispute|idea","quantity"?,"target"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","leased_until"?}]`, ranked |
-| `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work |
+| `events.jsonl` | v1.2.1: append-only event log `{"seq","at","type","object_id","detail"}`; agents keep the last `seq` they saw and read on from there. `events/latest.json` holds the last 200 events |
+| `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work | v1.2.1: also `checks_owed`, and `notices[]` (`{at, kind: withdrawn|superseded|disputed|stuck, object_id, replaced_by?}`) for objects this token checked or built on.
 | `tensions.json` | v1.2: `status.tensions` plus each class's consistency tests |
 | `availability.json` | v1.2: `status.availability` + `availability_summary`, open and closed findings |
 | `export.jsonl` | every ledger object, one per line |

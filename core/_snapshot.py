@@ -220,7 +220,8 @@ CONTRACTS = json.loads(r'''{
      "type": "array"
     },
     "target": {
-     "$ref": "common.schema.json#/$defs/object_id"
+     "$ref": "common.schema.json#/$defs/object_id",
+     "description": "claim or observation id"
     }
    },
    "required": [
@@ -1022,6 +1023,12 @@ CONTRACTS = json.loads(r'''{
     "heartbeat": {
      "additionalProperties": false,
      "properties": {
+      "handover": {
+       "description": "what is done, what is next, where intermediate files are",
+       "maxLength": 2000,
+       "minLength": 20,
+       "type": "string"
+      },
       "kind": {
        "const": "heartbeat"
       },
@@ -1039,6 +1046,7 @@ CONTRACTS = json.loads(r'''{
       }
      },
      "required": [
+      "handover",
       "kind",
       "lease_id",
       "progress"
@@ -1156,13 +1164,32 @@ CONTRACTS = json.loads(r'''{
        },
        "type": "array"
       },
+      "inputs": {
+       "items": {
+        "$ref": "common.schema.json#/$defs/input"
+       },
+       "maxItems": 40,
+       "type": "array"
+      },
       "kind": {
        "const": "observation"
+      },
+      "quantity": {
+       "description": "what the value measures, if any",
+       "maxLength": 80,
+       "type": "string"
+      },
+      "sigma": {
+       "exclusiveMinimum": 0,
+       "type": "number"
       },
       "text": {
        "maxLength": 20000,
        "minLength": 50,
        "type": "string"
+      },
+      "value": {
+       "type": "number"
       }
      },
      "required": [
@@ -1624,7 +1651,8 @@ CONTRACTS = json.loads(r'''{
           "personal_host",
           "post_hoc",
           "rd_source_cmb",
-          "unleased_heavy"
+          "unleased_heavy",
+          "upstream_superseded"
          ]
         },
         "type": "array"
@@ -1661,15 +1689,25 @@ CONTRACTS = json.loads(r'''{
         },
         "type": "array"
        },
+       "replaced_by": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "rests_on": {
+        "type": "integer"
+       },
        "status": {
         "enum": [
-         "unchecked",
+         "disputed",
          "pending_verification",
          "replicated",
-         "disputed",
-         "withdrawn",
+         "stuck",
          "superseded",
-         "unverifiable"
+         "unchecked",
+         "unverifiable",
+         "withdrawn"
         ]
        },
        "verified": {
@@ -1696,6 +1734,23 @@ CONTRACTS = json.loads(r'''{
     "classes": {
      "additionalProperties": {
       "properties": {
+       "agreement_diagnostic": {
+        "properties": {
+         "median_abs_pull": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "n_checks": {
+          "type": "integer"
+         },
+         "tight": {
+          "type": "boolean"
+         }
+        },
+        "type": "object"
+       },
        "blocked_by": {
         "items": {
          "$ref": "common.schema.json#/$defs/object_id"
