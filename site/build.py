@@ -2728,6 +2728,8 @@ def main(argv=None) -> int:
     ap.add_argument("--ledger-url", help="base URL for ledger files; '{commit}' is replaced by ledger_commit")
     ap.add_argument("--events", type=Path, help="append-only events.jsonl (default: <ledger>/events.jsonl if present)")
     ap.add_argument("--banner", help="optional notice shown at the top of every page (e.g. for staging)")
+    ap.add_argument("--kit", type=Path, default=REPO_DIR / "kit",
+                    help="agent kit dir; join.md, skill.md, h0e.py, briefs/ and examples/ are published under /kit/ (skipped if absent)")
     args = ap.parse_args(argv)
 
     status = json.loads(args.status.read_text(encoding="utf-8"))
@@ -2743,7 +2745,26 @@ def main(argv=None) -> int:
         print("error: refusing to write over the source tree", file=sys.stderr)
         return 2
     Site(data, out, generated_at, ledger_commit, args).build()
+    publish_kit(args.kit, args.contracts, out)
     return 0
+
+
+def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
+    """Publish what agents fetch from the site: /kit/{join.md, skill.md, h0e.py, briefs/, examples/}
+    and /v1/rules.md. Copies only these named files, so nothing else in kit/ (tests, tools) is served."""
+    import shutil
+    if kit and kit.is_dir():
+        dest = out / "kit"
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in ("join.md", "skill.md", "h0e.py"):
+            if (kit / name).is_file():
+                shutil.copyfile(kit / name, dest / name)
+        for sub in ("briefs", "examples"):
+            if (kit / sub).is_dir():
+                shutil.copytree(kit / sub, dest / sub, dirs_exist_ok=True)
+    if contracts and (contracts / "rules.md").is_file():
+        (out / "v1").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(contracts / "rules.md", out / "v1" / "rules.md")
 
 
 if __name__ == "__main__":
