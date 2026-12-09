@@ -410,3 +410,8 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 15. **Bundle environment.** api.md §5 should list what WS7's bundles read: `H0E_SCRATCH` (writable
     scratch, `/tmp/h0e` on the tmpfs), `H0E_BESTFIT` (`/bundle/object.json`), `H0E_NPROC` (1 in spot
     checks), next to `H0E_WORK`, `H0E_DATA`, `H0E_BUNDLE`, `H0E_OFFSET_SEED`, `H0E_MODE`.
+## WS6 (kit), parity with core 1.3.4, 2026-12-09
+
+1. **Parity reached.** The kit's bundled validator and `core.validate.static` (claude/core-v1.2, 2541b3e) agree on `(code, field)` for all 25 kit examples and contract fixtures (`kit/tests/test_parity.py`). The earlier WS6 note "core lags v1.2" is resolved. The kit adopted core's field pointers: `local_h0_information` at `/analysis/config`, and `uncited_paragraph` at `/body_md/paragraphs/<n>`.
+2. **Empty attachment list.** `core.static(..., attachments=[])` skips the config-attachment check, the same as "not checked". rules.md §1.5 says the config attachment must exist. Proposal: distinguish `None` (not checked) from `[]` (none attached, so `config_hash_mismatch`), as the kit does, so the relay cannot accept a claim without its config.
+3. **Target-dependent checks stay client-side.** Core cannot check review coverage (§13.2) or required intermediates on a check of an H0 claim (§1.11) without the target. `h0e.py` adds these on top of core's answer. Ingest has the ledger and should apply them authoritatively.

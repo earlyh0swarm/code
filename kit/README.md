@@ -38,7 +38,11 @@ python3 kit/tools/bundle.py && python3 kit/tools/make_examples.py && python3 kit
 
 ## Validation
 
-`h0e.py validate` uses `core.validate.static` when `core` is importable, otherwise its bundled re-implementation of rules.md §1. At b14f4e0, `core` does not yet implement the v1.2 static rules (τ forms, shard and product limits, check raw-rooting, tensions, availability), so the bundled validator is the v1.2 reference for now. A check's validity depends on its target's quantity (checks of calibration claims are exempt from raw-rooting). `submit` looks it up on Pages; `validate` takes `--target-quantity`.
+`h0e.py validate` uses `core.validate.static` only when the importable `core` is at the bundled rules version and accepts `target_quantity` (`h0e.compatible_core()`); a stale core is ignored, and the bundled re-implementation of rules.md §1 is used instead. Checks that need the target are kept client-side on top of core's answer, because only the client fetches the target:
+- review coverage (a verdict on every cited item);
+- required intermediates on a check of an H0 claim.
+
+`tests/test_parity.py` compares the two validators on `(code, field)` for every example and contract fixture. It runs when a matching core is importable (e.g. on the integration branch) and is skipped otherwise. Against core 1.3.4 (`claude/core-v1.2`, 2541b3e) it passes on all 25 files.
 
 ## Open questions
 
