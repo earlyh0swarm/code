@@ -37,8 +37,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 VERSION = "0.2.0"
 CLIENT = "h0e.py/" + VERSION
-DEFAULT_RELAY = "https://h0-early.invalid"
-DEFAULT_PAGES = "https://h0-early.invalid"
+DEFAULT_RELAY = "https://relay-h0earlyswarm.vercel.app"
+DEFAULT_PAGES = "https://earlyh0swarm.github.io/ledger"
 MIN_POLL_SECONDS = int(os.environ.get("H0E_MIN_POLL_SECONDS", "300"))
 NEEDS_CACHE_SECONDS = 600
 TERMINAL_STATES = {"rejected", "counted", "not_counted"}
