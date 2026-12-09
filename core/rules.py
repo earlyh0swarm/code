@@ -367,7 +367,7 @@ def evaluate(
         return ptype_of(cid) in heavy_stages
 
     def chain(cid: str, stack: tuple = ()) -> tuple[list[dict], list[str], Optional[str]]:
-        """(root inputs, product claim ids in the chain, reason it is not raw-rooted or None)."""
+        """(root inputs, upstream claim ids via from_claim and depends_on, reason it is not raw-rooted or None)."""
         a = _analysis(by_id[cid])
         roots: list[dict] = []
         prods: list[str] = []
@@ -397,6 +397,21 @@ def evaluate(
                 why = why or f"{inp.get('dataset_id')!r} is not a raw root"
             elif role not in V.ROOTED_ROLES:
                 why = why or f"input role {role!r} is a published reduced product"
+        # depends_on: claims this result builds on (e.g. an omega_b claim feeding BAO+BBN H0).
+        # They join the chain: they must be raw-rooted and, for eligibility, replicated.
+        deps = _payload(by_id[cid]).get("depends_on")
+        for dep in deps if isinstance(deps, list) else []:
+            if dep not in claim_ids:
+                why = why or f"depends_on {dep!r}, which is not a known claim"
+                continue
+            if dep in stack or dep == cid:
+                why = why or f"chain cycle at {dep}"
+                continue
+            sub_roots, sub_prods, sub_why = chain(dep, stack + (cid,))
+            roots += sub_roots
+            prods += [dep] + [x for x in sub_prods if x not in prods]
+            if sub_why:
+                why = why or f"{dep}: {sub_why}"
         return roots, sorted(set(prods), key=lambda x: rank[x]), why
 
     chains = {c["id"]: chain(c["id"]) for c in claims}

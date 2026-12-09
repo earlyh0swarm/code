@@ -1,0 +1,18 @@
+{
+  "claims.c0002.status": "replicated",
+  "claims.c0006.flags": [
+    "not_raw_anchored"
+  ],
+  "claims.c0006.headline_eligible": true,
+  "claims.c0006.status": "replicated",
+  "claims.c0008.headline_eligible": false,
+  "claims.c0008.status": "replicated",
+  "claims.c0010.flags": [
+    "not_raw_anchored",
+    "not_raw_rooted"
+  ],
+  "classes.bao-early-rd.representative": {
+    "sigma": 0.6,
+    "value": 68.5
+  }
+}

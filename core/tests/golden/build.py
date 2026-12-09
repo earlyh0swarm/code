@@ -24,7 +24,7 @@ import pathlib
 import sys
 
 from core import rules, validate
-from core.tests.golden.factory import (CHECK0, CLAIM0, Ledger, at, bao_bbn, bao_rdcmb, calibration, combined,
+from core.tests.golden.factory import (BAO, BBN, CHECK0, CLAIM0, Ledger, at, bao_bbn, bao_rdcmb, calibration, combined,
                                        from_claim, generic, ground, inp, planck, product, rdfree, sha, tok)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -370,6 +370,104 @@ def v11_heavy_stage_rerun_failure_still_blocks():
     bp, ks = _stage(L, E, 2, "cmb-bandpowers", TOD, BP_OK, verified=None)
     return L, 10, {f"claims.{mp}.status": "pending_verification", f"claims.{bp}.status": "pending_verification",
                    f"checks.{ks[0]}.counted": False}
+
+
+def _omega_b(value=0.02236, **sets):
+    a = generic(value, 0.0004, [inp("qso-echelle-archive", "raw", "ob")],
+                {"bbn": copy.deepcopy(BBN), "rd_source": "bbn"}, level="spectra_raw", cfg="omegab")
+    for k, v in sets.items():
+        node = a
+        *head, last = k.split("__")
+        for h in head:
+            node = node[h]
+        node[last] = v
+    return a
+
+
+def _bao_only(value=68.5, tag=""):
+    return generic(value, 0.6, [inp("desi-dr1-spectra", "raw", tag)],
+                   {"bao": dict(BAO, release="desi-dr1"), "rd_source": "bbn"}, level="spectra_raw", cfg="baoonly" + tag)
+
+
+def _replicate(L, cid, analysis_fn, h, tokens):
+    """Two counted agreeing checks: one implementation-independent, one not."""
+    a1 = analysis_fn()
+    a1["knobs"]["theory"]["code"] = "CLASS"
+    a2 = analysis_fn()
+    a2["knobs"]["theory"]["accuracy"] = "high"
+    L.check(tokens[0], h + 0.2, cid, a1)
+    L.check(tokens[1], h + 0.4, cid, a2)
+
+
+@case
+def v11_depends_on_joins_the_chain():
+    """depends_on claims are part of the chain: rooted and replicated, or the result is not eligible."""
+    L = Ledger()
+    ob = L.claim(D, 1, _omega_b(), cls="bao-early-rd", quantity="omega_b", units="dimensionless")
+    _replicate(L, ob, _omega_b, 1, (tok("V"), tok("W")))
+    ob2 = L.claim(E, 2, _omega_b(0.02240, knobs__theory__accuracy="lone"), cls="bao-early-rd",
+                  quantity="omega_b", units="dimensionless")           # never replicated
+    ok = L.claim(A, 3, _bao_only(tag="a"), cls="bao-early-rd", depends_on=[ob])
+    _replicate(L, ok, lambda: _bao_only(68.52, "a"), 3, (B, C))
+    blocked = L.claim(F, 4, _bao_only(68.6, "f"), cls="bao-early-rd", depends_on=[ob2])
+    _replicate(L, blocked, lambda: _bao_only(68.62, "f"), 4, (tok("G"), tok("H")))
+    dangling = L.claim(tok("J"), 5, _bao_only(68.4, "j"), cls="bao-early-rd", depends_on=["c0999"])
+    return L, 10, {
+        f"claims.{ob}.status": "replicated", f"claims.{ok}.status": "replicated",
+        f"claims.{ok}.headline_eligible": True, f"claims.{ok}.flags": ["not_raw_anchored"],
+        f"claims.{blocked}.status": "replicated", f"claims.{blocked}.headline_eligible": False,
+        f"claims.{dangling}.flags": ["not_raw_anchored", "not_raw_rooted"],
+        "classes.bao-early-rd.representative": {"value": 68.5, "sigma": 0.6},
+    }
+
+
+STAGE_FAMILY = {
+    "cmb": ([inp("planck-pr3-tod-hfi", "raw")], "tod", {}),
+    "bao": ([inp("desi-dr1-spectra", "raw")], "spectra_raw", {}),
+    "dh": ([inp("qso-echelle-archive", "raw")], "spectra_raw", {}),
+    "nuclear": ([inp("exfor-dpg", "raw")], "exfor", {}),
+    "sn": ([inp("sn-survey-images", "raw")], "images",
+           {"sn": {"sample": "des-sn5yr", "version": "dovekie", "calibration": "uncalibrated"}}),
+}
+STAGE_METRICS = {  # type: (family, passing metrics, failing metrics)
+    "bao-clustering": ("bao", {"dalpha_iso_over_sigma": 0.1, "dalpha_ap_over_sigma": -0.2},
+                       {"dalpha_iso_over_sigma": 0.1, "dalpha_ap_over_sigma": 0.4}),
+    "bao-distances": ("bao", {"dalpha_iso_over_sigma": 0.1, "dalpha_ap_over_sigma": -0.2},
+                      {"dalpha_iso_over_sigma": -0.35, "dalpha_ap_over_sigma": 0.0}),
+    "bao-redshifts": ("bao", {"match_fraction": 0.995, "catastrophic_fraction": 0.002},
+                      {"match_fraction": 0.98, "catastrophic_fraction": 0.002}),
+    "cmb-bandpowers": ("cmb", BP_OK, dict(BP_OK, slope_b=0.5)),
+    "cmb-maps": ("cmb", MAP_OK, dict(MAP_OK, null_chi2_pte=0.001)),
+    "dh-abundance": ("dh", {"max_dlog_dh_over_sigma": 0.3}, {"max_dlog_dh_over_sigma": 0.7}),
+    "nuclear-rates": ("nuclear", {"max_frac_dev_over_quoted_err": 0.6}, {"max_frac_dev_over_quoted_err": 1.2}),
+    "sn-distances": ("sn", {"median_dmag": 0.004, "scatter_mag": 0.012}, {"median_dmag": 0.02, "scatter_mag": 0.012}),
+    "sn-photometry": ("sn", {"median_dmag": -0.003, "scatter_mag": 0.015}, {"median_dmag": 0.0, "scatter_mag": 0.03}),
+}
+
+
+@case
+def v11_stage_tolerances_each_type():
+    """Every product type with stage metrics: one producer check that passes, one that fails."""
+    L = Ledger()
+    expect = {}
+    for n, (ptype, (fam, good, bad)) in enumerate(sorted(STAGE_METRICS.items())):
+        inputs, level, knobs = STAGE_FAMILY[fam]
+        heavy = ptype in ("bao-redshifts", "cmb-maps")
+        t = tok("ABCDEFGHJ"[n])
+        a = product(ptype, inputs, tag=f"{n}", metrics=good, level=level)
+        a["knobs"].update(copy.deepcopy(knobs))
+        c = L.claim(t, 10 * n + 1, a, quantity=f"product:{ptype}", units="n/a", verified=None if heavy else True)
+        ks = []
+        for i, m in enumerate((good, bad)):
+            b = product(ptype, inputs, tag=f"{n}-{i}", metrics=m, level=level)
+            b["knobs"].update(copy.deepcopy(knobs))
+            b["knobs"]["theory"]["accuracy"] = f"producer-{i}"
+            ks.append(L.check(tok("KMNPQRSTX"[n]) if i == 0 else tok("YZ0123456"[n]), 10 * n + 2 + i, c, b,
+                              verified=None if heavy else True))
+        expect.update({f"checks.{ks[0]}.agrees": True, f"checks.{ks[1]}.agrees": False,
+                       f"checks.{ks[0]}.tolerance.kind": f"stage:{ptype}",
+                       f"checks.{ks[1]}.counted": True, f"claims.{c}.status": "disputed"})
+    return L, 100, expect
 
 
 @case
@@ -743,6 +841,19 @@ def local_h0_information():
         rows.append(("claim", p, atts, [("local_h0_information", f) for f in errs], []))
     p, _ = _with_config(COBAYA_OK.replace("    latex: H_0", "    prior: {dist: norm, loc: 73.0, scale: 1.0}"))
     rows.append(("claim", p, [], [], []))  # payload-only mode cannot read the config
+    td = _claim()
+    td["analysis"]["inputs"].append(inp("other", "auxiliary", "-tdcosmo-time-delay-lenses"))
+    siren = _claim()
+    siren["analysis"]["inputs"].append(dict(inp("other", "auxiliary", "-gw"), note="GW170817 standard siren"))
+    chk = copy.deepcopy(CHECK0)
+    chk["analysis"]["inputs"].append(inp("pantheon-plus", "data"))
+    chk["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1", "calibration": "calibrated"}
+    cal = _claim(calibration(67.31), quantity="calibration:planck-pr3-baseline")
+    cal["analysis"]["inputs"].append(inp("other", "prior", "-sh0es-2022"))
+    rows += [("claim", td, [], [("local_h0_information", "/analysis/inputs/2")], []),
+             ("claim", siren, [], [("local_h0_information", "/analysis/inputs/2")], []),
+             ("check", chk, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
+             ("claim", cal, [], [("local_h0_information", "/analysis/inputs/2")], [])]
     return rows
 
 
