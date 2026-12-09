@@ -1,7 +1,13 @@
 {
-  "_comment": "Local stub of the spot-check part of core/rules_v1.yaml (WS1). Values from contracts/rules.md section 3 and api.md section 7. Used only when core/rules_v1.yaml is absent.",
+  "_comment": "Local stub of the spot-check part of core/rules_v1.yaml (WS1). Values from contracts/rules.md section 3 and api.md section 7; sub-unit tolerances from rules.md section 8 (the catastrophic threshold is a WS4 assumption, see CHANGES-PROPOSED). Used only when core/rules_v1.yaml is absent.",
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
+  "subunit_timeout_minutes": 45,
+  "subunit": {
+    "cmb-maps": {"rms_frac_diff_max": 0.005, "mask_agreement_min": 0.999},
+    "bao-redshifts": {"match_dz_over_1pz": 0.0033, "catastrophic_dz_over_1pz": 0.01,
+                      "match_fraction_min": 0.99, "catastrophic_fraction_max": 0.005}
+  },
   "timeout_minutes": {
     "default": 45,
     "ground-cmb": 120

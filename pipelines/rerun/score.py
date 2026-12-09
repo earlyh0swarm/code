@@ -10,6 +10,11 @@ Failure precedence (first that applies):
   bad_bundle (prepare) > data_hash_mismatch > runner_error > build_failed
   > timeout > bad_bundle (run.sh failed or wrote no/invalid spotcheck.json)
   > chi2_mismatch > reminimise_mismatch
+In sub-unit mode (heavy product stages, see subunit.py) the last two are
+replaced by subunit_mismatch: the rerun output must equal the posted tile's
+sha256 or, unless the declaration says match="hash", pass the stage metric.
+Sub-unit results carry `mode` and `tests.subunit` and are validated against
+the proposed additive schema in schemas/ until the contract adopts it.
 
 Tolerances (rules.md section 3): |dchi2| <= 0.1 and |dH0| <= 0.1 sigma, read
 from core/rules_v1.yaml when present, else rules_stub.json.
@@ -32,6 +37,7 @@ sys.path.insert(0, str(HERE))
 
 import rerun  # noqa: E402
 import schema_check  # noqa: E402
+import subunit  # noqa: E402
 
 MAX_SPOTCHECK_BYTES = rerun.MAX_SPOTCHECK_BYTES
 LOG_TAIL_CHARS = rerun.LOG_TAIL_CHARS
@@ -78,7 +84,10 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
     if not failure and status.get("timed_out"):
         failure = "timeout"
 
-    if not failure:
+    if not failure and job.get("mode") == "subunit":
+        failure = _score_subunit(job, status, spot_path.parent if spot_path else None,
+                                 rules, tests, notes)
+    elif not failure:
         vals, err = _read_spotcheck(spot_path) if spot_path else (None, "no output dir")
         if status.get("exit_code") not in (0, None):
             err = f"run.sh exited with status {status['exit_code']}" + (f" ({err})" if err else "")
@@ -104,6 +113,10 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
             elif not tests["cosmo_reminimise"]["pass"]:
                 failure = "reminimise_mismatch"
 
+    if job.get("mode") == "subunit":
+        result_mode = {"mode": "subunit"}
+    else:
+        result_mode = {}
     log = "\n".join(notes + ([status["log"]] if status.get("log") else []))
     result = {
         "object_id": job["object_id"],
@@ -114,12 +127,48 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
         "finished_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "tests": tests,
         "pass": failure is None,
+        **result_mode,
     }
     if failure:
         result["failure"] = failure
     if log:
         result["log_tail"] = log[-LOG_TAIL_CHARS:]
     return result
+
+
+def _score_subunit(job: dict, status: dict, out_dir: Path | None, rules: dict,
+                   tests: dict, notes: list[str]) -> str | None:
+    decl = job["subunit"]
+    if status.get("exit_code") not in (0, None):
+        notes.append(f"score: run.sh exited with status {status['exit_code']}")
+        return "bad_bundle"
+    got = (out_dir / decl["output"]) if out_dir else None
+    if got is None or not got.exists() or got.is_symlink() or not got.is_file():
+        notes.append(f"score: run.sh wrote no regular file /work/{decl['output']}")
+        return "bad_bundle"
+    posted = Path(job["work"]) / "expected" / ("posted" + got.suffix)
+    expected_sha = decl["tile"]["sha256"]
+    got_sha = rerun.sha256_file(got)
+    entry = {
+        "product_type": decl["product_type"], "subunit_kind": decl["kind"],
+        "subunit_id": decl["id"], "match_policy": decl["match"],
+        "expected_sha256": expected_sha, "got_sha256": got_sha,
+        "match_by": "none", "pass": False,
+    }
+    tests["subunit"] = entry
+    if got_sha == expected_sha:
+        entry.update(match_by="hash", **{"pass": True})
+        return None
+    if decl["match"] == "hash":
+        notes.append("score: sub-unit output differs from the posted tile and the declaration requires a hash match")
+        return "subunit_mismatch"
+    try:
+        metrics, tols, ok = subunit.compare(decl["product_type"], got, posted, rules)
+    except (ValueError, KeyError, OSError, SyntaxError) as e:
+        notes.append(f"score: could not compare sub-unit output: {e}")
+        return "bad_bundle"
+    entry.update(match_by="metric", metrics=metrics, tolerances=tols, **{"pass": ok})
+    return None if ok else "subunit_mismatch"
 
 
 def score_work(work: Path, rules: dict) -> dict:
@@ -131,11 +180,12 @@ def score_work(work: Path, rules: dict) -> dict:
         status = {}  # run was skipped because prepare/fetch already failed
     else:
         status = {"runner_error": "run step did not complete"}
+    job.setdefault("work", str(work))
     run_id = os.environ.get("GITHUB_RUN_ID", "0")
     result = score(job, status, work / "out" / "spotcheck.json", rules,
                    repo=os.environ.get("GITHUB_REPOSITORY", "local"),
                    run_id=int(run_id) if run_id.isdigit() else 0)
-    errors = schema_check.validate_rerun_result(result)
+    errors = schema_check.validate_rerun_result(result, proposed=result.get("mode") == "subunit")
     if errors:  # our own bug: never emit an invalid artifact silently
         raise SystemExit("rerun_result failed schema validation: " + "; ".join(errors))
     return result

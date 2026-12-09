@@ -10,6 +10,7 @@ Stages, each a subcommand so rerun.yml can run them as separate steps:
                 cache, re-verify every sha256 (also after a cache restore),
                 and link them into <data>
   run           build or pull the environment and run `run.sh spotcheck`
+                (or `run.sh subunit` for heavy product stages, see subunit.py)
                 in a networkless, read-only, resource-limited container
   all           prepare + fetch + run + score, for local use and tests
 
@@ -38,6 +39,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import subunit  # noqa: E402
 
 OBJECT_ID_RE = re.compile(r"^[ck][0-9]{4,}$")  # only claims and checks carry an analysis
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -294,7 +298,30 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
         manifest = parse_manifest((bdir / bundle["data_manifest"]).read_bytes(), allow_file_urls)
         job["manifest"] = manifest
         job["cache_key"] = cache_key(manifest)
+        timeouts = rules["timeout_minutes"]
+        class_timeout = timeouts.get(cls, timeouts["default"])
+        job["offset_seed"] = int(hashlib.sha256(
+            f"{object_id}:{job['bundle_sha256']}".encode()).hexdigest()[:8], 16)
 
+        quantity = payload.get("quantity", "")
+        ptype = quantity[len("product:"):] if quantity.startswith("product:") else None
+        decl_name = bundle.get("subunit") or ("subunit.json" if "subunit.json" in names else None)
+        if ptype in subunit.HEAVY_STAGES or decl_name:
+            job["mode"] = "subunit"  # set first so a rejected declaration still reports its mode
+            if not decl_name or decl_name not in names:
+                raise BundleError(f"{quantity} needs a sub-unit declaration attachment (subunit.json)")
+            decl = subunit.parse_declaration((bdir / decl_name).read_bytes(), analysis, allow_file_urls)
+            if ptype != decl["product_type"]:
+                raise BundleError(f"sub-unit product_type {decl['product_type']} does not match {quantity!r}")
+            subunit.check_manifest_against_declaration(decl, manifest, analysis,
+                                                       {a["sha256"] for a in atts})
+            job["mode"] = "subunit"
+            job["subunit"] = decl
+            job["timeout_s"] = int(60 * min(class_timeout, rules["subunit_timeout_minutes"]))
+            write_job(work, job)
+            return job
+
+        job["mode"] = "spotcheck"
         bestfit = analysis.get("bestfit") or {}
         sigma = analysis.get("sigma")
         if not isinstance(bestfit.get("chi2_total"), (int, float)) or \
@@ -305,12 +332,8 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
             "h0": expected_h0(bestfit.get("params") or {}),
             "sigma": float(sigma),
         }
-        timeouts = rules["timeout_minutes"]
-        job["timeout_s"] = int(60 * timeouts.get(cls, timeouts["default"]))
-        # Deterministic per (object, bundle) so a retry is reproducible.
-        job["offset_seed"] = int(hashlib.sha256(
-            f"{object_id}:{job['bundle_sha256']}".encode()).hexdigest()[:8], 16)
-    except BundleError as e:
+        job["timeout_s"] = int(60 * class_timeout)
+    except (BundleError, subunit.DeclarationError) as e:
         job["failure"] = "bad_bundle"
         job["log"].append(f"prepare: {e}")
     write_job(work, job)
@@ -388,6 +411,22 @@ def fetch(work: Path, cache: Path, data: Path) -> dict:
             # Final check on the bytes the container will actually see.
             if sha256_file(target) != e["sha256"]:
                 mismatches.append(e["dest"])
+        if job.get("mode") == "subunit":
+            # The posted tile goes to <work>/expected, which is never mounted
+            # into the container: the bundle must not be able to copy it.
+            tile = job["subunit"]["tile"]
+            cpath = cache / tile["sha256"]
+            if cpath.is_file() and sha256_file(cpath) != tile["sha256"]:
+                cpath.unlink()
+            if not cpath.is_file():
+                _download(tile["url"], cpath, MAX_DATA_BYTES)
+            if sha256_file(cpath) != tile["sha256"]:
+                mismatches.append("posted-tile")
+                cpath.unlink()
+            else:
+                exp = work / "expected"
+                exp.mkdir(exist_ok=True)
+                shutil.copyfile(cpath, exp / ("posted" + Path(job["subunit"]["output"]).suffix))
         job["data_hashes"] = {"pass": not mismatches, "mismatches": mismatches}
         if mismatches:
             job["failure"] = "data_hash_mismatch"
@@ -492,12 +531,18 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
         return status
     bdir = work / "bundle"
     limit = timeout_s if timeout_s is not None else job["timeout_s"]
+    verb = "subunit" if job.get("mode") == "subunit" else "spotcheck"
     env_vars = {
+        "H0E_MODE": verb,
         "H0E_OFFSET_SEED": str(job["offset_seed"]),
         "H0E_OBJECT_ID": job["object_id"],
         "H0E_THREADS": cpus,
         "OMP_NUM_THREADS": cpus,
     }
+    if verb == "subunit":
+        env_vars["H0E_SUBUNIT_KIND"] = job["subunit"]["kind"]
+        env_vars["H0E_SUBUNIT_ID"] = job["subunit"]["id"]
+        env_vars["H0E_SUBUNIT_OUTPUT"] = job["subunit"]["output"]
     log: list[str] = []
     t0 = time.monotonic()
     try:
@@ -526,7 +571,7 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
                    "-w", "/work"]
             for k, v in env_vars.items():
                 cmd += ["-e", f"{k}={v}"]
-            cmd += [image, "bash", f"/bundle/{job['run']}", "spotcheck"]
+            cmd += [image, "bash", f"/bundle/{job['run']}", verb]
             kill = ["docker", "kill", name]
         elif engine == "local":
             prefix = _sandbox_prefix()
@@ -536,7 +581,7 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
             env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(out),
                    "H0E_WORK": str(out.resolve()), "H0E_DATA": str(data.resolve()),
                    "H0E_BUNDLE": str(bdir.resolve()), **env_vars}
-            cmd = prefix + ["bash", str(bdir / job["run"]), "spotcheck"]
+            cmd = prefix + ["bash", str(bdir / job["run"]), verb]
             kill = None
         else:
             raise RuntimeError(f"unknown engine {engine}")

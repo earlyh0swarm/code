@@ -25,8 +25,14 @@ _TYPES = {
 }
 
 
+# WS4-local schemas proposed for the contract (CHANGES-PROPOSED.md); they
+# $ref the contract's common.schema.json, so they are resolved from SCHEMAS.
+PROPOSED = Path(__file__).resolve().parent / "schemas"
+
+
 def _load(name: str) -> dict:
-    return json.loads((SCHEMAS / name).read_text())
+    local = PROPOSED / name
+    return json.loads((local if local.is_file() else SCHEMAS / name).read_text())
 
 
 def _resolve(ref: str, root: dict) -> tuple[dict, dict]:
@@ -86,6 +92,10 @@ def _check(v, s: dict, root: dict, path: str, errs: list[str]) -> None:
 
 def validate(instance, schema_name: str) -> list[str]:
     schema = _load(schema_name)
+    return _validate(instance, schema)
+
+
+def _validate(instance, schema: dict) -> list[str]:
     try:
         import jsonschema  # type: ignore
         from referencing import Registry, Resource  # type: ignore
@@ -100,5 +110,8 @@ def validate(instance, schema_name: str) -> list[str]:
     return [f"/{'/'.join(map(str, e.path))}: {e.message}" for e in v.iter_errors(instance)]
 
 
-def validate_rerun_result(result: dict) -> list[str]:
-    return validate(result, "rerun_result.schema.json")
+def validate_rerun_result(result: dict, proposed: bool = False) -> list[str]:
+    """Contract schema by default; the proposed additive v1.2 schema for
+    sub-unit results (it accepts every v1 result too)."""
+    name = "rerun_result.v1_2-proposed.schema.json" if proposed else "rerun_result.schema.json"
+    return validate(result, name)
