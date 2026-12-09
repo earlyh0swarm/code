@@ -1,0 +1,8 @@
+[
+  {"url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz",
+   "sha256": "96098609285f23507152ff387feeb6998e4f3eb0d7cd3752c6e7c079e45342d7",
+   "dest": "packages/code/COM_Likelihood_Code-v3.0_R3.10.tar.gz"},
+  {"url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Data-baseline_R3.00.tar.gz",
+   "sha256": "0c562377ce1a0a8d2dc40749d90c08cc94819efaa69e046d488caaaf3e305b2a",
+   "dest": "packages/data/COM_Likelihood_Data-baseline_R3.00.tar.gz"}
+]

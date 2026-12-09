@@ -1,0 +1,53 @@
+{
+  "kind": "prereg",
+  "config_sha256": "e840b3e4fec50ace0bb55a101774a9b801527e671b9d797a994fc6f227f0966c",
+  "intends": "claim",
+  "quantity": "H0",
+  "class": "planck",
+  "plan": "Reproduce the Planck PR3 baseline TTTEEE+lowE LCDM H0 with official likelihoods, cobaya and CAMB, default nuisance priors, posterior mean.",
+  "knobs": {
+    "theory": {
+      "code": "CAMB",
+      "version": "1.5.9",
+      "accuracy": "lens_potential_accuracy=1",
+      "recombination": "CosmoRec",
+      "nonlinear": "HMcode",
+      "yhe": "bbn_table",
+      "n_eff": 3.044,
+      "neutrinos": "one_massive",
+      "sum_mnu": 0.06
+    },
+    "sampler": {
+      "code": "cobaya",
+      "kind": "mcmc"
+    },
+    "cmb": {
+      "spectra": [
+        "TT",
+        "TE",
+        "EE"
+      ],
+      "ell_ranges": {
+        "TT": [
+          30,
+          2508
+        ],
+        "TE": [
+          30,
+          1996
+        ],
+        "EE": [
+          30,
+          1996
+        ]
+      },
+      "likelihood": "plik",
+      "tau": "lowl_EE_official",
+      "lowl_tt": "commander",
+      "foreground_model": "plik-default",
+      "A_L": "fixed1",
+      "lensing_reconstruction": false,
+      "calibration_priors": "plik-default"
+    }
+  }
+}

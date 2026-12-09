@@ -1,0 +1,119 @@
+{
+  "kind": "check",
+  "target": "c0001",
+  "check_type": "reanalysis",
+  "outcome": "agree",
+  "notes": "Same Planck PR3 data, CLASS instead of CAMB and HyRec instead of CosmoRec; everything else as in c0001.",
+  "analysis": {
+    "value": 67.35,
+    "sigma": 0.55,
+    "model": "LCDM",
+    "summary_statistic": "mean",
+    "level": "spectra_multifreq",
+    "likelihood_impl": "official",
+    "inputs": [
+      {
+        "dataset_id": "planck-pr3-plik",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz",
+        "sha256": "96098609285f23507152ff387feeb6998e4f3eb0d7cd3752c6e7c079e45342d7",
+        "role": "likelihood"
+      },
+      {
+        "dataset_id": "planck-pr3-lowl",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Data-baseline_R3.00.tar.gz",
+        "sha256": "0c562377ce1a0a8d2dc40749d90c08cc94819efaa69e046d488caaaf3e305b2a",
+        "role": "likelihood"
+      }
+    ],
+    "knobs": {
+      "theory": {
+        "code": "CLASS",
+        "version": "3.3.1",
+        "accuracy": "lens_potential_accuracy=1",
+        "recombination": "HyRec",
+        "nonlinear": "HMcode",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "cobaya",
+        "kind": "mcmc"
+      },
+      "cmb": {
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "ell_ranges": {
+          "TT": [
+            30,
+            2508
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "EE": [
+            30,
+            1996
+          ]
+        },
+        "likelihood": "plik",
+        "tau": "lowl_EE_official",
+        "lowl_tt": "commander",
+        "foreground_model": "plik-default",
+        "A_L": "fixed1",
+        "lensing_reconstruction": false,
+        "calibration_priors": "plik-default"
+      }
+    },
+    "config": {
+      "format": "class_ini",
+      "attachment": "params.ini",
+      "sha256": "92da5ced0c83b1009deffe8a1d5aa1a528fafb68a33756f7fda554e2782f907a"
+    },
+    "intermediates": {
+      "theta_star": {
+        "value": 1.0411,
+        "sigma": 0.00031
+      },
+      "omega_b": {
+        "value": 0.02237,
+        "sigma": 0.00015
+      },
+      "omega_c": {
+        "value": 0.12,
+        "sigma": 0.0012
+      }
+    },
+    "bestfit": {
+      "params": {
+        "H0": 67.32,
+        "ombh2": 0.02238,
+        "omch2": 0.1201,
+        "tau": 0.0543,
+        "ns": 0.9651,
+        "logA": 3.044,
+        "A_planck": 1.0001
+      },
+      "chi2_total": 2765.8,
+      "chi2_by_component": {
+        "planck_2018_highl_plik.TTTEEE": 2344.9,
+        "planck_2018_lowl.TT": 22.9,
+        "planck_2018_lowl.EE": 396.0
+      }
+    },
+    "convergence": {
+      "R_minus_1": 0.008,
+      "n_eff": 4200
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    }
+  }
+}
