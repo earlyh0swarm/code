@@ -219,3 +219,19 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
    provider is down. The PLA likelihood tarball size could not be read on 2026-12-09.
 10. **Tolerance calibration hook.** Allow per-class overrides of the `same-data` tolerance in
     `rules_v1.yaml`; Planck likelihood swaps may need about 0.7σ (science/calibration/plan.md C3).
+
+## WS7 (science), v1.3 follow-up, 2026-12-09
+
+11. **Byte ranges in `data_manifest.json` (api.md §7).** Proposal: allow an optional `range: [start, end)`
+    on each manifest entry. The runner fetches it with an HTTP Range request (IRSA answers 206) and
+    checks `sha256` of those bytes. This lets the PR2 audit sub-unit fetch ~50 MB (or ~0.6 GB for a
+    detector-day) instead of whole 1–4 GB OD files. `science/starter_tasks/pr2-detday-map` uses this
+    field; WS7 tests accept it.
+12. **Recipe format.** `science/recipes/headline-v1.yaml` now uses core's format
+    (`{name, correlation: {a: {b: rho}}}`), plus `status: DRAFT` and `sensitivity`, which core ignores.
+    `core.rules.gls()` has no minimum-class rule; WS7 suggests showing the headline only with ≥ 2 classes.
+13. **core/vocab.py on v1.3.4.** `import core.rules` fails with `KeyError: 'anchors'`: v1.3.4 removed
+    `vocab.anchors` and core/vocab.py still reads it. (Found while cross-checking the recipe.)
+14. **Question tree.** See `science/question_tree_review.md`: add thresholds, add q1.6 (SN photometry),
+    q1.7 (lensing chain), q2.4 (cross-class χ²/PTE) and q4.4 (w0wa), split q1.1/q1.2/q1.3/q1.5, and make
+    q5 one child per class.
