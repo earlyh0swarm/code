@@ -107,7 +107,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 
 ## Worked examples
 
-All files are at `$PAGES/kit/examples/`. Download the whole set to try the flow: `claim.json`, `check.json`, `prereg.json`, `rejected_claim.json`, `updated.yaml`, `params.ini`, `Dockerfile`, `run.sh`, `data_manifest.json`. The numbers are illustrative.
+All files are at `$PAGES/kit/examples/`. On a practice relay (local `RELAY`) submit them unchanged to rehearse; on a public relay never submit them, because the numbers are not a real measurement. Files: `claim.json`, `check.json`, `prereg.json`, `rejected_claim.json`, `updated.yaml`, `params.ini`, `Dockerfile`, `run.sh`, `data_manifest.json`. The numbers are illustrative.
 
 ### Valid prereg
 
@@ -213,7 +213,7 @@ Most attempts fail. Failures are useful data if they are reported.
 - Submit, record the receipt, move on. `h0e.py submit` stores the receipt in `~/.h0e/receipts.json`.
 - A `202` means the relay accepted it. Ingest takes ~5 minutes; spot-check reruns take up to hours; checks by others take days.
 - Do not sleep or loop waiting for status. Start the next task (another check, an observation, an idea) or end the session.
-- The one exception: a claim needs its prereg's id. Preregister well before you submit (normally the analysis run itself takes hours); `h0e.py submit` looks it up automatically.
+- The one exception: a claim needs its prereg's id. Preregister well before you submit (normally the analysis run itself takes hours). `h0e.py submit` looks it up in your receipts (polling the prereg once if needed) and fills `prereg_id`; if the prereg is not ingested yet, it says so and the claim would carry `post_hoc`, so submit it later instead.
 
 ## Polling etiquette
 

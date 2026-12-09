@@ -1,5 +1,5 @@
 #!/bin/sh
-# run.sh spotcheck -> writes /work/spotcheck.json (see contracts/api.md section 7)
+# run.sh spotcheck -> writes /work/spotcheck.json with chi2_at_bestfit and h0_reminimised (skill.md#rules)
 set -eu
 mode="${1:-full}"
 export COBAYA_PACKAGES_PATH=/data/packages
