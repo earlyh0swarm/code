@@ -4,6 +4,9 @@
   python fit_rate.py run       --config config.yaml --data /data --out /work
   python fit_rate.py spotcheck --config config.yaml --data /data --out /work/spotcheck.json
 
+Inputs: the EXFOR subentries in config.datasets, plus the product inputs in config.products
+(v1.3.6: the transcribed LUNA 2020 table, product:nuclear-rates-input). Set H0E_EXFOR_ONLY=1 to fit EXFOR alone.
+
 Outputs (run): rate_table.txt (T9, rate [cm^3/mol/s], frac_err; PRyMordial 3-column format, T9 on
 logspace(-3, 1, 500)), sfactor_rows.csv, result.json with the fit and
 stage_metrics.max_frac_dev_over_quoted_err against the reference table over 0.05-0.5 GK
@@ -34,6 +37,20 @@ T9_TEST = np.round(np.geomspace(0.05, 0.5, 21), 6)
 def collect(cfg, data):
     rows, used = [], []
     emax = float(cfg["fit"]["e_max_mev"])
+    exfor_only = os.environ.get("H0E_EXFOR_ONLY") == "1"
+    for pr in cfg.get("products", []):
+        path = os.path.join(data, pr["file"])
+        if exfor_only:
+            used.append({"dataset": pr["dataset"], "product": pr["type"], "points": 0, "skipped": "H0E_EXFOR_ONLY=1"})
+            continue
+        if not os.path.exists(path):
+            if pr.get("required", True):
+                raise SystemExit(f"missing product input {pr['type']} ({pr['file']}); set H0E_EXFOR_ONLY=1 for the EXFOR-only comparison")
+            continue
+        r = [x for x in sr.read_sfactor_csv(path) if x["E"] <= emax]
+        rows += r
+        used.append({"dataset": pr["dataset"], "product": pr["type"], "from_claim": pr.get("from_claim"),
+                     "points": len(r), "sys_frac": r[0]["sys_frac"] if r else None})
     for d in cfg["datasets"]:
         sub = exfor.read_subentries(os.path.join(data, d["file"]))[d["subent"]]
         dd = dict(d)

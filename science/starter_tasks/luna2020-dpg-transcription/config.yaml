@@ -1,0 +1,10 @@
+# luna2020-dpg-transcription (headline track, product:nuclear-rates-input): transcribe Extended Data Table 1
+# of Mossa et al. 2020 (LUNA, d(p,g)3He S factor) from the raw root luna2020-dpg-table into the CSV format
+# of starter_tasks/_shared/sfactor_rate.py. A second, independent transcriber replicates it (rules.md §5:
+# max_abs_diff_over_quoted_err < 0.1, point by point).
+source: luna/mossa_nature_R2.pdf
+table: "Extended Data Table 1"
+dataset_label: Mossa2020
+expected_rows: 13
+e_cm_kev_range: [32.0, 263.5]
+transcription: luna2020_sfactor.csv     # the transcriber fills this (header-only template shipped)

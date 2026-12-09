@@ -1,6 +1,6 @@
 # Review of the question tree (`vocab.yaml#questions`, rules.md §13). WS7, 2026-12-09
 
-This is a scientific review of the tree in contracts v1.3.4, for the operator. For each question it
+This is a scientific review of the tree in contracts v1.3.6, for the operator. For each question it
 says whether public data can answer it, what is missing, and what should be split. Numbers marked
 "WS7 measured" come from the starter runs in `science/starter_tasks/tasks.yaml`.
 
@@ -89,9 +89,9 @@ says whether public data can answer it, what is missing, and what should be spli
     - With PRIMAT d+d rates and the LUNA d(p,γ), Cooke D/H gives ω_b = 0.02192 ± 0.00022.
     - The DESI DR2 BBN prior that marginalises over rate choices is 0.02218 ± 0.00055.
     - The d+d choice is therefore at least as important as d(p,γ).
-- *Limit:* the LUNA 2020 points are not in EXFOR (finding `luna2020-dpg-data`). WS7 measured that an
-  EXFOR-only d(p,γ) fit sits 6–15% below the LUNA-based rate over 0.05–0.5 GK. An EXFOR-rooted chain
-  will therefore reproduce the pre-LUNA rate unless the LUNA table is transcribed as a declared input.
+- *Limit:* the LUNA 2020 points are not in EXFOR. WS7 measured that an EXFOR-only d(p,γ) fit sits
+  6–15% below the LUNA-based rate over 0.05–0.5 GK. Since v1.3.5 the published LUNA table is a raw root
+  (`luna2020-dpg-table`), transcribed as `product:nuclear-rates-input`, so the chain can include it.
   The answer depends on that decision; the operator should make it explicitly.
 - *Answerable:* the archival HIRES/UVES data for all 7 systems are public. Raw reduction is marginal
   on a CI runner; reduced spectra are fine.
@@ -117,7 +117,7 @@ says whether public data can answer it, what is missing, and what should be spli
   version.
 - **q2.3 sound-horizon-based vs sound-horizon-free:** well posed. rd-free needs full-shape products.
   - DESI DR1 full-shape spectra are public via own clustering from DR1 spectra.
-  - No `dataset_id` exists yet for the full-shape VAC; it would be `reference` only under v1.3.4.
+  - No `dataset_id` exists yet for the full-shape VAC; it would be `reference` only under v1.3.6.
 - **Add q2.4: are the class values mutually consistent given their correlations?** This is the
   recipe's χ²/PTE across classes (rules.md §6), which needs a question so a section explains it.
 
@@ -130,10 +130,9 @@ says whether public data can answer it, what is missing, and what should be spli
   - WS7 measured ω_b(BBN, PRIMAT d+d) = 0.02192 ± 0.00022, against Planck 0.0224 ± 0.00015 (literature):
     a difference of about 1.6σ that depends on the d+d rates.
   - The section should report it per rate set.
-- **q3.4 between instruments (Planck vs ACT/SPT on shared sky):** not answerable raw-rooted. The ACT
-  and SPT TOD are not public. Under rules.md §8 it is answerable only with the ground-cmb side
-  `reference_only` (published ACT/SPT maps or spectra), and that never feeds H0. The title should say
-  "with published ACT/SPT products".
+- **q3.4 between instruments (Planck vs ACT/SPT on shared sky):** answerable since v1.3.6 from the
+  published ACT DR6 and SPT-3G D1 maps (the ground-cmb raw roots), e.g. cross-spectra of Planck and ACT
+  maps on the shared sky. It is not answerable below the maps: the ACT and SPT timelines are not public.
 
 ## q4. Model dependence
 
@@ -155,7 +154,7 @@ says whether public data can answer it, what is missing, and what should be spli
 Make q5 a parent with one child per class:
 - **q5.planck:** PR3/PR4 map-making from timelines (findings `planck-pr3-pr4-tod`,
   `planck-pr4-npipe-tod-open`), and the PR4 simulation-based covariances.
-- **q5.ground-cmb:** everything from raw data (`act-tod`, `spt3g-tod`).
+- **q5.ground-cmb:** map-making from timelines (`act-tod`, `spt3g-tod`).
 - **q5.bao-early-rd / rd-free:** DR2 BAO from spectra (`desi-dr2-spectra`); the LUNA 2020 points
   (`luna2020-dpg-data`); SN images (`des-sn-difference-images`, `foundation-images`).
 - **q5.cmb-lensing:** PR4 simulations.
@@ -169,8 +168,8 @@ Each child's section then cites confirmed availability findings, which is exactl
 |---|---|
 | q1.1 for PR3/PR4 | not answerable (no public PR3/PR4 timelines); answerable for PR2 only |
 | q1.4 at DR2 depth | not answerable raw-rooted; DR1 only |
-| q1.5b with LUNA 2020 | needs a transcribed table as a declared input (not in EXFOR) |
+| q1.5b with LUNA 2020 | answerable via the transcribed table (`luna2020-dpg-table`, v1.3.5) |
 | q1.6 for DES-SN5YR / Foundation | not answerable from images; ZTF only |
-| q3.4 | only with ground-cmb as `reference_only` |
+| q3.4 | answerable from the published ACT/SPT maps (v1.3.6 roots), not from timelines |
 | q4.2 with ACT/SPT high-ℓ | only from published spectra (not raw-rooted) |
-| everything in ground-cmb | blocked |
+| ground-cmb below the maps | not answerable (ACT/SPT timelines not public); from the published maps it is answerable (v1.3.6) |

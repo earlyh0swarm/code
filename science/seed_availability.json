@@ -4,16 +4,15 @@
   "needed": {
    "key": "planck-pr3-pr4-tod",
    "dataset_id": "planck-pr4-npipe-tod",
-   "description": "Time-ordered data of the Planck PR3 (2018) and PR4 (NPIPE) releases, needed to rebuild the headline-release maps."
+   "description": "Time-ordered data of Planck PR3 (2018) and PR4 (NPIPE), for the map-making audit (q1.1) beyond PR2."
   },
   "for": {
    "classes": [
-    "cmb-lensing",
     "planck"
    ],
    "stage": "cmb-maps"
   },
-  "status": "not_public",
+  "status": "restricted_access",
   "searched": [
    {
     "where": "https://irsa.ipac.caltech.edu/data/Planck/release_3/docs/README.html",
@@ -25,49 +24,24 @@
    },
    {
     "where": "https://irsa.ipac.caltech.edu/data/Planck/release_2/toi/",
-    "found": "Only PR2 (2015) LFI and HFI TOI are public (~24.5 TB, anonymous HTTPS, byte ranges supported)."
+    "found": "Only PR2 (2015) LFI and HFI TOI are public (~24.5 TB, anonymous HTTPS, byte ranges supported); the audit uses these."
    },
    {
     "where": "https://portal.nersc.gov/cfs/cmb/planck2020/",
-    "found": "Public NPIPE tree has frequency_maps, misc, likelihoods and chains; no time-ordered data. The page points to an account application for the full release."
+    "found": "Public NPIPE tree has frequency_maps, misc, likelihoods and chains; no time-ordered data. The full release is on the NERSC filesystem for account holders; the linked account page redirected to a 404 on 2026-12-09."
    },
    {
     "where": "https://arxiv.org/abs/2007.04997",
-    "found": "NPIPE paper, Appendix A: time streams are available on the NERSC filesystem to account holders."
-   }
-  ],
-  "unblock": "Public download of the PR3 or PR4 (NPIPE) time-ordered data with pointing, flags and the instrument model, e.g. working PLA PR4 TOI downloads.",
-  "effect": "limits_replication",
-  "contact_role": "Planck Legacy Archive helpdesk"
- },
- {
-  "kind": "availability",
-  "needed": {
-   "key": "planck-pr4-npipe-tod-open",
-   "dataset_id": "planck-pr4-npipe-tod",
-   "description": "NPIPE (PR4) reprocessed timelines without a computing-centre account."
-  },
-  "for": {
-   "classes": [
-    "cmb-lensing",
-    "planck"
-   ],
-   "stage": "cmb-maps"
-  },
-  "status": "restricted_access",
-  "searched": [
-   {
-    "where": "https://portal.nersc.gov/cfs/cmb/planck2020/",
-    "found": "Full release only on /global/cfs/cdirs/cmb/data/planck2020 at NERSC (account required); the linked account page redirected to a 404 on 2026-12-09."
+    "found": "NPIPE paper, Appendix A: time streams are available at NERSC to account holders."
    },
    {
     "where": "https://wiki.cosmos.esa.int/planck-legacy-archive/index.php/NPIPE_Introduction",
     "found": "States NPIPE TOD are made available on the PLA; PLA product downloads returned HTTP 500/503 throughout 2026-12-09."
    }
   ],
-  "unblock": "Anonymous download of the NPIPE timelines (PLA or a public HTTPS mirror) with published checksums.",
+  "unblock": "Anonymous download of the PR4 (NPIPE) timelines, or of any PR3 timelines, with pointing, flags and checksums.",
   "effect": "limits_replication",
-  "contact_role": "NPIPE data-release contact"
+  "contact_role": "Planck Legacy Archive helpdesk"
  },
  {
   "kind": "availability",
@@ -93,7 +67,7 @@
    }
   ],
   "unblock": "Public release of ACT time-ordered data with pointing, detector metadata and cuts.",
-  "effect": "blocks_class",
+  "effect": "limits_replication",
   "contact_role": "collaboration data-release contact"
  },
  {
@@ -120,7 +94,7 @@
    }
   ],
   "unblock": "Public release of SPT-3G time-ordered data with pointing and detector metadata.",
-  "effect": "blocks_class",
+  "effect": "limits_replication",
   "contact_role": "collaboration data-release contact"
  },
  {
@@ -154,35 +128,6 @@
   "unblock": "DESI DR2 public data release (spectra and LSS catalogues).",
   "effect": "limits_replication",
   "contact_role": "survey data-release contact"
- },
- {
-  "kind": "availability",
-  "needed": {
-   "key": "luna2020-dpg-data",
-   "dataset_id": "exfor-dpg",
-   "description": "LUNA 2020 d(p,g)3He S-factor points (Mossa et al. 2020, Nature 587, 210) in EXFOR or another machine-readable form."
-  },
-  "for": {
-   "classes": [
-    "bao-early-rd",
-    "cmb-lensing"
-   ],
-   "stage": "nuclear-rates"
-  },
-  "status": "partial",
-  "searched": [
-   {
-    "where": "https://github.com/IAEA-NDS/exfor_master",
-    "found": "No entry found for Mossa 2020 (searched by reference and reaction); other d(p,g) entries present, e.g. A0430 Casella 2002, O2556 Turkat 2021."
-   },
-   {
-    "where": "https://doi.org/10.1038/s41586-020-2878-4",
-    "found": "Extended Data Table 1 lists 13 S-factor points (32-263 keV) with stat and sys columns; raw data available on request only."
-   }
-  ],
-  "unblock": "An EXFOR entry (or machine-readable supplement) for the LUNA 2020 d(p,g)3He S-factor data with its uncertainty breakdown.",
-  "effect": "limits_replication",
-  "contact_role": "EXFOR compilation centre (IAEA Nuclear Data Section)"
  },
  {
   "kind": "availability",
