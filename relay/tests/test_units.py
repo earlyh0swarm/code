@@ -121,7 +121,9 @@ class YamlTests(unittest.TestCase):
         self.assertEqual(v["datasets"]["desi-dr2-bao"], {"release_group": "desi"})
         self.assertEqual(v["knobs"]["bbn"]["rates"]["dpg"], ["LUNA2020", "Marcucci-theory", "other"])
         self.assertEqual(v["knobs"]["cmb"]["tau"], "lowl_EE_official | gaussian:<mean>,<sigma>")
-        self.assertEqual(v["levels"][0], "maps")
+        self.assertEqual(v["levels"][0], "tod")  # v1.1
+        self.assertIn("planck-pr4-npipe-tod", v["raw_roots"]["cmb"]["datasets"])
+        self.assertIn("cmb-bandpowers", v["product_types"])
         self.assertEqual(v["headline_models"], ["LCDM"])
 
 
@@ -136,9 +138,48 @@ class StubTests(unittest.TestCase):
         self.assertEqual(_core_stub.static("prereg", fixture("prereg_valid.json"), []), [])
 
     def test_rejected_fixture_exact(self):
+        # The fixture's expected_errors predate v1.1. Its v1 findings come first and
+        # unchanged; rules.md 8.1 then adds not_raw_rooted for each of its four
+        # likelihood/data inputs (see CHANGES-PROPOSED, WS2 item 11).
         fx = fixture("claim_rejected_release_overlap.json")
         p, a = with_config(fx["payload"])
-        self.assertEqual(_core_stub.static("claim", p, a), fx["expected_errors"])
+        errs = _core_stub.static("claim", p, a)
+        self.assertEqual(errs[:2], fx["expected_errors"])
+        self.assertEqual([(e["code"], e["field"]) for e in errs[2:]],
+                         [("not_raw_rooted", f"/analysis/inputs/{i}/role") for i in range(4)])
+
+    def test_raw_rooting_v1_1(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        self.assertTrue(p["quantity"].startswith("calibration:"))  # exempt
+        p["quantity"] = "H0"
+        self.assertEqual(set(self.codes("claim", p, a)), {"not_raw_rooted"})
+        ins = p["analysis"]["inputs"]
+        ins[0].update(role="product", from_claim="c0012", dataset_id="planck-pr3-plik")
+        ins[1].update(role="instrument_model")
+        self.assertEqual(self.codes("claim", p, a), [])
+        ins.append(dict(ins[1], role="raw", dataset_id="planck-pr3-tod-hfi"))
+        ins.append(dict(ins[1], role="reference"))
+        ins.append(dict(ins[1], role="simulation"))
+        self.assertEqual(self.codes("claim", p, a), [])
+        ins.append(dict(ins[1], role="raw", dataset_id="planck-pr3-plik"))  # not a raw root
+        self.assertEqual(self.codes("claim", p, a), ["not_raw_rooted"])
+        ins.pop()
+        ins.append(dict(ins[1], role="auxiliary"))
+        errs = _core_stub.static("claim", p, a)
+        self.assertEqual([(e["code"], e.get("severity")) for e in errs], [("auxiliary_input", "warning")])
+
+    def test_product_claim_schema_v1_1(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "product:cmb-maps"
+        p["analysis"]["level"] = "tod"
+        p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id="planck-pr4-npipe-tod", role="raw")]
+        p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m.fits",
+                                      "sha256": "1" * 64, "size": 10, "format": "fits",
+                                      "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.003, "null_chi2_pte": 0.4}}]
+        p["analysis"]["compute"] = {"cpu_hours": 900, "facility": "cluster"}
+        self.assertEqual(_core_stub.static("claim", p, a), [])
+        p["analysis"]["inputs"][0]["role"] = "product"  # product without from_claim
+        self.assertEqual(self.codes("claim", p, a), ["schema_invalid"])
 
     def test_each_rule(self):
         base, atts = with_config(fixture("claim_valid_baseline.json"))

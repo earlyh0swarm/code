@@ -249,8 +249,16 @@ class RelayHTTPTests(unittest.TestCase):
         self.assertEqual(st, 400)
         got = [(e["code"], e["field"], e["hint"]) for e in body["errors"]]
         want = [(e["code"], "/payload" + e["field"], e["hint"]) for e in fx["expected_errors"]]
-        self.assertEqual(got, want)
+        self.assertEqual(got[:2], want)
         self.assertEqual(body["error"]["code"], fx["expected_errors"][0]["code"])
+        # v1.1 (rules.md 8.1): the fixture's four likelihood/data inputs are also not raw-rooted.
+        self.assertEqual([e["code"] for e in body["errors"][2:]], ["not_raw_rooted"] * 4)
+
+    def test_not_raw_rooted(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "H0"
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "not_raw_rooted",
+                         "/payload/analysis/inputs/0/role")
 
     def test_rate_limited(self):
         self.h.relay.submit_limiter.per_hour = 1

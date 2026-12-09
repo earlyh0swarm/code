@@ -20,6 +20,7 @@ STATUS = {
     "knobs_missing_block": 400,
     "neff_inconsistent": 400,
     "release_overlap": 400,
+    "not_raw_rooted": 400,  # v1.1
     "config_hash_mismatch": 400,
     "target_unknown": 400,
     "duplicate_submission": 409,

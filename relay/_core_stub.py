@@ -1,7 +1,7 @@
 """Temporary stand-in for WS1's ``core.validate.static`` and ``core.names``.
 
 Same signature as contracts/api.md section 6: ``static(kind, payload, attachments) -> list``.
-Implements contracts/rules.md section 1 as written. Each error is a dict
+Implements contracts/rules.md section 1 and the v1.1 raw-rooting rule (section 8.1). Each error is a dict
 ``{"code", "field", "hint"}``; non-rejecting findings also carry ``"severity": "warning"``.
 Fields are JSON pointers relative to the payload. The relay is switched to the real
 ``core`` automatically once ``core/validate.py`` exists.
@@ -26,6 +26,23 @@ _PERSONAL_HOST_RE = re.compile(
     r"(dropbox\.com|dropboxusercontent\.com|drive\.google\.com|docs\.google\.com|"
     r"raw\.githubusercontent\.com|gist\.githubusercontent\.com|\.edu/~)", re.I)
 _ABS_PATH_RE = re.compile(r"/Users/|/home/|/global/")
+# rules.md section 8.1 (v1.1): roles allowed in a raw-rooted chain
+_SUPPORT_ROLES = {"auxiliary", "instrument_model", "reference", "simulation"}
+
+
+def _known_datasets(vocab):
+    known = set(vocab.get("datasets") or {})
+    known.update(vocab.get("datasets_v1_1") or [])
+    known.update(_raw_root_datasets(vocab))
+    return known
+
+
+def _raw_root_datasets(vocab):
+    out = set()
+    for root in (vocab.get("raw_roots") or {}).values():
+        if isinstance(root, dict):
+            out.update(root.get("datasets") or [])
+    return out
 
 
 def _err(code, field, hint, warning=False):
@@ -88,7 +105,7 @@ def static(kind, payload, attachments):
 
     # 1. vocabulary
     for n, ds in enumerate(ids):
-        if ds not in vocab.get("datasets", {}):
+        if ds not in _known_datasets(vocab):
             errors.append(_err("vocab_unknown", f"{abase}/inputs/{n}/dataset_id", f"unknown dataset_id '{ds}'; see vocab.yaml datasets"))
     for block, spec in knob_spec.items():
         if block in knobs and isinstance(spec, dict) and isinstance(knobs[block], dict):
@@ -147,6 +164,26 @@ def static(kind, payload, attachments):
         tau = cmb.get("tau")
         if not isinstance(tau, str) or not _TAU_RE.match(tau):
             errors.append(_err("vocab_unknown", f"{kbase}/cmb/tau", "knobs.cmb.tau must be lowl_EE_official or gaussian:<mean>,<sigma>"))
+
+    # 8.1 (v1.1) raw-rooted inputs; calibration:* claims are exempt
+    if kind == "claim" and not str(payload.get("quantity", "")).startswith("calibration:"):
+        raw_roots = _raw_root_datasets(vocab)
+        for n, inp in enumerate(inputs):
+            role, ptr = inp["role"], f"{abase}/inputs/{n}"
+            if role == "raw":
+                if inp["dataset_id"] not in raw_roots:
+                    errors.append(_err("not_raw_rooted", f"{ptr}/dataset_id",
+                                       "role raw needs a dataset listed in vocab.yaml raw_roots"))
+            elif role == "product":
+                if not str(inp.get("from_claim", "")).startswith("c"):
+                    errors.append(_err("not_raw_rooted", f"{ptr}/from_claim",
+                                       "role product must point to a product:* claim via from_claim"))
+            elif role == "auxiliary":
+                errors.append(_err("auxiliary_input", f"{ptr}/role", "auxiliary input; justify it in the summary", warning=True))
+            elif role not in _SUPPORT_ROLES:
+                errors.append(_err("not_raw_rooted", f"{ptr}/role",
+                                   f"role {role} is not allowed in a raw-rooted claim; use raw, product, "
+                                   "a support role, or quantity calibration:<id>"))
 
     # 7. personal hosts (warning only)
     if analysis is not None:
