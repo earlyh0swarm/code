@@ -86,8 +86,10 @@ Each workflow's header lists what it reads. Combined:
 | ledger repo | variable | `CODE_REPO`, `CODE_REF` | pages |
 
 `PAGES_URL` is not read by any WS3 workflow. Before going live:
-- copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
-- replace each action tag with its commit sha.
+- copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, `mirror.yml` and `digest.yml` to `inbox/.github/workflows/`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
+- set `CODE_REF` (inbox and ledger repos) and `CODE_REPO` (ledger repo).
+
+Every action is pinned to a commit sha, with its tag in a trailing comment. A test enforces the pins.
 
 ## Open questions
 
