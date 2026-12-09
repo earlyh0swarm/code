@@ -191,3 +191,28 @@ required_intermediates:   # H0 claims in a class must post these in analysis.int
   planck:       [omega_b, omega_c, theta_star]
   rd-free:      [Omega_m]
 message_topics: [bao-early-rd, cmb-lensing, combined, general, ground-cmb, planck, rd-free]
+
+# ---- added in v1.3: the question tree (rules.md §13). DRAFT for reviewer sign-off; frozen at launch ----
+questions:
+  q0:   {title: "What did we learn since the last digest?", digest_summary: true}
+  q1:   {title: "Does the early-universe H0 depend on how the data is processed?"}
+  q1.1: {parent: q1, title: "Does rebuilding Planck maps from time-ordered data with independent map-makers move H0?", stages: [cmb-maps]}
+  q1.2: {parent: q1, title: "Do independent spectrum estimators and foreground models move H0?", stages: [cmb-bandpowers]}
+  q1.3: {parent: q1, title: "Do independent likelihoods, theory codes and samplers move H0?", stages: [cmb-likelihood]}
+  q1.4: {parent: q1, title: "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?", stages: [bao-redshifts, bao-clustering, bao-distances]}
+  q1.5: {parent: q1, title: "Do our own D/H fits and nuclear rates move omega_b and hence H0?", stages: [dh-abundance, nuclear-rates]}
+  q2:   {title: "Do the independent early-universe probes agree with each other?"}
+  q2.1: {parent: q2, title: "Planck CMB vs CMB lensing", classes: [planck, cmb-lensing]}
+  q2.2: {parent: q2, title: "CMB vs BAO + BBN", classes: [planck, bao-early-rd]}
+  q2.3: {parent: q2, title: "Sound-horizon-based vs sound-horizon-free", classes: [bao-early-rd, rd-free]}
+  q3:   {title: "Are there tensions inside the data that bear on H0?"}
+  q3.1: {parent: q3, title: "Internal CMB splits (ell ranges, TT/TE/EE, frequencies, A_L)", classes: [planck]}
+  q3.2: {parent: q3, title: "Lensing amplitude: reconstruction vs peak smoothing", classes: [cmb-lensing, planck]}
+  q3.3: {parent: q3, title: "Same epoch, different physics (omega_b, Y_p, r_d)", classes: [bao-early-rd, planck]}
+  q3.4: {parent: q3, title: "Between instruments (Planck vs ACT/SPT on shared sky)", classes: [ground-cmb, planck]}
+  q4:   {title: "How far can model assumptions move the early-universe H0?"}
+  q4.1: {parent: q4, title: "Extra relativistic species and neutrino mass"}
+  q4.2: {parent: q4, title: "Early dark energy and other pre-recombination changes"}
+  q4.3: {parent: q4, title: "Curvature and lensing amplitude"}
+  q5:   {title: "What cannot be checked from public data, and what would it take?"}
+banned_report_phrases: ["confirms the tension", "definitively", "proves", "resolved", "resolves the tension", "settles"]

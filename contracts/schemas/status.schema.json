@@ -664,6 +664,117 @@
           }
         }
       }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "question",
+          "state"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "contested",
+              "open",
+              "out_of_date",
+              "refuted",
+              "supported"
+            ]
+          },
+          "reviews_counted": {
+            "type": "integer"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "title",
+          "answer_status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "answer_status": {
+            "enum": [
+              "contested",
+              "no_section",
+              "open",
+              "supported",
+              "unanswerable"
+            ]
+          },
+          "current_section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section_state": {
+            "enum": [
+              "current",
+              "out_of_date",
+              "under_review",
+              "none"
+            ]
+          },
+          "findings": {
+            "type": "object",
+            "properties": {
+              "supported": {
+                "type": "integer"
+              },
+              "contested": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              }
+            }
+          },
+          "new_since_last_finding": {
+            "type": "integer"
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "done": {
+          "type": "boolean"
+        },
+        "last_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sections_out_of_date": {
+          "type": "integer"
+        }
+      }
     }
   }
 }

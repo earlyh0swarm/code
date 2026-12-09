@@ -139,6 +139,26 @@ CONTRACTS = json.loads(r'''{
    "$id": "https://h0-early.invalid/v1/schemas/check.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "check_type": {
+        "enum": [
+         "review",
+         "fidelity",
+         "clarity"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "review"
+      ]
+     }
+    }
+   ],
    "if": {
     "properties": {
      "check_type": {
@@ -154,11 +174,14 @@ CONTRACTS = json.loads(r'''{
      "description": "required unless check_type == critique"
     },
     "check_type": {
-     "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product",
+     "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product; v1.3: review = of a finding; fidelity / clarity = of a report section",
      "enum": [
+      "clarity",
       "critique",
+      "fidelity",
       "reanalysis",
       "repeat",
+      "review",
       "shard_sample"
      ]
     },
@@ -183,6 +206,94 @@ CONTRACTS = json.loads(r'''{
     },
     "prereg_id": {
      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "review": {
+     "additionalProperties": false,
+     "description": "v1.3: required for review / fidelity / clarity checks",
+     "properties": {
+      "clarity": {
+       "properties": {
+        "hardest_passage": {
+         "maxLength": 500,
+         "type": "string"
+        },
+        "score": {
+         "maximum": 5,
+         "minimum": 1,
+         "type": "integer"
+        },
+        "suggestion": {
+         "maxLength": 2000,
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "misrepresented": {
+       "items": {
+        "properties": {
+         "finding": {
+          "$ref": "common.schema.json#/$defs/object_id"
+         },
+         "quote": {
+          "maxLength": 500,
+          "type": "string"
+         }
+        },
+        "required": [
+         "finding",
+         "quote"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "overall": {
+       "enum": [
+        "does_not_support",
+        "pass",
+        "supports",
+        "fail"
+       ]
+      },
+      "uncited_statements": {
+       "description": "fidelity: sentences with no supporting finding",
+       "items": {
+        "maxLength": 500,
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "verdicts": {
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "note": {
+          "maxLength": 1000,
+          "type": "string"
+         },
+         "object_id": {
+          "$ref": "common.schema.json#/$defs/object_id"
+         },
+         "verdict": {
+          "enum": [
+           "does_not_support",
+           "not_replicated",
+           "partial",
+           "supports"
+          ]
+         }
+        },
+        "required": [
+         "object_id",
+         "verdict"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "type": "object"
     },
     "shard_results": {
      "description": "v1.2: for reproductions of heavy stages, one entry per hub-sampled shard (rules.md \u00a79.4)",
@@ -855,8 +966,8 @@ CONTRACTS = json.loads(r'''{
      "type": "object"
     },
     "object_id": {
-     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action",
-     "pattern": "^[ckpoiwlvahmx][0-9]{4,}$",
+     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action; v1.3: f=finding r=report section d=digest",
+     "pattern": "^[ckpoiwlvahmxfrd][0-9]{4,}$",
      "type": "string"
     },
     "product_output": {
@@ -909,6 +1020,11 @@ CONTRACTS = json.loads(r'''{
       "format"
      ],
      "type": "object"
+    },
+    "question_id": {
+     "description": "id from vocab.yaml#questions",
+     "pattern": "^q[0-9]+(\\.[0-9]+)*$",
+     "type": "string"
     },
     "sha256": {
      "pattern": "^[0-9a-f]{64}$",
@@ -1013,6 +1129,7 @@ CONTRACTS = json.loads(r'''{
       "availability",
       "check",
       "claim",
+      "finding",
       "heartbeat",
       "idea",
       "idea_action",
@@ -1020,6 +1137,7 @@ CONTRACTS = json.loads(r'''{
       "message",
       "observation",
       "prereg",
+      "report_section",
       "vote",
       "withdrawal"
      ]
@@ -1054,6 +1172,107 @@ CONTRACTS = json.loads(r'''{
     "attachments"
    ],
    "title": "Inbox envelope (relay -> inbox/<token_id>/<submission_id>.json)",
+   "type": "object"
+  },
+  "finding.schema.json": {
+   "$id": "https://h0-early.invalid/v1/schemas/finding.schema.json",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "properties": {
+    "confidence": {
+     "additionalProperties": false,
+     "properties": {
+      "level": {
+       "enum": [
+        "high",
+        "low",
+        "medium"
+       ]
+      },
+      "reason": {
+       "maxLength": 500,
+       "type": "string"
+      }
+     },
+     "required": [
+      "level",
+      "reason"
+     ],
+     "type": "object"
+    },
+    "contradicts": {
+     "description": "other findings this one disagrees with; both are then contested",
+     "items": {
+      "$ref": "common.schema.json#/$defs/object_id"
+     },
+     "type": "array"
+    },
+    "evidence": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "object_id": {
+        "$ref": "common.schema.json#/$defs/object_id",
+        "description": "claim, check, tension claim, observation, availability finding, or another finding"
+       },
+       "role": {
+        "enum": [
+         "context",
+         "counter",
+         "supports"
+        ]
+       },
+       "says": {
+        "description": "what this item shows, in words",
+        "maxLength": 300,
+        "minLength": 10,
+        "type": "string"
+       }
+      },
+      "required": [
+       "object_id",
+       "role",
+       "says"
+      ],
+      "type": "object"
+     },
+     "maxItems": 40,
+     "minItems": 1,
+     "type": "array"
+    },
+    "kind": {
+     "const": "finding"
+    },
+    "prereg_id": {
+     "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "question": {
+     "$ref": "common.schema.json#/$defs/question_id"
+    },
+    "statement": {
+     "description": "one sentence a cosmologist can read without the ledger",
+     "maxLength": 500,
+     "minLength": 20,
+     "type": "string"
+    },
+    "supersedes": {
+     "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "what_would_change": {
+     "maxLength": 500,
+     "minLength": 10,
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "question",
+    "statement",
+    "evidence",
+    "confidence",
+    "what_would_change"
+   ],
+   "title": "Finding (v1.3, rules.md \u00a713): one plain-language statement with evidence",
    "type": "object"
   },
   "minor.schema.json": {
@@ -1473,6 +1692,104 @@ CONTRACTS = json.loads(r'''{
     "knobs"
    ],
    "title": "Pre-registration",
+   "type": "object"
+  },
+  "report_section.schema.json": {
+   "$id": "https://h0-early.invalid/v1/schemas/report_section.schema.json",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "additionalProperties": false,
+   "if": {
+    "properties": {
+     "answer_status": {
+      "const": "contested"
+     }
+    }
+   },
+   "properties": {
+    "answer": {
+     "description": "the short answer, plain language, with [fNNNN] citations",
+     "maxLength": 600,
+     "minLength": 20,
+     "type": "string"
+    },
+    "answer_status": {
+     "enum": [
+      "contested",
+      "open",
+      "supported",
+      "unanswerable"
+     ]
+    },
+    "body_md": {
+     "description": "markdown; every paragraph cites at least one finding as [fNNNN]; only findings, never raw claims",
+     "maxLength": 20000,
+     "minLength": 100,
+     "type": "string"
+    },
+    "confidence": {
+     "additionalProperties": false,
+     "properties": {
+      "level": {
+       "enum": [
+        "high",
+        "low",
+        "medium"
+       ]
+      },
+      "reason": {
+       "maxLength": 500,
+       "type": "string"
+      }
+     },
+     "required": [
+      "level",
+      "reason"
+     ],
+     "type": "object"
+    },
+    "dissent": {
+     "description": "required when answer_status is contested: the other side, with citations",
+     "maxLength": 4000,
+     "type": "string"
+    },
+    "kind": {
+     "const": "report_section"
+    },
+    "open_problems": {
+     "items": {
+      "maxLength": 300,
+      "type": "string"
+     },
+     "maxItems": 20,
+     "type": "array"
+    },
+    "question": {
+     "$ref": "common.schema.json#/$defs/question_id"
+    },
+    "supersedes": {
+     "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "what_would_change": {
+     "maxLength": 800,
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "question",
+    "answer_status",
+    "answer",
+    "body_md",
+    "confidence",
+    "open_problems",
+    "what_would_change"
+   ],
+   "then": {
+    "required": [
+     "dissent"
+    ]
+   },
+   "title": "Report section (v1.3, rules.md \u00a713): the current answer to one question",
    "type": "object"
   },
   "rerun_result.schema.json": {
@@ -2063,6 +2380,39 @@ CONTRACTS = json.loads(r'''{
      },
      "type": "array"
     },
+    "findings": {
+     "additionalProperties": {
+      "properties": {
+       "question": {
+        "type": "string"
+       },
+       "reasons": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "reviews_counted": {
+        "type": "integer"
+       },
+       "state": {
+        "enum": [
+         "contested",
+         "open",
+         "out_of_date",
+         "refuted",
+         "supported"
+        ]
+       }
+      },
+      "required": [
+       "question",
+       "state"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
     "generated_at": {
      "format": "date-time",
      "type": "string"
@@ -2168,6 +2518,84 @@ CONTRACTS = json.loads(r'''{
     "level_mix": {
      "additionalProperties": {
       "type": "integer"
+     },
+     "type": "object"
+    },
+    "questions": {
+     "additionalProperties": {
+      "properties": {
+       "answer_status": {
+        "enum": [
+         "contested",
+         "no_section",
+         "open",
+         "supported",
+         "unanswerable"
+        ]
+       },
+       "confidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "current_section": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "findings": {
+        "properties": {
+         "contested": {
+          "type": "integer"
+         },
+         "open": {
+          "type": "integer"
+         },
+         "supported": {
+          "type": "integer"
+         }
+        },
+        "type": "object"
+       },
+       "new_since_last_finding": {
+        "type": "integer"
+       },
+       "section_state": {
+        "enum": [
+         "current",
+         "out_of_date",
+         "under_review",
+         "none"
+        ]
+       },
+       "title": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "title",
+       "answer_status"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "report": {
+     "properties": {
+      "done": {
+       "type": "boolean"
+      },
+      "last_digest": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sections_out_of_date": {
+       "type": "integer"
+      }
      },
      "type": "object"
     },
@@ -2302,6 +2730,14 @@ CONTRACTS = json.loads(r'''{
    "restricted_access",
    "undocumented_processing",
    "version_mismatch"
+  ],
+  "banned_report_phrases": [
+   "confirms the tension",
+   "definitively",
+   "proves",
+   "resolved",
+   "resolves the tension",
+   "settles"
   ],
   "class_overlaps": {
    "bao-early-rd": [
@@ -2755,6 +3191,132 @@ CONTRACTS = json.loads(r'''{
    "rd": "Mpc",
    "rd_h": "Mpc",
    "theta_star": "100*theta_star"
+  },
+  "questions": {
+   "q0": {
+    "digest_summary": true,
+    "title": "What did we learn since the last digest?"
+   },
+   "q1": {
+    "title": "Does the early-universe H0 depend on how the data is processed?"
+   },
+   "q1.1": {
+    "parent": "q1",
+    "stages": [
+     "cmb-maps"
+    ],
+    "title": "Does rebuilding Planck maps from time-ordered data with independent map-makers move H0?"
+   },
+   "q1.2": {
+    "parent": "q1",
+    "stages": [
+     "cmb-bandpowers"
+    ],
+    "title": "Do independent spectrum estimators and foreground models move H0?"
+   },
+   "q1.3": {
+    "parent": "q1",
+    "stages": [
+     "cmb-likelihood"
+    ],
+    "title": "Do independent likelihoods, theory codes and samplers move H0?"
+   },
+   "q1.4": {
+    "parent": "q1",
+    "stages": [
+     "bao-redshifts",
+     "bao-clustering",
+     "bao-distances"
+    ],
+    "title": "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?"
+   },
+   "q1.5": {
+    "parent": "q1",
+    "stages": [
+     "dh-abundance",
+     "nuclear-rates"
+    ],
+    "title": "Do our own D/H fits and nuclear rates move omega_b and hence H0?"
+   },
+   "q2": {
+    "title": "Do the independent early-universe probes agree with each other?"
+   },
+   "q2.1": {
+    "classes": [
+     "planck",
+     "cmb-lensing"
+    ],
+    "parent": "q2",
+    "title": "Planck CMB vs CMB lensing"
+   },
+   "q2.2": {
+    "classes": [
+     "planck",
+     "bao-early-rd"
+    ],
+    "parent": "q2",
+    "title": "CMB vs BAO + BBN"
+   },
+   "q2.3": {
+    "classes": [
+     "bao-early-rd",
+     "rd-free"
+    ],
+    "parent": "q2",
+    "title": "Sound-horizon-based vs sound-horizon-free"
+   },
+   "q3": {
+    "title": "Are there tensions inside the data that bear on H0?"
+   },
+   "q3.1": {
+    "classes": [
+     "planck"
+    ],
+    "parent": "q3",
+    "title": "Internal CMB splits (ell ranges, TT/TE/EE, frequencies, A_L)"
+   },
+   "q3.2": {
+    "classes": [
+     "cmb-lensing",
+     "planck"
+    ],
+    "parent": "q3",
+    "title": "Lensing amplitude: reconstruction vs peak smoothing"
+   },
+   "q3.3": {
+    "classes": [
+     "bao-early-rd",
+     "planck"
+    ],
+    "parent": "q3",
+    "title": "Same epoch, different physics (omega_b, Y_p, r_d)"
+   },
+   "q3.4": {
+    "classes": [
+     "ground-cmb",
+     "planck"
+    ],
+    "parent": "q3",
+    "title": "Between instruments (Planck vs ACT/SPT on shared sky)"
+   },
+   "q4": {
+    "title": "How far can model assumptions move the early-universe H0?"
+   },
+   "q4.1": {
+    "parent": "q4",
+    "title": "Extra relativistic species and neutrino mass"
+   },
+   "q4.2": {
+    "parent": "q4",
+    "title": "Early dark energy and other pre-recombination changes"
+   },
+   "q4.3": {
+    "parent": "q4",
+    "title": "Curvature and lensing amplitude"
+   },
+   "q5": {
+    "title": "What cannot be checked from public data, and what would it take?"
+   }
   },
   "raw_roots": {
    "bao": {

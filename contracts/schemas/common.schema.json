@@ -9,8 +9,8 @@
     },
     "object_id": {
       "type": "string",
-      "pattern": "^[ckpoiwlvahmx][0-9]{4,}$",
-      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action"
+      "pattern": "^[ckpoiwlvahmxfrd][0-9]{4,}$",
+      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action; v1.3: f=finding r=report section d=digest"
     },
     "value_sigma": {
       "type": "object",
@@ -560,6 +560,11 @@
           "format": "uri"
         }
       }
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^q[0-9]+(\\.[0-9]+)*$",
+      "description": "id from vocab.yaml#questions"
     }
   }
 }

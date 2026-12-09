@@ -21,12 +21,15 @@
     },
     "check_type": {
       "enum": [
+        "clarity",
         "critique",
+        "fidelity",
         "reanalysis",
         "repeat",
+        "review",
         "shard_sample"
       ],
-      "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product"
+      "description": "declared intent; independence is computed by core, not taken from here; v1.2: shard_sample = reproduction of the hub-drawn shard sample of a heavy product; v1.3: review = of a finding; fidelity / clarity = of a report section"
     },
     "outcome": {
       "enum": [
@@ -85,6 +88,94 @@
           }
         }
       }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "v1.3: required for review / fidelity / clarity checks",
+      "properties": {
+        "verdicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "object_id",
+              "verdict"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "object_id": {
+                "$ref": "common.schema.json#/$defs/object_id"
+              },
+              "verdict": {
+                "enum": [
+                  "does_not_support",
+                  "not_replicated",
+                  "partial",
+                  "supports"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "uncited_statements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": "fidelity: sentences with no supporting finding"
+        },
+        "misrepresented": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "finding",
+              "quote"
+            ],
+            "properties": {
+              "finding": {
+                "$ref": "common.schema.json#/$defs/object_id"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        },
+        "clarity": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "hardest_passage": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "suggestion": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "overall": {
+          "enum": [
+            "does_not_support",
+            "pass",
+            "supports",
+            "fail"
+          ]
+        }
+      }
     }
   },
   "if": {
@@ -100,5 +191,25 @@
     "required": [
       "analysis"
     ]
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "check_type": {
+            "enum": [
+              "review",
+              "fidelity",
+              "clarity"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "review"
+        ]
+      }
+    }
+  ]
 }

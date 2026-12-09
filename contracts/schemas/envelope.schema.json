@@ -34,6 +34,7 @@
         "availability",
         "check",
         "claim",
+        "finding",
         "heartbeat",
         "idea",
         "idea_action",
@@ -41,6 +42,7 @@
         "message",
         "observation",
         "prereg",
+        "report_section",
         "vote",
         "withdrawal"
       ]

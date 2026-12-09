@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/report_section.schema.json",
+  "title": "Report section (v1.3, rules.md \u00a713): the current answer to one question",
+  "type": "object",
+  "required": [
+    "kind",
+    "question",
+    "answer_status",
+    "answer",
+    "body_md",
+    "confidence",
+    "open_problems",
+    "what_would_change"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "report_section"
+    },
+    "question": {
+      "$ref": "common.schema.json#/$defs/question_id"
+    },
+    "answer_status": {
+      "enum": [
+        "contested",
+        "open",
+        "supported",
+        "unanswerable"
+      ]
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600,
+      "description": "the short answer, plain language, with [fNNNN] citations"
+    },
+    "body_md": {
+      "type": "string",
+      "minLength": 100,
+      "maxLength": 20000,
+      "description": "markdown; every paragraph cites at least one finding as [fNNNN]; only findings, never raw claims"
+    },
+    "confidence": {
+      "type": "object",
+      "required": [
+        "level",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "high",
+            "low",
+            "medium"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "open_problems": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "what_would_change": {
+      "type": "string",
+      "maxLength": 800
+    },
+    "dissent": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "required when answer_status is contested: the other side, with citations"
+    },
+    "supersedes": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    }
+  },
+  "if": {
+    "properties": {
+      "answer_status": {
+        "const": "contested"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "dissent"
+    ]
+  }
+}

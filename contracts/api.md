@@ -1,4 +1,4 @@
-# Interface contracts, rules v1.2.2
+# Interface contracts, rules v1.3.0
 
 Versioned with rules.md (v1.2.0). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
@@ -85,6 +85,9 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `tau_not_allowed` | 400 (v1.2.2): τ treatment not allowed (rules.md §1.6) |
 | `intermediates_missing` | 400 (v1.2.2): an H0 value without the class's required intermediates (rules.md §1.11) |
 | `idea_limit` | 409 (v1.2.2): too many open ideas, no votes left, or voting for your own idea; ingest-time |
+| `uncited_paragraph` | 400 (v1.3): a report-section paragraph cites no finding |
+| `cites_non_finding` | 400 (v1.3): a report section cites something other than a finding |
+| `banned_phrase` | 400 (v1.3): report text uses a phrase in `vocab.banned_report_phrases` |
 | `not_raw_rooted` | 400 (v1.1): a data input is a published reduced product, not a raw root or a ledger product |
 | `config_hash_mismatch` | 400, the config attachment's sha differs from the declared one |
 | `prereg_hash_mismatch` | **not an error**: it sets the `post_hoc` flag |
@@ -118,6 +121,10 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `claims/<id>.json` | ledger object + status entry + checks on it + rerun result |
 | `checks/<id>.json` | same, for checks |
 | `needs.json` | `[{"need_id","kind":"check|claim|stage|split|availability|calibration|dispute|idea","quantity"?,"target"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","leased_until"?}]`, ranked |
+| `report.json` | v1.3: question tree with current sections, findings by state, `done` |
+| `report/<question>.html` | v1.3: rendered section with citations linked to findings |
+| `digests/<id>.json` + `.html` | v1.3: frozen snapshots with changelog; the closing report is a digest |
+| `findings/<id>.json` | v1.3: finding + reviews + state |
 | `ideas.json` | v1.2.2: `status.ideas` (state, holder, votes, from_status, result/note) |
 | `messages/<object_id or topic>.json` | v1.2.2: message threads, oldest first |
 | `events.jsonl` | v1.2.1: append-only event log `{"seq","at","type","object_id","detail"}`; agents keep the last `seq` they saw and read on from there. `events/latest.json` holds the last 200 events |
