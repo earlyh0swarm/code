@@ -135,6 +135,49 @@ class TestMirror(Base):
         self.assertEqual(log[0], "mirror: c0002 mirrored")
 
 
+class TestDeclaredShardSize(Base):
+    """v1.3.5: a shard's optional `size` is checked against the bytes copied."""
+
+    def declare(self, **sizes):
+        path = self.ledger / "ledger" / "claims" / "c0002.json"
+        claim = json.loads(path.read_text())
+        for sh in claim["payload"]["analysis"]["products"][0]["shards"]:
+            key = sh["shard_id"].replace(":", "_")
+            if key in sizes:
+                sh["size"] = sizes[key]
+        path.write_text(json.dumps(claim))
+
+    def test_matching_sizes_mirror(self):
+        n = len(make_fixtures.SHARDS["frequency:100"])
+        self.declare(frequency_100=n, frequency_143=n, frequency_217=n)
+        self.assertEqual(self.mirror().mirrored, ["c0002"])
+
+    def test_declared_larger_than_copied(self):
+        n = len(make_fixtures.SHARDS["frequency:143"])
+        self.declare(frequency_143=n + 10)
+        self.assertEqual(self.mirror().retrying, ["c0002"])   # first failure: retried once, like a hash mismatch
+        self.assertEqual(self.state()["error"],
+                         f"size_mismatch: size mismatch on frequency:143: declared {n + 10}, got {n}")
+        self.assertEqual(self.mirror(now=T0 + timedelta(hours=1)).failed, ["c0002"])
+        st = self.state()
+        self.assertEqual((st["state"], st["attempts"], st["locations"]), ("failed", 2, []))
+
+    def test_declared_smaller_stops_early(self):
+        self.declare(frequency_217=100)
+        self.mirror()
+        self.assertEqual(self.state()["error"],
+                         "size_mismatch: size mismatch on frequency:217: declared 100, got more than 100")
+
+    def test_size_zero_with_empty_shard(self):
+        self.serve({"frequency:100": b""})
+        path = self.ledger / "ledger" / "claims" / "c0002.json"
+        claim = json.loads(path.read_text())
+        claim["payload"]["analysis"]["products"][0]["shards"][0].update(
+            size=0, sha256=hashlib.sha256(b"").hexdigest())
+        path.write_text(json.dumps(claim))
+        self.assertEqual(self.mirror().mirrored, ["c0002"])
+
+
 class TestFetcherSafety(unittest.TestCase):
     def test_only_https(self):
         for url in ("http://example.invalid/x", "file:///etc/passwd", "ftp://example.invalid/x"):
