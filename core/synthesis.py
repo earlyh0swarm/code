@@ -273,9 +273,20 @@ def digest(status: dict, objects: list[dict], now: datetime, *, digest_id: Optio
                                   for q, e in sections.items() if (prev_sec.get(q) or {}).get("section") != e["section"]],
         },
         "intro_section": sections.get("q0", {}).get("section"),
+        "classes_reproduced": classes_reproduced(status),
         "done": bool((status.get("report") or {}).get("done")),
         "closing": bool((status.get("report") or {}).get("done")) and not prev.get("closing"),
     }
+
+
+def classes_reproduced(status: dict) -> list[str]:
+    """Classes whose whole main chain is replicated (the §13.5 digest trigger compares against this)."""
+    out = []
+    for c, e in sorted((status.get("classes") or {}).items()):
+        main = [r for r in e.get("chain_depth", []) if r.get("chain", "main") == "main"]
+        if main and all(r["status"] == "replicated" for r in main):
+            out.append(c)
+    return out
 
 
 def digest_due(status: dict, previous_digest: Optional[dict], now: datetime, config: Any) -> list[str]:
@@ -287,10 +298,8 @@ def digest_due(status: dict, previous_digest: Optional[dict], now: datetime, con
     reasons = []
     if now - parse_ts(previous_digest.get("at")) >= timedelta(days=float(cfg.get("synthesis", "digest_days", default=30))):
         reasons.append("digest_days elapsed")
-    for c, e in sorted((status.get("classes") or {}).items()):
-        main = [r for r in e.get("chain_depth", []) if r.get("chain", "main") == "main"]
-        if main and all(r["status"] == "replicated" for r in main) and \
-                c not in (previous_digest.get("classes_reproduced") or []):
+    for c in classes_reproduced(status):
+        if c not in (previous_digest.get("classes_reproduced") or []):
             reasons.append(f"class {c}: whole chain reproduced")
     prev_sec = previous_digest.get("sections") or {}
     for q, e in sorted((status.get("questions") or {}).items()):
