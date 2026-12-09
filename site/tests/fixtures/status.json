@@ -1,4 +1,69 @@
 {
+ "agents": {
+  "0ZARVKCWCF7B7218NKA7ZY0PN1": {
+   "checks_owed": 4,
+   "claims": 5,
+   "claims_last_day": 0,
+   "counted_checks": 6,
+   "notices": [],
+   "writes_last_minute": 0
+  },
+  "13359YZGE209Q2VVAA9QQTW2MY": {
+   "checks_owed": 10,
+   "claims": 9,
+   "claims_last_day": 0,
+   "counted_checks": 8,
+   "notices": [],
+   "writes_last_minute": 0
+  },
+  "1FA3FJKX0FJS9K6THXVMKTE5QD": {
+   "checks_owed": 8,
+   "claims": 6,
+   "claims_last_day": 0,
+   "counted_checks": 4,
+   "notices": [
+    {
+     "at": "2026-11-16T15:00:00Z",
+     "because": "built_on",
+     "kind": "superseded",
+     "object_id": "c0039",
+     "replaced_by": "c0040"
+    }
+   ],
+   "writes_last_minute": 0
+  },
+  "5AFJEGG7GEFJCAH2JH173GYRZN": {
+   "checks_owed": 8,
+   "claims": 7,
+   "claims_last_day": 0,
+   "counted_checks": 6,
+   "notices": [
+    {
+     "at": "2026-11-21T12:00:00Z",
+     "because": "built_on",
+     "kind": "stuck",
+     "object_id": "c0038"
+    }
+   ],
+   "writes_last_minute": 0
+  },
+  "6B9829QVQFSFFP4DE562Q2EBVF": {
+   "checks_owed": 11,
+   "claims": 7,
+   "claims_last_day": 0,
+   "counted_checks": 3,
+   "notices": [],
+   "writes_last_minute": 0
+  },
+  "7W64XJSH9KNC4M13PBQAWNEY0Z": {
+   "checks_owed": 3,
+   "claims": 7,
+   "claims_last_day": 0,
+   "counted_checks": 11,
+   "notices": [],
+   "writes_last_minute": 0
+  }
+ },
  "availability": {
   "a0001": {
    "classes": [
@@ -1792,22 +1857,27 @@
    },
    "chain_depth": [
     {
+     "chain": "main",
      "stage": "bao-redshifts",
      "status": "replicated"
     },
     {
+     "chain": "main",
      "stage": "bao-clustering",
      "status": "replicated"
     },
     {
+     "chain": "main",
      "stage": "bao-distances",
      "status": "replicated"
     },
     {
+     "chain": "omega_b",
      "stage": "dh-abundance",
      "status": "replicated"
     },
     {
+     "chain": "omega_b",
      "stage": "nuclear-rates",
      "status": "replicated"
     }
@@ -1889,14 +1959,17 @@
    },
    "chain_depth": [
     {
+     "chain": "main",
      "stage": "cmb-lensing-reconstruction",
      "status": "in_progress"
     },
     {
+     "chain": "main",
      "stage": "cmb-lensing-spectrum",
      "status": "none"
     },
     {
+     "chain": "main",
      "stage": "cmb-lensing-likelihood",
      "status": "none"
     }
@@ -1960,10 +2033,12 @@
    ],
    "chain_depth": [
     {
+     "chain": "main",
      "stage": "cmb-bandpowers",
      "status": "none"
     },
     {
+     "chain": "main",
      "stage": "cmb-likelihood",
      "status": "none"
     }
@@ -1994,14 +2069,17 @@
     "map_making": {
      "chain_depth": [
       {
+       "chain": "map_making",
        "stage": "cmb-maps",
        "status": "replicated"
       },
       {
+       "chain": "map_making",
        "stage": "cmb-bandpowers",
        "status": "in_progress"
       },
       {
+       "chain": "map_making",
        "stage": "cmb-likelihood",
        "status": "none"
       }
@@ -2012,10 +2090,12 @@
    },
    "chain_depth": [
     {
+     "chain": "main",
      "stage": "cmb-bandpowers",
      "status": "replicated"
     },
     {
+     "chain": "main",
      "stage": "cmb-likelihood",
      "status": "replicated"
     }
@@ -2113,10 +2193,12 @@
    },
    "chain_depth": [
     {
+     "chain": "main",
      "stage": "bao-redshifts",
      "status": "replicated"
     },
     {
+     "chain": "main",
      "stage": "bao-clustering",
      "status": "in_progress"
     }

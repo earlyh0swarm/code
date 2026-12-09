@@ -1,0 +1,220 @@
+{
+ "at": "2026-12-01T00:00:00Z",
+ "changelog": {
+  "findings_changed": [
+   {
+    "after": "supported",
+    "before": null,
+    "finding": "f0002"
+   },
+   {
+    "after": "contested",
+    "before": null,
+    "finding": "f0006"
+   }
+  ],
+  "sections_replaced": [
+   {
+    "after": "r0002",
+    "before": "r0001",
+    "question": "q1"
+   },
+   {
+    "after": "r0004",
+    "before": null,
+    "question": "q2"
+   },
+   {
+    "after": "r0007",
+    "before": null,
+    "question": "q5"
+   }
+  ]
+ },
+ "closing": false,
+ "events_seq": 0,
+ "finding_states": {
+  "f0001": "supported",
+  "f0002": "supported",
+  "f0006": "contested",
+  "f0007": "supported"
+ },
+ "headline": {
+  "classes": {
+   "bao-early-rd": {
+    "sigma": 0.635,
+    "value": 68.6
+   },
+   "cmb-lensing": null,
+   "ground-cmb": null,
+   "planck": {
+    "sigma": 0.55,
+    "value": 67.36
+   },
+   "rd-free": null
+  },
+  "mode": "class_table_only"
+ },
+ "id": "d0002",
+ "intro_section": null,
+ "kind": "digest",
+ "ledger_commit": "5a70cdb90b421d005b1bbc671cb8213fbe2b3d9b",
+ "made_at": "2026-12-01T00:00:00Z",
+ "previous": "d0001",
+ "rules_version": "1.3.4",
+ "sections": {
+  "q0": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1": {
+   "answer": "So far, no. Independent likelihoods and theory codes move the Planck H0 by at most 0.3σ [f0001], and our own redshifts and BAO fits reproduce the published BAO distances [f0002].",
+   "answer_status": "supported",
+   "confidence": "medium",
+   "section": "r0002",
+   "section_state": "current"
+  },
+  "q1.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.5": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2": {
+   "answer": "The Planck CMB and BAO + BBN values agree within 1.3σ [f0005], but the agreement depends on the BBN reaction rate [f0006].",
+   "answer_status": "contested",
+   "confidence": "low",
+   "section": "r0004",
+   "section_state": "current"
+  },
+  "q2.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3": {
+   "answer": "Two splits are reproduced at 2–2.5σ; none is above 3σ in the CMB [f0007].",
+   "answer_status": "open",
+   "confidence": "medium",
+   "section": "r0005",
+   "section_state": "current"
+  },
+  "q3.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q5": {
+   "answer": "Ground-based CMB cannot be rebuilt from public raw data, because ACT and SPT time-ordered data are not released [f0009].",
+   "answer_status": "unanswerable",
+   "confidence": "high",
+   "section": "r0007",
+   "section_state": "current"
+  }
+ },
+ "triggers": [
+  {
+   "kind": "answer_changed",
+   "question": "q2"
+  }
+ ]
+}

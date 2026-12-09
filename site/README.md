@@ -62,6 +62,15 @@ Every `v1/*.json` file except the verbatim schema copies carries `generated_at` 
 
 All links are relative, so the site works under a Pages project path.
 
+## Inputs from the real pipeline
+
+`site/build.py` is called by `pipelines/ingest/pages_build.py` after core's `evaluate()` and `needs()`. It reads:
+- `ledger/events.jsonl` in ingest's format (`detail = {key, previous, value}`), or core's `status.events` when no log exists;
+- digests from `ledger/digests/d*.json` in core's `synthesis.digest` shape;
+- `status.agents` for checks owed and notices.
+
+Checked on 2026-12-09 against core 2541b3e and the ingest golden-core ledger: 43 pages, no HTML errors.
+
 ## Tests
 
 ```

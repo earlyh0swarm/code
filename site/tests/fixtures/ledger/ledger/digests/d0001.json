@@ -1,0 +1,213 @@
+{
+ "at": "2026-11-20T00:00:00Z",
+ "changelog": {
+  "findings_changed": [
+   {
+    "after": "supported",
+    "before": null,
+    "finding": "f0001"
+   },
+   {
+    "after": "supported",
+    "before": null,
+    "finding": "f0007"
+   }
+  ],
+  "sections_replaced": [
+   {
+    "after": "r0001",
+    "before": null,
+    "question": "q1"
+   },
+   {
+    "after": "r0005",
+    "before": null,
+    "question": "q3"
+   }
+  ]
+ },
+ "closing": false,
+ "events_seq": 0,
+ "finding_states": {
+  "f0001": "supported",
+  "f0007": "supported"
+ },
+ "headline": {
+  "classes": {
+   "bao-early-rd": {
+    "sigma": 0.635,
+    "value": 68.6
+   },
+   "cmb-lensing": null,
+   "ground-cmb": null,
+   "planck": {
+    "sigma": 0.55,
+    "value": 67.36
+   },
+   "rd-free": null
+  },
+  "mode": "class_table_only"
+ },
+ "id": "d0001",
+ "intro_section": null,
+ "kind": "digest",
+ "ledger_commit": "eb94bafeb2668d81c76e54e1ef5870a4d3e4b953",
+ "made_at": "2026-11-20T00:00:00Z",
+ "previous": null,
+ "rules_version": "1.3.4",
+ "sections": {
+  "q0": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1": {
+   "answer": "No: independent likelihoods and theory codes leave H0 unchanged [f0001].",
+   "answer_status": "supported",
+   "confidence": "medium",
+   "section": "r0001",
+   "section_state": "current"
+  },
+  "q1.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q1.5": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q2.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3": {
+   "answer": "Two splits are reproduced at 2–2.5σ; none is above 3σ in the CMB [f0007].",
+   "answer_status": "open",
+   "confidence": "medium",
+   "section": "r0005",
+   "section_state": "current"
+  },
+  "q3.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q3.4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.1": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.2": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q4.3": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  },
+  "q5": {
+   "answer": null,
+   "answer_status": "no_section",
+   "confidence": null,
+   "section": null,
+   "section_state": "none"
+  }
+ },
+ "triggers": [
+  {
+   "days": 30,
+   "kind": "scheduled"
+  }
+ ]
+}

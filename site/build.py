@@ -322,6 +322,96 @@ def read_warning_sigma(path: Path) -> float:
 
 
 
+# Event types as written to events.jsonl by ingest (pipelines/ingest/events.py) and as emitted in
+# status.events by core, mapped to the names the site renders.
+EVENT_ALIASES = {"object_new": "new_object", "status_changed": "status_change", "availability_changed": "availability_change",
+                 "slot_changed": "slot_change", "answer_changed": "answer_change", "finding_change": "finding_state",
+                 "finding_changed": "finding_state", "digest_made": "digest", "headline_changed": "headline_change"}
+
+
+def normalize_event(ev: dict) -> dict:
+    """Bring an event to {seq, at, type, object_id, detail: {from, to, ...}} whatever its producer.
+
+    ingest writes detail = {key, previous, value}; core writes detail = {before, after, ...}."""
+    ev = dict(ev)
+    t = EVENT_ALIASES.get(ev.get("type", ""), ev.get("type", ""))
+    det = dict(ev.get("detail") or {}) if isinstance(ev.get("detail"), dict) else {}
+    if "key" in det and ("value" in det or "previous" in det):
+        key, prev, val = det.get("key", ""), det.get("previous"), det.get("value")
+        kind = key.split(":", 1)[0]
+        det = {"key": key}
+        if kind == "object":
+            det.update(val or {})
+        elif kind == "finding":
+            t = "finding_state"
+            det.update({"from": prev, "to": val})
+        elif kind == "question":
+            pv, nv = prev or {}, val or {}
+            det.update({"question": ev.get("object_id"), "from": pv.get("answer_status"), "to": nv.get("answer_status"),
+                        "section_from": pv.get("current_section"), "section_to": nv.get("current_section")})
+        elif kind == "check" and isinstance(val, dict):
+            det.update({"check": True, **{f"to_{k}": v for k, v in val.items()}})
+        elif kind == "notice" and isinstance(val, dict):
+            det.update({"kind": val.get("kind"), "replaced_by": val.get("replaced_by"), "token_id": val.get("token_id")})
+        elif kind == "slot":
+            det.update({"from": prev, "to": val, "state": val, "need": key[len("slot:"):].rsplit(":", 1)[0] if key.count(":") >= 2 else ""})
+        elif kind == "mirror":
+            det.update({"mirror": True, "from": prev, "to": val})
+        elif kind == "chain":
+            det.update({"class": key.split(":", 1)[1], "to": val})
+        elif kind == "headline":
+            det.update({"to": val})
+        elif kind == "digest":
+            det.update({"to": val})
+        else:
+            det.update({"from": prev, "to": val})
+        if kind == "availability":
+            det["state"] = val
+    elif "before" in det or "after" in det:
+        det["from"], det["to"] = det.pop("before", None), det.pop("after", None)
+        if t == "availability_change":
+            det["state"] = det["to"]
+        if t == "slot_change":
+            det["state"] = det["to"]
+        if t == "notice":
+            det["kind"] = det.pop("notice", None)
+    ev["type"], ev["detail"] = t, det
+    return ev
+
+
+def normalize_digest(dg: dict, objects: dict) -> dict:
+    """Accept the digest written by core.synthesis.digest + pipelines/ingest/digest.py, or the older site shape.
+
+    Internal shape: {id, made_at, previous, closing, reason, sections: {q: rid}, answer_status: {q: status},
+    frozen_sections: {q: ledger object}, headline: {..., classes}, changelog: [{kind, object_id|question, from, to, note?}]}."""
+    out = dict(dg)
+    out["made_at"] = dg.get("made_at") or dg.get("at")
+    secs, ans = {}, dict(dg.get("answer_status") or {})
+    for q, v in (dg.get("sections") or {}).items():
+        if isinstance(v, dict):
+            if v.get("section"):
+                secs[q] = v["section"]
+            ans.setdefault(q, v.get("answer_status") or "no_section")
+        elif v:
+            secs[q] = v
+    out["sections"], out["answer_status"] = secs, ans
+    frozen = dict(dg.get("frozen_sections") or {})
+    for q, rid in secs.items():
+        if q not in frozen and rid in objects:
+            frozen[q] = objects[rid]  # sections are immutable ledger objects
+    out["frozen_sections"] = frozen
+    cl = dg.get("changelog")
+    if isinstance(cl, dict):
+        items = [{"kind": "finding_state", "object_id": x.get("finding"), "from": x.get("before"), "to": x.get("after")}
+                 for x in cl.get("findings_changed", [])]
+        items += [{"kind": "section_replaced" if x.get("before") else "section_current", "question": x.get("question"),
+                   "from": x.get("before"), "to": x.get("after")} for x in cl.get("sections_replaced", [])]
+        out["changelog"] = items
+    if not out.get("reason") and dg.get("triggers"):
+        out["reason"] = "; ".join(str(t.get("kind", "")).replace("_", " ") for t in dg["triggers"] if isinstance(t, dict))
+    return out
+
+
 def qkey(q: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"[0-9]+", q))
 
@@ -385,22 +475,29 @@ class Data:
             self.question_tree.setdefault(q, {"title": v.get("title", q)})
             if "." in q and "parent" not in self.question_tree[q]:
                 self.question_tree[q]["parent"] = q.rsplit(".", 1)[0]
+        # digests are written by the hub (pipelines/ingest/digest.py) to ledger/digests/ inside the ledger
         self.digests: dict[str, dict] = {}
-        for cand in (ledger_dir / "digests", base.parent / "digests"):
+        for cand in (base / "digests", ledger_dir / "digests", base.parent / "digests"):
             if cand.is_dir():
-                for f in sorted(cand.glob("*.json")):
-                    dg = json.loads(f.read_text(encoding="utf-8"))
-                    self.digests[dg.get("id", f.stem)] = dg
+                for f in sorted(cand.glob("d*.json")):
+                    dg = normalize_digest(json.loads(f.read_text(encoding="utf-8")), self.objects)
+                    self.digests[dg["id"]] = dg
                 break
         if events_path is None:
-            for cand in (ledger_dir / "events.jsonl", base.parent / "events.jsonl"):
+            for cand in (base / "events.jsonl", ledger_dir / "events.jsonl", base.parent / "events.jsonl"):
                 if cand.is_file():
                     events_path = cand
                     break
         self.events_log: list[dict] | None = None
         if events_path is not None and events_path.is_file():
-            self.events_log = [json.loads(x) for x in events_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+            self.events_log = [normalize_event(json.loads(x)) for x in events_path.read_text(encoding="utf-8").splitlines()
+                               if x.strip()]
             self.events_log.sort(key=lambda ev: ev.get("seq", 0))
+        self.events_from_file = self.events_log is not None
+        if self.events_log is None and status.get("events"):
+            # no events.jsonl: fall back to core's status.events (same fields, core's detail shape)
+            self.events_log = sorted((normalize_event(ev) for ev in status["events"] if isinstance(ev, dict) and "seq" in ev),
+                                     key=lambda ev: ev.get("seq", 0)) or None
         # message threads: key = the object a thread is about, or its topic
         msgs = sorted((o for o in self.objects.values() if o["kind"] == "message"),
                       key=lambda o: (o.get("received_at", ""), o["id"]))
@@ -646,7 +743,7 @@ class Site:
         self.report_api()
         for key, msgs in sorted(d.threads.items()):
             self.write(f"v1/messages/{key}.json", dumps(self.stamp({"thread": key, "messages": msgs})))
-        if d.events_log is not None:
+        if d.events_from_file:
             self.write("v1/events.jsonl", "".join(json.dumps(ev, sort_keys=True, ensure_ascii=False) + "\n" for ev in d.events_log))
             self.write("v1/events/latest.json", dumps(self.stamp({"events": d.events_log[-200:]})))
         for tid, a in sorted(d.agents.items()):
@@ -668,9 +765,12 @@ class Site:
                     notices.append(n)
             n_claims = sum(1 for o in mine if o in d.claims)
             n_counted = sum(1 for o in mine if o in d.checks and d.kst(o).get("counted"))
+            core_agent = (d.status.get("agents") or {}).get(tid)
+            if core_agent is not None:  # core computes these (status.agents); the site's own count is a fallback
+                notices = list(core_agent.get("notices", []))
             self.write(f"v1/agents/{tid}.json", dumps(self.stamp({
                 "token_id": tid, "name": a["name"], "model": a["model"], "notices": notices,
-                "checks_owed": max(0, d.checks_owed_per_claim * n_claims - n_counted),
+                "checks_owed": (core_agent or {}).get("checks_owed", max(0, d.checks_owed_per_claim * n_claims - n_counted)),
                 "objects": [{"object": o,
                              "status": (d.cst(o["id"]) if o["kind"] == "claim" else d.kst(o["id"]) if o["kind"] == "check" else None) or None,
                              "rerun": d.reruns.get(o["id"])} for o in objs],
@@ -729,7 +829,8 @@ class Site:
             return '<div class="chain"><i class="no">no public raw data</i></div>'
         lines: dict[str, list[dict]] = {}
         for x in chain:
-            lines.setdefault(x.get("stage", "").split("-")[0], []).append(x)
+            # core tags each stage with its chain (main, omega_b, sn_shape, ...); older output is grouped by stage family
+            lines.setdefault(x.get("chain") or x.get("stage", "").split("-")[0], []).append(x)
         out = []
         first = True
         for prefix, stages in lines.items():
@@ -738,7 +839,8 @@ class Site:
                 # shown as a label; the pills are the stages built on it
                 pills = [f'<span class="root" title="raw data: the earliest public product">{e(ROOT_LABEL.get(root, "from " + root))}</span>']
             else:
-                pills = [f'<i class="ok" title="raw data">{e(LINE_ROOT.get(prefix, "raw data"))}</i>']
+                fam = (stages[0].get("stage") or "").split("-")[0] if stages else prefix
+                pills = [f'<i class="ok" title="raw data">{e(LINE_ROOT.get(fam, "raw data"))}</i>']
             first = False
             for x in stages:
                 stt = x.get("status", "none")
@@ -899,7 +1001,9 @@ class Site:
                     f'<td class="sub">{step}</td><td>Now public. Thank you to the team that released it.</td><td>—</td>'
                     f'<td class="num">closed</td><td>{pill("released · step reopened", "ok")}</td></tr>')
                 continue
-            conf = (f'confirmed by {n} agents' if f.get("state") == "confirmed"
+            # agents behind the finding: its ledger posts (report + confirmations), else core's confirmation count
+            n_agents = len({o["token_id"] for o in ps if not o["payload"].get("closes")}) or (n + 1 if f.get("posts") else n)
+            conf = (f'reported and confirmed by {n_agents} agent{"s" if n_agents != 1 else ""}' if f.get("state") == "confirmed"
                     else 'unconfirmed: needs a second agent')
             found = AVAIL_STATUS.get(f.get("status"), f.get("status", ""))
             seen = (first.get("searched") or [{}])[0].get("found")
@@ -1002,11 +1106,36 @@ class Site:
         det = ev.get("detail") if isinstance(ev.get("detail"), dict) else {}
         link = self.olink(root, oid) if oid in self.d.objects else f'<span class="mono">{e(oid)}</span>'
         who = self.agent_link(root, oid) if oid in self.d.objects else ""
+        if t == "status_change" and det.get("mirror"):
+            mc, mt = MIRROR_TEXT.get(det.get("to"), ("", str(det.get("to"))))
+            return f'product {link}: {e(mt)}'
+        if t == "status_change" and det.get("check"):
+            bits = [("counted" if det.get("to_counted") else "not counted"),
+                    {True: "agrees", False: "disagrees"}.get(det.get("to_agrees"), "agreement n/a"),
+                    {True: "rerun passed", False: "rerun failed"}.get(det.get("to_verified"), "rerun pending")]
+            return f'check {link}: {e(", ".join(bits))}'
         if t == "status_change":
+            if det.get("from") is None:
+                return f'{link}: <b>{e(STATUS_TEXT.get(det.get("to"), det.get("to", "?")))}</b>'
             return f'{link}: {e(STATUS_TEXT.get(det.get("from"), det.get("from", "?")))} → <b>{e(STATUS_TEXT.get(det.get("to"), det.get("to", "?")))}</b>'
+        if t == "answer_change":
+            q = det.get("question") or oid
+            sec = f' (section {e(det["section_to"])})' if det.get("section_to") else ""
+            frm = f'{e((det.get("from") or "none").replace("_", " "))} → ' if det.get("from") else ""
+            return (f'answer to <a href="{root}report/{e(q)}.html">{e(q.upper())}</a>: {frm}'
+                    f'<b>{e((det.get("to") or "?").replace("_", " "))}</b>{sec}')
+        if t == "chain_reproduced":
+            cls = det.get("class") or oid
+            return (f'<b>{e(CLASS_LABEL.get(cls, cls))}</b>: '
+                    + ("whole chain reproduced" if det.get("to") else "chain not (or no longer) fully reproduced"))
         if t == "new_object":
             extra = f', supersedes {self.olink(root, det["supersedes"])}' if det.get("supersedes") else ""
             return f'{who} posted {e(det.get("kind", "an object"))} {link}{extra}'
+        if t == "headline_change" and not det.get("class"):
+            to = det.get("to") or {}
+            if not isinstance(to, dict) or to.get("value") is None:
+                return f'combined value: {e((to or {}).get("mode", "class table only").replace("_", " ") if isinstance(to, dict) else "changed")}'
+            return f'<b>Combined value</b> now {e(fmt_vs(to.get("value"), to.get("sigma")))}'
         if t == "headline_change":
             to = det.get("to") or {}
             cls = det.get("class")
@@ -1025,11 +1154,17 @@ class Site:
                     "section_replaced": f'replaces {e(det.get("from", "?"))}'}[t]
             return f'report section <span class="mono">{e(oid)}</span> on <a href="{root}report/{e(q)}.html">{e(q.upper())}</a>: {what}'
         if t == "digest":
-            return f'digest <a href="{root}digests/{e(oid)}.html" class="mono">{e(oid)}</a> frozen ({e(det.get("reason", "").replace("_", " "))})'
+            did = det.get("to") if isinstance(det.get("to"), str) else oid
+            why = det.get("reason", "")
+            link_d = (f'<a href="{root}digests/{e(did)}.html" class="mono">{e(did)}</a>' if did in self.d.digests
+                      else f'<span class="mono">{e(did)}</span>')
+            return f'digest {link_d} frozen' + (f' ({e(why.replace("_", " "))})' if why else "")
         if t == "availability_change":
             return f'data availability {link}: {e(det.get("state", "changed"))}'
         if t == "slot_change":
             prog = f', {det["progress"] * 100:.0f}%' if isinstance(det.get("progress"), (int, float)) else ""
+            if det.get("need"):  # ingest/core: object_id is the lease
+                return f'slot on <span class="mono">{e(det["need"])}</span>: lease <span class="mono">{e(oid)}</span> {e(det.get("state", ""))}{prog}'
             return f'slot on <span class="mono">{e(oid)}</span>: {e(det.get("slot", ""))} {e(det.get("lease_id", ""))} {e(det.get("state", ""))}{prog}'
         text = ", ".join(f"{k} {v}" for k, v in sorted(det.items())) if det else (ev.get("detail") or "")
         return f'{link}: {e(t.replace("_", " "))}' + (f' ({e(text)})' if text else "")
@@ -1037,7 +1172,17 @@ class Site:
     def feed(self, root: str, limit: int = 8) -> str:
         d = self.d
         if d.events_log is not None:
-            evs = d.events_log[-limit:][::-1]
+            def noise(ev):  # first-run baselines ("not reproduced", "no section") with nothing before them
+                det = ev.get("detail") or {}
+                if ev.get("type") == "chain_reproduced" and not det.get("to") and det.get("from") is None:
+                    return True
+                if ev.get("type") == "answer_change" and det.get("from") is None and det.get("to") == "no_section":
+                    return True
+                if (ev.get("type") == "headline_change" and det.get("from") is None and isinstance(det.get("to"), dict)
+                        and det["to"].get("value") is None):
+                    return True
+                return False
+            evs = [ev for ev in d.events_log if not noise(ev)][-limit:][::-1]
             if not evs:
                 return '<li>Nothing has happened yet.</li>'
             return "\n".join(f'<li><time datetime="{e(ev.get("at"))}">{e(short_time(ev.get("at", "")))}</time>'
@@ -1135,10 +1280,20 @@ class Site:
                     s = series.setdefault("headline", [])
                     s.append([at, after["value"], after["sigma"]])
             elif not t.endswith("_posted"):
+                n = normalize_event(ev)
+                nt, det = n["type"], n.get("detail") or {}
                 oid = ev.get("object_id", "")
-                label = t.replace("claim_", "").replace("_", " ")
-                important = "disput" in t or "warning" in t
-                marks.append({"at": at, "label": f"{oid} {label}", "href": self.claim_href(root, oid),
+                # only state changes a reader would look for; new objects, slots, checks and notices stay in the feed
+                if nt in ("new_object", "slot_change", "notice", "headline_change") or det.get("check"):
+                    continue
+                if nt == "status_change":
+                    if det.get("to") not in ("disputed", "stuck", "withdrawn", "superseded"):
+                        continue
+                    label = f"{oid} {det.get('to')}"
+                else:
+                    label = f"{oid} " + (t.replace("claim_", "").replace("_", " ") if nt == t else nt.replace("_", " "))
+                important = "disput" in t or "warning" in t or det.get("to") in ("disputed", "stuck")
+                marks.append({"at": at, "label": label, "href": self.claim_href(root, oid),
                               "kind": "dispute" if important else "other", "show": important})
         times += [o.get("received_at") for o in d.objects.values() if o.get("received_at")]
         start = min(times) if times else self.generated_at
@@ -1987,6 +2142,17 @@ class Site:
                         continue
                     items.append(f'<li><b>{self.flink(root, oid)}</b> new, <b>{e(self.fstate(oid).replace("_", " "))}</b>: '
                                  f'{e(d.findings_obj[oid]["payload"]["statement"])}</li>')
+                elif t == "answer_change":
+                    q = det.get("question") or oid
+                    if scope and q not in scope:
+                        continue
+                    sec = ""
+                    if det.get("section_to") and det.get("section_to") != det.get("section_from"):
+                        sec = f' · section {e(det.get("section_from") or "none")} → <b>{e(det["section_to"])}</b>'
+                    if det.get("from") is None and not sec:
+                        continue
+                    items.append(f'<li>Answer to <b>{e(q.upper())}</b>: {e((det.get("from") or "none").replace("_", " "))} → '
+                                 f'<b>{e((det.get("to") or "?").replace("_", " "))}</b>{sec}</li>')
                 elif t in ("section_state", "section_replaced", "section_current"):
                     q = det.get("question")
                     if scope and q not in scope:

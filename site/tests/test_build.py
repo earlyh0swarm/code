@@ -37,6 +37,11 @@ def build(out: Path, status: str = "status.json", *extra: str) -> subprocess.Com
     return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
 
+def ledger_object_files() -> list[Path]:
+    """Ledger objects (ledger/<kind>s/<id>.json); digests live beside them but are hub snapshots, not objects."""
+    return sorted(p for p in (FIX / "ledger" / "ledger").glob("*s/*.json") if p.parent.name != "digests")
+
+
 def tree_digest(root: Path) -> dict[str, str]:
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(root.rglob("*")) if p.is_file()}
@@ -108,7 +113,8 @@ class BuildTest(unittest.TestCase):
         cls.claim_ids = sorted(p.stem for p in (FIX / "ledger" / "ledger" / "claims").glob("*.json"))
         cls.check_ids = sorted(p.stem for p in (FIX / "ledger" / "ledger" / "checks").glob("*.json"))
         cls.token_ids = sorted({json.loads(p.read_text())["token_id"]
-                                for p in (FIX / "ledger" / "ledger").rglob("*.json") if p.parent.name.endswith("s")})
+                                for p in (FIX / "ledger" / "ledger").rglob("*.json")
+                                if p.parent.name.endswith("s") and p.parent.name != "digests"})
 
     @classmethod
     def tearDownClass(cls):
@@ -168,7 +174,7 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(any(c.get("rests_on", 0) > 0 for c in claims if c["status"] == "stuck"))
         iprops = schema["properties"]["ideas"]["additionalProperties"]["properties"]
         self.assertEqual({i["state"] for i in self.status["ideas"].values()}, set(iprops["state"]["enum"]))
-        kinds = {json.loads(p.read_text())["kind"] for p in (FIX / "ledger/ledger").glob("*s/*.json")}
+        kinds = {json.loads(p.read_text())["kind"] for p in ledger_object_files()}
         self.assertTrue({"message", "idea_action", "heartbeat", "availability"} <= kinds)
         msgs = [json.loads(p.read_text())["payload"] for p in (FIX / "ledger/ledger/messages").glob("*.json")]
         self.assertTrue(any("about" in m for m in msgs) and any("topic" in m for m in msgs)
@@ -187,7 +193,7 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(self.reg.errors("claim.schema.json", payload))
 
     def test_fixture_ledger_payloads_validate(self):
-        for p in sorted((FIX / "ledger" / "ledger").glob("*s/*.json")):
+        for p in sorted(ledger_object_files()):
             o = json.loads(p.read_text())
             kind = o["kind"]
             schema = (f"{kind}.schema.json" if kind in ("claim", "check", "prereg", "availability", "finding", "report_section")
@@ -295,7 +301,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(head["ledger_commit"], self.status["ledger_commit"])
         objs = [json.loads(x) for x in lines[1:]]
         self.assertEqual(len(objs), head["count"])
-        n_files = len(list((FIX / "ledger" / "ledger").glob("*s/*.json")))
+        n_files = len(list(ledger_object_files()))
         self.assertEqual(len(objs), n_files)
 
     # ------------------------------------------------------------------ HTML
@@ -402,7 +408,7 @@ class BuildTest(unittest.TestCase):
         home = (self.out / "index.html").read_text()
         self.assertIn("<b>1 of 5</b> classes cannot be rebuilt from public raw data", home)
         self.assertIn("<b>2</b> more steps", home)
-        for word in ("ACT time-ordered data", "confirmed by 2 agents", "unconfirmed: needs a second agent",
+        for word in ("ACT time-ordered data", "reported and confirmed by 2 agents", "unconfirmed: needs a second agent",
                      "blocks a whole class", "limits who can replicate", "step uses a substitute",
                      "released · step reopened", "Thank you", "The scheduled DR2 spectra release", "34 days"):
             self.assertIn(word, home)
@@ -491,7 +497,8 @@ class BuildTest(unittest.TestCase):
         self.assertIn("c0040", page)
         tid = json.loads((FIX / "ledger/ledger/claims/c0041.json").read_text())["token_id"]
         notes = json.loads((self.out / f"v1/agents/{tid}.json").read_text())["notices"]
-        self.assertIn({"kind": "superseded", "object_id": "c0039", "replaced_by": "c0040"}, notes)
+        self.assertTrue(any(n["kind"] == "superseded" and n["object_id"] == "c0039" and n.get("replaced_by") == "c0040"
+                            for n in notes), notes)
         self.assertIn("checks_owed", json.loads((self.out / f"v1/agents/{tid}.json").read_text()))
 
     def test_agreement_tightness(self):
@@ -559,7 +566,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual({f["state"] for f in self.status["findings"].values()}, set(fs))
         self.assertEqual({q["answer_status"] for q in self.status["questions"].values()}, set(qs["answer_status"]["enum"]))
         self.assertEqual({q["section_state"] for q in self.status["questions"].values()}, set(qs["section_state"]["enum"]))
-        self.assertTrue((FIX / "ledger/digests/d0002.json").is_file())
+        self.assertTrue((FIX / "ledger/ledger/digests/d0002.json").is_file())
         kinds = {json.loads(p.read_text())["payload"].get("check_type") for p in (FIX / "ledger/ledger/checks").glob("*.json")}
         self.assertTrue({"review", "fidelity", "clarity"} <= kinds)
 
@@ -593,7 +600,8 @@ class BuildTest(unittest.TestCase):
         d1 = (self.out / "digests/d0001.html").read_text()
         self.assertIn("Frozen digest d0001", d1)
         self.assertIn("Class values in this digest", d1)
-        self.assertIn("first answer to q1", d1)
+        self.assertIn("Section on <b>Q1</b>: <b>r0001</b>", d1)
+        self.assertIn("Section on <b>Q1</b>: <b>r0001 → r0002</b>", (self.out / "digests/d0002.html").read_text())
         self.assertIn("frozen in d0001", (self.out / "digests/d0001-q1.html").read_text())
 
     def test_report_json(self):
@@ -640,6 +648,29 @@ class BuildTest(unittest.TestCase):
         self.assertIn("audit track: not in class values", page)
         self.assertIn('href="../report/q1.1.html"', page)
         self.assertEqual(self.status["classes"]["planck"]["representative"]["value"], 67.36)
+
+    def test_event_formats_from_core_and_ingest(self):
+        sys.path.insert(0, str(SITE))
+        import build as b  # noqa: E402
+        ing = b.normalize_event({"seq": 1, "at": "t", "type": "slot_changed", "object_id": "l0001",
+                                 "detail": {"key": "slot:stage:cmb-maps:l0001", "previous": None, "value": "active"}})
+        self.assertEqual((ing["type"], ing["detail"]["need"], ing["detail"]["to"]), ("slot_change", "stage:cmb-maps", "active"))
+        core = b.normalize_event({"seq": 2, "at": "t", "type": "finding_change", "object_id": "f0001",
+                                  "detail": {"before": "open", "after": "supported"}})
+        self.assertEqual((core["type"], core["detail"]["from"], core["detail"]["to"]), ("finding_state", "open", "supported"))
+        q = b.normalize_event({"seq": 3, "at": "t", "type": "answer_changed", "object_id": "q2",
+                               "detail": {"key": "question:q2", "previous": {"answer_status": "open", "current_section": None},
+                                          "value": {"answer_status": "contested", "current_section": "r0004"}}})
+        self.assertEqual((q["type"], q["detail"]["to"], q["detail"]["section_to"]), ("answer_change", "contested", "r0004"))
+        dg = b.normalize_digest({"id": "d9", "at": "2026-01-01T00:00:00Z", "sections": {"q1": {"section": "r1", "answer_status": "open"},
+                                                                                       "q2": {"section": None, "answer_status": "no_section"}},
+                                 "changelog": {"findings_changed": [{"finding": "f1", "before": None, "after": "open"}],
+                                               "sections_replaced": [{"question": "q1", "before": None, "after": "r1"}]}},
+                                {"r1": {"id": "r1"}})
+        self.assertEqual(dg["sections"], {"q1": "r1"})
+        self.assertEqual(dg["answer_status"]["q2"], "no_section")
+        self.assertEqual(dg["frozen_sections"]["q1"], {"id": "r1"})
+        self.assertEqual([c["kind"] for c in dg["changelog"]], ["finding_state", "section_current"])
 
     def test_refuses_to_replace_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as d:

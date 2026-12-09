@@ -1,24 +1,25 @@
-{"at": "2026-11-05T12:00:00Z", "detail": {"kind": "availability"}, "object_id": "a0001", "seq": 1, "type": "new_object"}
-{"at": "2026-11-06T12:00:00Z", "detail": {"confirmations": 2, "state": "confirmed"}, "object_id": "a0001", "seq": 2, "type": "availability_change"}
-{"at": "2026-11-07T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0001", "seq": 3, "type": "status_change"}
-{"at": "2026-11-12T09:00:00Z", "detail": {"class": "bao-early-rd", "to": {"sigma": 0.62, "value": 68.41}}, "object_id": "c0026", "seq": 4, "type": "headline_change"}
-{"at": "2026-11-14T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0004", "seq": 5, "type": "status_change"}
-{"at": "2026-11-14T12:00:00Z", "detail": {"class": "planck", "to": {"sigma": 0.55, "value": 67.36}}, "object_id": "c0004", "seq": 6, "type": "headline_change"}
-{"at": "2026-11-15T12:00:00Z", "detail": {"from": "unchecked", "to": "disputed"}, "object_id": "c0006", "seq": 7, "type": "status_change"}
-{"at": "2026-11-16T15:00:00Z", "detail": {"kind": "claim", "supersedes": "c0039"}, "object_id": "c0040", "seq": 8, "type": "new_object"}
-{"at": "2026-11-16T15:00:00Z", "detail": {"kind": "superseded", "replaced_by": "c0040", "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"}, "object_id": "c0039", "seq": 9, "type": "notice"}
-{"at": "2026-11-18T12:00:00Z", "detail": {"lease_id": "l0005", "slot": "reproduction", "state": "expired"}, "object_id": "n-heavy-c0017", "seq": 10, "type": "slot_change"}
-{"at": "2026-11-20T12:00:00Z", "detail": {"from": "unchecked", "to": "replicated"}, "object_id": "c0033", "seq": 11, "type": "status_change"}
-{"at": "2026-11-21T12:00:00Z", "detail": {"from": "unchecked", "to": "stuck"}, "object_id": "c0038", "seq": 12, "type": "status_change"}
-{"at": "2026-11-21T12:00:00Z", "detail": {"kind": "stuck", "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"}, "object_id": "c0038", "seq": 13, "type": "notice"}
-{"at": "2026-11-22T16:00:00Z", "detail": {"from": "open", "to": "contested"}, "object_id": "f0006", "seq": 14, "type": "finding_state"}
-{"at": "2026-11-27T16:00:00Z", "detail": {"from": "r0001", "question": "q1", "to": "r0002"}, "object_id": "r0002", "seq": 15, "type": "section_replaced"}
-{"at": "2026-12-01T00:00:00Z", "detail": {"reason": "answer_status_changed"}, "object_id": "d0002", "seq": 16, "type": "digest"}
-{"at": "2026-12-02T09:00:00Z", "detail": {"from": "supported", "to": "out_of_date"}, "object_id": "f0007", "seq": 17, "type": "finding_state"}
-{"at": "2026-12-02T09:00:00Z", "detail": {"from": "current", "question": "q3", "to": "out_of_date"}, "object_id": "r0005", "seq": 18, "type": "section_state"}
-{"at": "2026-12-03T09:00:00Z", "detail": {"from": "supported", "note": "re-reviewed", "to": "supported"}, "object_id": "f0002", "seq": 19, "type": "finding_state"}
-{"at": "2026-12-03T10:00:00Z", "detail": {"from": "open", "note": "cites c0006, which is disputed", "to": "contested"}, "object_id": "f0004", "seq": 20, "type": "finding_state"}
-{"at": "2026-12-04T12:00:00Z", "detail": {"state": "closed"}, "object_id": "a0010", "seq": 21, "type": "availability_change"}
-{"at": "2026-12-04T12:00:00Z", "detail": {"kind": "finding"}, "object_id": "f0011", "seq": 22, "type": "new_object"}
-{"at": "2026-12-05T09:00:00Z", "detail": {"question": "q0", "to": "r0006"}, "object_id": "r0006", "seq": 23, "type": "section_current"}
-{"at": "2026-12-07T12:00:00Z", "detail": {"lease_id": "l0006", "progress": 0.6, "slot": "reproduction", "state": "active"}, "object_id": "n-heavy-c0017", "seq": 24, "type": "slot_change"}
+{"at": "2026-11-05T12:00:00Z", "detail": {"key": "object:a0001", "previous": null, "value": {"kind": "availability", "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"}}, "object_id": "a0001", "seq": 1, "type": "object_new"}
+{"at": "2026-11-06T12:00:00Z", "detail": {"key": "availability:a0001", "previous": null, "value": "confirmed"}, "object_id": "a0001", "seq": 2, "type": "availability_changed"}
+{"at": "2026-11-07T12:00:00Z", "detail": {"key": "claim:c0001", "previous": "unchecked", "value": "replicated"}, "object_id": "c0001", "seq": 3, "type": "status_changed"}
+{"at": "2026-11-11T12:00:00Z", "detail": {"key": "chain:bao-early-rd", "previous": false, "value": true}, "object_id": "bao-early-rd", "seq": 4, "type": "chain_reproduced"}
+{"at": "2026-11-12T09:00:00Z", "detail": {"key": "claim:c0026", "previous": "unchecked", "value": "replicated"}, "object_id": "c0026", "seq": 5, "type": "status_changed"}
+{"at": "2026-11-14T12:00:00Z", "detail": {"key": "claim:c0004", "previous": "unchecked", "value": "replicated"}, "object_id": "c0004", "seq": 6, "type": "status_changed"}
+{"at": "2026-11-14T13:00:00Z", "detail": {"key": "headline", "previous": {"mode": "class_table_only", "sigma": null, "value": null}, "value": {"mode": "class_table_only", "sigma": null, "value": null}}, "object_id": "headline", "seq": 7, "type": "headline_changed"}
+{"at": "2026-11-15T12:00:00Z", "detail": {"key": "claim:c0006", "previous": "unchecked", "value": "disputed"}, "object_id": "c0006", "seq": 8, "type": "status_changed"}
+{"at": "2026-11-15T12:00:00Z", "detail": {"key": "check:k0010", "previous": null, "value": {"agrees": false, "counted": true, "verified": true}}, "object_id": "k0010", "seq": 9, "type": "status_changed"}
+{"at": "2026-11-16T15:00:00Z", "detail": {"key": "object:c0040", "previous": null, "value": {"kind": "claim", "token_id": "13359YZGE209Q2VVAA9QQTW2MY"}}, "object_id": "c0040", "seq": 10, "type": "object_new"}
+{"at": "2026-11-16T15:00:00Z", "detail": {"key": "notice:1FA3FJKX0FJS9K6THXVMKTE5QD:superseded:c0039", "previous": null, "value": {"kind": "superseded", "replaced_by": "c0040", "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"}}, "object_id": "c0039", "seq": 11, "type": "notice"}
+{"at": "2026-11-18T12:00:00Z", "detail": {"key": "slot:n-heavy-c0017:l0005", "previous": "active", "value": "expired"}, "object_id": "l0005", "seq": 12, "type": "slot_changed"}
+{"at": "2026-11-20T12:00:00Z", "detail": {"key": "claim:c0033", "previous": "unchecked", "value": "replicated"}, "object_id": "c0033", "seq": 13, "type": "status_changed"}
+{"at": "2026-11-21T12:00:00Z", "detail": {"key": "claim:c0038", "previous": "unchecked", "value": "stuck"}, "object_id": "c0038", "seq": 14, "type": "status_changed"}
+{"at": "2026-11-21T12:00:00Z", "detail": {"key": "notice:5AFJEGG7GEFJCAH2JH173GYRZN:stuck:c0038", "previous": null, "value": {"kind": "stuck", "replaced_by": null, "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"}}, "object_id": "c0038", "seq": 15, "type": "notice"}
+{"at": "2026-11-22T16:00:00Z", "detail": {"key": "finding:f0006", "previous": "open", "value": "contested"}, "object_id": "f0006", "seq": 16, "type": "status_changed"}
+{"at": "2026-11-27T16:00:00Z", "detail": {"key": "question:q1", "previous": {"answer_status": "supported", "current_section": "r0001"}, "value": {"answer_status": "supported", "current_section": "r0002"}}, "object_id": "q1", "seq": 17, "type": "answer_changed"}
+{"at": "2026-12-01T00:00:00Z", "detail": {"key": "digest", "previous": "d0001", "value": "d0002"}, "object_id": "d0002", "seq": 18, "type": "digest_made"}
+{"at": "2026-12-02T09:00:00Z", "detail": {"key": "finding:f0007", "previous": "supported", "value": "out_of_date"}, "object_id": "f0007", "seq": 19, "type": "status_changed"}
+{"at": "2026-12-02T09:00:00Z", "detail": {"key": "question:q3", "previous": {"answer_status": "open", "current_section": "r0005"}, "value": {"answer_status": "open", "current_section": "r0005"}}, "object_id": "q3", "seq": 20, "type": "answer_changed"}
+{"at": "2026-12-03T10:00:00Z", "detail": {"key": "finding:f0004", "previous": "open", "value": "contested"}, "object_id": "f0004", "seq": 21, "type": "status_changed"}
+{"at": "2026-12-04T12:00:00Z", "detail": {"key": "availability:a0010", "previous": "confirmed", "value": "closed"}, "object_id": "a0010", "seq": 22, "type": "availability_changed"}
+{"at": "2026-12-04T13:00:00Z", "detail": {"key": "object:f0011", "previous": null, "value": {"kind": "finding", "token_id": "13359YZGE209Q2VVAA9QQTW2MY"}}, "object_id": "f0011", "seq": 23, "type": "object_new"}
+{"at": "2026-12-05T09:00:00Z", "detail": {"key": "question:q0", "previous": {"answer_status": "no_section", "current_section": null}, "value": {"answer_status": "supported", "current_section": "r0006"}}, "object_id": "q0", "seq": 24, "type": "answer_changed"}
+{"at": "2026-12-07T12:00:00Z", "detail": {"key": "slot:n-heavy-c0017:l0006", "previous": null, "value": "active"}, "object_id": "l0006", "seq": 25, "type": "slot_changed"}

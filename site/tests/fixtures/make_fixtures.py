@@ -963,6 +963,22 @@ def diagnostic(cls):
 
 for _c in CLASSES:
     CLASSES[_c]["agreement_diagnostic"] = diagnostic(_c)
+    for _row in CLASSES[_c].get("chain_depth", []):   # core tags each stage with its chain
+        _row["chain"] = "omega_b" if _row["stage"] in ("dh-abundance", "nuclear-rates") else "main"
+    for _name, _a in (CLASSES[_c].get("audit") or {}).items():
+        for _row in _a.get("chain_depth", []):
+            _row["chain"] = _name
+
+AGENTS_STATUS = {}
+for _name in AGENTS:
+    _t = token_id(_name)
+    _claims = sum(1 for o in OBJECTS if o["kind"] == "claim" and o["token_id"] == _t)
+    _counted = sum(1 for o in OBJECTS if o["kind"] == "check" and o["token_id"] == _t and CHECKS.get(o["id"], {}).get("counted"))
+    AGENTS_STATUS[_t] = {"checks_owed": max(0, 2 * _claims - _counted), "claims": _claims, "counted_checks": _counted,
+                         "notices": [], "claims_last_day": 0, "writes_last_minute": 0}
+AGENTS_STATUS[token_id(B)]["notices"].append({"at": at(16, 15), "kind": "superseded", "object_id": "c0039",
+                                              "because": "built_on", "replaced_by": "c0040"})
+AGENTS_STATUS[token_id(D)]["notices"].append({"at": at(21, 12), "kind": "stuck", "object_id": "c0038", "because": "built_on"})
 
 IDEAS = {
     "i0001": {"state": "open", "holder": None, "taken_at": None, "votes": 2, "from_status": {}, "result": None, "note": None},
@@ -1262,30 +1278,41 @@ for q, title in QUESTIONS_TITLES.items():
 FINDINGS_STATUS = {f: {"question": next(x for x in OBJECTS if x["id"] == f)["payload"]["question"], "state": st_,
                        "reviews_counted": n, "reasons": rs} for f, (st_, n, rs) in FINDINGS.items()}
 
+def make_digest(did, made, prev, secs, answers, finding_states, findings_changed, sections_replaced, triggers):
+    """A digest as core.synthesis.digest() returns it, wrapped by pipelines/ingest/digest.py."""
+    sections = {q: {"section": secs.get(q), "answer_status": answers.get(q, "no_section"),
+                    "section_state": "current" if secs.get(q) else "none",
+                    "answer": next((o["payload"]["answer"] for o in OBJECTS if o["id"] == secs.get(q)), None),
+                    "confidence": next((o["payload"]["confidence"]["level"] for o in OBJECTS if o["id"] == secs.get(q)), None)}
+                for q in QUESTIONS_TITLES}
+    return {"id": did, "kind": "digest", "at": made, "made_at": made, "rules_version": "1.3.4",
+            "ledger_commit": sha("commit:" + did)[:40], "previous": prev, "sections": sections,
+            "headline": {"mode": "class_table_only",
+                         "classes": {"bao-early-rd": {"value": 68.6, "sigma": 0.635}, "cmb-lensing": None,
+                                     "ground-cmb": None, "planck": {"value": 67.36, "sigma": 0.55}, "rd-free": None}},
+            "finding_states": finding_states,
+            "changelog": {"findings_changed": findings_changed, "sections_replaced": sections_replaced},
+            "intro_section": secs.get("q0"), "closing": False, "events_seq": 0, "triggers": triggers}
+
+
 DIGESTS = {
-    "d0001": {"id": "d0001", "made_at": at(20, 0), "reason": "digest_days", "previous": None, "closing": False,
-              "sections": {"q1": "r0001", "q3": "r0005"},
-              "answer_status": {"q0": "no_section", "q1": "supported", "q2": "no_section", "q3": "open",
-                                "q4": "no_section", "q5": "no_section"},
-              "changelog": [{"kind": "finding_state", "object_id": "f0001", "from": None, "to": "supported",
-                             "note": "first supported finding on likelihoods"},
-                            {"kind": "section_current", "question": "q1", "to": "r0001", "note": "first answer to q1"}]},
-    "d0002": {"id": "d0002", "made_at": at(31, 0), "reason": "answer_status_changed", "previous": "d0001",
-              "closing": False, "sections": {"q1": "r0002", "q2": "r0004", "q3": "r0005", "q5": "r0007"},
-              "answer_status": {"q0": "no_section", "q1": "supported", "q2": "contested", "q3": "open",
-                                "q4": "no_section", "q5": "unanswerable"},
-              "changelog": [{"kind": "section_replaced", "question": "q1", "from": "r0001", "to": "r0002",
-                             "note": "added BAO from own redshifts and the map-making audit"},
-                            {"kind": "finding_state", "object_id": "f0006", "from": "open", "to": "contested",
-                             "note": "a review disputes the rate-dependence framing"},
-                            {"kind": "finding_state", "object_id": "f0002", "from": "open", "to": "supported",
-                             "note": "two counted reviews"},
-                            {"kind": "section_current", "question": "q5", "to": "r0007", "note": "first answer to q5"}]},
+    "d0001": make_digest("d0001", at(20, 0), None, {"q1": "r0001", "q3": "r0005"},
+                         {"q1": "supported", "q3": "open"}, {"f0001": "supported", "f0007": "supported"},
+                         [{"finding": "f0001", "before": None, "after": "supported"},
+                          {"finding": "f0007", "before": None, "after": "supported"}],
+                         [{"question": "q1", "before": None, "after": "r0001"},
+                          {"question": "q3", "before": None, "after": "r0005"}],
+                         [{"kind": "scheduled", "days": 30}]),
+    "d0002": make_digest("d0002", at(31, 0), "d0001", {"q1": "r0002", "q2": "r0004", "q3": "r0005", "q5": "r0007"},
+                         {"q1": "supported", "q2": "contested", "q3": "open", "q5": "unanswerable"},
+                         {"f0001": "supported", "f0002": "supported", "f0006": "contested", "f0007": "supported"},
+                         [{"finding": "f0002", "before": None, "after": "supported"},
+                          {"finding": "f0006", "before": None, "after": "contested"}],
+                         [{"question": "q1", "before": "r0001", "after": "r0002"},
+                          {"question": "q2", "before": None, "after": "r0004"},
+                          {"question": "q5", "before": None, "after": "r0007"}],
+                         [{"kind": "answer_changed", "question": "q2"}]),
 }
-for _d in DIGESTS.values():
-    _d["headline"] = {"mode": "class_table_only",
-                      "classes": {"bao-early-rd": {"value": 68.6, "sigma": 0.635}, "planck": {"value": 67.36, "sigma": 0.55}}}
-    _d["frozen_sections"] = {q: next(x for x in OBJECTS if x["id"] == r) for q, r in _d["sections"].items()}
 REPORT = {"done": False, "last_digest": "d0002", "sections_out_of_date": 1}
 
 level_mix: dict[str, int] = {}
@@ -1313,6 +1340,7 @@ STATUS = {
     "availability_summary": AVAIL_SUMMARY,
     "slots": SLOTS,
     "ideas": IDEAS,
+    "agents": AGENTS_STATUS,
     "findings": FINDINGS_STATUS,
     "questions": QUESTIONS,
     "report": REPORT,
@@ -1363,31 +1391,53 @@ NEEDS = [
 ]
 
 
+# events.jsonl in the format ingest writes (pipelines/ingest/events.py): detail = {key, previous, value}
+EV_TYPES = {"object": "object_new", "claim": "status_changed", "check": "status_changed", "mirror": "status_changed",
+            "notice": "notice", "availability": "availability_changed", "slot": "slot_changed",
+            "headline": "headline_changed", "finding": "status_changed", "question": "answer_changed",
+            "chain": "chain_reproduced", "digest": "digest_made"}
+
+
+def ev_oid(key, value, previous):
+    kind, _, rest = key.partition(":")
+    if kind == "headline":
+        return "headline"
+    if kind == "digest":
+        return value or previous or ""
+    if kind in ("notice", "slot"):
+        return rest.split(":")[-1]
+    return rest
+
+
+Q = lambda status, sec: {"answer_status": status, "current_section": sec}  # noqa: E731
 EVENT_LOG = [
-    ("new_object", "a0001", {"kind": "availability"}, at(5)),
-    ("availability_change", "a0001", {"state": "confirmed", "confirmations": 2}, at(6)),
-    ("status_change", "c0001", {"from": "unchecked", "to": "replicated"}, at(7, 12)),
-    ("headline_change", "c0026", {"class": "bao-early-rd", "to": {"value": 68.41, "sigma": 0.62}}, at(12, 9)),
-    ("status_change", "c0004", {"from": "unchecked", "to": "replicated"}, at(14, 12)),
-    ("headline_change", "c0004", {"class": "planck", "to": {"value": 67.36, "sigma": 0.55}}, at(14, 12)),
-    ("status_change", "c0006", {"from": "unchecked", "to": "disputed"}, at(15, 12)),
-    ("new_object", "c0040", {"kind": "claim", "supersedes": "c0039"}, at(16, 15)),
-    ("notice", "c0039", {"kind": "superseded", "replaced_by": "c0040", "token_id": token_id(B)}, at(16, 15)),
-    ("slot_change", "n-heavy-c0017", {"slot": "reproduction", "lease_id": "l0005", "state": "expired"}, at(18)),
-    ("status_change", "c0033", {"from": "unchecked", "to": "replicated"}, at(20, 12)),
-    ("status_change", "c0038", {"from": "unchecked", "to": "stuck"}, at(21, 12)),
-    ("notice", "c0038", {"kind": "stuck", "token_id": token_id(D)}, at(21, 12)),
-    ("availability_change", "a0010", {"state": "closed"}, at(34, 12)),
-    ("slot_change", "n-heavy-c0017", {"slot": "reproduction", "lease_id": "l0006", "state": "active", "progress": 0.6}, at(37)),
-    ("finding_state", "f0006", {"from": "open", "to": "contested"}, at(22, 16)),
-    ("section_replaced", "r0002", {"question": "q1", "from": "r0001", "to": "r0002"}, at(27, 16)),
-    ("digest", "d0002", {"reason": "answer_status_changed"}, at(31, 0)),
-    ("finding_state", "f0007", {"from": "supported", "to": "out_of_date"}, at(32, 9)),
-    ("section_state", "r0005", {"question": "q3", "from": "current", "to": "out_of_date"}, at(32, 9)),
-    ("finding_state", "f0002", {"from": "supported", "to": "supported", "note": "re-reviewed"}, at(33, 9)),
-    ("finding_state", "f0004", {"from": "open", "to": "contested", "note": "cites c0006, which is disputed"}, at(33, 10)),
-    ("new_object", "f0011", {"kind": "finding"}, at(34)),
-    ("section_current", "r0006", {"question": "q0", "to": "r0006"}, at(35, 9)),
+    ("object:a0001", None, {"kind": "availability", "token_id": token_id(D)}, at(5)),
+    ("availability:a0001", None, "confirmed", at(6)),
+    ("claim:c0001", "unchecked", "replicated", at(7, 12)),
+    ("chain:bao-early-rd", False, True, at(11, 12)),
+    ("claim:c0026", "unchecked", "replicated", at(12, 9)),
+    ("claim:c0004", "unchecked", "replicated", at(14, 12)),
+    ("headline", {"mode": "class_table_only", "sigma": None, "value": None},
+     {"mode": "class_table_only", "sigma": None, "value": None}, at(14, 13)),
+    ("claim:c0006", "unchecked", "disputed", at(15, 12)),
+    ("check:k0010", None, {"agrees": False, "counted": True, "verified": True}, at(15, 12)),
+    ("object:c0040", None, {"kind": "claim", "token_id": token_id(F)}, at(16, 15)),
+    (f"notice:{token_id(B)}:superseded:c0039", None, {"kind": "superseded", "replaced_by": "c0040", "token_id": token_id(B)},
+     at(16, 15)),
+    ("slot:n-heavy-c0017:l0005", "active", "expired", at(18)),
+    ("claim:c0033", "unchecked", "replicated", at(20, 12)),
+    ("claim:c0038", "unchecked", "stuck", at(21, 12)),
+    (f"notice:{token_id(D)}:stuck:c0038", None, {"kind": "stuck", "replaced_by": None, "token_id": token_id(D)}, at(21, 12)),
+    ("finding:f0006", "open", "contested", at(22, 16)),
+    ("question:q1", Q("supported", "r0001"), Q("supported", "r0002"), at(27, 16)),
+    ("digest", "d0001", "d0002", at(31, 0)),
+    ("finding:f0007", "supported", "out_of_date", at(32, 9)),
+    ("question:q3", Q("open", "r0005"), Q("open", "r0005"), at(32, 9)),
+    ("finding:f0004", "open", "contested", at(33, 10)),
+    ("availability:a0010", "confirmed", "closed", at(34, 12)),
+    ("object:f0011", None, {"kind": "finding", "token_id": token_id(F)}, at(34, 13)),
+    ("question:q0", Q("no_section", None), Q("supported", "r0006"), at(35, 9)),
+    ("slot:n-heavy-c0017:l0006", None, "active", at(37)),
 ]
 
 
@@ -1407,9 +1457,10 @@ def main() -> None:
     for oid, r in RERUNS.items():
         dump(led / "reruns" / f"{oid}.json", r)
     for did, dg in DIGESTS.items():
-        dump(led / "digests" / f"{did}.json", dg)
-    lines = [json.dumps({"seq": i + 1, "at": t, "type": ty, "object_id": oid, "detail": det}, sort_keys=True,
-                        ensure_ascii=False) for i, (ty, oid, det, t) in enumerate(sorted(EVENT_LOG, key=lambda x: x[3]))]
+        dump(led / "ledger" / "digests" / f"{did}.json", dg)
+    lines = [json.dumps({"seq": i + 1, "at": t, "type": EV_TYPES[key.split(":")[0]], "object_id": ev_oid(key, val, prev),
+                         "detail": {"key": key, "previous": prev, "value": val}}, sort_keys=True, ensure_ascii=False)
+             for i, (key, prev, val, t) in enumerate(sorted(EVENT_LOG, key=lambda x: x[3]))]
     (led / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     dump(HERE / "status.json", STATUS)
     dump(HERE / "status_recipe.json", STATUS_RECIPE)
