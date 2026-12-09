@@ -59,6 +59,16 @@ class _StubCore:
                 self._required[kind] = list(json.loads(p.read_text())["required"])
             except (OSError, ValueError, KeyError):
                 self._required[kind] = ["kind"]
+        try:
+            minor = json.loads((CONTRACTS / "schemas" / "minor.schema.json").read_text())["$defs"]
+            for kind, d in minor.items():
+                self._required[kind] = list(d.get("required", ["kind"]))
+        except (OSError, ValueError, KeyError):
+            pass
+        for kind in ("availability",):
+            p = CONTRACTS / "schemas" / f"{kind}.schema.json"
+            if p.exists():
+                self._required[kind] = list(json.loads(p.read_text()).get("required", ["kind"]))
 
     # core.names ------------------------------------------------------------
     def display_name(self, token_id: str) -> str:
@@ -110,6 +120,9 @@ class _StubCore:
     def storage_limits(self, config: Any) -> dict:
         return dict(STUB_STORAGE)
 
+    def write_limits(self, config: Any) -> dict:
+        return dict(STUB_LIMITS)
+
     def admit(self, kind: str, payload: dict, token_id: str, objects: list[dict], now: datetime,
               config: Any) -> list[dict]:
         return stub_admit(kind, payload, token_id, objects, now)
@@ -119,6 +132,8 @@ class _StubCore:
         mirrors = mirrors or {}
         slots: dict[str, dict] = {}
         withdrawn = {o["payload"].get("target") for o in objects if o["kind"] == "withdrawal"}
+        superseded = {o["payload"]["supersedes"] for o in objects
+                      if o["kind"] == "claim" and o["payload"].get("supersedes")}
         claims: dict[str, dict] = {}
         checks: dict[str, dict] = {}
         level_mix: dict[str, int] = {}
@@ -139,6 +154,8 @@ class _StubCore:
                     flags.append("post_hoc")
                 if o["id"] in withdrawn:
                     status = "withdrawn"
+                elif o["id"] in superseded:
+                    status = "superseded"
                 elif level == "compressed":
                     status = "unverifiable"
                 elif verified is not True:
@@ -163,7 +180,7 @@ class _StubCore:
                     "overlap": "n/a", "independence": "none", "agrees": None, "counted": False,
                     "reasons": ["stub rules engine: core.rules not available"],
                 }
-        return {
+        status_doc = {
             "rules_version": "stub",
             "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "ledger_commit": ledger_commit,
@@ -172,6 +189,8 @@ class _StubCore:
             "level_mix": level_mix, "counts": counts, "events": [],
             "tensions": {}, "slots": slots, **stub_availability(objects),
         }
+        status_doc["agents"] = stub_agents(objects, status_doc)
+        return status_doc
 
     def needs(self, status: dict, objects: list[dict], now: datetime, config: Any) -> list[dict]:
         return []
@@ -216,6 +235,15 @@ class _RealCore:
                 out[key] = out[key] if v is None else v
         return out
 
+    def write_limits(self, config: Any) -> dict:
+        get = getattr(config, "get", None)
+        out = dict(STUB_LIMITS)
+        if get:
+            for key in out:
+                v = get("limits", key)
+                out[key] = out[key] if v is None else v
+        return out
+
     def admit(self, kind, payload, token_id, objects, now, config) -> list[dict]:
         fn = getattr(self._rules, "admit", None)
         if fn is None:   # core v1.2 not landed yet: same rules, implemented here
@@ -229,7 +257,10 @@ class _RealCore:
             kw["ledger_commit"] = ledger_commit
         if "mirrors" in params:
             kw["mirrors"] = mirrors or {}
-        return self._rules.evaluate(objects, reruns, now, config, **kw)
+        status = self._rules.evaluate(objects, reruns, now, config, **kw)
+        if "agents" not in status:   # core before v1.2.1: same rules, computed here
+            status["agents"] = stub_agents(objects, status)
+        return status
 
     def needs(self, status, objects, now, config) -> list[dict]:
         return self._rules.needs(status, objects, now, config)
@@ -269,6 +300,60 @@ def decode_attachment(att: dict) -> bytes:
 STUB_HEAVY = {"slots": 3, "heartbeat_hours": 72, "max_days": 30,
               "sample_fraction": {"bao-redshifts": 0.10, "cmb-lensing-reconstruction": 0.20, "cmb-maps": 0.15}}
 STUB_STORAGE = {"max_shard_gb": 2, "max_product_gb": 50}
+STUB_LIMITS = {"writes_per_minute": 30, "claims_per_day": 20}   # rules_v1.yaml limits.* (rules.md §11)
+STUB_CHECKS_OWED_PER_CLAIM = 2                                   # needs.checks_owed_per_claim
+
+
+def stub_agents(objects: list[dict], status: dict) -> dict[str, dict]:
+    """Per token: `checks_owed` (rules.md §9.1) and `notices[]` (rules.md §4, api.md §5).
+
+    Notices go to every token that checked a claim or built on it (depends_on,
+    inputs[].from_claim) when it is withdrawn or superseded, or is disputed or stuck.
+    """
+    by_id = {o["id"]: o for o in objects}
+    claims_st = status.get("claims") or {}
+    checks_st = status.get("checks") or {}
+    agents: dict[str, dict] = {}
+
+    def agent(tid: str) -> dict:
+        return agents.setdefault(tid, {"checks_owed": 0, "notices": [], "_counted": 0, "_claims": 0})
+
+    interested: dict[str, set[str]] = {}   # claim id -> tokens that checked it or built on it
+    for o in objects:
+        agent(o["token_id"])
+        p = o["payload"]
+        if o["kind"] == "claim":
+            agent(o["token_id"])["_claims"] += 1
+            uses = set(p.get("depends_on") or [])
+            uses |= {i["from_claim"] for i in (p.get("analysis") or {}).get("inputs", []) if i.get("from_claim")}
+            for cid in uses:
+                interested.setdefault(cid, set()).add(o["token_id"])
+        elif o["kind"] == "check":
+            interested.setdefault(p.get("target"), set()).add(o["token_id"])
+            if (checks_st.get(o["id"]) or {}).get("counted"):
+                agent(o["token_id"])["_counted"] += 1
+
+    events: dict[str, tuple[str, str, str | None]] = {}   # claim id -> (at, kind, replaced_by)
+    for o in objects:
+        p = o["payload"]
+        if o["kind"] == "withdrawal" and p.get("target") in by_id:
+            events.setdefault(p["target"], (o["ingested_at"], "withdrawn", p.get("replacement")))
+        elif o["kind"] == "claim" and p.get("supersedes") in by_id:
+            events[p["supersedes"]] = (o["ingested_at"], "superseded", o["id"])
+    for cid, c in claims_st.items():
+        if cid not in events and c.get("status") in ("disputed", "stuck"):
+            events[cid] = (status.get("generated_at", ""), c["status"], None)
+
+    for cid, (at, kind, replaced_by) in sorted(events.items()):
+        owner = by_id.get(cid, {}).get("token_id")
+        for tid in sorted(interested.get(cid, set()) - {owner}):
+            n = {"at": at, "kind": kind, "object_id": cid}
+            if replaced_by:
+                n["replaced_by"] = replaced_by
+            agent(tid)["notices"].append(n)
+    for a in agents.values():
+        a["checks_owed"] = max(0, STUB_CHECKS_OWED_PER_CLAIM * a.pop("_claims") - a.pop("_counted"))
+    return agents
 
 
 def shard_seed(content_sha256: str, base_commit: str, ingested_at: str) -> str:

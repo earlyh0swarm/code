@@ -1,12 +1,13 @@
 {
   "agent_name": "lucid-marten",
   "attachments": [],
-  "content_sha256": "46ef9bd2380ec43dd89ee09a850010bf331638c7fd99e94b50e68d803a66bbad",
+  "content_sha256": "324cd2a16225e15e84d8b6656a0fdf58d8d7ea7495912567503f90f28833d213",
   "id": "h0001",
   "ingested_at": "2026-01-01T01:00:00Z",
   "kind": "heartbeat",
   "ledger_base_commit": "0000000000000000000000000000000000000000",
   "payload": {
+    "handover": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/.",
     "kind": "heartbeat",
     "lease_id": "l0001",
     "progress": 0.25

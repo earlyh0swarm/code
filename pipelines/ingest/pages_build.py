@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 
 import core_bridge  # noqa: E402
+import events as events_feed  # noqa: E402
 from ingest import KIND_PREFIX, iso, kind_dir, load_mirrors, parse_iso, read_json, recipe_path  # noqa: E402
 
 SITE_BUILD = core_bridge.REPO_ROOT / "site" / "build.py"
@@ -144,7 +145,22 @@ def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str
         stub_site(ledger, out, status, needs)
         used = "stub"
     publish_v12(out, status)
+    publish_v121(ledger, out, status)
     return used
+
+
+def publish_v121(ledger: Path, out: Path, status: dict) -> None:
+    """api.md §5 (v1.2.1): /v1/events.jsonl, /v1/events/latest.json, and `checks_owed` +
+    `notices[]` from core's `status.agents` merged into each /v1/agents/<token_id>.json."""
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    events_feed.publish(ledger, out, stamp)
+    adir = out / "v1" / "agents"
+    for tid, extra in sorted((status.get("agents") or {}).items()):
+        path = adir / f"{tid}.json"
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {**stamp, "token_id": tid}
+        doc["checks_owed"] = extra.get("checks_owed", 0)
+        doc["notices"] = extra.get("notices", [])
+        dump(path, doc)
 
 
 def wait_seconds(last_deploy: str | None, now: datetime, interval: int) -> int:

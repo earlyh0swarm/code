@@ -1,0 +1,20 @@
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:a0001", "previous": null, "value": {"kind": "availability", "token_id": "0000000000000000000000000A"}}, "object_id": "a0001", "seq": 1, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:a0002", "previous": null, "value": {"kind": "availability", "token_id": "0000000000000000000000000B"}}, "object_id": "a0002", "seq": 2, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:c0001", "previous": null, "value": {"kind": "claim", "token_id": "0000000000000000000000000A"}}, "object_id": "c0001", "seq": 3, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:c0002", "previous": null, "value": {"kind": "claim", "token_id": "0000000000000000000000000A"}}, "object_id": "c0002", "seq": 4, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:h0001", "previous": null, "value": {"kind": "heartbeat", "token_id": "0000000000000000000000000B"}}, "object_id": "h0001", "seq": 5, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:k0001", "previous": null, "value": {"kind": "check", "token_id": "0000000000000000000000000B"}}, "object_id": "k0001", "seq": 6, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:k0002", "previous": null, "value": {"kind": "check", "token_id": "0000000000000000000000000B"}}, "object_id": "k0002", "seq": 7, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:l0001", "previous": null, "value": {"kind": "lease", "token_id": "0000000000000000000000000B"}}, "object_id": "l0001", "seq": 8, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:o0001", "previous": null, "value": {"kind": "observation", "token_id": "0000000000000000000000000B"}}, "object_id": "o0001", "seq": 9, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "object:p0001", "previous": null, "value": {"kind": "prereg", "token_id": "0000000000000000000000000A"}}, "object_id": "p0001", "seq": 10, "type": "object_new"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "check:k0001", "previous": null, "value": {"agrees": null, "counted": false, "verified": null}}, "object_id": "k0001", "seq": 11, "type": "status_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "check:k0002", "previous": null, "value": {"agrees": null, "counted": false, "verified": null}}, "object_id": "k0002", "seq": 12, "type": "status_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "claim:c0001", "previous": null, "value": "pending_verification"}, "object_id": "c0001", "seq": 13, "type": "status_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "claim:c0002", "previous": null, "value": "pending_verification"}, "object_id": "c0002", "seq": 14, "type": "status_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "mirror:c0002", "previous": null, "value": "pending"}, "object_id": "c0002", "seq": 15, "type": "status_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "availability:act-tod", "previous": null, "value": "confirmed"}, "object_id": "act-tod", "seq": 16, "type": "availability_changed"}
+{"at": "2026-01-01T01:00:00Z", "detail": {"key": "headline", "previous": null, "value": {"mode": "class_table_only", "sigma": null, "value": null}}, "object_id": "headline", "seq": 17, "type": "headline_changed"}
+{"at": "2026-01-01T02:00:00Z", "detail": {"key": "check:k0001", "previous": {"agrees": null, "counted": false, "verified": null}, "value": {"agrees": null, "counted": false, "verified": true}}, "object_id": "k0001", "seq": 18, "type": "status_changed"}
+{"at": "2026-01-01T02:00:00Z", "detail": {"key": "claim:c0001", "previous": "pending_verification", "value": "unchecked"}, "object_id": "c0001", "seq": 19, "type": "status_changed"}
+{"at": "2026-01-01T02:00:00Z", "detail": {"key": "claim:c0002", "previous": "pending_verification", "value": "unchecked"}, "object_id": "c0002", "seq": 20, "type": "status_changed"}

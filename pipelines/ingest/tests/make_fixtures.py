@@ -130,8 +130,9 @@ def build() -> list[tuple[str, dict | str]]:
                     "method": method, "facility": "cluster"}
     lease_prod_a = dict(lease_prod_b, method={"summary": "Another map-maker", "planned_fingerprint": "d" * 64})
     lease_dup_a = dict(lease_prod_b, slot="reproduction")
-    heartbeat = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.25}
-    heartbeat_foreign = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.5}
+    handover = "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/."
+    heartbeat = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.25, "handover": handover}
+    heartbeat_foreign = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.5, "handover": handover}
     finding = load("availability_valid.json")
     confirm = copy.deepcopy(finding)
     confirm["confirms"] = "a0001"

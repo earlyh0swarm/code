@@ -2,6 +2,7 @@
   "attachments": [],
   "kind": "heartbeat",
   "payload": {
+    "handover": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/.",
     "kind": "heartbeat",
     "lease_id": "l0001",
     "progress": 0.5

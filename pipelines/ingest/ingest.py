@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))  # code repo root, for `core`
 
 import core_bridge  # noqa: E402
+import events as events_feed  # noqa: E402
 from core_bridge import canonical_json, decode_attachment, sha256_hex  # noqa: E402
 from reruns import GitHubReruns, LocalReruns  # noqa: E402
 
@@ -87,6 +88,10 @@ def read_json(path: Path, default: Any = None) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return default
+
+
+class Defer(Exception):
+    """Over a write limit (rules.md §11): leave the envelope in the inbox for a later run."""
 
 
 class Reject(Exception):
@@ -264,6 +269,8 @@ class RunResult:
     processed: list[str] = field(default_factory=list)         # inbox-relative paths
     dispatch: list[str] = field(default_factory=list)          # object ids to dispatch after push
     mirror: list[str] = field(default_factory=list)            # product claims queued for mirroring
+    deferred: list[str] = field(default_factory=list)          # sids over the write limits, kept in the inbox
+    events: int = 0
     rerun_updates: list[str] = field(default_factory=list)
     status_changes: int = 0
     committed: bool = False
@@ -271,7 +278,7 @@ class RunResult:
     def summary(self) -> dict:
         return {
             "accepted": self.accepted, "committed": self.committed, "dispatch": self.dispatch,
-            "mirror": self.mirror,
+            "mirror": self.mirror, "deferred": self.deferred, "events": self.events,
             "processed": len(self.processed), "rejected": [list(r) for r in self.rejected],
             "rerun_updates": self.rerun_updates, "status_changes": self.status_changes,
         }
@@ -292,6 +299,9 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     # rules.md §9.5: the shard-sample seed uses the ledger commit from before this ingestion.
     base_commit = base_commit or ledger_head(ledger_root)
     config = core.load_config(recipe_path(led.meta.get("recipe")))
+    limits = core.write_limits(config)
+    writes = WriteCounter(led, now)
+    deferred_tokens: dict[str, str] = {}   # token -> limit hit this run
     res = RunResult()
     statuses: dict[str, dict] = {}   # sid -> new status doc (written at the end)
 
@@ -307,7 +317,8 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     entries.sort(key=lambda e: (e[0], e[1]))
 
     for _, sid, token_dir, path, env in entries:
-        res.processed.append(str(path.relative_to(inbox_root)))
+        rel = str(path.relative_to(inbox_root))
+        res.processed.append(rel)
         try:
             valid_sid = str(uuid.UUID(sid)) == sid
         except ValueError:
@@ -326,6 +337,10 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             token_id, kind, payload, atts = env["token_id"], env["kind"], env["payload"], env["attachments"]
             if token_id in led.revoked:
                 raise Reject("auth_revoked", None, "this token has been revoked")
+            if token_id in deferred_tokens:
+                # Keep each token's order: nothing after a deferred submission is ingested this run,
+                # so a later post that refers to the deferred one is not rejected as target_unknown.
+                raise Defer(deferred_tokens[token_id])
             blobs = {}
             for i, a in enumerate(atts):
                 try:
@@ -349,6 +364,18 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             if cfg and (token_id, kind, cfg) in led.by_config:
                 raise Reject("duplicate_config", None,
                              f"same token, kind and config hash as {led.by_config[(token_id, kind, cfg)]}")
+            # rules.md §11: ingest is authoritative. Over the limit -> leave it in the inbox for a later run.
+            over = writes.over(token_id, kind, limits)
+            if over:
+                deferred_tokens[token_id] = over
+                raise Defer(over)
+        except Defer as d:
+            res.processed.remove(rel)
+            res.deferred.append(sid)
+            statuses[sid] = {"submission_id": sid, "token_id": token_dir, "state": "queued",
+                             "error": {"code": "rate_limited", "field": None, "doc_url": DOC_URL,
+                                       "hint": f"over {d.args[0]}; deferred to a later ingest run, not dropped"}}
+            continue
         except Reject as r:
             res.rejected.append((sid, r.error["code"]))
             if valid_sid:
@@ -377,8 +404,11 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             raise RuntimeError(f"refusing to overwrite immutable ledger object {oid}")
         write_json(opath, obj)
         led.add(obj)
+        writes.add(token_id, kind)
         res.accepted.append(oid)
         statuses[sid] = {"submission_id": sid, "token_id": token_id, "state": "ingested", "object_id": oid}
+        if kind == "heartbeat":
+            record_handover(led, statuses, obj)
         if core_bridge.product_stage(obj) is not None:
             write_json(led.mirror_path(oid), {"attempts": 0, "locations": [], "state": "pending"})
             res.mirror.append(oid)
@@ -421,6 +451,7 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     objects = [led.objects[k] for k in sorted(led.objects)]
     mirrors = load_mirrors(ledger_root)
     status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit)
+    res.events = len(events_feed.append(ledger_root, status_doc, objects, mirrors, iso(now)))
     core.needs(status_doc, objects, now, config)  # exercised every run so a broken allocator fails ingest
     for obj in objects:
         sid = obj["submission_id"]
@@ -443,6 +474,43 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     if commit:
         res.committed = git_commit(ledger_root, res)
     return res
+
+
+class WriteCounter:
+    """Accepted objects per token in the last minute and claims in the last day (rules.md §11)."""
+
+    def __init__(self, led: Ledger, now: datetime):
+        self.minute: dict[str, int] = {}
+        self.day: dict[str, int] = {}
+        for o in led.objects.values():
+            age = now - parse_iso(o["ingested_at"])
+            if age < timedelta(minutes=1):
+                self.minute[o["token_id"]] = self.minute.get(o["token_id"], 0) + 1
+            if o["kind"] == "claim" and age < timedelta(days=1):
+                self.day[o["token_id"]] = self.day.get(o["token_id"], 0) + 1
+
+    def over(self, token_id: str, kind: str, limits: dict) -> str | None:
+        if self.minute.get(token_id, 0) >= limits["writes_per_minute"]:
+            return f"limits.writes_per_minute ({limits['writes_per_minute']})"
+        if kind == "claim" and self.day.get(token_id, 0) >= limits["claims_per_day"]:
+            return f"limits.claims_per_day ({limits['claims_per_day']})"
+        return None
+
+    def add(self, token_id: str, kind: str) -> None:
+        self.minute[token_id] = self.minute.get(token_id, 0) + 1
+        if kind == "claim":
+            self.day[token_id] = self.day.get(token_id, 0) + 1
+
+
+def record_handover(led: Ledger, statuses: dict[str, dict], hb: dict) -> None:
+    """Keep the latest heartbeat's handover note on the lease's status file (rules.md §9.3)."""
+    lease = led.objects[hb["payload"]["lease_id"]]
+    sid = lease["submission_id"]
+    st = dict(statuses.get(sid) or read_json(led.status_path(sid), {}) or
+              {"submission_id": sid, "token_id": lease["token_id"], "object_id": lease["id"]})
+    st["handover"] = {"at": hb["ingested_at"], "heartbeat_id": hb["id"],
+                      "progress": hb["payload"]["progress"], "text": hb["payload"]["handover"]}
+    statuses[sid] = st
 
 
 def derive_state(obj: dict, rr: dict | None, result: dict | None, status_doc: dict) -> str:
@@ -499,7 +567,7 @@ def git_commit(ledger_root: Path, res: RunResult) -> bool:
     git("add", "-A", "--", ".")
     if git("diff", "--cached", "--quiet", check=False).returncode == 0:
         return False
-    msg = (f"ingest: {len(res.accepted)} accepted, {len(res.rejected)} rejected, "
+    msg = (f"ingest: {len(res.accepted)} accepted, {len(res.rejected)} rejected, {len(res.deferred)} deferred, "
            f"{len(res.rerun_updates)} rerun results, {res.status_changes} status updates")
     git("commit", "--quiet", "-m", msg)
     return True
@@ -612,7 +680,8 @@ def main(argv: list[str] | None = None) -> int:
         delete_processed(args.inbox, res.processed)
     # Counts only: never echo submission content into public logs.
     print(json.dumps({"accepted": len(res.accepted), "committed": res.committed,
-                      "dispatch": len(res.dispatch), "mirror": len(res.mirror), "processed": len(res.processed),
+                      "deferred": len(res.deferred), "dispatch": len(res.dispatch), "events": res.events,
+                      "mirror": len(res.mirror), "processed": len(res.processed),
                       "rejected": len(res.rejected), "rerun_updates": len(res.rerun_updates)}))
     return 0
 

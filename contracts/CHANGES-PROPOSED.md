@@ -185,3 +185,11 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
 8. **api.md §5, file shapes.**
    - `tensions.json` is `{generated_at, ledger_commit, tensions, class_consistency}`.
    - `availability.json` is `{generated_at, ledger_commit, summary, open, closed}`. `open` and `closed` are keyed by `needed.key`.
+
+## WS3 (ingest): contracts v1.2.1, 2026-12-09
+
+1. **api.md §4, `ledger/events.jsonl`.** The events log is committed by ingest, which is the only serialized writer. A Pages-only file could not keep `seq` monotonic across rebuilds. It is a history, not an aggregate, so it should be exempt from "aggregates are never committed". Each line is `{seq, at, type, object_id, detail: {key, previous, value}}`. `/v1/events/latest.json` is `{generated_at, ledger_commit, last_seq, events: [last 200]}`.
+2. **api.md §6, `status.agents`.** `pages_build.py` reads `status.agents[token_id] = {checks_owed, notices[]}` from core's output. Until core emits it, the ingest bridge computes it. Please add `agents` to `status.schema.json`.
+3. **api.md §3, deferred status.** A submission deferred by the write limits has `state: "queued"` and `error.code: "rate_limited"`, and stays in the inbox. Once a token is deferred in a run, its later envelopes in that run are also deferred, to keep its order.
+4. **api.md §3, lease status `handover`.** The lease's `status/<sid>.json` carries `handover: {at, heartbeat_id, progress, text}` from its latest heartbeat.
+5. **rules.md §11, write-limit clock.** Ingest measures both limits by `ingested_at`, since that is the only clock that makes deferral possible. With ingest running every few minutes, `writes_per_minute` means at most that many objects per token per run.

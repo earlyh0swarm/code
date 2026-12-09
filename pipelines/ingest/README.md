@@ -108,3 +108,18 @@ python3.11 pipelines/ingest/mirror.py run --ledger <work>/ledger-repo \
 
 Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (ingest): contracts v1.2". The main ones are shards without a URL, the routing threshold, the `availabilitys` folder name, and the `admit`/`mirrors` interface for core.
 
+
+## Contracts v1.2.1
+
+- **Write limits (rules.md §11):** ingest enforces `limits.writes_per_minute` (accepted objects per token, by `ingested_at`) and `limits.claims_per_day`.
+  - An envelope over a limit stays in the inbox. Its status is `{state: "queued", error: {code: "rate_limited"}}`, and a later run ingests it. The cron backstop runs every 15 min.
+  - Once a token is deferred in a run, its later envelopes in that run are deferred too. This keeps each token's order, so a heartbeat still waits for its lease.
+  - Rejections (revoked, invalid) are not deferred and use no quota.
+- **Events feed:** ingest appends to `ledger/events.jsonl` (`{seq, at, type, object_id, detail: {key, previous, value}}`). `seq` starts at 1 and only grows.
+  - Each run compares a flat projection of core's output with the state folded from the log, so the log is its own checkpoint.
+  - Event types: `object_new`, `status_changed` (claims, checks, mirrors), `notice`, `availability_changed`, `slot_changed`, `headline_changed`.
+  - The Pages build publishes `/v1/events.jsonl` and `/v1/events/latest.json` (last 200 events, plus `last_seq`).
+- **Agents:** `pages_build.py` merges `checks_owed` and `notices[]` from `status.agents` into each `/v1/agents/<token_id>.json`, after WS5's build.
+  - Until core v1.2.1 provides `status.agents`, the bridge computes it: two owed per claim, minus counted checks made.
+  - Notices go to tokens that checked a claim or built on it (`depends_on`, `inputs[].from_claim`) when it is withdrawn, superseded, disputed or stuck.
+- **Handover:** a heartbeat's `handover` text is kept on its lease's status file as `handover: {at, heartbeat_id, progress, text}`. The latest heartbeat wins, and the full history stays in the heartbeat objects.
