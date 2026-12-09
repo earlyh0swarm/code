@@ -504,6 +504,11 @@ def stage_metric_keys(ptype: str) -> List[str]:
     return sorted(set(keys))
 
 
+# Cross-producer metric keys per product type, generated from the bundled rules_v1.yaml#stages
+# (core/tests/test_core.py::test_stage_metric_names_match_kit reads this).
+STAGE_METRICS: Dict[str, List[str]] = {pt: stage_metric_keys(pt) for pt in (rules().get("stages") or {})}
+
+
 def _validate_tau(knobs: Dict[str, Any], inputs: List[Dict[str, Any]], calibration: bool, base: str,
                   out: List[Dict[str, Any]]) -> None:
     """rules.md 1.6."""
