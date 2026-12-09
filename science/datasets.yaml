@@ -490,7 +490,7 @@ datasets:
       - {path: all-sky-maps/maps/HFI_SkyMap_217_2048_R3.01_halfmission-2.fits, size_bytes: 2013278400, sha256_status: unconfirmed}
       - {path: "ancillary-data/masks/COM_Mask_Likelihood-{temperature,polarization}-{100,143,217}-hm{1,2}_2048_R3.00.fits", size_bytes: 201335040, sha256_status: unconfirmed, note: "12 files, size sampled for 3"}
       - {path: ancillary-data/HFI_RIMO_R3.00.fits, size_bytes: 1005120, sha256: deb55a5c6f76a8578e86c122f56c3f61998b803818b09c4f3e709897881fe222, sha256_status: computed}
-      - {path: ancillary-data/HFI_RIMO_BEAMS_R3.01.tar.gz, size_bytes: 86556876, sha256_status: unconfirmed, note: "beam window functions"}
+      - {path: ancillary-data/HFI_RIMO_BEAMS_R3.01.tar.gz, size_bytes: 86556876, sha256: 187755434816addc045f13a4efd8515bb86b83531adc0eb7586412d9cfca4994, sha256_status: computed, note: "452 members under BeamWf_HFI_R3.01/: Bl_T/Bl_TEB/Wl per cross; Wl_R3.01_plikmask_<cross>.fits holds the QuickPol matrix with the plik mask. Python tarfile rejects its header checksums; system tar reads it."}
       - {path: ancillary-data/LFI_RIMO_R3.31.fits, size_bytes: 771840, sha256: a4794d80b378e00aef1b5e324e2759c3fa791873f2a3edcb53c93678a48dd94b, sha256_status: computed}
     totals: "six 100/143/217 half-mission maps: about 12.1 GB; the 12 likelihood masks: about 2.4 GB"
     licence: "ESA Planck Legacy Archive terms"

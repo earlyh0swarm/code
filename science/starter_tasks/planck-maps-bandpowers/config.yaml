@@ -8,7 +8,8 @@ maskT1: planck/COM_Mask_Likelihood-temperature-143-hm1_2048_R3.00.fits
 maskT2: planck/COM_Mask_Likelihood-temperature-143-hm2_2048_R3.00.fits
 maskP1: planck/COM_Mask_Likelihood-polarization-143-hm1_2048_R3.00.fits
 maskP2: planck/COM_Mask_Likelihood-polarization-143-hm2_2048_R3.00.fits
-beam: planck/beam_143hm1x143hm2_TE.txt      # extracted from HFI_RIMO_BEAMS_R3.01.tar.gz (member name to be confirmed)
+beam_tarball: planck/HFI_RIMO_BEAMS_R3.01.tar.gz   # instrument_model input (86.6 MB, sha256 in data_manifest.json)
+beam_cross: 143hm1x143hm2                         # member BeamWf_HFI_R3.01/Wl_R3.01_plikmask_143hm1x143hm2.fits
 bins: planck/plik_bins_143x143.txt          # from the plik data release (procedure.md step 1)
 cross: 143x143
 lmax: 2000
