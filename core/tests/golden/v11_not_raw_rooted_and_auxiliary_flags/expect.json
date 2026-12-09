@@ -1,0 +1,25 @@
+{
+  "claims.c0001.flags": [
+    "not_raw_rooted"
+  ],
+  "claims.c0002.flags": [
+    "not_raw_anchored",
+    "not_raw_rooted"
+  ],
+  "claims.c0002.headline_eligible": false,
+  "claims.c0002.status": "replicated",
+  "claims.c0004.flags": [
+    "auxiliary_input",
+    "not_raw_anchored"
+  ],
+  "claims.c0006.derived_class": "combined",
+  "claims.c0006.flags": [
+    "class_mismatch",
+    "not_raw_anchored",
+    "not_raw_rooted"
+  ],
+  "classes.planck.claims": [
+    "c0002",
+    "c0004"
+  ]
+}

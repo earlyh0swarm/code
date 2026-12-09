@@ -1,0 +1,199 @@
+{
+  "checks": {},
+  "claims": {
+    "c0001": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "866f26ef33ce612b99abf5c47940029272e0ee723c6078215ec7e873aa117d47",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0003": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "97b4e7809f62ffcfe8738a64d448bbbf520eb9cd600b8ff95cdffe7148fa1017",
+      "flags": [
+        "not_raw_anchored",
+        "post_hoc"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "post_hoc: no prereg_id"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0004": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "044adfed3d8bf203da50ab0b69264f1ad9e0d83d8b3eb75f800f2b70496a5060",
+      "flags": [
+        "not_raw_anchored",
+        "post_hoc"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "post_hoc: config sha256 differs from the prereg"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0005": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "65b3716766d40aff3fe3d09c98a0aefdbd93f3b3bd810e6ee2fdac278df4934d",
+      "flags": [
+        "not_raw_anchored",
+        "post_hoc"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "post_hoc: prereg p0099 not found"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0006": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "16cbd96cc2c9c94fd5110dd7c32f7ee585533011f793fc518dc203e6d886930a",
+      "flags": [
+        "not_raw_anchored",
+        "post_hoc"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "post_hoc: prereg not received before the claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0007": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "65b3716766d40aff3fe3d09c98a0aefdbd93f3b3bd810e6ee2fdac278df4934d",
+      "flags": [
+        "duplicate_fingerprint",
+        "not_raw_anchored",
+        "post_hoc"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "duplicate_fingerprint: an earlier claim has the same fingerprint",
+        "post_hoc: prereg p0005 belongs to another token"
+      ],
+      "status": "unchecked",
+      "verified": true
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "anchor_status": "missing",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "combined": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "ground-cmb": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "planck": {
+      "anchor_status": "missing",
+      "claims": [
+        "c0002",
+        "c0003",
+        "c0004",
+        "c0005",
+        "c0006",
+        "c0007"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "rd-free": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    }
+  },
+  "counts": {
+    "checks": 0,
+    "checks_counted": 0,
+    "checks_critique": 0,
+    "checks_verified": 0,
+    "claims": 7,
+    "claims_active": 7,
+    "claims_disputed": 0,
+    "claims_post_hoc": 5,
+    "claims_prereg": 2,
+    "claims_replicated": 0,
+    "ideas": 0,
+    "leases": 0,
+    "observations": 0,
+    "preregs": 5,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [],
+  "generated_at": "2026-12-01T10:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 0,
+    "nuclear": 0,
+    "spectra_cmbonly": 0,
+    "spectra_multifreq": 1,
+    "spectra_raw": 0,
+    "tod": 6
+  },
+  "rules_version": "1.1.1"
+}

@@ -1,0 +1,172 @@
+{
+  "checks": {},
+  "claims": {
+    "c0001": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "counted_checks": [],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "ca9897f4bd439baea996d590f504a0fa76267801debc69a41fdc5fe8b4d92bfb",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0003": {
+      "counted_checks": [],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "80f8683fb2ab5959637ae1289a214decb8281269cf8fc5dbc51f5b7fcd33abff",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "first-claim gate: token holds no earlier verified baseline or counted check"
+      ],
+      "status": "pending_verification",
+      "verified": true
+    },
+    "c0004": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "3f2c6f99ee2c37cf0081960b1898a2ff5259de0c323d632dfdb7c5ba04991edc",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0005": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "c103cc31bee8e4b67f01b10ebb6709a367ab57494c44c0ebda12af8bcd647643",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "own spot-check rerun pending",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "pending_verification",
+      "verified": null
+    },
+    "c0006": {
+      "counted_checks": [],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "8182b174a3d98ec1077f50962c1f779497cf14f3eac5955f2407fbd1ced4c638",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "first-claim gate: token holds no earlier verified baseline or counted check"
+      ],
+      "status": "pending_verification",
+      "verified": true
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "anchor_status": "missing",
+      "claims": [
+        "c0002",
+        "c0003",
+        "c0006"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "combined": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "ground-cmb": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "planck": {
+      "anchor_status": "missing",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "rd-free": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    }
+  },
+  "counts": {
+    "checks": 0,
+    "checks_counted": 0,
+    "checks_critique": 0,
+    "checks_verified": 0,
+    "claims": 6,
+    "claims_active": 6,
+    "claims_disputed": 0,
+    "claims_post_hoc": 0,
+    "claims_prereg": 6,
+    "claims_replicated": 0,
+    "ideas": 0,
+    "leases": 0,
+    "observations": 0,
+    "preregs": 6,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [],
+  "generated_at": "2026-12-01T10:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 0,
+    "nuclear": 0,
+    "spectra_cmbonly": 0,
+    "spectra_multifreq": 3,
+    "spectra_raw": 3,
+    "tod": 0
+  },
+  "rules_version": "1.1.1"
+}

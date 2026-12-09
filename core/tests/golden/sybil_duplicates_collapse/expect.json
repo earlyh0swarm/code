@@ -1,0 +1,15 @@
+{
+  "checks.k0001.counted": true,
+  "checks.k0002.counted": false,
+  "checks.k0003.counted": false,
+  "checks.k0004.counted": false,
+  "claims.c0002.counted_checks": [
+    "k0001"
+  ],
+  "claims.c0002.status": "unchecked",
+  "claims.c0004.flags": [
+    "duplicate_fingerprint",
+    "not_raw_anchored"
+  ],
+  "counts.checks_counted": 1
+}

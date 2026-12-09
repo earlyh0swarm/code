@@ -1,0 +1,22 @@
+{
+  "claims.c0002.status": "withdrawn",
+  "claims.c0003.status": "superseded",
+  "claims.c0004.status": "unchecked",
+  "claims.c0005.flags": [
+    "compressed",
+    "not_raw_anchored"
+  ],
+  "claims.c0005.status": "unverifiable",
+  "claims.c0005.verified": false,
+  "claims.c0006.flags": [
+    "extension_model",
+    "not_raw_anchored"
+  ],
+  "claims.c0007.status": "pending_verification",
+  "claims.c0007.verified": false,
+  "claims.c0008.verified": null,
+  "counts.claims_active": 6,
+  "level_mix.compressed": 1,
+  "level_mix.spectra_multifreq": 1,
+  "level_mix.tod": 4
+}

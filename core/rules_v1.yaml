@@ -1,0 +1,115 @@
+# Rules engine thresholds, v1. Every number core/rules.py uses lives here.
+# Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
+
+rules_version: "1.1.1"
+
+# rules.md §2: agreement tests, by overlap type
+tolerances:
+  identical_sigma: 0.1        # |d| <= 0.1 * sigma_C + MC
+  same_data_sigma: 0.5        # |d| <= 0.5 * sigma_C
+  nested_k: 2.0               # |d| <= 2 * sqrt(|sigma_A^2 - sigma_B^2|)
+  disjoint_k: 2.0             # |d| <= 2 * sqrt(sigma_A^2 + sigma_B^2)
+  float_eps: 1.0e-12          # absolute slack for float rounding in comparisons
+  intermediates: [Omega_m, omega_b, omega_c, rd, rd_h, theta_star]
+
+# rules.md §3 + api.md §7: spot-check tolerances and timeouts, scored by the rerun runner (WS4).
+# Key names follow pipelines/rerun (WS4 CHANGES-PROPOSED item 6).
+spotcheck:
+  chi2_abs_tolerance: 0.1       # |d chi2| at the bestfit
+  h0_sigma_tolerance: 0.1       # |d H0| / sigma after cosmology-only re-minimisation
+  timeout_minutes:
+    default: 45
+    ground-cmb: 120
+
+# rules.md §8.3: stage agreement, checked on analysis.products[].stage_metrics of a check
+# on a product:<type> claim. Metric names are core's proposal (see core/README.md).
+stages:
+  bao-clustering:
+    dalpha_ap_over_sigma: {abs_lt: 0.3}
+    dalpha_iso_over_sigma: {abs_lt: 0.3}
+  bao-distances:
+    dalpha_ap_over_sigma: {abs_lt: 0.3}
+    dalpha_iso_over_sigma: {abs_lt: 0.3}
+  bao-redshifts:
+    catastrophic_fraction: {lt: 0.005}
+    match_fraction: {gt: 0.99}
+  cmb-bandpowers:
+    rms_dev_over_sigma: {lt: 0.15}
+    slope_a: {ratio_with: slope_a_err, abs_lt: 2.0}
+    slope_b: {ratio_with: slope_b_err, abs_lt: 2.0}
+  cmb-maps:
+    null_chi2_pte: {gt: 0.01}
+    rms_frac_diff_ell_30_2000: {lt: 0.005}
+  dh-abundance:
+    max_dlog_dh_over_sigma: {lt: 0.5}
+  nuclear-rates:
+    max_frac_dev_over_quoted_err: {lt: 1.0}
+  sn-distances:
+    median_dmag: {abs_lt: 0.01}
+    scatter_mag: {lt: 0.02}
+  sn-photometry:
+    median_dmag: {abs_lt: 0.01}
+    scatter_mag: {lt: 0.02}
+  # cmb-likelihood has no stage metrics in rules.md §8.3: its checks use the value tests of §2
+
+# rules.md §8.4: stages too heavy for a CI runner; verified = null is acceptable
+stages_heavy: [bao-redshifts, cmb-maps]
+
+# rules.md §8.6: anchor stages per class (a replicated, raw-rooted product claim of one of
+# these types removes the class's not_raw_anchored flag)
+anchor_stages:
+  bao-early-rd: [bao-distances, nuclear-rates]
+  planck: [cmb-bandpowers]
+
+# rules.md §4
+replication:
+  min_agreeing: 2             # counted agreeing checks with distinct fingerprints
+  min_clearing: 2             # later counted agreeing checks needed to clear a dispute
+
+# rules.md §6: anchor pass criteria
+anchors:
+  bbn-dpg-rate:
+    max_frac_dev_over_quoted_err: {abs_lt: 1.0}
+  desi-dr1-lrg-xi:
+    dalpha_ap_over_sigma: {abs_lt: 0.3}
+    dalpha_iso_over_sigma: {abs_lt: 0.3}
+  planck-bandpowers:
+    dH0_over_sigma: {abs_lt: 0.1}
+    dtheta_over_sigma: {abs_lt: 0.1}
+    rms_dev_over_sigma: {lt: 0.15}
+    slope_a: {ratio_with: slope_a_err, abs_lt: 2.0}
+    slope_b: {ratio_with: slope_b_err, abs_lt: 2.0}
+
+# rules.md §7: first-claim gate (baseline reproduction)
+gate:
+  baseline_h0: 67.27
+  baseline_tolerance_sigma: 0.1
+  baseline_datasets: [planck-pr3-lowl, planck-pr3-plik]
+  baseline_spectra: [EE, TE, TT]
+
+# rules.md §7: needs allocator
+needs:
+  max_counted_for_check_need: 1     # "claims with 0-1 counted checks"
+  exploration_every: 4              # every 4th item is an exploration item
+  lease_hours_default: 24
+  cost:                             # per need kind, then per class ("*" = any class)
+    anchor:
+      "*":          {cpu_hours: 8.0, download_gb: 50.0, needs_mcmc: false, install_risk: high, tier: heavy}
+      bao-early-rd: {cpu_hours: 4.0, download_gb: 20.0, needs_mcmc: false, install_risk: med, tier: heavy}
+    baseline:
+      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+    check:
+      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+      bao-early-rd: {cpu_hours: 0.5, download_gb: 0.1, needs_mcmc: true, install_risk: low, tier: starter}
+      ground-cmb:   {cpu_hours: 12.0, download_gb: 2.0, needs_mcmc: true, install_risk: high, tier: heavy}
+    claim:
+      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+      ground-cmb:   {cpu_hours: 12.0, download_gb: 2.0, needs_mcmc: true, install_risk: high, tier: heavy}
+      rd-free:      {cpu_hours: 24.0, download_gb: 20.0, needs_mcmc: true, install_risk: high, tier: heavy}
+    dispute:
+      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+    idea:
+      "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+
+# rules.md §5: headline recipe (written by WS7, frozen at M4). Loaded by the caller, not by core.
+recipe_path: recipes/headline-v1.yaml

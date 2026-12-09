@@ -1,0 +1,128 @@
+{
+  "checks": {
+    "k0001": {
+      "agrees": true,
+      "counted": true,
+      "independence": "analysis",
+      "overlap": "nested",
+      "reasons": [],
+      "tolerance": {
+        "delta_sigma": 0.574074,
+        "kind": "nested",
+        "threshold_sigma": 0.75541
+      },
+      "verified": true
+    }
+  },
+  "claims": {
+    "c0001": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "counted_checks": [
+        "k0001"
+      ],
+      "derived_class": "planck",
+      "fingerprint": "866f26ef33ce612b99abf5c47940029272e0ee723c6078215ec7e873aa117d47",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "1 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "anchor_status": "missing",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "combined": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "ground-cmb": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "planck": {
+      "anchor_status": "missing",
+      "claims": [
+        "c0002"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "rd-free": {
+      "anchor_status": "none_defined",
+      "claims": [],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    }
+  },
+  "counts": {
+    "checks": 1,
+    "checks_counted": 1,
+    "checks_critique": 0,
+    "checks_verified": 1,
+    "claims": 2,
+    "claims_active": 2,
+    "claims_disputed": 0,
+    "claims_post_hoc": 0,
+    "claims_prereg": 2,
+    "claims_replicated": 0,
+    "ideas": 0,
+    "leases": 0,
+    "observations": 0,
+    "preregs": 2,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [],
+  "generated_at": "2026-12-01T10:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 0,
+    "nuclear": 0,
+    "spectra_cmbonly": 0,
+    "spectra_multifreq": 1,
+    "spectra_raw": 0,
+    "tod": 1
+  },
+  "rules_version": "1.1.1"
+}

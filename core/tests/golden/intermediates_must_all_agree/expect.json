@@ -1,0 +1,5 @@
+{
+  "checks.k0001.agrees": false,
+  "checks.k0001.tolerance.kind": "identical",
+  "claims.c0002.status": "disputed"
+}

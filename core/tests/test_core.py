@@ -1,0 +1,113 @@
+"""Unit tests: determinism, purity, fingerprints, names, snapshot sync."""
+import ast
+import json
+import pathlib
+import random
+from datetime import datetime, timezone
+
+from core import fingerprint as fpm
+from core import names, rules
+from core.tests.golden.build import run_case
+from core.tests.golden.factory import planck
+
+CORE = pathlib.Path(__file__).resolve().parents[1]
+GOLDEN = CORE / "tests" / "golden"
+CFG = rules.load_config()
+
+
+def test_evaluate_is_order_independent_and_byte_stable():
+    for d in sorted(p for p in GOLDEN.iterdir() if (p / "expected_status.json").exists()):
+        objects = [json.loads(x) for x in (d / "objects.jsonl").read_text().splitlines()]
+        reruns = json.loads((d / "reruns.json").read_text())
+        spec = json.loads((d / "case.json").read_text())
+        first = rules.dumps(run_case(objects, reruns, spec, CFG))
+        shuffled = objects[:]
+        random.Random(7).shuffle(shuffled)
+        assert rules.dumps(run_case(shuffled, dict(reversed(list(reruns.items()))), spec, CFG)) == first, d.name
+
+
+def test_evaluate_does_not_mutate_inputs():
+    d = GOLDEN / "replicated_and_class_representative"
+    text = (d / "objects.jsonl").read_text()
+    objects = [json.loads(x) for x in text.splitlines()]
+    run_case(objects, json.loads((d / "reruns.json").read_text()), json.loads((d / "case.json").read_text()), CFG)
+    assert "".join(json.dumps(o, sort_keys=True) + "\n" for o in objects) == text
+
+
+FORBIDDEN = {"os", "io", "socket", "subprocess", "urllib", "http", "requests", "shutil", "tempfile", "pathlib"}
+
+
+def test_core_modules_do_no_io_at_module_level():
+    for path in CORE.glob("*.py"):
+        tree = ast.parse(path.read_text())
+        for node in tree.body:  # module-level imports only; load_config imports lazily
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+                assert not {m.split(".")[0] for m in mods} & FORBIDDEN, (path.name, mods)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                assert node.func.id not in ("open", "eval", "exec"), path.name
+
+
+def test_fingerprint_ignores_value_order_and_config_bytes():
+    a = planck(67.31)
+    b = planck(68.0)
+    b["knobs"]["cmb"]["spectra"] = ["EE", "TT", "TE"]
+    b["knobs"]["theory"]["n_eff"] = 3.0440
+    b["inputs"] = list(reversed(b["inputs"]))
+    assert fpm.fingerprint(a, b"x") == fpm.fingerprint(b, b"y")
+    c = planck(knobs__theory__code="CLASS")
+    assert fpm.fingerprint(a, b"") != fpm.fingerprint(c, b"")
+
+
+def test_overlap_and_independence_are_symmetric():
+    a = planck()
+    b = planck(knobs__cmb__ell_ranges={"TT": [30, 2000]})
+    assert fpm.overlap(a, b) == fpm.overlap(b, a) == "same-data"
+    assert fpm.independence(a, b) == fpm.independence(b, a) == "analysis"
+    assert fpm.overlap(a, a) == "identical" and fpm.independence(a, a) == "none"
+
+
+def test_gls_single_class_and_pte():
+    out = rules.gls({"planck": {"value": 67.3, "sigma": 0.5}}, {"correlation": {}})
+    assert out == {"value": 67.3, "sigma": 0.5, "chi2": 0.0, "pte": 1.0, "included_classes": ["planck"]}
+    assert abs(rules._gammq(1.0, 1.0) - 0.36787944) < 1e-7  # chi2 dof 2 at x=2
+
+
+def test_names_deterministic_and_valid():
+    t = "0123456789ABCDEFGHJKMNPQRS"
+    assert names.is_token_id(t) and not names.is_token_id("I" * 26)
+    assert names.name(t) == names.name(t)
+    adj, noun = names.name(t).split("-")
+    assert adj in names.ADJECTIVES and noun in names.NOUNS
+    assert list(names.ADJECTIVES) == sorted(names.ADJECTIVES) and list(names.NOUNS) == sorted(names.NOUNS)
+    assert len(set(names.name(f"{i:026d}") for i in range(500))) > 400
+
+
+def test_snapshot_matches_contracts():
+    from core.tools import gen_snapshot
+    assert (CORE / "_snapshot.py").read_text() == gen_snapshot.build()
+
+
+def test_rules_config_has_every_threshold():
+    for path in [("tolerances", "identical_sigma"), ("tolerances", "same_data_sigma"), ("tolerances", "nested_k"),
+                 ("tolerances", "disjoint_k"), ("spotcheck", "chi2_abs_tolerance"), ("spotcheck", "h0_sigma_tolerance"),
+                 ("spotcheck", "timeout_minutes", "default"), ("stages", "cmb-maps"), ("gate", "baseline_h0"),
+                 ("needs", "lease_hours_default"), ("needs", "exploration_every"), ("recipe_path",)]:
+        assert CFG.get(*path) is not None, path
+    assert CFG.timeout_min("ground-cmb") == 120 and CFG.timeout_min("planck") == 45
+
+
+def test_naive_now_is_treated_as_utc():
+    s1 = rules.evaluate([], {}, datetime(2026, 12, 1), CFG)
+    s2 = rules.evaluate([], {}, datetime(2026, 12, 1, tzinfo=timezone.utc), CFG)
+    assert s1 == s2 and s1["headline"] == {"mode": "class_table_only"}
+
+
+def test_configscan_parser_and_fail_open():
+    from core import configscan as cs
+    assert cs.parse_yaml_subset("a:\n  b: [1, 2]\n  c: {d: x}\nl:\n  - p\n  - q\n") == \
+        {"a": {"b": [1, 2], "c": {"d": "x"}}, "l": ["p", "q"]}
+    assert cs.parse_yaml_subset("a: 1\n   b: 2\n") is None          # outside the subset
+    assert cs.scan("cobaya_updated_yaml", "a: 1\n   b: 2\n", 40, []) == []  # unreadable: fail-open
+    assert cs.scan("class_ini", "H0 = 73\n", 40, []) == []            # class_ini sets no priors

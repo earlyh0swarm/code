@@ -1,0 +1,21 @@
+{
+  "events.0.headline_after.classes.bao-early-rd": {
+    "sigma": 0.6,
+    "value": 68.5
+  },
+  "events.0.headline_after.value": 67.842541,
+  "events.0.headline_before.classes.bao-early-rd": null,
+  "events.0.headline_before.classes.planck": {
+    "sigma": 0.54,
+    "value": 67.31
+  },
+  "headline.chi2": 2.173266,
+  "headline.included_classes": [
+    "bao-early-rd",
+    "planck"
+  ],
+  "headline.mode": "recipe",
+  "headline.pte": 0.140428,
+  "headline.sigma": 0.401379,
+  "headline.value": 67.842541
+}

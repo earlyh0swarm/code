@@ -1,0 +1,28 @@
+{
+  "claims.c0002.flags": [
+    "not_raw_anchored"
+  ],
+  "claims.c0003.flags": [
+    "not_raw_anchored",
+    "post_hoc"
+  ],
+  "claims.c0004.flags": [
+    "not_raw_anchored",
+    "post_hoc"
+  ],
+  "claims.c0005.flags": [
+    "not_raw_anchored",
+    "post_hoc"
+  ],
+  "claims.c0006.flags": [
+    "not_raw_anchored",
+    "post_hoc"
+  ],
+  "claims.c0007.flags": [
+    "duplicate_fingerprint",
+    "not_raw_anchored",
+    "post_hoc"
+  ],
+  "counts.claims_post_hoc": 5,
+  "counts.claims_prereg": 2
+}

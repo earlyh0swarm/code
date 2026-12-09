@@ -1,0 +1,18 @@
+{
+  "claims.c0006.status": "replicated",
+  "claims.c0008.status": "disputed",
+  "needs": [
+    "check:c0002",
+    "check:c0004",
+    "anchor:bao-distances",
+    "idea:i0002",
+    "anchor:nuclear-rates",
+    "anchor:cmb-bandpowers",
+    "claim:bao-early-rd",
+    "idea:i0001",
+    "claim:ground-cmb",
+    "claim:rd-free",
+    "dispute:c0008",
+    "baseline"
+  ]
+}

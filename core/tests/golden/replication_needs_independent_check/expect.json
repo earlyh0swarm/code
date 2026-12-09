@@ -1,0 +1,7 @@
+{
+  "checks.k0001.counted": true,
+  "checks.k0001.independence": "none",
+  "checks.k0002.counted": true,
+  "checks.k0002.independence": "none",
+  "claims.c0002.status": "unchecked"
+}

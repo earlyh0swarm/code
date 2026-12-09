@@ -1,0 +1,211 @@
+{
+  "checks": {},
+  "claims": {
+    "c0001": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: calibration claim"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "3d3d5073bed1a35e0de34e2734e97622ac6c842daab414bfe4e0d4221e16e879",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0003": {
+      "counted_checks": [],
+      "derived_class": "ground-cmb",
+      "fingerprint": "2e69ca8d8bf575f59639df03888a9996d23ae04824e770e2ade08a997e6bf306",
+      "flags": [
+        "not_raw_anchored",
+        "not_raw_rooted"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "not_raw_rooted: input role 'likelihood' is a published reduced product"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0004": {
+      "counted_checks": [],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "ca9897f4bd439baea996d590f504a0fa76267801debc69a41fdc5fe8b4d92bfb",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0005": {
+      "counted_checks": [],
+      "derived_class": "rd-free",
+      "fingerprint": "a18688e5f045a07a97422d53d61400ec23a959f1b90e25765bfcc9d20e0ad0f9",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0006": {
+      "counted_checks": [],
+      "derived_class": "combined",
+      "fingerprint": "1b28d4ef791e4675b997dab0000c82ef8ee950c6d2e8327d5eecb726dac171d8",
+      "flags": [
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0007": {
+      "counted_checks": [],
+      "derived_class": "combined",
+      "fingerprint": "12593c68d3256149f86615262f9e7d44b26eb24b0592fca0c2114174347b3a4c",
+      "flags": [
+        "class_mismatch",
+        "not_raw_anchored"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent",
+        "declared class planck differs from derived class combined"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0008": {
+      "counted_checks": [],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "dfe1f8866afc59c2023305e60ec00697a77a673e8343199ae9826970c739107e",
+      "flags": [
+        "not_raw_anchored",
+        "rd_source_cmb"
+      ],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s); 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "anchor_status": "missing",
+      "claims": [
+        "c0004",
+        "c0008"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "combined": {
+      "anchor_status": "none_defined",
+      "claims": [
+        "c0006",
+        "c0007"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "ground-cmb": {
+      "anchor_status": "none_defined",
+      "claims": [
+        "c0003"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "planck": {
+      "anchor_status": "missing",
+      "claims": [
+        "c0002"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    },
+    "rd-free": {
+      "anchor_status": "none_defined",
+      "claims": [
+        "c0005"
+      ],
+      "n_replicated": 0,
+      "representative": null,
+      "spread": {}
+    }
+  },
+  "counts": {
+    "checks": 0,
+    "checks_counted": 0,
+    "checks_critique": 0,
+    "checks_verified": 0,
+    "claims": 8,
+    "claims_active": 8,
+    "claims_disputed": 0,
+    "claims_post_hoc": 0,
+    "claims_prereg": 8,
+    "claims_replicated": 0,
+    "ideas": 0,
+    "leases": 0,
+    "observations": 0,
+    "preregs": 8,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [],
+  "generated_at": "2026-12-01T10:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 0,
+    "nuclear": 0,
+    "spectra_cmbonly": 1,
+    "spectra_multifreq": 1,
+    "spectra_raw": 3,
+    "tod": 3
+  },
+  "rules_version": "1.1.1"
+}

@@ -1,0 +1,1911 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/inputs/2"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "ac59a39f7349f6db3273003d72bdf7174d2167413e144ebbca81a823369b69f1"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          },
+          {
+            "dataset_id": "other",
+            "role": "auxiliary",
+            "sha256": "ca3b4514f03380144052779302b0e9f13873e245fd3fb263c60e73cc16e4cfd5",
+            "url": "https://data.example.org/other-sh0es-cepheids"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/inputs/1"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "ac59a39f7349f6db3273003d72bdf7174d2167413e144ebbca81a823369b69f1"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "note": "TRGB calibration file",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/knobs/sn/calibration"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "ac59a39f7349f6db3273003d72bdf7174d2167413e144ebbca81a823369b69f1"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          },
+          {
+            "dataset_id": "pantheon-plus",
+            "role": "data",
+            "sha256": "23302abac417f35a3318b7d51f64683a18f2ab719e3bf4b26695eca1fb363e9c",
+            "url": "https://data.example.org/pantheon-plus"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "sn": {
+            "sample": "pantheon-plus",
+            "version": "v1"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "calibration:sn",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "ac59a39f7349f6db3273003d72bdf7174d2167413e144ebbca81a823369b69f1"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          },
+          {
+            "dataset_id": "pantheon-plus",
+            "role": "data",
+            "sha256": "23302abac417f35a3318b7d51f64683a18f2ab719e3bf4b26695eca1fb363e9c",
+            "url": "https://data.example.org/pantheon-plus"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "sn": {
+            "calibration": "uncalibrated",
+            "sample": "pantheon-plus",
+            "version": "v1"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "calibration:sn",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6CiAgICBsYXRleDogSF8wCnNhbXBsZXI6CiAgbWNtYzoKICAgIFJtaW51czFfc3RvcDogMC4wMQo=",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "c423fcda27b6ddb34b00fd00c0ad42c6b7a2aa80ca5ab967b086b1c0cefa2663",
+        "size": 227
+      }
+    ],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "c423fcda27b6ddb34b00fd00c0ad42c6b7a2aa80ca5ab967b086b1c0cefa2663"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6CiAgICBwcmlvcjoge2Rpc3Q6IG5vcm0sIGxvYzogNzMuMCwgc2NhbGU6IDEuMH0Kc2FtcGxlcjoKICBtY21jOgogICAgUm1pbnVzMV9zdG9wOiAwLjAxCg==",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "7a132681e22980eebe8e5e010c97127e959275178c300de2e9779a7b963700ba",
+        "size": 259
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "7a132681e22980eebe8e5e010c97127e959275178c300de2e9779a7b963700ba"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6CiAgICBwcmlvcjoge21pbjogNjAsIG1heDogODB9CnNhbXBsZXI6CiAgbWNtYzoKICAgIFJtaW51czFfc3RvcDogMC4wMQo=",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "a98196c96f038031c98edf7fbc7a3896f2150e0ee961dd0364bce9cac540945a",
+        "size": 242
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "a98196c96f038031c98edf7fbc7a3896f2150e0ee961dd0364bce9cac540945a"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6CiAgICBwcmlvcjoge21pbjogMjAsIG1heDogMTAwfQpzYW1wbGVyOgogIG1jbWM6CiAgICBSbWludXMxX3N0b3A6IDAuMDEK",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "81ba8d84bb51de3f676074224fcea74da96e19a312ca856d48c688d918b2e761",
+        "size": 243
+      }
+    ],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "81ba8d84bb51de3f676074224fcea74da96e19a312ca856d48c688d918b2e761"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAxLjA0MCwgbWF4OiAxLjA0Mn0KICBIMDoKICAgIGxhdGV4OiBIXzAKc2FtcGxlcjoKICBtY21jOgogICAgUm1pbnVzMV9zdG9wOiAwLjAxCg==",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "fa26b47871c922994fcd79cb44420a0fa2be701827afc37d446dc380d7d15b71",
+        "size": 232
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "fa26b47871c922994fcd79cb44420a0fa2be701827afc37d446dc380d7d15b71"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6IDczLjAKc2FtcGxlcjoKICBtY21jOgogICAgUm1pbnVzMV9zdG9wOiAwLjAxCg==",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "f25aa7cb86b3958e25a71406f92ef12b194127b8981ce79fafa1575d4ab81aa8",
+        "size": 217
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "f25aa7cb86b3958e25a71406f92ef12b194127b8981ce79fafa1575d4ab81aa8"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "dGhlb3J5OgogIGNhbWI6CiAgICBleHRyYV9hcmdzOiB7bGVuc19wb3RlbnRpYWxfYWNjdXJhY3k6IDF9Cmxpa2VsaWhvb2Q6CiAgcGxhbmNrXzIwMThfaGlnaGxfcGxpay5UVFRFRUU6IG51bGwKICBIMC5yaWVzczIwMjA6IG51bGwKcGFyYW1zOgogIHRoZXRhX01DXzEwMDoKICAgIHByaW9yOiB7bWluOiAwLjUsIG1heDogMTB9CiAgSDA6CiAgICBsYXRleDogSF8wCnNhbXBsZXI6CiAgbWNtYzoKICAgIFJtaW51czFfc3RvcDogMC4wMQo=",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "745acaab531b0bef3671e12845e7baced27d4d1a8d36bea7e9cb0bb588d27c75",
+        "size": 248
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "745acaab531b0bef3671e12845e7baced27d4d1a8d36bea7e9cb0bb588d27c75"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "ZGF0YS5leHBlcmltZW50cz1bJ1BsYW5ja19oaWdobF9UVFRFRUUnLCdoc3QnXQo=",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "650550def00d27d8c3981d791d09b70cdc1d3fa26dfec297a786bd989c7803a2",
+        "size": 47
+      }
+    ],
+    "expected_errors": [
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/config"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "montepython_param",
+          "sha256": "650550def00d27d8c3981d791d09b70cdc1d3fa26dfec297a786bd989c7803a2"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [
+      {
+        "content_b64": "ZGF0YS5wYXJhbWV0ZXJzWydoJ10gPSBbMC42NywgMC4yLCAxLjAsIDAuMDEsIDEsICdjb3NtbyddCg==",
+        "media_type": "text/plain",
+        "name": "updated.yaml",
+        "sha256": "59332aba198baebb4c4606eb2c234a67388dc96ef04c69ee364ee9d31019d6b8",
+        "size": 58
+      }
+    ],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "montepython_param",
+          "sha256": "59332aba198baebb4c4606eb2c234a67388dc96ef04c69ee364ee9d31019d6b8"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "7a132681e22980eebe8e5e010c97127e959275178c300de2e9779a7b963700ba"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr3-tod-hfi",
+            "role": "raw",
+            "sha256": "1c091dc399b4f007907025b2da57798d3a990c2000d74ff3bcce2887f5aefe73",
+            "url": "https://data.example.org/planck-pr3-tod-hfi"
+          },
+          {
+            "dataset_id": "other",
+            "role": "instrument_model",
+            "sha256": "d56fb85d787768386cf6730c4d28889010795cd53e3df2b9c1247dc2362f07eb",
+            "url": "https://data.example.org/hfi-beams"
+          }
+        ],
+        "intermediates": {
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "cmb": {
+            "A_L": "fixed1",
+            "calibration_priors": "plik-default",
+            "ell_ranges": {
+              "EE": [
+                30,
+                1996
+              ],
+              "TE": [
+                30,
+                1996
+              ],
+              "TT": [
+                30,
+                2508
+              ]
+            },
+            "foreground_model": "plik-default",
+            "lensing_reconstruction": false,
+            "likelihood": "plik",
+            "lowl_tt": "commander",
+            "spectra": [
+              "TT",
+              "TE",
+              "EE"
+            ],
+            "tau": "lowl_EE_official"
+          },
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "lens_potential_accuracy=1",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.54,
+        "summary_statistic": "mean",
+        "value": 67.31
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "H0",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  }
+]

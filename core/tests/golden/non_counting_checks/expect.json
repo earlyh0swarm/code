@@ -1,0 +1,14 @@
+{
+  "checks.k0001.counted": false,
+  "checks.k0001.overlap": "n/a",
+  "checks.k0001.verified": false,
+  "checks.k0002.counted": false,
+  "checks.k0003.verified": null,
+  "checks.k0004.verified": false,
+  "checks.k0005.overlap": "n/a",
+  "checks.k0006.agrees": false,
+  "checks.k0006.counted": false,
+  "claims.c0002.counted_checks": [],
+  "claims.c0002.status": "unchecked",
+  "counts.checks_critique": 1
+}

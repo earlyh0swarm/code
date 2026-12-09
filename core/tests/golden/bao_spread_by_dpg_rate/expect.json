@@ -1,0 +1,25 @@
+{
+  "claims.c0008.headline_eligible": false,
+  "classes.bao-early-rd.n_replicated": 3,
+  "classes.bao-early-rd.representative": {
+    "sigma": 0.6,
+    "value": 68.6
+  },
+  "classes.bao-early-rd.spread": {
+    "by_dpg": {
+      "LUNA2020": {
+        "max": 68.6,
+        "min": 68.2,
+        "n": 2
+      },
+      "Marcucci-theory": {
+        "max": 69.4,
+        "min": 69.4,
+        "n": 1
+      }
+    },
+    "max": 69.4,
+    "min": 68.2,
+    "n": 3
+  }
+}

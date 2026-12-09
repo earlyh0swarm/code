@@ -1,0 +1,123 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/cmb"
+      },
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/bao"
+      },
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/bbn"
+      },
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/sn"
+      },
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/rd_source"
+      },
+      {
+        "code": "local_h0_information",
+        "field": "/analysis/knobs/sn/calibration"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "desi-dr2-bao",
+            "role": "data",
+            "sha256": "582a305adc8b66e881a4c30b9bc1a73cf113853e729f7b69c3ec1a41ccc21e2b",
+            "url": "https://data.example.org/desi-dr2-bao"
+          },
+          {
+            "dataset_id": "bbn-dh-cooke2018",
+            "role": "data",
+            "sha256": "6660758435a78bbfb8e2020d69ce3914a67d4eab29e8cd66fd563dd6a0fcf3b4",
+            "url": "https://data.example.org/bbn-dh-cooke2018"
+          },
+          {
+            "dataset_id": "pantheon-plus",
+            "role": "data",
+            "sha256": "23302abac417f35a3318b7d51f64683a18f2ab719e3bf4b26695eca1fb363e9c",
+            "url": "https://data.example.org/pantheon-plus"
+          },
+          {
+            "dataset_id": "act-dr6-lensing",
+            "role": "data",
+            "sha256": "0e8d96a01e6f5cb34000057c7674a8e0da2ba1183a2448e21587c7555337385e",
+            "url": "https://data.example.org/act-dr6-lensing"
+          }
+        ],
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "distances",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.6,
+        "summary_statistic": "mean",
+        "value": 68.5
+      },
+      "class": "bao-early-rd",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "calibration:bao-check",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "km/s/Mpc"
+    }
+  }
+]

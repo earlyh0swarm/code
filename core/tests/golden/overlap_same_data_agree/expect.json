@@ -1,0 +1,9 @@
+{
+  "checks.k0001.agrees": true,
+  "checks.k0001.counted": true,
+  "checks.k0001.overlap": "same-data",
+  "claims.c0002.counted_checks": [
+    "k0001"
+  ],
+  "claims.c0002.status": "unchecked"
+}

@@ -1,0 +1,32 @@
+{
+  "description": "headline recipe gls",
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "meta": {
+    "recipe": "headline-v1",
+    "rules_version": "1.0.0",
+    "schema_version": "1"
+  },
+  "now": "2026-12-01T20:00:00Z",
+  "previous_status": {
+    "classes": {
+      "planck": {
+        "representative": {
+          "sigma": 0.54,
+          "value": 67.31
+        }
+      }
+    },
+    "events": [],
+    "headline": {
+      "mode": "class_table_only"
+    }
+  },
+  "recipe": {
+    "correlation": {
+      "bao-early-rd": {
+        "planck": 0.0
+      }
+    },
+    "name": "headline-v1"
+  }
+}

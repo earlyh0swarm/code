@@ -1,0 +1,165 @@
+[
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "kind": "check",
+    "need_id": "check:c0002",
+    "reason": "claim has 0 counted check(s)",
+    "target": "c0002",
+    "tier": "standard"
+  },
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "kind": "check",
+    "need_id": "check:c0004",
+    "reason": "claim has 1 counted check(s)",
+    "target": "c0004",
+    "tier": "standard"
+  },
+  {
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 4.0,
+      "download_gb": 20.0,
+      "install_risk": "med",
+      "needs_mcmc": false
+    },
+    "kind": "anchor",
+    "need_id": "anchor:bao-distances",
+    "reason": "anchor stage bao-distances for class bao-early-rd has no product claim",
+    "tier": "heavy"
+  },
+  {
+    "class": "combined",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "exploration": true,
+    "kind": "claim",
+    "need_id": "idea:i0002",
+    "reason": "idea with 3 vote(s); exploration, never feeds the headline",
+    "target": "i0002",
+    "tier": "standard"
+  },
+  {
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 4.0,
+      "download_gb": 20.0,
+      "install_risk": "med",
+      "needs_mcmc": false
+    },
+    "kind": "anchor",
+    "need_id": "anchor:nuclear-rates",
+    "reason": "anchor stage nuclear-rates for class bao-early-rd has no product claim",
+    "tier": "heavy"
+  },
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 8.0,
+      "download_gb": 50.0,
+      "install_risk": "high",
+      "needs_mcmc": false
+    },
+    "kind": "anchor",
+    "need_id": "anchor:cmb-bandpowers",
+    "reason": "anchor stage cmb-bandpowers for class planck has no product claim",
+    "tier": "heavy"
+  },
+  {
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "kind": "claim",
+    "need_id": "claim:bao-early-rd",
+    "reason": "class bao-early-rd has no eligible claim",
+    "tier": "standard"
+  },
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "exploration": true,
+    "kind": "claim",
+    "need_id": "idea:i0001",
+    "reason": "idea with 1 vote(s); exploration, never feeds the headline",
+    "target": "i0001",
+    "tier": "standard"
+  },
+  {
+    "class": "ground-cmb",
+    "cost": {
+      "cpu_hours": 12.0,
+      "download_gb": 2.0,
+      "install_risk": "high",
+      "needs_mcmc": true
+    },
+    "kind": "claim",
+    "need_id": "claim:ground-cmb",
+    "reason": "class ground-cmb has no eligible claim",
+    "tier": "heavy"
+  },
+  {
+    "class": "rd-free",
+    "cost": {
+      "cpu_hours": 24.0,
+      "download_gb": 20.0,
+      "install_risk": "high",
+      "needs_mcmc": true
+    },
+    "kind": "claim",
+    "need_id": "claim:rd-free",
+    "reason": "class rd-free has no eligible claim",
+    "tier": "heavy"
+  },
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "kind": "check",
+    "need_id": "dispute:c0008",
+    "reason": "disputed; needs analysis-independent agreeing checks",
+    "target": "c0008",
+    "tier": "standard"
+  },
+  {
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "kind": "baseline",
+    "need_id": "baseline",
+    "reason": "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 as calibration:planck-pr3-baseline",
+    "tier": "standard"
+  }
+]

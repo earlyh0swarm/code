@@ -1,0 +1,8 @@
+{
+  "checks.k0003.tolerance.kind": "stage:cmb-bandpowers",
+  "claims.c0002.flags": [],
+  "claims.c0004.headline_eligible": false,
+  "claims.c0004.status": "replicated",
+  "classes.bao-early-rd.anchor_status": "missing",
+  "classes.planck.anchor_status": "replicated"
+}
