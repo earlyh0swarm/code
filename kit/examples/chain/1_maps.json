@@ -1,0 +1,119 @@
+{
+  "kind": "claim",
+  "quantity": "product:cmb-maps",
+  "units": "K_CMB",
+  "class": "planck",
+  "summary": "Stage 1 of an illustrative Planck chain. HFI 143 GHz full-mission temperature and polarisation maps made from the PR3 time-ordered data with our own destriping map-maker: published pointing and bandpasses, our own gain and baseline solutions, Nside 2048. Reported value is the overall 143 GHz gain relative to the published PR3 map (comparison only). Stage metrics compare a split of our maps against itself and against the reference. Illustrative numbers.",
+  "analysis": {
+    "value": 1.0003,
+    "sigma": 0.0005,
+    "model": "LCDM",
+    "summary_statistic": "map",
+    "level": "tod",
+    "likelihood_impl": "own",
+    "inputs": [
+      {
+        "dataset_id": "planck-pr3-tod-hfi",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?TOD=HFI_143",
+        "sha256": "0e1b8265bf08a4ccee33cac0b9fc374e7ed3afba403c945587eb348cf98338f4",
+        "role": "raw"
+      },
+      {
+        "dataset_id": "other",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R3.00",
+        "sha256": "5325abd49f49124ebcf232f4152f62221d4ccc993fee1f15488c5e6604d1808f",
+        "role": "instrument_model",
+        "note": "HFI reduced instrument model: pointing, bandpasses, detector parameters"
+      },
+      {
+        "dataset_id": "planck-pr3-maps",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R3.01_full",
+        "sha256": "2f9a06bca3206a90f5f982e8947f7d31e9cdb8273fa4e2672067bfc11eb06e99",
+        "role": "reference"
+      }
+    ],
+    "knobs": {
+      "theory": {
+        "code": "CAMB",
+        "version": "1.5.9",
+        "accuracy": "lens_potential_accuracy=1",
+        "recombination": "CosmoRec",
+        "nonlinear": "HMcode",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "other",
+        "kind": "minimizer"
+      },
+      "cmb": {
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "ell_ranges": {
+          "TT": [
+            30,
+            2508
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "EE": [
+            30,
+            1996
+          ]
+        },
+        "likelihood": "own",
+        "tau": "lowl_EE_official",
+        "lowl_tt": "commander",
+        "foreground_model": "plik-default",
+        "A_L": "fixed1",
+        "lensing_reconstruction": false,
+        "calibration_priors": "plik-default"
+      }
+    },
+    "config": {
+      "format": "other",
+      "attachment": "maps.yaml",
+      "sha256": "c6ae37feee76bd72ad58643820070c34a805048c55cb94e8f757a951ce466a14"
+    },
+    "bestfit": {
+      "params": {
+        "gain_143": 1.0003
+      },
+      "chi2_total": 1020000000.0,
+      "chi2_by_component": {
+        "destriper": 1020000000.0
+      }
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    },
+    "compute": {
+      "cpu_hours": 18000,
+      "peak_mem_gb": 512,
+      "facility": "hpc"
+    },
+    "products": [
+      {
+        "product_type": "cmb-maps",
+        "url": "https://zenodo.org/records/0000000/files/hfi143_full_map.fits",
+        "sha256": "7ed297379349bfabf59c88457de0f0ddd16aa1312f59b9b8c93abbbbcdbed5e7",
+        "size": 1610622720,
+        "format": "healpix-fits",
+        "stage_metrics": {
+          "rms_frac_diff_ell_30_2000": 0.0031,
+          "null_chi2_pte": 0.27,
+          "rms_dev_vs_reference": 0.0042
+        }
+      }
+    ]
+  }
+}

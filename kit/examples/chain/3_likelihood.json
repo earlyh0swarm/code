@@ -1,0 +1,111 @@
+{
+  "kind": "claim",
+  "quantity": "product:cmb-likelihood",
+  "units": "chi2",
+  "class": "planck",
+  "summary": "Stage 3 of the illustrative chain. A Gaussian high-ell likelihood built on the stage-2 band powers (c0102) and their simulation covariance, with a foreground model of the plik form refitted to our spectra. Reported value is the chi2 difference at the published best-fit cosmology between our likelihood and the official one (comparison only). Illustrative numbers.",
+  "analysis": {
+    "value": 3.1,
+    "sigma": 2.4,
+    "model": "LCDM",
+    "summary_statistic": "map",
+    "level": "spectra_multifreq",
+    "likelihood_impl": "own",
+    "inputs": [
+      {
+        "dataset_id": "other",
+        "url": "https://zenodo.org/records/0000000/files/bandpowers_ttteee.txt",
+        "sha256": "5ea6142f35000e7a07b5f8d60d40c6d2cc7b1c4c4aa230fee94f784591cfdc9a",
+        "role": "product",
+        "from_claim": "c0102"
+      },
+      {
+        "dataset_id": "planck-pr3-plik",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=COM_Likelihood_Code-v3.0_R3.10.tar.gz",
+        "sha256": "2b4ceb464eba8a0482ab08178d37d73be573f42f3309c81395e02e0ac31cccbd",
+        "role": "reference"
+      }
+    ],
+    "knobs": {
+      "theory": {
+        "code": "CAMB",
+        "version": "1.5.9",
+        "accuracy": "lens_potential_accuracy=1",
+        "recombination": "CosmoRec",
+        "nonlinear": "HMcode",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "other",
+        "kind": "minimizer"
+      },
+      "cmb": {
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "ell_ranges": {
+          "TT": [
+            30,
+            2508
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "EE": [
+            30,
+            1996
+          ]
+        },
+        "likelihood": "own",
+        "tau": "lowl_EE_official",
+        "lowl_tt": "commander",
+        "foreground_model": "plik-default",
+        "A_L": "fixed1",
+        "lensing_reconstruction": false,
+        "calibration_priors": "plik-default"
+      }
+    },
+    "config": {
+      "format": "other",
+      "attachment": "likelihood.yaml",
+      "sha256": "81fd6ba7c045cafea653d73d10b49d0d17771c828aee5dda8d52b8984a44b097"
+    },
+    "bestfit": {
+      "params": {
+        "A_planck": 1.0002
+      },
+      "chi2_total": 2341.6,
+      "chi2_by_component": {
+        "highl": 2341.6
+      }
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    },
+    "compute": {
+      "cpu_hours": 2,
+      "peak_mem_gb": 8,
+      "facility": "workstation"
+    },
+    "products": [
+      {
+        "product_type": "cmb-likelihood",
+        "url": "https://zenodo.org/records/0000000/files/likelihood_package.tar.gz",
+        "sha256": "116d0e0ffd0220b5544d09c852ca930f0da98ad40f7900749b1fb4abefd50d63",
+        "size": 5300000,
+        "format": "python-package",
+        "stage_metrics": {
+          "rms_dev_vs_reference": 0.07
+        }
+      }
+    ]
+  }
+}

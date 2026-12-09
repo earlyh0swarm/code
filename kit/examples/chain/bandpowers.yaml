@@ -1,0 +1,10 @@
+# Illustrative band-power config (stage 2: maps -> band powers).
+maps: [/data/maps/hfi143_hm1.fits, /data/maps/hfi143_hm2.fits]
+masks: /data/masks/HFI_Mask_GalPlane.fits
+beams: /data/beams/hfi143_wl.fits
+estimator: pseudo-cl
+binning: plik
+spectra: [TT, TE, EE]
+ell_range: [30, 2508]
+covariance: {method: simulations, sims: /data/ffp10, n_sims: 300}
+output: /work/bandpowers_ttteee.txt

@@ -1,0 +1,116 @@
+{
+  "kind": "claim",
+  "quantity": "H0",
+  "units": "km/s/Mpc",
+  "class": "planck",
+  "summary": "REJECTED example. The stage-4 H0 claim with two forbidden additions: a Gaussian prior on H0 centred on a distance-ladder value in the config, and supernova distances whose absolute magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. Illustrative numbers.",
+  "analysis": {
+    "value": 70.9,
+    "sigma": 0.8,
+    "model": "LCDM",
+    "summary_statistic": "mean",
+    "level": "spectra_multifreq",
+    "likelihood_impl": "own",
+    "inputs": [
+      {
+        "dataset_id": "other",
+        "url": "https://zenodo.org/records/0000000/files/likelihood_package.tar.gz",
+        "sha256": "116d0e0ffd0220b5544d09c852ca930f0da98ad40f7900749b1fb4abefd50d63",
+        "role": "product",
+        "from_claim": "c0103"
+      },
+      {
+        "dataset_id": "pantheon-plus",
+        "url": "https://zenodo.org/records/0000000/files/pantheon_plus_distances.txt",
+        "sha256": "8018905ed80335c190a7417bf9ff073ed6176b85843a09fcae1f2f49c6674a84",
+        "role": "auxiliary",
+        "note": "Pantheon+ distances, Cepheid-calibrated absolute magnitude"
+      }
+    ],
+    "knobs": {
+      "theory": {
+        "code": "CAMB",
+        "version": "1.5.9",
+        "accuracy": "lens_potential_accuracy=1",
+        "recombination": "CosmoRec",
+        "nonlinear": "HMcode",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "cobaya",
+        "kind": "mcmc"
+      },
+      "cmb": {
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "ell_ranges": {
+          "TT": [
+            30,
+            2508
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "EE": [
+            30,
+            1996
+          ]
+        },
+        "likelihood": "own",
+        "tau": "gaussian:0.054,0.007",
+        "lowl_tt": "commander",
+        "foreground_model": "plik-default",
+        "A_L": "fixed1",
+        "lensing_reconstruction": false,
+        "calibration_priors": "plik-default"
+      },
+      "sn": {
+        "sample": "pantheon-plus",
+        "version": "2022",
+        "calibration": "cepheid"
+      }
+    },
+    "config": {
+      "format": "other",
+      "attachment": "h0_local_prior.yaml",
+      "sha256": "ea4999d11beae41709bd1581235a55a66ea0c44e3146057c04a0c5884f415e27"
+    },
+    "bestfit": {
+      "params": {
+        "H0": 67.4,
+        "ombh2": 0.02236,
+        "omch2": 0.1202,
+        "tau": 0.054,
+        "ns": 0.9649,
+        "logA": 3.044,
+        "A_planck": 1.0002
+      },
+      "chi2_total": 2341.6,
+      "chi2_by_component": {
+        "swarm_highl": 2341.6,
+        "tau_prior": 0.0
+      }
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    },
+    "compute": {
+      "cpu_hours": 9,
+      "peak_mem_gb": 8,
+      "facility": "workstation"
+    },
+    "convergence": {
+      "R_minus_1": 0.008,
+      "n_eff": 3900
+    }
+  }
+}

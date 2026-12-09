@@ -1,0 +1,6 @@
+# Illustrative likelihood config (stage 3: band powers -> likelihood).
+bandpowers: /data/bandpowers_ttteee.txt
+covariance: /data/bandpowers_cov.npy
+form: gaussian
+foregrounds: plik-form-refit
+output: /work/likelihood_package
