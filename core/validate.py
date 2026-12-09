@@ -473,6 +473,19 @@ def _report_rules(payload: dict) -> list[Error]:
     return out
 
 
+def review_coverage(check: dict, target: dict) -> list[Error]:
+    """§13.2 with the target in hand (ingest, h0e.py): a review gives a verdict on every item the finding cites.
+
+    `check` and `target` are payloads. static() cannot run this: it never sees the target.
+    """
+    if not isinstance(check, dict) or check.get("check_type") != "review" or not isinstance(target, dict):
+        return []
+    cited = [e.get("object_id") for e in target.get("evidence", []) if isinstance(e, dict)]
+    judged = {v.get("object_id") for v in (check.get("review") or {}).get("verdicts", []) if isinstance(v, dict)}
+    missing = [c for c in cited if c not in judged]
+    return [_err("schema_invalid", "/review/verdicts", "verdicts missing " + ", ".join(missing))] if missing else []
+
+
 def cited_findings(payload: dict) -> list[str]:
     """Finding ids cited as [fNNNN] in a report section, in order of first appearance."""
     out: list[str] = []

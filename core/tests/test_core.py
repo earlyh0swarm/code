@@ -230,3 +230,14 @@ def test_digest_content_and_triggers():
     again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
     assert again["changelog"] == {"findings_changed": [], "sections_replaced": []} and again["closing"] is False
     assert rules.digest_due(status, dict(first, classes_reproduced=list(status["classes"])), now, CFG) == []
+
+
+def test_review_coverage_helper():
+    from core import validate
+    finding = {"evidence": [{"object_id": "c0001"}, {"object_id": "a0001"}]}
+    review = {"check_type": "review", "review": {"verdicts": [{"object_id": "c0001", "verdict": "supports"}]}}
+    errs = validate.review_coverage(review, finding)
+    assert [(e["code"], e["field"]) for e in errs] == [("schema_invalid", "/review/verdicts")]
+    assert "missing a0001" in errs[0]["hint"]
+    review["review"]["verdicts"].append({"object_id": "a0001", "verdict": "partial"})
+    assert validate.review_coverage(review, finding) == []

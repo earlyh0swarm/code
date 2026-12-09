@@ -16,6 +16,7 @@ python core/tools/gen_snapshot.py --check    # embedded contracts + rules_v1.yam
 ```python
 # core/validate.py
 static(kind, payload, attachments, *, target_quantity=None) -> list[Error]   # Error = {code, field, hint}
+review_coverage(check, target) -> list[Error]                # §13.2 verdict per cited item; needs the target (ingest, kit)
 warning_items(kind, payload, attachments) -> list[dict]     # personal_host, auxiliary_input (+ "severity": "warning")
 warnings(kind, payload, attachments) -> list[str]
 envelope(env) -> list[Error]
