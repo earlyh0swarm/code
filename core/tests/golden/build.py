@@ -438,7 +438,7 @@ STAGE_METRICS = {  # type: (family, passing metrics, failing metrics)
                       {"match_fraction": 0.98, "catastrophic_fraction": 0.002}),
     "cmb-bandpowers": ("cmb", BP_OK, dict(BP_OK, slope_b=0.5)),
     "cmb-maps": ("cmb", MAP_OK, dict(MAP_OK, null_chi2_pte=0.001)),
-    "dh-abundance": ("dh", {"max_dlog_dh_over_sigma": 0.3}, {"max_dlog_dh_over_sigma": 0.7}),
+    "dh-abundance": ("dh", {"dlog_dh_over_sigma": 0.3}, {"dlog_dh_over_sigma": -0.7}),
     "nuclear-rates": ("nuclear", {"max_frac_dev_over_quoted_err": 0.6}, {"max_frac_dev_over_quoted_err": 1.2}),
     "sn-distances": ("sn", {"median_dmag": 0.004, "scatter_mag": 0.012}, {"median_dmag": 0.02, "scatter_mag": 0.012}),
     "sn-photometry": ("sn", {"median_dmag": -0.003, "scatter_mag": 0.015}, {"median_dmag": 0.0, "scatter_mag": 0.03}),
@@ -468,6 +468,23 @@ def v11_stage_tolerances_each_type():
                        f"checks.{ks[0]}.tolerance.kind": f"stage:{ptype}",
                        f"checks.{ks[1]}.counted": True, f"claims.{c}.status": "disputed"})
     return L, 100, expect
+
+
+@case
+def v111_legacy_local_h0_flag():
+    """A claim ingested before v1.1.1 that carries local H0 information is flagged and never eligible."""
+    L = Ledger()
+    a = planck(67.9, knobs__theory__accuracy="legacy-sn")
+    a["inputs"].append(inp("other", "auxiliary", "-sh0es-prior"))
+    c = L.claim(A, 1, a)
+    for i, t in enumerate((B, C)):
+        b = copy.deepcopy(a)
+        b["value"] = 67.92
+        b["knobs"]["theory"]["code" if i == 0 else "accuracy"] = "CLASS" if i == 0 else "other"
+        L.check(t, 2 + i, c, b)
+    return L, 10, {f"claims.{c}.status": "replicated", f"claims.{c}.headline_eligible": False,
+                   f"claims.{c}.flags": ["auxiliary_input", "local_h0_information", "not_raw_anchored"],
+                   "classes.planck.representative": None}
 
 
 @case
@@ -821,7 +838,10 @@ def local_h0_information():
     sn_bad["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1"}
     sn_ok = copy.deepcopy(sn_bad)
     sn_ok["analysis"]["knobs"]["sn"]["calibration"] = "uncalibrated"
+    sn_cepheid = copy.deepcopy(sn_bad)
+    sn_cepheid["analysis"]["knobs"]["sn"]["calibration"] = "cepheid"   # one mistake, one error (not vocab_unknown)
     rows = [("claim", named, [], [("local_h0_information", "/analysis/inputs/2")], []),
+            ("claim", sn_cepheid, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
             ("claim", noted, [], [("local_h0_information", "/analysis/inputs/1")], []),
             ("claim", sn_bad, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
             ("claim", sn_ok, [], [], [])]
@@ -836,6 +856,9 @@ def local_h0_information():
         (COBAYA_OK.replace("TTTEEE: null", "TTTEEE: null\n  H0.riess2020: null"), "cobaya_updated_yaml", [cfg]),
         ("data.experiments=['Planck_highl_TTTEEE','hst']\n", "montepython_param", [cfg]),
         ("data.parameters['h'] = [0.67, 0.2, 1.0, 0.01, 1, 'cosmo']\n", "montepython_param", []),
+        (COBAYA_OK.replace("    latex: H_0", "    prior: {dist: norm, loc: 73.0, scale: 1.0}"), "other", [cfg]),
+        ("data.experiments=['Planck_highl_TTTEEE','hst']\n", "other", [cfg]),
+        (COBAYA_OK, "other", []),
     ]:
         p, atts = _with_config(text, fmt)
         rows.append(("claim", p, atts, [("local_h0_information", f) for f in errs], []))

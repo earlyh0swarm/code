@@ -137,7 +137,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for dh-abundance fail the stage tolerances (max_dlog_dh_over_sigma)"
+        "stage_metrics for dh-abundance fail the stage tolerances (dlog_dh_over_sigma)"
       ],
       "tolerance": {
         "kind": "stage:dh-abundance"

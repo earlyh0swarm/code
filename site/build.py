@@ -65,14 +65,17 @@ STATUS_TEXT = {
 }
 STATUS_PILL = {"replicated": "ok", "disputed": "bad", "pending_verification": "pend", "unchecked": "pend"}
 DOT_STATE = {"replicated": "rep", "disputed": "disp", "pending_verification": "pend", "unchecked": "pend", "unverifiable": "unc"}
-FLAGS = ["class_mismatch", "compressed", "duplicate_fingerprint", "extension_model", "not_raw_anchored",
-         "personal_host", "post_hoc", "rd_source_cmb"]
+FLAGS = ["auxiliary_input", "class_mismatch", "compressed", "duplicate_fingerprint", "extension_model",
+         "local_h0_information", "not_raw_anchored", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb"]
 FLAG_TEXT = {
+    "auxiliary_input": "uses an external template or prior not derived from the analysed data",
     "class_mismatch": "declared class differs from the class derived from the inputs",
     "compressed": "uses compressed inputs; cannot be re-run and never counts",
     "duplicate_fingerprint": "same fingerprint as an earlier object; counts once",
     "extension_model": "model is not ΛCDM; shown, never in the headline",
+    "local_h0_information": "carries local or late-universe H0 information; shown for context, never in the headline",
     "not_raw_anchored": "the class has no replicated raw anchor yet",
+    "not_raw_rooted": "does not trace back to raw data (calibration or legacy claim); never in the headline",
     "personal_host": "an input or chain URL is on a personal file host",
     "post_hoc": "no preregistration, or the config differs from it",
     "rd_source_cmb": "sound horizon taken from the CMB; kept out of the class median",

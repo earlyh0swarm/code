@@ -62,6 +62,8 @@ def _vocab_knob_errors(knobs, base, spec, out):
         if key not in knobs:
             continue
         value, ptr = knobs[key], f"{base}/{escape(key)}"
+        if ptr.endswith("/sn/calibration"):
+            continue  # judged by rules.md 1.7 (local_h0_information) only: one mistake, one error
         if isinstance(allowed, dict) and isinstance(value, dict):
             _vocab_knob_errors(value, ptr, allowed, out)
         elif isinstance(allowed, list) and not (set(allowed) & _TYPE_WORDS):

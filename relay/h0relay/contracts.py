@@ -64,8 +64,17 @@ def static_validator():
     """
     _ensure_core_path()
     try:
-        from core.validate import static  # type: ignore
-        return static, "core"
+        from core import validate as core_validate  # type: ignore
+        static = core_validate.static
+        warning_items = getattr(core_validate, "warning_items", None)
+        if warning_items is None:
+            return static, "core"
+
+        def static_with_warnings(kind, payload, attachments):
+            # core keeps rejections (static) and warnings (warning_items) apart; the relay wants both
+            return list(static(kind, payload, attachments)) + list(warning_items(kind, payload, attachments))
+
+        return static_with_warnings, "core"
     except ImportError:
         if os.environ.get("REQUIRE_CORE") == "1":
             raise

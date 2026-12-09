@@ -61,7 +61,7 @@ _PERSONAL_HOSTS = re.compile(
 )
 _TILDE_PATH = re.compile(r"^[a-z][a-z0-9+.-]*://[^/]+/~", re.IGNORECASE)
 _GITHUB_RAW = re.compile(r"^https?://(www\.)?github\.com/[^/]+/[^/]+/raw/", re.IGNORECASE)
-# rules.md §1.7 absolute paths; spelled in pieces so the repo opsec lint does not match this file
+# rules.md §1.8 absolute paths; spelled in pieces so the repo opsec lint does not match this file
 _ABS_PATH = re.compile("|".join("/" + d + "/" for d in ("Us" + "ers", "ho" + "me", "glo" + "bal")))
 
 
@@ -124,7 +124,9 @@ def _knob_vocab(knobs: dict, base: str) -> list[Error]:
             continue  # enum enforced by schema
         if not isinstance(knobs[block], dict) or spec is None:
             continue  # schema reports these
-        _check_knob_value(spec, knobs[block], f"{base}/{block}", out)
+        value = {k: v for k, v in knobs[block].items() if (block, k) not in V.KNOBS_JUDGED_ELSEWHERE}
+        spec = {k: v for k, v in spec.items() if (block, k) not in V.KNOBS_JUDGED_ELSEWHERE}
+        _check_knob_value(spec, value, f"{base}/{block}", out)
     return out
 
 
@@ -463,17 +465,59 @@ def _strings(node: Any):
             yield from _strings(v)
 
 
-def warnings(kind: str, payload: dict, attachments: list[dict]) -> list[str]:
-    """Non-rejecting flags (§1.7). Currently only 'personal_host'."""
-    del kind
+def _pointer_strings(node: Any, ptr: str = ""):
+    if isinstance(node, str):
+        yield ptr, node
+    elif isinstance(node, dict):
+        for k in sorted(node):
+            yield from _pointer_strings(node[k], f"{ptr}/{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _pointer_strings(v, f"{ptr}/{i}")
+
+
+def warning_items(kind: str, payload: dict, attachments: list[dict]) -> list[dict]:
+    """Non-rejecting findings, in the same shape as static() errors plus "severity": "warning".
+
+    - personal_host (rules.md §1.8): personal file-host URLs, absolute home paths in the
+      payload or in attachment contents;
+    - auxiliary_input (rules.md §8.1): an `auxiliary` input, allowed but flagged.
+    """
     if not isinstance(payload, dict):
         return []
-    if any(is_personal_url(u) for u in _urls(payload)):
-        return ["personal_host"]
-    if any(_ABS_PATH.search(s) for s in _strings(payload)):
-        return ["personal_host"]
-    for att in attachments or []:
+    out: list[dict] = []
+    analysis = payload.get("analysis") if isinstance(payload.get("analysis"), dict) else {}
+    for i, inp in enumerate(analysis.get("inputs", [])):
+        if isinstance(inp, dict) and isinstance(inp.get("url"), str) and is_personal_url(inp["url"]):
+            out.append({**_err("personal_host", f"/analysis/inputs/{i}/url",
+                               "URL looks like a personal file host; use a public archive"), "severity": "warning"})
+    chain = analysis.get("chain")
+    if isinstance(chain, dict) and isinstance(chain.get("url"), str) and is_personal_url(chain["url"]):
+        out.append({**_err("personal_host", "/analysis/chain/url",
+                           "URL looks like a personal file host; use a public archive"), "severity": "warning"})
+    for ptr, s in _pointer_strings(payload):
+        if _ABS_PATH.search(s):
+            out.append({**_err("personal_host", ptr, "text contains an absolute home path"), "severity": "warning"})
+    for n, att in enumerate(attachments or []):
         raw = _decode(att.get("content_b64", "")) if isinstance(att, dict) else None
         if raw and _ABS_PATH.search(raw.decode("utf-8", "replace")):
-            return ["personal_host"]
-    return []
+            out.append({**_err("personal_host", f"/attachments/{n}", "attachment contains an absolute home path"),
+                        "severity": "warning"})
+    if kind == "claim":
+        for i, inp in enumerate(analysis.get("inputs", [])):
+            if isinstance(inp, dict) and inp.get("role") == "auxiliary":
+                out.append({**_err("auxiliary_input", f"/analysis/inputs/{i}/role",
+                                   "auxiliary inputs are allowed but flagged; justify them in the summary"),
+                            "severity": "warning"})
+    return out
+
+
+def warnings(kind: str, payload: dict, attachments: list[dict]) -> list[str]:
+    """Non-rejecting flag codes for the payload: currently only 'personal_host' (rules.md §1.8)."""
+    codes = {w["code"] for w in warning_items(kind, payload, attachments)}
+    return ["personal_host"] if "personal_host" in codes else []
+
+
+def local_h0_findings(analysis: dict) -> list[Error]:
+    """§1.7 findings visible from the payload alone (used by the engine to flag legacy objects)."""
+    return _local_h0(analysis, [])

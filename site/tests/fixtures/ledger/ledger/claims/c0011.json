@@ -78,6 +78,13 @@
      "role": "likelihood",
      "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
      "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+    },
+    {
+     "dataset_id": "other",
+     "note": "ingested before contracts v1.1.1",
+     "role": "prior",
+     "sha256": "2c1fa4d3fc7c84c499c93a161172d589b3eefe24db3ffd87e32f1d4df0e59d74",
+     "url": "https://data.example.org/distance-ladder-h0-prior.txt"
     }
    ],
    "intermediates": {

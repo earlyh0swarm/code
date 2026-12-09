@@ -17,6 +17,7 @@ from typing import Any, Optional
 
 from . import vocab as V
 from .fingerprint import derived_class, fingerprint, independence, normalize, overlap
+from .validate import local_h0_findings
 from .validate import warnings as static_warnings
 
 RULES_FILE = "rules_v1.yaml"
@@ -608,6 +609,9 @@ def evaluate(
             out["reasons"].append("not_raw_rooted: " + not_rooted)
         if any(isinstance(i, dict) and i.get("role") == "auxiliary" for i in chains[cid][0]):
             flags.add("auxiliary_input")
+        if local_h0_findings(a):  # objects ingested before v1.1.1; shown for context, never eligible
+            flags.add("local_h0_information")
+            out["reasons"].append("local_h0_information: " + local_h0_findings(a)[0]["hint"])
         if a.get("level") == "compressed":
             flags.add("compressed")
         if fp[cid] in seen_fp:
@@ -640,6 +644,7 @@ def evaluate(
             and "rd_source_cmb" not in flags
             and p.get("quantity") == "H0"
             and not not_rooted                                                   # §8.5
+            and "local_h0_information" not in flags                              # §1.7
             and all(claim_out[x]["status"] == "replicated" for x in chain_prods)
         )
         unreplicated = [x for x in chain_prods if claim_out[x]["status"] != "replicated"]

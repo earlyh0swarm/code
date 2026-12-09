@@ -83,7 +83,7 @@ knobs:              # structured fields; validator requires the block(s) relevan
              rates: {dpg: [LUNA2020, Marcucci-theory, other], ddn: str, ddp: str},
              dh_systems: [str], dh_combination: str, tau_n: num, n_eff: num,
              yp_handling: [fixed, free, predicted], rate_error_propagation: [ignored, marginalised, monte-carlo]}
-  sn:       {sample: [des-sn5yr, pantheon-plus, union3], version: str}
+  sn:       {sample: [des-sn5yr, pantheon-plus, union3], version: str, calibration: [uncalibrated]}   # calibration: rules.md §1.7; any other value is local_h0_information
   rd_source: [bbn, cmb, free]     # required when class is bao-early-rd
 
 h0_moving_knobs:    # differences in any of these make a check `analysis`-independent

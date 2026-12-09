@@ -31,19 +31,7 @@ def test_rules_case(d):
     assert rules.dumps(status) == (d / "expected_status.json").read_text()
     if (d / "expected_needs.json").exists():
         assert rules.dumps(needs) == (d / "expected_needs.json").read_text()
-    assert schema.validate_doc(_v10_flags_only(status), "status.schema.json") == []
-
-
-# rules.md §8.8 adds these flags, but status.schema.json's enum was not extended in v1.1
-# (proposed in contracts/CHANGES-PROPOSED.md, WS1 item 1). Validate everything else.
-V11_FLAGS = {"auxiliary_input", "not_raw_rooted"}
-
-
-def _v10_flags_only(status):
-    out = json.loads(json.dumps(status))
-    for entry in out["claims"].values():
-        entry["flags"] = [f for f in entry["flags"] if f not in V11_FLAGS]
-    return out
+    assert schema.validate_doc(status, "status.schema.json") == []
 
 
 @pytest.mark.parametrize("d", CASES, ids=lambda p: p.name)
@@ -52,7 +40,8 @@ def test_golden_objects_are_statically_valid(d):
     for o in objects:
         errs = validate.static(o["kind"], o["payload"], [])
         # legacy (v1-style) and ground-cmb claims are deliberately not raw-rooted
-        assert [e for e in errs if e["code"] != "not_raw_rooted"] == [], o["id"]
+        # legacy (pre-v1.1 / pre-v1.1.1) claims are kept on purpose to exercise the engine flags
+        assert [e for e in errs if e["code"] not in ("not_raw_rooted", "local_h0_information")] == [], o["id"]
     for oid, rr in reruns.items():
         assert schema.validate_doc(rr, "rerun_result.schema.json") == [], oid
 

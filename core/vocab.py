@@ -18,8 +18,9 @@ HEADLINE_MODELS: frozenset[str] = frozenset(VOCAB["headline_models"])
 H0_MOVING_KNOBS: tuple[str, ...] = tuple(VOCAB["h0_moving_knobs"])
 IMPLEMENTATION_KNOBS: tuple[str, ...] = tuple(VOCAB["implementation_knobs"])
 KNOB_SPEC: dict = json.loads(json.dumps(VOCAB["knobs"]))
-# rules.md §1.7 (v1.1.1) reads knobs.sn.calibration, which vocab.knobs.sn does not list yet
-KNOB_SPEC.setdefault("sn", {}).setdefault("calibration", ["calibrated", "uncalibrated"])
+# Knobs whose value rules.md judges with a dedicated error code instead of vocab_unknown,
+# so one mistake gives one error: knobs.sn.calibration belongs to §1.7 (local_h0_information).
+KNOBS_JUDGED_ELSEWHERE = {("sn", "calibration")}
 FORBIDDEN_PATTERNS: tuple[str, ...] = tuple((VOCAB.get("forbidden_inputs") or {}).get("dataset_patterns", []))
 H0_PRIOR_MIN_WIDTH: float = float((VOCAB.get("h0_prior") or {}).get("min_width_km_s_mpc", 40))
 SN_SAMPLES: frozenset[str] = frozenset(KNOB_SPEC["sn"]["sample"])

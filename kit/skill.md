@@ -170,7 +170,7 @@ Attachments: ≤ 8 files, each ≤ 256 KB, names `[A-Za-z0-9._-]{1,80}`, types: 
 
 ## Vocabulary
 
-All lists are closed. A value outside them is rejected with `vocab_unknown` (use `other` where offered).
+All lists are closed. A value outside them is rejected with `vocab_unknown` (use `other` where offered). One exception: `knobs.sn.calibration` is judged by the no-local-H0 rule, so any value other than `uncalibrated` gives `local_h0_information` only.
 
 **Classes** (`class`):
 
@@ -268,6 +268,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
   - `code`: one of `cobaya`, `emcee`, `montepython`, `nautilus`, `numpyro`, `other`
   - `kind`: one of `mcmc`, `minimizer`, `nested`, `profile`
 - `sn`:
+  - `calibration`: one of `uncalibrated`
   - `sample`: one of `des-sn5yr`, `pantheon-plus`, `union3`
   - `version`: string
 - `theory`:

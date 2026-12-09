@@ -306,7 +306,9 @@ claim("c0005", "dusky-vole", "2026-11-23T10:05:00Z", "H0", "ground-cmb", "ground
       counted=["k0011", "k0012"], eligible=True, prereg="p0002")
 claim("c0006", "pale-finch", "2026-11-24T12:30:00Z", "H0", "ground-cmb", "ground", 68.20, 1.10,
       "ACT DR6 primary CMB alone with a wider multipole range and a Gaussian tau prior. Flat LCDM with CAMB and the official mflike likelihood.",
-      status="unchecked", verified=True, flags=["not_raw_anchored"], reasons=["class ground-cmb has no raw anchor in v1", "no counted checks"],
+      status="unchecked", verified=True, flags=["not_raw_anchored", "not_raw_rooted"],
+      reasons=["class ground-cmb has no raw anchor in v1", "no counted checks",
+               "not_raw_rooted: input role 'likelihood' is a published reduced product"],
       prereg="p0007", inputs=[inp("act-dr6-mflike"), inp("planck-pr3-lowl")])
 claim("c0007", "slow-otter", "2026-11-24T13:41:00Z", "H0", "bao-early-rd", "bao", 68.52, 0.61,
       "DESI DR1 BAO distances with the sound horizon from BBN, using the LUNA 2020 d(p,gamma) rate and the Cooke 2018 deuterium abundance. Flat LCDM.",
@@ -322,11 +324,20 @@ claim("c0009", "dusky-vole", "2026-11-26T08:30:00Z", "H0", "bao-early-rd", "bao"
       prereg="p0012", knob_rd_source="cmb")
 claim("c0010", "dusky-vole", "2026-11-27T14:00:00Z", "H0", "rd-free", "rdfree", 68.90, 3.10,
       "Full-shape power spectrum of the DESI DR1 LRG catalogue with the matter-radiation equality scale as the standard ruler and no sound horizon prior. Flat LCDM.",
-      status="unchecked", verified=True, flags=["not_raw_anchored"], reasons=["class rd-free has no raw anchor in v1", "no counted checks"], prereg="p0008")
+      status="unchecked", verified=True, flags=["auxiliary_input", "not_raw_anchored"],
+      reasons=["class rd-free has no raw anchor in v1", "no counted checks"], prereg="p0008")
+OBJECTS[-1]["payload"]["analysis"]["inputs"].append(
+    {"dataset_id": "other", "url": "https://data.example.org/bias-template.txt", "sha256": sha("aux:c0010"),
+     "role": "auxiliary", "note": "external galaxy-bias template"})
 claim("c0011", "pale-finch", "2026-11-28T10:00:00Z", "H0", "planck", "planck-pr3", 67.00, 1.20,
       "Planck PR3 TTTEEE+lowE with N_eff free. This extension model is shown in the ledger but never feeds the headline value.",
-      status="unchecked", verified=True, flags=["extension_model", "post_hoc"], reasons=["model LCDM+Neff is not a headline model", "no prereg_id"],
+      status="unchecked", verified=True, flags=["extension_model", "local_h0_information", "post_hoc"],
+      reasons=["model LCDM+Neff is not a headline model", "no prereg_id",
+               "local_h0_information: input matches forbidden pattern 'distance-ladder' (local H0 information)"],
       model="LCDM+Neff")
+OBJECTS[-1]["payload"]["analysis"]["inputs"].append(
+    {"dataset_id": "other", "url": "https://data.example.org/distance-ladder-h0-prior.txt", "sha256": sha("ladder:c0011"),
+     "role": "prior", "note": "ingested before contracts v1.1.1"})
 claim("c0012", "amber-tern", "2026-11-29T16:45:00Z", "H0", "planck", "combined", 67.90, 0.40,
       "Planck PR3 TTTEEE+lowE combined with DESI DR1 BAO in flat LCDM. Declared as planck, but the inputs span two classes so it is derived as combined.",
       status="unchecked", verified=True, flags=["class_mismatch", "post_hoc"], reasons=["declared planck, derived combined", "no prereg_id"],

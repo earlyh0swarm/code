@@ -111,3 +111,32 @@ def test_configscan_parser_and_fail_open():
     assert cs.parse_yaml_subset("a: 1\n   b: 2\n") is None          # outside the subset
     assert cs.scan("cobaya_updated_yaml", "a: 1\n   b: 2\n", 40, []) == []  # unreadable: fail-open
     assert cs.scan("class_ini", "H0 = 73\n", 40, []) == []            # class_ini sets no priors
+
+
+def test_warning_items_shape():
+    from core import validate
+    from core.tests.golden.factory import inp, planck
+    a = planck()
+    a["inputs"][0]["url"] = "https://drive.google.com/file/x"
+    a["inputs"].append(inp("other", "auxiliary", "-t"))
+    p = {"kind": "claim", "quantity": "H0", "analysis": a}
+    items = validate.warning_items("claim", p, [])
+    assert [(w["code"], w["field"], w["severity"]) for w in items] == [
+        ("personal_host", "/analysis/inputs/0/url", "warning"), ("auxiliary_input", "/analysis/inputs/2/role", "warning")]
+    assert validate.warnings("claim", p, []) == ["personal_host"]
+
+
+def test_stage_metric_names_match_kit():
+    """Every metric core scores (rules_v1.yaml#stages) is one the kit tells producers to post."""
+    import importlib.util
+
+    import pytest
+    path = CORE.parent / "kit" / "h0e.py"
+    if not path.exists():
+        pytest.skip("kit not in this checkout")
+    spec = importlib.util.spec_from_file_location("h0e_for_core_test", path)
+    h0e = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(h0e)
+    for ptype, crit in CFG.get("stages").items():
+        needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
+        assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype

@@ -41,7 +41,7 @@ stages:
     null_chi2_pte: {gt: 0.01}
     rms_frac_diff_ell_30_2000: {lt: 0.005}
   dh-abundance:
-    max_dlog_dh_over_sigma: {lt: 0.5}
+    dlog_dh_over_sigma: {abs_lt: 0.5}   # worst system: max |d log(D/H)| / sigma (kit h0e.py name)
   nuclear-rates:
     max_frac_dev_over_quoted_err: {lt: 1.0}
   sn-distances:

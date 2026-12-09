@@ -138,15 +138,13 @@ class StubTests(unittest.TestCase):
         self.assertEqual(_core_stub.static("prereg", fixture("prereg_valid.json"), []), [])
 
     def test_rejected_fixture_exact(self):
-        # The fixture's expected_errors predate v1.1. Its v1 findings come first and
-        # unchanged; rules.md 8.1 then adds not_raw_rooted for each of its four
-        # likelihood/data inputs (see CHANGES-PROPOSED, WS2 item 11).
+        # Codes and fields come from the fixture (v1.1: its four likelihood/data inputs are
+        # not raw-rooted). The stub words hints its own way, so they are not compared here.
         fx = fixture("claim_rejected_release_overlap.json")
         p, a = with_config(fx["payload"])
         errs = _core_stub.static("claim", p, a)
-        self.assertEqual(errs[:2], fx["expected_errors"])
-        self.assertEqual([(e["code"], e["field"]) for e in errs[2:]],
-                         [("not_raw_rooted", f"/analysis/inputs/{i}/role") for i in range(4)])
+        self.assertEqual([(e["code"], e["field"]) for e in errs],
+                         [(e["code"], e["field"]) for e in fx["expected_errors"]])
 
     def test_raw_rooting_v1_1(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))

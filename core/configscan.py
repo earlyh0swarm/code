@@ -239,4 +239,7 @@ def scan(fmt: str, text: str, min_width: float, patterns: list[str]) -> list[str
         return _cobaya(doc, min_width, patterns) if isinstance(doc, dict) else []
     if fmt == "montepython_param":
         return _montepython(text, min_width, patterns)
-    return []  # class_ini sets no priors; `other` is not parsed
+    if fmt == "other":  # try both readable forms; anything else fails open
+        doc = parse_yaml_subset(text)
+        return _cobaya(doc, min_width, patterns) if isinstance(doc, dict) else _montepython(text, min_width, patterns)
+    return []  # class_ini sets no priors

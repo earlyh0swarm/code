@@ -141,6 +141,26 @@
       "code": "release_overlap",
       "field": "/analysis/inputs",
       "hint": "DESI DR1 and DR2 cannot be combined; DR2 contains DR1"
+    },
+    {
+      "code": "not_raw_rooted",
+      "field": "/analysis/inputs/0/role",
+      "hint": "role 'likelihood' input is a published reduced product; use role raw, product (with from_claim), reference or a support role, or make this a calibration: claim"
+    },
+    {
+      "code": "not_raw_rooted",
+      "field": "/analysis/inputs/1/role",
+      "hint": "role 'likelihood' input is a published reduced product; use role raw, product (with from_claim), reference or a support role, or make this a calibration: claim"
+    },
+    {
+      "code": "not_raw_rooted",
+      "field": "/analysis/inputs/2/role",
+      "hint": "role 'data' input is a published reduced product; use role raw, product (with from_claim), reference or a support role, or make this a calibration: claim"
+    },
+    {
+      "code": "not_raw_rooted",
+      "field": "/analysis/inputs/3/role",
+      "hint": "role 'data' input is a published reduced product; use role raw, product (with from_claim), reference or a support role, or make this a calibration: claim"
     }
   ]
 }

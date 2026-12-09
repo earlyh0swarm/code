@@ -323,12 +323,14 @@
    "derived_class": "ground-cmb",
    "fingerprint": "f37f823cfa21bc0f96df07fe9ef98dd587ce6ddbaa871993cd69cb7dd9433a8b",
    "flags": [
-    "not_raw_anchored"
+    "not_raw_anchored",
+    "not_raw_rooted"
    ],
    "headline_eligible": false,
    "reasons": [
     "class ground-cmb has no raw anchor in v1",
-    "no counted checks"
+    "no counted checks",
+    "not_raw_rooted: input role 'likelihood' is a published reduced product"
    ],
    "status": "unchecked",
    "verified": true
@@ -388,6 +390,7 @@
    "derived_class": "rd-free",
    "fingerprint": "867639fff5c25530b4442eea43d6bb47df9b9a8ecfe1e8ee3dc8321248dfc430",
    "flags": [
+    "auxiliary_input",
     "not_raw_anchored"
    ],
    "headline_eligible": false,
@@ -404,12 +407,14 @@
    "fingerprint": "35461281bcd33c1cef345d9e3878d89646bd4a2add467a888bd861caa02cbad4",
    "flags": [
     "extension_model",
+    "local_h0_information",
     "post_hoc"
    ],
    "headline_eligible": false,
    "reasons": [
     "model LCDM+Neff is not a headline model",
-    "no prereg_id"
+    "no prereg_id",
+    "local_h0_information: input matches forbidden pattern 'distance-ladder' (local H0 information)"
    ],
    "status": "unchecked",
    "verified": true

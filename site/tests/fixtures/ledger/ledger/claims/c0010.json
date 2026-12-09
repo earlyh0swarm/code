@@ -72,6 +72,13 @@
      "role": "data",
      "sha256": "9365c41b92b0289017309eaac392c0a0a04d5ce3e069e603c9ae2394f47c1048",
      "url": "https://data.example.org/desi-dr1-lss-catalogues.tar.gz"
+    },
+    {
+     "dataset_id": "other",
+     "note": "external galaxy-bias template",
+     "role": "auxiliary",
+     "sha256": "bda574281d9b6d471c13488cc275d10d300df90613ffa2113e6ff8f30e8062a1",
+     "url": "https://data.example.org/bias-template.txt"
     }
    ],
    "intermediates": {

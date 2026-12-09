@@ -1143,14 +1143,17 @@ CONTRACTS = json.loads(r'''{
        "flags": {
         "items": {
          "enum": [
+          "auxiliary_input",
+          "class_mismatch",
           "compressed",
           "duplicate_fingerprint",
           "extension_model",
-          "class_mismatch",
+          "local_h0_information",
           "not_raw_anchored",
+          "not_raw_rooted",
+          "personal_host",
           "post_hoc",
-          "rd_source_cmb",
-          "personal_host"
+          "rd_source_cmb"
          ]
         },
         "type": "array"
@@ -1596,6 +1599,9 @@ CONTRACTS = json.loads(r'''{
     ]
    },
    "sn": {
+    "calibration": [
+     "uncalibrated"
+    ],
     "sample": [
      "des-sn5yr",
      "pantheon-plus",

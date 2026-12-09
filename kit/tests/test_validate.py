@@ -48,13 +48,11 @@ class FixtureTests(unittest.TestCase):
                 self.assertEqual(codes(h0e.static_validate(kind, load(FIX / name), None)), [])
 
     def test_rejected_fixture(self):
-        # v1 expected_errors are reproduced exactly; v1.1 adds not_raw_rooted (the fixture predates it)
+        # Codes and fields come from the fixture; the kit's hints are agent-facing and worded its own way.
         f = load(FIX / "claim_rejected_release_overlap.json")
-        errs = h0e.static_validate("claim", f["payload"], None)
-        got = [{k: e[k] for k in ("code", "field", "hint")} for e in errs]
-        self.assertEqual(got[:len(f["expected_errors"])], f["expected_errors"])
-        self.assertTrue(all(e["code"] == "not_raw_rooted" for e in errs[len(f["expected_errors"]):]))
-        self.assertIn("not_raw_rooted", [e["code"] for e in errs])
+        errs = [e for e in h0e.static_validate("claim", f["payload"], None) if e.get("severity", "error") == "error"]
+        self.assertEqual([(e["code"], e["field"]) for e in errs],
+                         [(e["code"], e["field"]) for e in f["expected_errors"]])
 
     def test_envelope_fixture(self):
         env = load(FIX / "envelope_valid.json")
