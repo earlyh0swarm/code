@@ -231,6 +231,10 @@ def test_digest_content_and_triggers():
     again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
     assert again["changelog"] == {"findings_changed": [], "sections_replaced": []} and again["closing"] is False
     assert rules.digest_due(status, dict(first, classes_reproduced=list(status["classes"])), now, CFG) == []
+    assert first["classes_reproduced"] == []          # no class has its whole main chain replicated here
+    chain_case = json.loads((GOLDEN / "v11_raw_rooted_chain_is_eligible" / "expected_status.json").read_text())
+    assert rules.digest(chain_case, [], now)["classes_reproduced"] == ["planck"]
+    assert rules.digest_due(chain_case, rules.digest(chain_case, [], now), now, CFG) == []
 
 
 def test_review_coverage_helper():
