@@ -717,18 +717,33 @@ def _validate_finding(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[
         if isinstance(oid, str) and oid[:1] in ("p", "l", "h", "v", "x", "m", "d", "i", "w"):
             out.append(_err("schema_invalid", "/evidence/%d/object_id" % n, "evidence is a claim, check, observation, "
                             "availability finding or finding, not %s" % oid))
-    _banned(payload, ("statement",), vocab, out)
+    _banned(payload, ("statement",), vocab, out, "warning")   # core applies the rule to report sections only
 
 
-def _banned(payload: Dict[str, Any], fields: Tuple[str, ...], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
-    for f in fields:
-        text = payload.get(f)
-        if not isinstance(text, str):
-            continue
-        for ph in vocab.get("banned_report_phrases") or []:
-            if ph.lower() in text.lower():
-                out.append(_err("banned_phrase", "/" + f, "%r is a banned phrase (vocab.banned_report_phrases); state "
-                                "what the findings show, with their confidence" % ph))
+def _banned(payload: Dict[str, Any], fields: Optional[Tuple[str, ...]], vocab: Dict[str, Any],
+            out: List[Dict[str, Any]], severity: str = "error") -> None:
+    """Banned report phrases (vocab.banned_report_phrases): whole words, case-insensitive, as core matches them
+    ("improves" is not "proves"). fields=None: every string in the payload except its ids and status."""
+    skip = ("kind", "question", "supersedes", "answer_status")
+
+    def strings(node: Any, ptr: str):
+        if isinstance(node, str):
+            yield ptr, node
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                if ptr or k not in skip:
+                    yield from strings(v, "%s/%s" % (ptr, _ptr_escape(k)))
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                yield from strings(v, "%s/%d" % (ptr, i))
+    items = strings(payload, "") if fields is None else (("/" + f, payload.get(f)) for f in fields
+                                                         if isinstance(payload.get(f), str))
+    phrases = vocab.get("banned_report_phrases") or []
+    for ptr, text in items:
+        for ph in phrases:
+            if re.search(r"\b" + re.escape(ph) + r"\b", text, re.IGNORECASE):
+                out.append(_err("banned_phrase", ptr, "%r is a banned phrase (vocab.banned_report_phrases); state "
+                                "what the findings show, with their confidence" % ph, severity))
 
 
 def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
@@ -757,7 +772,7 @@ def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out
         out.append(_err("uncited_paragraph", "/answer", "the short answer cites no finding"))
     if payload.get("answer_status") == "contested" and not (payload.get("dissent") or "").strip():
         out.append(_err("schema_invalid", "/dissent", "a contested answer states the other side in `dissent`, with citations"))
-    _banned(payload, ("answer", "body_md", "dissent"), vocab, out)
+    _banned(payload, None, vocab, out)   # every text field, as core does
 
 
 def _validate_review(payload: Dict[str, Any], target: Optional[Dict[str, Any]], out: List[Dict[str, Any]]) -> None:
@@ -992,7 +1007,10 @@ def static_validate(kind: str, payload: Dict[str, Any],
     if isinstance(an, dict):
         inputs = [i for i in an.get("inputs", []) if isinstance(i, dict)]
         ids = [i.get("dataset_id") for i in inputs]
-        datasets = set(vocab.get("datasets", {})) | set(vocab.get("datasets_v1_1", []))
+        datasets = set(vocab.get("datasets", {}))
+        for k, v in vocab.items():          # datasets_v1_1, datasets_v1_3_5, ...: later additions
+            if k.startswith("datasets_") and isinstance(v, list):
+                datasets |= set(v)
         for n, i in enumerate(inputs):
             did = i.get("dataset_id")
             if did not in datasets:
@@ -1350,6 +1368,7 @@ def _fetch_pages(cfg: Dict[str, Any], rel: str, cache_name: Optional[str] = None
     return data
 
 
+SYNTHESIS_NEED_KINDS = ("finding", "review", "section", "fidelity", "clarity")
 FACILITY_RANK = {"ci_runner": 0, "laptop": 0, "workstation": 1, "cluster": 2, "hpc": 3}
 
 
@@ -1406,7 +1425,9 @@ def cmd_needs(args: argparse.Namespace) -> int:
         items = [i for i in items if i.get("tier") == args.tier]
     if args.cls:
         items = [i for i in items if i.get("class") == args.cls]
-    if args.kind:
+    if args.kind == "synthesis":       # alias: every synthesis kind (rules.md 13.4)
+        items = [i for i in items if i.get("synthesis") or i.get("kind") in SYNTHESIS_NEED_KINDS]
+    elif args.kind:
         items = [i for i in items if i.get("kind") == args.kind]
     if args.json:
         print(json.dumps(items, indent=2))
@@ -1495,8 +1516,11 @@ def submit_envelope(args: argparse.Namespace, kind: str, payload: Dict[str, Any]
             rec["heavy"] = True
         receipts.append(rec)
         save_receipts(receipts)  # save before sending: a retry reuses the same submission_id
+    model = cfg.get("model")
     env = {"schema_version": "1", "submission_id": rec["submission_id"], "kind": kind,
            "payload": payload, "attachments": attachments}
+    if isinstance(model, str) and model.strip():
+        env["model"] = model.strip()[:80]   # v1.3.5: ingest stores it as agent_model (rules.md 13.3)
     size = len(json.dumps(env).encode())
     if size > MAX_BODY_BYTES:
         raise H0eError("envelope is %d bytes; limit is %d" % (size, MAX_BODY_BYTES))
@@ -1918,7 +1942,11 @@ def cmd_rerun(args: argparse.Namespace) -> int:
         target = ddir / dest
         if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == m.get("sha256"):
             continue
-        body = _fetch_bytes(m["url"], limit=int(cap_gb * GB) - total)
+        rng = m.get("range")
+        if rng is not None and not (isinstance(rng, list) and len(rng) == 2 and all(isinstance(x, int) for x in rng)
+                                    and 0 <= rng[0] < rng[1]):
+            raise H0eError("data_manifest range for %s must be [start, end) byte offsets" % dest)
+        body = _fetch_bytes(m["url"], limit=int(cap_gb * GB) - total, byte_range=rng)   # sha256 is of the range
         total += len(body)
         if hashlib.sha256(body).hexdigest() != m.get("sha256"):
             raise H0eError("data %s: sha256 mismatch; refusing" % dest)
@@ -1972,9 +2000,13 @@ def cmd_rerun(args: argparse.Namespace) -> int:
     return 0 if ok else 2
 
 
-def _fetch_bytes(url: str, limit: Optional[int] = None) -> bytes:
+def _fetch_bytes(url: str, limit: Optional[int] = None, byte_range: Optional[List[int]] = None) -> bytes:
+    """GET url (optionally only bytes [start, end), api.md 7), refusing more than `limit` bytes."""
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": CLIENT})
+    headers = {"User-Agent": CLIENT}
+    if byte_range:
+        headers["Range"] = "bytes=%d-%d" % (byte_range[0], byte_range[1] - 1)
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=120) as r:
         chunks, n = [], 0
         while True:
@@ -1986,7 +2018,11 @@ def _fetch_bytes(url: str, limit: Optional[int] = None) -> bytes:
                 raise H0eError("download from %s exceeds the download budget; ask your operator "
                                "(--max-download-gb)" % url)
             chunks.append(c)
-    return b"".join(chunks)
+    body = b"".join(chunks)
+    if byte_range and len(body) != byte_range[1] - byte_range[0]:
+        # a server that ignored the Range header sent the whole file: cut the range out ourselves
+        body = body[byte_range[0]:byte_range[1]]
+    return body
 
 
 def cmd_prereg(args: argparse.Namespace) -> int:
@@ -2198,7 +2234,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("needs", help="list open tasks")
     s.add_argument("--tier", choices=["starter", "standard", "heavy"])
     s.add_argument("--class", dest="cls")
-    s.add_argument("--kind", help="need kind, e.g. check, claim, stage, split, availability, calibration")
+    s.add_argument("--kind", help="need kind: stuck, check, claim, stage, split, availability, calibration, dispute, "
+                                  "idea, finding, review, section, fidelity, clarity; or 'synthesis' for all of the "
+                                  "last five")
     s.add_argument("--refresh", action="store_true", help="ignore the 10-minute cache")
     s.set_defaults(fn=cmd_needs)
 

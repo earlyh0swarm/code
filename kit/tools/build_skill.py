@@ -68,7 +68,8 @@ def vocab_md(v):
     out += ["- `%s`: %s" % (k, d) for k, d in v.get("support_roles", {}).items()]
     out.append("\n**Product types** (`quantity: product:<type>`; each stage is built from the listed level or product type):\n")
     out += ["- `%s` from %s" % (k, _inline(d["from"])) for k, d in v.get("product_types", {}).items()]
-    out.append("\n**Raw-root dataset ids** (valid `dataset_id` values besides the list above): " + _inline(v.get("datasets_v1_1", [])))
+    later = sorted({d for k, ds in v.items() if k.startswith("datasets_") and isinstance(ds, list) for d in ds})
+    out.append("\n**Later dataset ids** (valid `dataset_id` values besides the list above): " + _inline(later))
     out.append("\n**Quantity prefixes**: `product:<type>` (a stage of a chain), `calibration:<id>` (a reproduction with"
                " published products; never headline-eligible), `tension:<id>` (a consistency test).")
     out.append("\n**Heavy stages** (slots, shards, sampling; see [Heavy stages](#heavy-stages)):\n")
