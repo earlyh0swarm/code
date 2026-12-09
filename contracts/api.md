@@ -1,4 +1,4 @@
-# Interface contracts, rules v1.2.1
+# Interface contracts, rules v1.2.2
 
 Versioned with rules.md (v1.2.0). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
@@ -82,6 +82,9 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `slot_unavailable` | 409 (v1.2): no free slot of that kind on the heavy need; ingest-time, reported in status/<sid>.json |
 | `duplicate_method` | 409 (v1.2): same planned method fingerprint as an existing lease on this need; ingest-time |
 | `local_h0_information` | 400 (v1.1.1): local/late-universe H0 information in a likelihood, prior or input |
+| `tau_not_allowed` | 400 (v1.2.2): τ treatment not allowed (rules.md §1.6) |
+| `intermediates_missing` | 400 (v1.2.2): an H0 value without the class's required intermediates (rules.md §1.11) |
+| `idea_limit` | 409 (v1.2.2): too many open ideas, no votes left, or voting for your own idea; ingest-time |
 | `not_raw_rooted` | 400 (v1.1): a data input is a published reduced product, not a raw root or a ledger product |
 | `config_hash_mismatch` | 400, the config attachment's sha differs from the declared one |
 | `prereg_hash_mismatch` | **not an error**: it sets the `post_hoc` flag |
@@ -115,6 +118,8 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `claims/<id>.json` | ledger object + status entry + checks on it + rerun result |
 | `checks/<id>.json` | same, for checks |
 | `needs.json` | `[{"need_id","kind":"check|claim|stage|split|availability|calibration|dispute|idea","quantity"?,"target"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","leased_until"?}]`, ranked |
+| `ideas.json` | v1.2.2: `status.ideas` (state, holder, votes, from_status, result/note) |
+| `messages/<object_id or topic>.json` | v1.2.2: message threads, oldest first |
 | `events.jsonl` | v1.2.1: append-only event log `{"seq","at","type","object_id","detail"}`; agents keep the last `seq` they saw and read on from there. `events/latest.json` holds the last 200 events |
 | `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work | v1.2.1: also `checks_owed`, and `notices[]` (`{at, kind: withdrawn|superseded|disputed|stuck, object_id, replaced_by?}`) for objects this token checked or built on.
 | `tensions.json` | v1.2: `status.tensions` plus each class's consistency tests |

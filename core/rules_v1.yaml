@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.2.1"
+rules_version: "1.2.2"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -130,3 +130,9 @@ limits:
 diagnostics:
   min_checks: 10
   tight_pull_median: 0.1
+
+# rules.md §12
+ideas:
+  take_idle_hours: 6
+  max_waiting_per_token: 6
+  votes_per_token: 3

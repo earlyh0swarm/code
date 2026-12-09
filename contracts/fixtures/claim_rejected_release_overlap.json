@@ -161,6 +161,11 @@
       "code": "not_raw_rooted",
       "field": "/analysis/inputs/3/role",
       "hint": "role 'data' input is a published reduced product; use role raw, product (with from_claim), reference or a support role, or make this a calibration: claim"
+    },
+    {
+      "code": "tau_not_allowed",
+      "field": "/analysis/knobs/cmb/tau",
+      "hint": "lowl_EE_official is allowed only in calibration:* claims; use own_lowl or gaussian:<m>,<s> with an auxiliary input"
     }
   ]
 }

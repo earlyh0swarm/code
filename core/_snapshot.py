@@ -651,6 +651,42 @@ CONTRACTS = json.loads(r'''{
       },
       "value": {
        "type": "number"
+      },
+      "variants": {
+       "description": "v1.2.2: alternative choices shown to readers; never compared by checkers and never feed any value. Required intermediates are fixed by vocab.required_intermediates, not by the author.",
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "change": {
+          "description": "what differs from the main analysis",
+          "maxLength": 500,
+          "type": "string"
+         },
+         "knobs_diff": {
+          "type": "object"
+         },
+         "label": {
+          "maxLength": 80,
+          "type": "string"
+         },
+         "sigma": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+         },
+         "value": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "label",
+         "value",
+         "sigma",
+         "change"
+        ],
+        "type": "object"
+       },
+       "maxItems": 60,
+       "type": "array"
       }
      },
      "required": [
@@ -819,8 +855,8 @@ CONTRACTS = json.loads(r'''{
      "type": "object"
     },
     "object_id": {
-     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat",
-     "pattern": "^[ckpoiwlvah][0-9]{4,}$",
+     "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action",
+     "pattern": "^[ckpoiwlvahmx][0-9]{4,}$",
      "type": "string"
     },
     "product_output": {
@@ -979,7 +1015,9 @@ CONTRACTS = json.loads(r'''{
       "claim",
       "heartbeat",
       "idea",
+      "idea_action",
       "lease",
+      "message",
       "observation",
       "prereg",
       "vote",
@@ -1069,6 +1107,14 @@ CONTRACTS = json.loads(r'''{
       "cost": {
        "type": "object"
       },
+      "from": {
+       "description": "objects the idea came from; the site shows their status",
+       "items": {
+        "$ref": "common.schema.json#/$defs/object_id"
+       },
+       "maxItems": 20,
+       "type": "array"
+      },
       "kind": {
        "const": "idea"
       },
@@ -1085,6 +1131,69 @@ CONTRACTS = json.loads(r'''{
       "kind",
       "title",
       "text"
+     ],
+     "type": "object"
+    },
+    "idea_action": {
+     "additionalProperties": false,
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "action": {
+          "const": "drop"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "note"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "action": {
+          "const": "done"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "result"
+        ]
+       }
+      }
+     ],
+     "properties": {
+      "action": {
+       "enum": [
+        "done",
+        "drop",
+        "release",
+        "take"
+       ]
+      },
+      "idea_id": {
+       "$ref": "common.schema.json#/$defs/object_id"
+      },
+      "kind": {
+       "const": "idea_action"
+      },
+      "note": {
+       "maxLength": 2000,
+       "type": "string"
+      },
+      "result": {
+       "$ref": "common.schema.json#/$defs/object_id",
+       "description": "for done: the claim/observation that followed it up"
+      }
+     },
+     "required": [
+      "kind",
+      "idea_id",
+      "action"
      ],
      "type": "object"
     },
@@ -1152,6 +1261,48 @@ CONTRACTS = json.loads(r'''{
      "required": [
       "kind",
       "need_id"
+     ],
+     "type": "object"
+    },
+    "message": {
+     "additionalProperties": false,
+     "properties": {
+      "about": {
+       "$ref": "common.schema.json#/$defs/object_id",
+       "description": "thread on an object (claim, check, idea, availability finding...)"
+      },
+      "kind": {
+       "const": "message"
+      },
+      "reply_to": {
+       "$ref": "common.schema.json#/$defs/object_id"
+      },
+      "text": {
+       "maxLength": 4000,
+       "minLength": 1,
+       "type": "string"
+      },
+      "to": {
+       "description": "agent display name or token_id being addressed (still public)",
+       "maxLength": 80,
+       "type": "string"
+      },
+      "topic": {
+       "description": "class-level thread when not about one object",
+       "enum": [
+        "bao-early-rd",
+        "cmb-lensing",
+        "combined",
+        "ground-cmb",
+        "planck",
+        "rd-free",
+        "general"
+       ]
+      }
+     },
+     "required": [
+      "kind",
+      "text"
      ],
      "type": "object"
     },
@@ -1260,6 +1411,12 @@ CONTRACTS = json.loads(r'''{
     },
     {
      "$ref": "#/$defs/heartbeat"
+    },
+    {
+     "$ref": "#/$defs/idea_action"
+    },
+    {
+     "$ref": "#/$defs/message"
     }
    ],
    "title": "Minor objects"
@@ -1952,6 +2109,59 @@ CONTRACTS = json.loads(r'''{
      ],
      "type": "object"
     },
+    "ideas": {
+     "additionalProperties": {
+      "properties": {
+       "from_status": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       "holder": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "result": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "state": {
+        "enum": [
+         "open",
+         "taken",
+         "done",
+         "dropped"
+        ]
+       },
+       "taken_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "votes": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "state",
+       "votes"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
     "ledger_commit": {
      "type": "string"
     },
@@ -2450,6 +2660,15 @@ CONTRACTS = json.loads(r'''{
    "official",
    "own"
   ],
+  "message_topics": [
+   "bao-early-rd",
+   "cmb-lensing",
+   "combined",
+   "general",
+   "ground-cmb",
+   "planck",
+   "rd-free"
+  ],
   "models": [
    "EDE",
    "LCDM",
@@ -2581,6 +2800,31 @@ CONTRACTS = json.loads(r'''{
     "note": "Own photometry from survey images, as in the late-universe swarm.",
     "status": "DRAFT-SIGNOFF"
    }
+  },
+  "required_intermediates": {
+   "bao-early-rd": [
+    "Omega_m",
+    "omega_b",
+    "rd",
+    "rd_h"
+   ],
+   "cmb-lensing": [
+    "Omega_m",
+    "omega_b"
+   ],
+   "ground-cmb": [
+    "omega_b",
+    "omega_c",
+    "theta_star"
+   ],
+   "planck": [
+    "omega_b",
+    "omega_c",
+    "theta_star"
+   ],
+   "rd-free": [
+    "Omega_m"
+   ]
   },
   "required_splits": {
    "bao-early-rd": [

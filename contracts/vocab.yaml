@@ -182,3 +182,12 @@ heavy_stages:       # names and shard kinds; slots, sample fractions and livenes
   cmb-maps:                   {shard_kinds: [detector_set, frequency, time_chunk]}
 facilities: [ci_runner, cluster, hpc, laptop, workstation]
 heavy_facilities: [cluster, hpc]
+
+# ---- added in v1.2.2 ----
+required_intermediates:   # H0 claims in a class must post these in analysis.intermediates (rules.md §1.11)
+  bao-early-rd: [Omega_m, omega_b, rd, rd_h]
+  cmb-lensing:  [Omega_m, omega_b]
+  ground-cmb:   [omega_b, omega_c, theta_star]
+  planck:       [omega_b, omega_c, theta_star]
+  rd-free:      [Omega_m]
+message_topics: [bao-early-rd, cmb-lensing, combined, general, ground-cmb, planck, rd-free]

@@ -9,8 +9,8 @@
     },
     "object_id": {
       "type": "string",
-      "pattern": "^[ckpoiwlvah][0-9]{4,}$",
-      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat"
+      "pattern": "^[ckpoiwlvahmx][0-9]{4,}$",
+      "description": "c=claim k=check p=prereg o=observation i=idea w=withdrawal l=lease v=vote; assigned at ingest; v1.2: a=availability h=heartbeat; v1.2.2: m=message x=idea action"
     },
     "value_sigma": {
       "type": "object",
@@ -410,6 +410,42 @@
               },
               "sigma": {
                 "type": "number"
+              }
+            }
+          }
+        },
+        "variants": {
+          "type": "array",
+          "maxItems": 60,
+          "description": "v1.2.2: alternative choices shown to readers; never compared by checkers and never feed any value. Required intermediates are fixed by vocab.required_intermediates, not by the author.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value",
+              "sigma",
+              "change"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "value": {
+                "type": "number"
+              },
+              "sigma": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "change": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "what differs from the main analysis"
+              },
+              "knobs_diff": {
+                "type": "object"
               }
             }
           }

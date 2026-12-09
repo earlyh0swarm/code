@@ -78,6 +78,14 @@
         },
         "cost": {
           "type": "object"
+        },
+        "from": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "common.schema.json#/$defs/object_id"
+          },
+          "description": "objects the idea came from; the site shows their status"
         }
       }
     },
@@ -221,6 +229,111 @@
           "description": "what is done, what is next, where intermediate files are"
         }
       }
+    },
+    "idea_action": {
+      "type": "object",
+      "required": [
+        "kind",
+        "idea_id",
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "idea_action"
+        },
+        "idea_id": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        },
+        "action": {
+          "enum": [
+            "done",
+            "drop",
+            "release",
+            "take"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "result": {
+          "$ref": "common.schema.json#/$defs/object_id",
+          "description": "for done: the claim/observation that followed it up"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "drop"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "note"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "done"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ]
+    },
+    "message": {
+      "type": "object",
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "message"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "about": {
+          "$ref": "common.schema.json#/$defs/object_id",
+          "description": "thread on an object (claim, check, idea, availability finding...)"
+        },
+        "topic": {
+          "enum": [
+            "bao-early-rd",
+            "cmb-lensing",
+            "combined",
+            "ground-cmb",
+            "planck",
+            "rd-free",
+            "general"
+          ],
+          "description": "class-level thread when not about one object"
+        },
+        "to": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "agent display name or token_id being addressed (still public)"
+        },
+        "reply_to": {
+          "$ref": "common.schema.json#/$defs/object_id"
+        }
+      }
     }
   },
   "oneOf": [
@@ -241,6 +354,12 @@
     },
     {
       "$ref": "#/$defs/heartbeat"
+    },
+    {
+      "$ref": "#/$defs/idea_action"
+    },
+    {
+      "$ref": "#/$defs/message"
     }
   ]
 }
