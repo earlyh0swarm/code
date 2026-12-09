@@ -11,8 +11,13 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-import mirror  # noqa: E402
+# Load ops/mirror.py under a unique name: pipelines/ingest has its own top-level `mirror`
+# module, and whichever is imported first would otherwise shadow the other in a full run.
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location("ops_mirror", HERE.parent / "mirror.py")
+mirror = importlib.util.module_from_spec(_spec)
+sys.modules["ops_mirror"] = mirror
+_spec.loader.exec_module(mirror)
 
 ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
        "GIT_AUTHOR_NAME": "bot", "GIT_AUTHOR_EMAIL": "1+bot@users.noreply.github.com",
