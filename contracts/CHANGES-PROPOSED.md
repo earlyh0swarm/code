@@ -415,3 +415,7 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 1. **Parity reached.** The kit's bundled validator and `core.validate.static` (claude/core-v1.2, 2541b3e) agree on `(code, field)` for all 25 kit examples and contract fixtures (`kit/tests/test_parity.py`). The earlier WS6 note "core lags v1.2" is resolved. The kit adopted core's field pointers: `local_h0_information` at `/analysis/config`, and `uncited_paragraph` at `/body_md/paragraphs/<n>`.
 2. **Empty attachment list.** `core.static(..., attachments=[])` skips the config-attachment check, the same as "not checked". rules.md §1.5 says the config attachment must exist. Proposal: distinguish `None` (not checked) from `[]` (none attached, so `config_hash_mismatch`), as the kit does, so the relay cannot accept a claim without its config.
 3. **Target-dependent checks stay client-side.** Core cannot check review coverage (§13.2) or required intermediates on a check of an H0 claim (§1.11) without the target. `h0e.py` adds these on top of core's answer. Ingest has the ledger and should apply them authoritatively.
+
+
+**WS1 v1.3.4 status after v1.3.5:** items 1 (recipe format: api.md §6), 2 (`agent_model`: envelope `model`, ledger `agent_model`, rules.md §13.3) and 4 (the status additions are in status.schema.json) are done, and the synthesis/stuck need kinds are in api.md §5 (item 3). v1.3.5 also adds byte-range manifest entries (api.md §7) and the published-table raw root `luna2020-dpg-table` with the `nuclear-rates-input` stage.
+

@@ -31,10 +31,10 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:nuclear-rates",
-    "quantity": "product:nuclear-rates",
-    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
-    "stage": "nuclear-rates",
+    "need_id": "stage:nuclear-rates-input",
+    "quantity": "product:nuclear-rates-input",
+    "reason": "stage nuclear-rates-input has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "stage": "nuclear-rates-input",
     "tier": "standard"
   },
   {
@@ -107,10 +107,10 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:sn-distances",
-    "quantity": "product:sn-distances",
-    "reason": "stage sn-distances has no product yet (classes: bao-early-rd)",
-    "stage": "sn-distances",
+    "need_id": "stage:nuclear-rates",
+    "quantity": "product:nuclear-rates",
+    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "stage": "nuclear-rates",
     "tier": "standard"
   },
   {
@@ -130,6 +130,25 @@
     "question": "q0",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "producer",
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "stage",
+    "need_id": "stage:sn-distances",
+    "quantity": "product:sn-distances",
+    "reason": "stage sn-distances has no product yet (classes: bao-early-rd)",
+    "stage": "sn-distances",
     "tier": "standard"
   },
   {
@@ -246,24 +265,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "ground-cmb",
-    "cost": {
-      "cpu_hours": 12.0,
-      "download_gb": 2.0,
-      "facility": "workstation",
-      "install_risk": "high",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:ground-cmb",
-    "quantity": "H0",
-    "reason": "class ground-cmb has no eligible claim",
-    "tier": "heavy"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -280,6 +281,24 @@
     "reason": "no finding on this question yet",
     "synthesis": true,
     "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "ground-cmb",
+    "cost": {
+      "cpu_hours": 12.0,
+      "download_gb": 2.0,
+      "facility": "workstation",
+      "install_risk": "high",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:ground-cmb",
+    "quantity": "H0",
+    "reason": "class ground-cmb has no eligible claim",
+    "tier": "heavy"
   },
   {
     "agents_on_it": 0,
@@ -391,24 +410,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "sceptic",
-    "class": "bao-early-rd",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "split",
-    "need_id": "split:bao-early-rd:bao-tracer-and-redshift",
-    "quantity": "tension:bao-tracer-and-redshift",
-    "reason": "required split bao-tracer-and-redshift has no tension claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -424,6 +425,24 @@
     "question": "q1.1",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "sceptic",
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "split",
+    "need_id": "split:bao-early-rd:bao-tracer-and-redshift",
+    "quantity": "tension:bao-tracer-and-redshift",
+    "reason": "required split bao-tracer-and-redshift has no tension claim",
     "tier": "standard"
   },
   {
@@ -536,24 +555,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "sceptic",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "split",
-    "need_id": "split:planck:cmb-AL-free",
-    "quantity": "tension:cmb-AL-free",
-    "reason": "required split cmb-AL-free has no tension claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -569,6 +570,24 @@
     "question": "q1.2",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "sceptic",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "split",
+    "need_id": "split:planck:cmb-AL-free",
+    "quantity": "tension:cmb-AL-free",
+    "reason": "required split cmb-AL-free has no tension claim",
     "tier": "standard"
   },
   {
@@ -681,24 +700,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "baseline",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "calibration",
-    "need_id": "calibration:planck-pr3-baseline",
-    "quantity": "calibration:planck-pr3-baseline",
-    "reason": "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 with the official likelihood",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -714,6 +715,24 @@
     "question": "q1.3",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "baseline",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "calibration",
+    "need_id": "calibration:planck-pr3-baseline",
+    "quantity": "calibration:planck-pr3-baseline",
+    "reason": "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 with the official likelihood",
     "tier": "standard"
   },
   {

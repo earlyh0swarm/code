@@ -240,9 +240,13 @@ def synthesize(*, objs: list[dict], by_id: dict, rank: dict, cfg: RulesConfig, s
 
 
 # =========================================================================== digests (§13.5)
-def digest(status: dict, objects: list[dict], now: datetime, *, digest_id: str,
+def digest(status: dict, objects: list[dict], now: datetime, *, digest_id: Optional[str] = None,
            previous_digest: Optional[dict] = None) -> dict:
-    """The content of a digest the hub freezes: current sections, the headline table and a changelog."""
+    """The content of a digest the hub freezes: current sections, the headline table and a changelog.
+
+    `digest_id` may be None when the caller assigns the id afterwards (ingest does). `done` mirrors
+    status.report.done at freezing time; `closing` is done and no earlier digest was closing.
+    """
     by_id = {o["id"]: o for o in objects if isinstance(o, dict) and isinstance(o.get("id"), str)}
     sections = {}
     for q, e in sorted((status.get("questions") or {}).items()):
@@ -269,6 +273,7 @@ def digest(status: dict, objects: list[dict], now: datetime, *, digest_id: str,
                                   for q, e in sections.items() if (prev_sec.get(q) or {}).get("section") != e["section"]],
         },
         "intro_section": sections.get("q0", {}).get("section"),
+        "done": bool((status.get("report") or {}).get("done")),
         "closing": bool((status.get("report") or {}).get("done")) and not prev.get("closing"),
     }
 

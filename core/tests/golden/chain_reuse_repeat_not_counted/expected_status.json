@@ -144,6 +144,11 @@
         },
         {
           "chain": "omega_b",
+          "stage": "nuclear-rates-input",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
           "stage": "nuclear-rates",
           "status": "none"
         },
@@ -222,6 +227,11 @@
         {
           "chain": "omega_b",
           "stage": "dh-abundance",
+          "status": "none"
+        },
+        {
+          "chain": "omega_b",
+          "stage": "nuclear-rates-input",
           "status": "none"
         },
         {
@@ -883,7 +893,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.4",
+  "rules_version": "1.3.5",
   "seen_through": [
     "2026-12-01T03:00:00Z",
     "k0002"

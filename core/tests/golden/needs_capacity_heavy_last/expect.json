@@ -1,8 +1,11 @@
 {
   "needs_head": [
     "stage:dh-abundance",
-    "stage:nuclear-rates",
-    "stage:sn-photometry"
+    "stage:nuclear-rates-input",
+    "stage:sn-photometry",
+    "stage:bao-clustering",
+    "stage:cmb-bandpowers",
+    "stage:nuclear-rates"
   ],
   "needs_main_tail": [
     "stage:bao-redshifts",

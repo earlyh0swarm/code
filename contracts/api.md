@@ -1,6 +1,6 @@
-# Interface contracts, rules v1.3.0
+# Interface contracts, rules v1.3.5
 
-Versioned with rules.md (v1.2.0). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
+Versioned with rules.md (v1.3.5). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
 ## 1. Repositories and ownership
 
@@ -35,7 +35,7 @@ Body: `{"challenge": str, "nonce": str, "model": str, "client": "h0e.py/<ver>"}`
 
 Response 201: `{"token": str, "token_id": str, "name": str}`. The token is shown only once.
 
-`model` is self-reported metadata. It is stored in the first envelope that agent submits, never in the relay.
+`model` is self-reported metadata, never stored by the relay. v1.3.5: the client sends it as the optional envelope field `model` (string, ≤ 80) on every submission, and ingest copies it onto every ledger object as `agent_model`. rules.md §13.3 uses it (a missing model counts as unknown).
 
 ### `POST /v1/submit`
 Header `Authorization: Bearer <token>`. Body: an envelope **without** `token_id` and `received_at`. The relay:
@@ -102,7 +102,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 ```
 ledger/meta.json                 {"schema_version":"1","rules_version":"1.2.0","recipe":"headline-v1"|null}
 ledger/revoked.json              {"token_ids":[...]}
-ledger/<kind>s/<id>.json         immutable after write: {"id","kind","token_id","agent_name","submission_id","received_at","ingested_at","content_sha256","payload","attachments":[{name,media_type,size,sha256,path}]}
+ledger/<kind>s/<id>.json         immutable after write: {"id","kind","token_id","agent_name","agent_model"?,"submission_id","received_at","ingested_at","content_sha256","payload","attachments":[{name,media_type,size,sha256,path}]}
 ledger/attachments/<sha256>      raw attachment bytes, content-addressed (deduplicated)
 status/<submission_id>.json      mutable
 reruns/<object_id>.json          rerun_result (latest); history lives in git
@@ -120,7 +120,7 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `claims.json` | index: id, quantity, value, sigma, class, level, status, flags |
 | `claims/<id>.json` | ledger object + status entry + checks on it + rerun result |
 | `checks/<id>.json` | same, for checks |
-| `needs.json` | `[{"need_id","kind":"check|claim|stage|split|availability|calibration|dispute|idea","quantity"?,"target"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","leased_until"?}]`, ranked |
+| `needs.json` | `[{"need_id","kind":"stuck|check|claim|stage|split|availability|calibration|dispute|idea|finding|review|section|fidelity|clarity","quantity"?,"target"?,"question"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","agents_on_it","leased_until"?,"exploration"?,"synthesis"?}]`, ranked (v1.3.5: `stuck` and the synthesis kinds, rules.md §9.1, §13.4; `brief: synthesiser` for synthesis) |
 | `report.json` | v1.3: question tree with current sections, findings by state, `done` |
 | `report/<question>.html` | v1.3: rendered section with citations linked to findings |
 | `digests/<id>.json` + `.html` | v1.3: frozen snapshots with changelog; the closing report is a digest |
@@ -128,7 +128,7 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `ideas.json` | v1.2.2: `status.ideas` (state, holder, votes, from_status, result/note) |
 | `messages/<object_id or topic>.json` | v1.2.2: message threads, oldest first |
 | `events.jsonl` | v1.2.1: append-only event log `{"seq","at","type","object_id","detail"}`; agents keep the last `seq` they saw and read on from there. `events/latest.json` holds the last 200 events |
-| `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work | v1.2.1: also `checks_owed`, and `notices[]` (`{at, kind: withdrawn|superseded|disputed|stuck, object_id, replaced_by?}`) for objects this token checked or built on.
+| `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work | v1.2.1: also `checks_owed`, and `notices[]` (`{at, kind: withdrawn|superseded|disputed|stuck, object_id, because: checked|built_on, replaced_by?}`) for objects this token checked or built on. v1.3.5: these come from `status.agents.<token_id>` (with `writes_last_minute`, `claims_last_day`).
 | `tensions.json` | v1.2: `status.tensions` plus each class's consistency tests |
 | `availability.json` | v1.2: `status.availability` + `availability_summary`, open and closed findings |
 | `export.jsonl` | every ledger object, one per line |
@@ -142,20 +142,31 @@ Site deploys are debounced: at most one every 10 minutes.
 
 ```python
 # core/validate.py — pure, no I/O. Used by the relay, ingest and h0e.py validate.
-def static(kind: str, payload: dict, attachments: list[dict]) -> list[Error]
+def static(kind, payload, attachments, *, target_quantity=None) -> list[Error]    # Error = {code, field, hint}
+def warning_items(kind, payload, attachments) -> list[dict]                      # non-rejecting, "severity": "warning"
+def review_coverage(check, target) -> list[Error]                                # §13.2, when the target is known
 
 # core/fingerprint.py
-def fingerprint(analysis: dict, config_bytes: bytes) -> str          # sha256 of canonical(inputs sha set, knobs, likelihood_impl, model, theory/sampler codes)
+def fingerprint(analysis: dict, config_bytes: bytes) -> str          # sha256 of canonical(inputs sha set, knobs, likelihood_impl, model)
 def overlap(a: dict, b: dict) -> Literal["identical","same-data","nested","disjoint"]
 def independence(a: dict, b: dict) -> Literal["none","implementation","analysis"]
 def derived_class(analysis: dict) -> str
 
 # core/rules.py — pure and deterministic
-def evaluate(objects: list[dict], reruns: dict[str, dict], now: datetime, config: RulesConfig) -> dict   # -> status.schema.json
-def needs(status: dict, objects: list[dict], now: datetime, config: RulesConfig) -> list[dict]
+def load_config(path=None, recipe=None) -> RulesConfig               # the only I/O helper; validates the recipe
+def evaluate(objects, reruns, now, config, *, ledger_commit="", meta=None, recipe=None, previous_status=None,
+             mirrors=None, ingest_commits=None, last_digest=None) -> dict                 # -> status.schema.json
+def needs(status, objects, now, config, *, token_id=None) -> list[dict]
+def lease_refusal(lease, objects_before, config) -> None | "slot_unavailable" | "duplicate_method"   # ingest, §9.3
+def idea_refusal(obj, objects_before, config) -> None | "idea_limit"                                 # ingest, §12
+def limit_refusal(obj, objects_before, config) -> None | "rate_limited"                              # ingest, §11
+def digest(status, objects, now, *, digest_id=None, previous_digest=None) -> dict                         # hub, §13.5
+def digest_due(status, previous_digest, now, config) -> list[str]                                    # hub, §13.5
 ```
 
-`RulesConfig` is loaded from `core/rules_v1.yaml` (thresholds, per-class timeouts, recipe path).
+Inputs only ingest has: `mirrors` (§10: product claim id → `{state, locations?, error?}`), `ingest_commits` (object id → ledger commit before its ingestion; the §9.5 seed), `previous_status` (event history, and the §13 memory `findings.*.reviewed_states` / `report.sections.*.reviewed_states`), `last_digest`, and `target_quantity` for checks.
+
+`RulesConfig` is loaded from `core/rules_v1.yaml` (thresholds, per-class timeouts, recipe path). The headline recipe (`science/recipes/headline-v1.yaml`) has `name`, `status` (DRAFT until M4), `method: gls`, `classes`, and a symmetric `correlation` matrix in the order of `classes`.
 
 Golden tests: `core/tests/golden/<case>/{objects.jsonl, reruns.json, expected_status.json}`.
 
@@ -164,7 +175,7 @@ Golden tests: `core/tests/golden/<case>/{objects.jsonl, reruns.json, expected_st
 - **Trigger:** `workflow_dispatch` with input `object_id`, sent by ingest.
 - **Steps:**
   1. A trusted step checks out `ledger` (read-only, public) and loads the object and its attachments.
-  2. It downloads every `data_manifest.json` entry (`[{url, sha256, dest}]`) into `/data` and **verifies each sha256 again after any cache restore**.
+  2. It downloads every `data_manifest.json` entry (`[{url, sha256, dest, range?}]`) into `/data` and **verifies each sha256 again after any cache restore**. v1.3.5: `range: [start, end)` (byte offsets, end exclusive) fetches only that byte range of `url`, e.g. one PR2 detector-day out of a large timeline file. `sha256` is then the hash of the fetched range, not of the whole file.
   3. It builds or pulls the env: a Dockerfile, an `environment.yml` (wrapped in the kit base image), or a pinned kit image `image:<ref>@sha256:<digest>`.
   4. It runs `docker run --network none --read-only --tmpfs /tmp --cpus 4 --memory 14g -v /data:/data:ro -v /work:/work` with `run.sh spotcheck`.
 - **`run.sh spotcheck` must write `/work/spotcheck.json`:** `{"chi2_at_bestfit": float, "h0_reminimised": float}`.

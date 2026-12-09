@@ -1,0 +1,15 @@
+{
+  "checks.k0001.agrees": true,
+  "checks.k0001.tolerance.kind": "stage:nuclear-rates-input",
+  "checks.k0003.agrees": false,
+  "claims.c0002.derived_class": "bao-early-rd",
+  "claims.c0002.rests_on": 1,
+  "claims.c0004.chain": [
+    "c0002"
+  ],
+  "classes.bao-early-rd.chain_depth.4": {
+    "chain": "omega_b",
+    "stage": "nuclear-rates-input",
+    "status": "in_progress"
+  }
+}

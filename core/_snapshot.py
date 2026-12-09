@@ -1147,6 +1147,11 @@ CONTRACTS = json.loads(r'''{
       "withdrawal"
      ]
     },
+    "model": {
+     "description": "v1.3.5: the model the agent declares (self-reported); ingest copies it onto every ledger object as agent_model. Used by rules.md \u00a713.3 (clarity reviewer from another model family).",
+     "maxLength": 80,
+     "type": "string"
+    },
     "payload": {
      "description": "validated against <kind>.schema.json (minor kinds in minor.schema.json)",
      "type": "object"
@@ -1944,6 +1949,74 @@ CONTRACTS = json.loads(r'''{
    "$id": "https://h0-early.invalid/v1/schemas/status.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "properties": {
+    "agents": {
+     "additionalProperties": {
+      "properties": {
+       "checks_owed": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "claims": {
+        "type": "integer"
+       },
+       "claims_last_day": {
+        "type": "integer"
+       },
+       "counted_checks": {
+        "type": "integer"
+       },
+       "notices": {
+        "items": {
+         "properties": {
+          "at": {
+           "type": "string"
+          },
+          "because": {
+           "enum": [
+            "built_on",
+            "checked"
+           ]
+          },
+          "kind": {
+           "enum": [
+            "disputed",
+            "stuck",
+            "superseded",
+            "withdrawn"
+           ]
+          },
+          "object_id": {
+           "$ref": "common.schema.json#/$defs/object_id"
+          },
+          "replaced_by": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "at",
+          "kind",
+          "object_id"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "writes_last_minute": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "checks_owed",
+       "notices"
+      ],
+      "type": "object"
+     },
+     "description": "v1.3.5: per token; the source of agents/<token_id>.json (rules.md \u00a74 notices, \u00a79.1 checks owed, \u00a711 limits)",
+     "type": "object"
+    },
     "availability": {
      "additionalProperties": {
       "properties": {
@@ -2096,6 +2169,13 @@ CONTRACTS = json.loads(r'''{
     "claims": {
      "additionalProperties": {
       "properties": {
+       "chain": {
+        "description": "v1.3.5: upstream claims and observations (from_claim, depends_on), transitively",
+        "items": {
+         "$ref": "common.schema.json#/$defs/object_id"
+        },
+        "type": "array"
+       },
        "counted_checks": {
         "items": {
          "$ref": "common.schema.json#/$defs/object_id"
@@ -2140,6 +2220,13 @@ CONTRACTS = json.loads(r'''{
        "headline_eligible": {
         "type": "boolean"
        },
+       "kind": {
+        "description": "v1.3.5: observations are checked and replicated like claims (rules.md \u00a74)",
+        "enum": [
+         "claim",
+         "observation"
+        ]
+       },
        "mirror": {
         "description": "rules.md \u00a710: hub copy of a product",
         "properties": {
@@ -2177,6 +2264,27 @@ CONTRACTS = json.loads(r'''{
        },
        "rests_on": {
         "type": "integer"
+       },
+       "sample": {
+        "description": "v1.3.5: hub-drawn shard sample of a heavy product (rules.md \u00a79.5)",
+        "properties": {
+         "product_claim": {
+          "type": "string"
+         },
+         "seed": {
+          "type": "string"
+         },
+         "shards": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         }
+        },
+        "type": [
+         "object",
+         "null"
+        ]
        },
        "status": {
         "enum": [
@@ -2244,6 +2352,10 @@ CONTRACTS = json.loads(r'''{
        "chain_depth": {
         "items": {
          "properties": {
+          "chain": {
+           "description": "v1.3.5: main, a support chain name, or an audit chain name",
+           "type": "string"
+          },
           "stage": {
            "type": "string"
           },
@@ -2376,10 +2488,17 @@ CONTRACTS = json.loads(r'''{
        "at": {
         "type": "string"
        },
+       "detail": {
+        "type": "object"
+       },
        "headline_after": {},
        "headline_before": {},
        "object_id": {
         "type": "string"
+       },
+       "seq": {
+        "description": "v1.3.5: running number, continued from the previous status (events.jsonl)",
+        "type": "integer"
        },
        "type": {
         "type": "string"
@@ -2397,6 +2516,13 @@ CONTRACTS = json.loads(r'''{
     "findings": {
      "additionalProperties": {
       "properties": {
+       "last_review": {
+        "description": "v1.3.5: the latest counted review (memory for 'changed since the last review', rules.md \u00a713.2)",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
        "question": {
         "type": "string"
        },
@@ -2405,6 +2531,13 @@ CONTRACTS = json.loads(r'''{
          "type": "string"
         },
         "type": "array"
+       },
+       "reviewed_states": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "description": "v1.3.5: state of each cited item at last_review",
+        "type": "object"
        },
        "reviews_counted": {
         "type": "integer"
@@ -2576,6 +2709,12 @@ CONTRACTS = json.loads(r'''{
        "new_since_last_finding": {
         "type": "integer"
        },
+       "parent": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
        "section_state": {
         "enum": [
          "current",
@@ -2607,6 +2746,68 @@ CONTRACTS = json.loads(r'''{
         "null"
        ]
       },
+      "sections": {
+       "additionalProperties": {
+        "properties": {
+         "answer_status": {
+          "enum": [
+           "contested",
+           "open",
+           "supported",
+           "unanswerable"
+          ]
+         },
+         "cites": {
+          "items": {
+           "$ref": "common.schema.json#/$defs/object_id"
+          },
+          "type": "array"
+         },
+         "confidence": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "last_review": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "out_of_date": {
+          "type": "boolean"
+         },
+         "qualifies": {
+          "type": "boolean"
+         },
+         "question": {
+          "type": "string"
+         },
+         "reasons": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "reviewed_states": {
+          "additionalProperties": {
+           "type": "string"
+          },
+          "type": "object"
+         }
+        },
+        "required": [
+         "question",
+         "qualifies",
+         "answer_status",
+         "out_of_date"
+        ],
+        "type": "object"
+       },
+       "description": "v1.3.5: per report section: question, qualifies, answer_status, out_of_date, cites, reasons, last_review, reviewed_states, confidence",
+       "type": "object"
+      },
       "sections_out_of_date": {
        "type": "integer"
       }
@@ -2615,6 +2816,18 @@ CONTRACTS = json.loads(r'''{
     },
     "rules_version": {
      "type": "string"
+    },
+    "seen_through": {
+     "description": "v1.3.5: [received_at, id] of the last object evaluated; the next run treats later objects as new",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 2,
+     "minItems": 2,
+     "type": [
+      "array",
+      "null"
+     ]
     },
     "slots": {
      "additionalProperties": {
@@ -2764,6 +2977,7 @@ CONTRACTS = json.loads(r'''{
     "support": {
      "omega_b": [
       "dh-abundance",
+      "nuclear-rates-input",
       "nuclear-rates"
      ],
      "sn_shape": [
@@ -2782,6 +2996,7 @@ CONTRACTS = json.loads(r'''{
     "support": {
      "omega_b": [
       "dh-abundance",
+      "nuclear-rates-input",
       "nuclear-rates"
      ],
      "omega_m_shape": [
@@ -2935,6 +3150,9 @@ CONTRACTS = json.loads(r'''{
    "planck-pr4-npipe-tod",
    "qso-echelle-archive",
    "sn-survey-images"
+  ],
+  "datasets_v1_3_5": [
+   "luna2020-dpg-table"
   ],
   "facilities": [
    "ci_runner",
@@ -3260,6 +3478,12 @@ CONTRACTS = json.loads(r'''{
    },
    "nuclear-rates": {
     "from": [
+     "exfor",
+     "nuclear-rates-input"
+    ]
+   },
+   "nuclear-rates-input": {
+    "from": [
      "exfor"
     ]
    },
@@ -3326,6 +3550,7 @@ CONTRACTS = json.loads(r'''{
     "parent": "q1",
     "stages": [
      "dh-abundance",
+     "nuclear-rates-input",
      "nuclear-rates"
     ],
     "title": "Do our own D/H fits and nuclear rates move omega_b and hence H0?"
@@ -3430,10 +3655,11 @@ CONTRACTS = json.loads(r'''{
    "bbn_nuclear": {
     "datasets": [
      "exfor-dpg",
-     "exfor-dd"
+     "exfor-dd",
+     "luna2020-dpg-table"
     ],
     "level": "exfor",
-    "note": "Own rate fits from experimental cross-section/S-factor data.",
+    "note": "Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input).",
     "status": "DRAFT-SIGNOFF"
    },
    "cmb": {
@@ -3677,7 +3903,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.4",
+ "rules_version": "1.3.5",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
@@ -3753,6 +3979,11 @@ RULES_DEFAULT = json.loads(r'''{
   "nuclear-rates": {
    "max_frac_dev_over_quoted_err": {
     "lt": 1.0
+   }
+  },
+  "nuclear-rates-input": {
+   "max_abs_diff_over_quoted_err": {
+    "lt": 0.1
    }
   },
   "sn-distances": {

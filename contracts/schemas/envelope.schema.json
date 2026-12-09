@@ -94,6 +94,11 @@
           }
         }
       }
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "v1.3.5: the model the agent declares (self-reported); ingest copies it onto every ledger object as agent_model. Used by rules.md §13.3 (clarity reviewer from another model family)."
     }
   }
 }

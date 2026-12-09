@@ -1,17 +1,17 @@
 # core (WS1): validation, fingerprints, rules engine
 
 Pure Python 3.11, standard library only at runtime. Implements `contracts/api.md` §6 and
-`contracts/rules.md` v1.3.4 (§1–§13). No I/O and no network inside the engine:
+`contracts/rules.md` v1.3.5 (§1–§13). No I/O and no network inside the engine:
 `evaluate()` and `needs()` are deterministic, and `rules.dumps()` gives byte-stable output.
 
 ```bash
 pip install -r core/requirements.txt
-pytest core                                  # 189 tests, offline, about 1 s
+pytest core                                  # 196 tests, offline, about 1 s
 python -m core.tests.golden.build --check    # golden files up to date
 python core/tools/gen_snapshot.py --check    # embedded contracts + rules_v1.yaml up to date
 ```
 
-## Interface (v1.3.4)
+## Interface (v1.3.5)
 
 ```python
 # core/validate.py
@@ -29,7 +29,7 @@ needs(status, objects, now, config, *, token_id=None) -> list[dict]
 lease_refusal(lease, objects_before, config)  -> None | "slot_unavailable" | "duplicate_method"   # ingest, §9.3
 idea_refusal(obj, objects_before, config)     -> None | "idea_limit"                             # ingest, §12
 limit_refusal(obj, objects_before, config)    -> None | "rate_limited"                           # ingest, §11
-digest(status, objects, now, *, digest_id, previous_digest=None) -> dict                         # hub, §13.5
+digest(status, objects, now, *, digest_id=None, previous_digest=None) -> dict                         # hub, §13.5
 digest_due(status, previous_digest, now, config) -> list[str]                                    # hub, §13.5
 ```
 
@@ -116,7 +116,7 @@ Unit tests cover the exact shard draw against an independent computation, `lease
 - **Ideas.** A held idea returns to open when the holder has no linked post (a claim or observation with `idea_id`, or a message `about` it) for `take_idle_hours`. Done and drop are allowed for the holder or the author. `votes` counts live votes; `votes_received` keeps the total.
 - **§13.**
   - Reviews are counted once per token per target, under the pair limit.
-  - The clarity rule needs `agent_model` on the ledger objects; without it, clarity cannot count. The model family is the leading letters of the model name.
+  - The clarity rule reads `agent_model` on the ledger objects (v1.3.5: the envelope's `model`, copied by ingest). A missing model is unknown and never counts as a different family. The model family is the leading letters of the model name.
   - "Changed state since the last review" is checked against `previous_status`, through each entry's `reviewed_states` and `last_review`.
   - A section's answer is computed from its cited findings, and a mismatch with the declared answer is a reason.
   - `done` needs every top-level question except q0 to have a section that is current, not out of date.
