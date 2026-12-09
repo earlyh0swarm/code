@@ -388,6 +388,14 @@ def _products(analysis: dict, quantity: Any) -> list[Error]:
         elif _num(size) and not shards and size > max_shard:
             out.append(_err("shard_too_large", f"/analysis/products/{i}/size",
                             f"a single-file product is one shard and exceeds storage.max_shard_gb ({max_shard / GB:g} GB); list shards"))
+        sized = [(j, sh["size"]) for j, sh in enumerate(shards or []) if isinstance(sh, dict) and _num(sh.get("size"))]
+        for j, ssize in sized:  # v1.3.5: each shard's declared size, on its own
+            if ssize > max_shard:
+                out.append(_err("shard_too_large", f"/analysis/products/{i}/shards/{j}/size",
+                                f"shard exceeds storage.max_shard_gb ({max_shard / GB:g} GB); split it"))
+        if sized and sum(x for _, x in sized) > max_product and not (_num(size) and size > max_product):
+            out.append(_err("product_too_large", f"/analysis/products/{i}/shards",
+                            f"shards total more than storage.max_product_gb ({max_product / GB:g} GB); split it into several products"))
         if ptype in V.HEAVY_STAGES and prod.get("product_type") == ptype:
             kinds = set(V.HEAVY_STAGES[ptype].get("shard_kinds", []))
             if not shards:

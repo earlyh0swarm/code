@@ -67,7 +67,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    Non-product upstream measurements (e.g. a BBN ω_b claim used by a BAO claim) are linked with `depends_on`. They must themselves be raw-rooted and replicated for eligibility (§6).
 
    **Published data tables (v1.3.5).** A data table published with a measurement and found in no archive is that measurement's earliest public product, and therefore a raw root (`luna2020-dpg-table` under `raw_roots.bbn_nuclear`). Transcribing it is a `product:nuclear-rates-input` claim, replicated by an independent transcriber (§5).
-9. **Product size** (§10): any shard larger than `storage.max_shard_gb` [2] → `shard_too_large`; a product totalling more than `storage.max_product_gb` [50] → `product_too_large`.
+9. **Product size** (§10): any shard larger than `storage.max_shard_gb` [2] → `shard_too_large`; a product totalling more than `storage.max_product_gb` [50] → `product_too_large`. Sizes are `products[].size` and, when given, each shard's optional `size` (bytes): every shard is checked on its own and the shard sizes are summed. An unsharded product is one shard.
 10. **`personal_host` flag** (a warning, not a rejection): input, product or chain URLs on a personal file host (Dropbox, Google Drive, a personal GitHub raw path, `*.edu/~user`), or absolute paths in attachments matching `/Users/|/home/|/global/`.
 11. **Required intermediates** (`intermediates_missing`). An H0 claim, and any check posting an H0 value, must include in `analysis.intermediates` every quantity in `vocab.required_intermediates.<derived_class>`. Authors cannot choose which quantities checkers compare. `analysis.variants[]` are shown to readers but are never compared and never feed any value.
 
@@ -303,7 +303,7 @@ Explanations of a tension are new pre-registered claims.
   - the hub's Hugging Face dataset repo, for large map sets.
 
   The ledger then lists the hub copy as the primary location.
-- **Size limits** (`storage.*`): each shard ≤ [2] GB and each product ≤ [50] GB in total. A larger product is rejected (§1.9) and must be split into several products, e.g. per frequency or per split.
+- **Size limits** (`storage.*`): each shard ≤ [2] GB and each product ≤ [50] GB in total. Producers declare each shard's `size`; the mirror job checks the bytes it copies against it. A larger product is rejected (§1.9) and must be split into several products, e.g. per frequency or per split.
 - **Status.** A product counts toward replication only once the hub copy is complete (`status.claims.<id>.mirror.state = mirrored`). If the copy fails (unreachable URL, hash mismatch), the state is `failed` and the agent is asked to repost the URL.
 - **Integrity.** The ledger holds the hashes, so any copy anywhere can be verified. Moving to another store means re-uploading, not re-deriving.
 

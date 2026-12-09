@@ -1,0 +1,822 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "c5b97f782322882e20231557d9368a9af12f85eec65b48e4371365b9a304a031"
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr2-tod-hfi",
+            "role": "raw",
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "products": [
+          {
+            "format": "fits",
+            "product_type": "cmb-maps",
+            "sha256": "358347a2b7afde406eca009a58fd51fc5f9410c68b1e1d20faa50c86db228f7d",
+            "shards": [
+              {
+                "sha256": "a99e8252ded78d6e086e851f86ac30ab4ecf713c981ec49b303ccd83ce1463e5",
+                "shard_id": "frequency:100",
+                "size": 1500000000
+              },
+              {
+                "sha256": "41a9f894121a5e68fe10954104a1893f6bd15b2d23b4542e9f2687249bc6d3a6",
+                "shard_id": "frequency:143",
+                "size": 1500000000
+              },
+              {
+                "sha256": "c7fcd119c6855d16725c6e3c1ee53e2986932a4bb6d294f8d9d09d5880605061",
+                "shard_id": "frequency:217",
+                "size": 1500000000
+              },
+              {
+                "sha256": "95ba805137aa713dd6faa7d4c6948a715ce5282c5f395e864e6b11f384f2c30f",
+                "shard_id": "frequency:353",
+                "size": 1500000000
+              }
+            ],
+            "size": 6000000000,
+            "url": "https://data.example.org/cmb-mapss4.fits"
+          }
+        ],
+        "sigma": 1.0,
+        "summary_statistic": "map",
+        "value": 0.0
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "product:cmb-maps",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "n/a"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "shard_too_large",
+        "field": "/analysis/products/0/shards/1/size"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "d0b7a3bc7e21fec13d9afeb6419859a3de530b48c722234c895b4b2ee068986a"
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr2-tod-hfi",
+            "role": "raw",
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "products": [
+          {
+            "format": "fits",
+            "product_type": "cmb-maps",
+            "sha256": "2742a8a06b51c81137707e203d4f9e3a480b5889e6c88d6d26c5bcf34d888eb0",
+            "shards": [
+              {
+                "sha256": "e2cc5968dc4029cdb636482f6d411c3c5d90dbbd5389ab6feb4e12b347a3b9ef",
+                "shard_id": "frequency:100",
+                "size": 1500000000
+              },
+              {
+                "sha256": "ad0d871f6a42512990180e236c8697f25c4f1fd493bb208b4e14a83f7ed711de",
+                "shard_id": "frequency:143",
+                "size": 3000000000
+              }
+            ],
+            "size": 4500000000,
+            "url": "https://data.example.org/cmb-mapss2.fits"
+          }
+        ],
+        "sigma": 1.0,
+        "summary_statistic": "map",
+        "value": 0.0
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "product:cmb-maps",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "n/a"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "0509e97cb1367daa8f8de2f968fcd542bcf68fd334cd3fbe371c088fe79b7410"
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr2-tod-hfi",
+            "role": "raw",
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "products": [
+          {
+            "format": "fits",
+            "product_type": "cmb-maps",
+            "sha256": "0ab5315a42fe2ff0c46bdcb141e858312f1f8df649e3f05ac8454940861d8c87",
+            "shards": [
+              {
+                "sha256": "3480984e4121aee7f89352ea1e0da57d44feb016629019c8b302d7c90ab3d26f",
+                "shard_id": "frequency:100",
+                "size": 1900000000
+              },
+              {
+                "sha256": "6b8764f6be824bf5eab854c23dced0b91d42c922506275853a782a6bdc26bb31",
+                "shard_id": "frequency:143",
+                "size": 1900000000
+              },
+              {
+                "sha256": "bf041846c9193c35aeeb1f80b4650634f2f348c48fc8be6837e02b793847d26b",
+                "shard_id": "frequency:217",
+                "size": 1900000000
+              },
+              {
+                "sha256": "75ed440190dff95a7a34e283ffccf60f2225a8c1f6f51c81d313196866cdf6e8",
+                "shard_id": "frequency:353",
+                "size": 1900000000
+              },
+              {
+                "sha256": "baaed7eb4b04fa7d437f16e7fc36d3a9f2372c5d46482efb90efe299846ba259",
+                "shard_id": "time_chunk:2013-01",
+                "size": 1900000000
+              },
+              {
+                "sha256": "172fdbd0eec5fd0940bed15579ce6774f1e2fbed901aa971574a10277538a074",
+                "shard_id": "time_chunk:2013-02",
+                "size": 1900000000
+              },
+              {
+                "sha256": "02b9d4c4e8780db2d29c7fbd0f28ac0820f4acb1838a3b9fb83524cd92b5d4ee",
+                "shard_id": "time_chunk:2013-03",
+                "size": 1900000000
+              },
+              {
+                "sha256": "0c2cea1738d169391af5c169b4c1120385e3452993d9d2590d52bc6389a2ef6c",
+                "shard_id": "time_chunk:2013-04",
+                "size": 1900000000
+              },
+              {
+                "sha256": "14129484e31dbc264a6430b6555f9508bd8e6d60e09d0ce0ac1ee0ccf3c09506",
+                "shard_id": "time_chunk:2013-05",
+                "size": 1900000000
+              },
+              {
+                "sha256": "d9562ae94cbf47301ff9dc1fc0cd6d75fd919f783abed33838beb90911f483e8",
+                "shard_id": "time_chunk:2013-06",
+                "size": 1900000000
+              },
+              {
+                "sha256": "94b6ef9f0ff04c29e87d7749387c0f62c318cce722680015fb43e530aee706ce",
+                "shard_id": "time_chunk:2013-07",
+                "size": 1900000000
+              },
+              {
+                "sha256": "c61eb107f44a18919180539a28a288419aa687054a5055b6158cbf4dc403f32b",
+                "shard_id": "time_chunk:2013-08",
+                "size": 1900000000
+              }
+            ],
+            "size": 1000000,
+            "url": "https://data.example.org/cmb-mapss12.fits"
+          }
+        ],
+        "sigma": 1.0,
+        "summary_statistic": "map",
+        "value": 0.0
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "product:cmb-maps",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "n/a"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "product_too_large",
+        "field": "/analysis/products/0/shards"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "816d1c205fb3f09db112c79ee8fc01da93e4939c2f0ac6f3b0f815980b421807"
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr2-tod-hfi",
+            "role": "raw",
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "products": [
+          {
+            "format": "fits",
+            "product_type": "cmb-maps",
+            "sha256": "731c16abe726a5cef18014d694cea60de010b01a4f8c7d368384bd78a64e780a",
+            "shards": [
+              {
+                "sha256": "0fa7ee6d0427d5e8455a74d617a136687969e533156af40f18806d5dac2d93aa",
+                "shard_id": "time_chunk:2013-000",
+                "size": 1900000000
+              },
+              {
+                "sha256": "70bf946fea69ce224e59aff3201359e15ef9b064e84ac207399ff75006bda8c7",
+                "shard_id": "time_chunk:2013-001",
+                "size": 1900000000
+              },
+              {
+                "sha256": "1ae490c85da0812206f9c8923d74f498c257d47177cdc1b6aea18c626222ad93",
+                "shard_id": "time_chunk:2013-002",
+                "size": 1900000000
+              },
+              {
+                "sha256": "4d74bced256966d3c8787d6f44795a6865f4906dab685c82d3fe57d833dbc82c",
+                "shard_id": "time_chunk:2013-003",
+                "size": 1900000000
+              },
+              {
+                "sha256": "f7d1d59d10160620bb3ed87b63fe911ec884177f0d39b8efee769708bf0de228",
+                "shard_id": "time_chunk:2013-004",
+                "size": 1900000000
+              },
+              {
+                "sha256": "0bc7d57ee03ce096dc785457b82589f12bbb0ee3d7bf9c2f667813ab98060856",
+                "shard_id": "time_chunk:2013-005",
+                "size": 1900000000
+              },
+              {
+                "sha256": "ee255e3ccb99b3b1f2661b18a6e785b869fa93b9663cf1a97562251d266e5c4e",
+                "shard_id": "time_chunk:2013-006",
+                "size": 1900000000
+              },
+              {
+                "sha256": "6241d6d793c41ea1a0188def1b4c1b84dc333903d2eb965065f30000e08c8720",
+                "shard_id": "time_chunk:2013-007",
+                "size": 1900000000
+              },
+              {
+                "sha256": "4a04355bca731faaf3ab66e571168fc1bffec52395a307a27793b9f4bb71790d",
+                "shard_id": "time_chunk:2013-008",
+                "size": 1900000000
+              },
+              {
+                "sha256": "ab86aa2b531b0c71943a076be3ce84343e0a5a4d3e2f68ad77cfd77b2fc8be65",
+                "shard_id": "time_chunk:2013-009",
+                "size": 1900000000
+              },
+              {
+                "sha256": "c890fcfca1a7a7041871f7551e88e3170208fd6ffd613dc75e515994978beb01",
+                "shard_id": "time_chunk:2013-010",
+                "size": 1900000000
+              },
+              {
+                "sha256": "2ef3791978752b6c6eeb4f89e8ea0968bccb37a8b87a4353323282fca955119a",
+                "shard_id": "time_chunk:2013-011",
+                "size": 1900000000
+              },
+              {
+                "sha256": "9e6cb6bd069d77380d5c8216cef13a9937e423e06a4db6dc8d8cd0c00a021846",
+                "shard_id": "time_chunk:2013-012",
+                "size": 1900000000
+              },
+              {
+                "sha256": "e6a49467baddfa8aa15a34122440b40375c6be70e1697922e0c32774da2b1fe2",
+                "shard_id": "time_chunk:2013-013",
+                "size": 1900000000
+              },
+              {
+                "sha256": "28c113e7fc430d086b65501bd8f70d81714d66093cda580930d1ce2858d1ab8b",
+                "shard_id": "time_chunk:2013-014",
+                "size": 1900000000
+              },
+              {
+                "sha256": "19e72d612d024731bfa54b105dc2f1746a4e42cde0fcd97b2ba6f55a9196f992",
+                "shard_id": "time_chunk:2013-015",
+                "size": 1900000000
+              },
+              {
+                "sha256": "cd8293aaa7e99c64006082c4d0574b477dbbcd0405a99f08b606edae4627ac6f",
+                "shard_id": "time_chunk:2013-016",
+                "size": 1900000000
+              },
+              {
+                "sha256": "5cf3d8d7b5e4a4ffda6c9df903ce03d8b2507b9ccba190b131eb0569e83684c4",
+                "shard_id": "time_chunk:2013-017",
+                "size": 1900000000
+              },
+              {
+                "sha256": "0d517317ab407bfc7a1e32e4e9a59e5083989426be6f601472c5851ec3a96675",
+                "shard_id": "time_chunk:2013-018",
+                "size": 1900000000
+              },
+              {
+                "sha256": "cd4c9d1932b50f852283ec86a357d9dcc7a4d06f435d70cbc5d7a8e73355ead6",
+                "shard_id": "time_chunk:2013-019",
+                "size": 1900000000
+              },
+              {
+                "sha256": "8860a31b7a08a0f143d53f4f2c4da03560b6b1cc183e054d7fb1b91e6037bd68",
+                "shard_id": "time_chunk:2013-020",
+                "size": 1900000000
+              },
+              {
+                "sha256": "436bd8428954667470bf7bed07c96d6e3cc2ec7fcf66f564ce291be25a3894b0",
+                "shard_id": "time_chunk:2013-021",
+                "size": 1900000000
+              },
+              {
+                "sha256": "971110f3a69d2ffd180ed2bd4b598570f7066d356876d53806de3dd7b9fc1ee5",
+                "shard_id": "time_chunk:2013-022",
+                "size": 1900000000
+              },
+              {
+                "sha256": "2ce7a58cc5aaa176e2d3856cba636b9fd99d424a4c23684e230f2dfa1727f2e6",
+                "shard_id": "time_chunk:2013-023",
+                "size": 1900000000
+              },
+              {
+                "sha256": "0f6e093b93c9ae92a902b9b07a55643228998994535e7f9a13ee64fd9dbbbdf0",
+                "shard_id": "time_chunk:2013-024",
+                "size": 1900000000
+              },
+              {
+                "sha256": "9504410006b893c288e2b328c4faf3be4cd67c2f5591784504eb296c3a9c7f9e",
+                "shard_id": "time_chunk:2013-025",
+                "size": 1900000000
+              },
+              {
+                "sha256": "57d89b3c53c3a42194caa347820cc2d7a50a9f05001015638b82c7a7406da312",
+                "shard_id": "time_chunk:2013-026",
+                "size": 1900000000
+              },
+              {
+                "sha256": "1a8d66f5c733f79523b884e9aedbd71e9e8b6da795778eb0667ddaeb8889ea01",
+                "shard_id": "time_chunk:2013-027",
+                "size": 1900000000
+              },
+              {
+                "sha256": "664d3713be283931a577e74b6e625c60f4569aea54759f3d31ad35464c676bbf",
+                "shard_id": "time_chunk:2013-028",
+                "size": 1900000000
+              },
+              {
+                "sha256": "dd2f7e39706df33e838f5babc98575ee3ce3f54e3015cf79745c27f6524ad377",
+                "shard_id": "time_chunk:2013-029",
+                "size": 1900000000
+              }
+            ],
+            "size": 1000000,
+            "url": "https://data.example.org/cmb-mapsmany.fits"
+          }
+        ],
+        "sigma": 1.0,
+        "summary_statistic": "map",
+        "value": 0.0
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "product:cmb-maps",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "n/a"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "product_too_large",
+        "field": "/analysis/products/0/size"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "d0b7a3bc7e21fec13d9afeb6419859a3de530b48c722234c895b4b2ee068986a"
+        },
+        "inputs": [
+          {
+            "dataset_id": "planck-pr2-tod-hfi",
+            "role": "raw",
+            "sha256": "9ac7b66053b033f40b97bc30c8dc412311e0b72fc1bd4c17c09ec107357bd91c",
+            "url": "https://data.example.org/planck-pr2-tod-hfi"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "tod",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "products": [
+          {
+            "format": "fits",
+            "product_type": "cmb-maps",
+            "sha256": "2742a8a06b51c81137707e203d4f9e3a480b5889e6c88d6d26c5bcf34d888eb0",
+            "shards": [
+              {
+                "sha256": "e2cc5968dc4029cdb636482f6d411c3c5d90dbbd5389ab6feb4e12b347a3b9ef",
+                "shard_id": "frequency:100",
+                "size": 1900000000
+              },
+              {
+                "sha256": "ad0d871f6a42512990180e236c8697f25c4f1fd493bb208b4e14a83f7ed711de",
+                "shard_id": "frequency:143",
+                "size": 1900000000
+              }
+            ],
+            "size": 60000000000,
+            "url": "https://data.example.org/cmb-mapss2.fits"
+          }
+        ],
+        "sigma": 1.0,
+        "summary_statistic": "map",
+        "value": 0.0
+      },
+      "class": "planck",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "product:cmb-maps",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "n/a"
+    }
+  }
+]
