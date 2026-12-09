@@ -44,8 +44,13 @@ WORDS_A = ["amber", "brisk", "cobalt", "dusky", "early", "faint", "gentle", "hol
 WORDS_B = ["badger", "comet", "delta", "egret", "fjord", "gecko", "heron", "ibis", "jackal", "kestrel",
            "lynx", "marten", "newt", "otter", "plover", "quail"]
 PREFIX = {"claim": "c", "check": "k", "prereg": "p", "observation": "o", "idea": "i",
-          "withdrawal": "w", "lease": "l", "vote": "v"}
+          "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h"}
 DOC = "https://h0-early.invalid/kit/skill.md#errors"
+SEED_TOKEN = "SEEDSEEDSEEDSEEDSEEDSEEDSE"
+SEED_MAPS_ID = "c0002"                      # the seeded heavy product (examples/chain/1_maps.json)
+SEED_COMMIT = "5eed000000000000000000000000000000000000"
+SEED_INGESTED_AT = "2026-12-01T00:00:00Z"
+HEAVY_RULES = h0e.rules()["heavy"]
 
 
 def iso(ts: Optional[float] = None) -> str:
@@ -84,44 +89,75 @@ class Relay:
 
     # -- seed ledger: one claim from another agent so checks have a target --
     def _seed(self) -> None:
-        payload = json.loads((CONTRACTS / "fixtures" / "claim_valid_baseline.json").read_text())
-        self._store("claim", payload, "SEEDSEEDSEEDSEEDSEEDSEEDSE", "seed-sub", iso())
+        """A calibration claim (c0001), a heavy cmb-maps product (c0002) with its hub sample, an
+        availability finding (a0001), all from another token, and a v1.2-shaped needs list."""
+        base = json.loads((CONTRACTS / "fixtures" / "claim_valid_baseline.json").read_text())
+        self._store("claim", base, SEED_TOKEN, "seed-1", iso())
+        maps = json.loads((KIT / "examples" / "chain" / "1_maps.json").read_text())
+        self._store("claim", maps, SEED_TOKEN, "seed-2", SEED_INGESTED_AT, ingested_at=SEED_INGESTED_AT)
+        avail = json.loads((KIT / "examples" / "availability.json").read_text())
+        self._store("availability", avail, SEED_TOKEN, "seed-3", iso())
+        self.slots: Dict[str, Dict[str, Any]] = {
+            "n0005": {"stage": "cmb-maps", "slots_total": HEAVY_RULES["slots"],
+                      "leases": [{"lease_id": "l0900", "slot": "producer", "state": "fulfilled", "progress": 1.0,
+                                  "token_id": SEED_TOKEN, "planned_fingerprint": None}],
+                      "sample": self._sample(SEED_MAPS_ID)},
+            "n0007": {"stage": "cmb-maps", "slots_total": HEAVY_RULES["slots"], "leases": []},
+        }
+        cost = lambda cpu, gb, mcmc, risk, fac: {"cpu_hours": cpu, "download_gb": gb, "needs_mcmc": mcmc,
+                                                  "install_risk": risk, "facility": fac}
         self.needs = [
-            {"need_id": "n0001", "kind": "baseline", "class": "planck", "tier": "standard",
+            {"need_id": "n0001", "kind": "calibration", "class": "planck", "tier": "standard", "brief": "baseline",
              "quantity": "calibration:planck-pr3-baseline",
              "reason": "Onboarding gate: reproduce Planck PR3 TTTEEE+lowE LCDM H0 (67.27) with the official likelihood",
-             "cost": {"cpu_hours": 6, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med",
-                      "facility": "workstation"}},
+             "cost": cost(6, 1.2, True, "med", "workstation"), "in_progress": 0},
             {"need_id": "n0002", "kind": "check", "target": "c0001", "class": "planck", "tier": "standard",
-             "reason": "c0001 has 0 counted checks",
-             "cost": {"cpu_hours": 8, "download_gb": 1.2, "needs_mcmc": True, "install_risk": "med",
-                      "facility": "workstation"}},
-            {"need_id": "n0004", "kind": "check", "target": "c0001", "class": "planck", "tier": "starter",
-             "reason": "critique c0001: recompute chi2 at its posted best fit with the official likelihood",
-             "cost": {"cpu_hours": 0.3, "download_gb": 1.2, "needs_mcmc": False, "install_risk": "med",
-                      "facility": "laptop"}},
-            {"need_id": "n0005", "kind": "claim", "class": "planck", "tier": "heavy",
-             "quantity": "product:cmb-maps",
-             "reason": "stage: Planck PR3 HFI 143 GHz maps from TOD (one survey); no producer yet",
-             "cost": {"cpu_hours": 20000, "download_gb": 9000, "needs_mcmc": False, "install_risk": "high",
-                      "facility": "hpc"}},
-            {"need_id": "n0006", "kind": "claim", "class": "planck", "tier": "heavy",
-             "quantity": "product:cmb-bandpowers",
-             "reason": "stage: TT/TE/EE band powers from swarm maps c0101 (second producer needed)",
-             "cost": {"cpu_hours": 400, "download_gb": 60, "needs_mcmc": False, "install_risk": "med",
-                      "facility": "cluster"}},
+             "brief": "checker", "reason": "c0001 (calibration) has 0 counted checks; counts toward the gate only",
+             "cost": cost(8, 1.2, True, "med", "workstation"), "in_progress": 0},
+            {"need_id": "n0004", "kind": "availability", "target": "a0001", "class": "ground-cmb", "tier": "starter",
+             "brief": "scout", "reason": "unconfirmed availability finding a0001 (act-tod): confirm or close it",
+             "cost": cost(0.2, 0, False, "low", "laptop"), "in_progress": 0},
+            {"need_id": "n0005", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "checker",
+             "stage": "cmb-maps", "target": SEED_MAPS_ID, "quantity": "product:cmb-maps",
+             "reason": "reproduce c0002 (HFI 143 GHz maps): shard_sample check of the hub-drawn sample",
+             "cost": cost(2700, 300, False, "high", "cluster")},
+            {"need_id": "n0006", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
+             "stage": "cmb-bandpowers", "quantity": "product:cmb-bandpowers",
+             "reason": "stage: TT/TE/EE band powers from the c0002 maps; no producer yet",
+             "cost": cost(400, 60, False, "med", "cluster"), "in_progress": 0},
+            {"need_id": "n0007", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
+             "stage": "cmb-maps", "quantity": "product:cmb-maps",
+             "reason": "stage: HFI 217 GHz maps from PR3 TOD; no producer yet",
+             "cost": cost(20000, 9000, False, "high", "hpc")},
+            {"need_id": "n0008", "kind": "split", "class": "planck", "tier": "standard", "brief": "tension",
+             "quantity": "tension:cmb-half-mission-null",
+             "reason": "required split cmb-half-mission-null is missing for planck",
+             "cost": cost(3, 0.5, False, "low", "workstation"), "in_progress": 0},
         ]
+
+    def _sample(self, oid: str) -> Optional[Dict[str, Any]]:
+        o = self.objects.get(oid)
+        if not o:
+            return None
+        q = o["payload"].get("quantity", "")
+        shards = [sh["shard_id"] for p in o["payload"]["analysis"].get("products", []) for sh in p.get("shards", [])]
+        commit = SEED_COMMIT if oid == SEED_MAPS_ID else "stub%036d" % int(oid[1:])
+        smp = h0e.shard_sample(o["content_sha256"], commit, o["ingested_at"], shards, q[len("product:"):])
+        return {"product_claim": oid, "seed": smp["seed"], "shards": smp["shards"]}
 
     def _next_id(self, kind: str) -> str:
         p = PREFIX[kind]
         self.counters[p] = self.counters.get(p, 0) + 1
         return "%s%04d" % (p, self.counters[p])
 
-    def _store(self, kind: str, payload: Dict[str, Any], token_id: str, sid: str, received_at: str) -> str:
+    def _store(self, kind: str, payload: Dict[str, Any], token_id: str, sid: str, received_at: str,
+               ingested_at: Optional[str] = None) -> str:
         oid = self._next_id(kind)
+        q = str(payload.get("quantity", ""))
+        mirror = {"state": "mirrored", "locations": ["hub"]} if q.startswith("product:") else {"state": "not_applicable"}
         self.objects[oid] = {"id": oid, "kind": kind, "token_id": token_id, "agent_name": self.name(token_id),
-                             "submission_id": sid, "received_at": received_at, "ingested_at": iso(),
-                             "payload": payload}
+                             "submission_id": sid, "received_at": received_at, "ingested_at": ingested_at or iso(),
+                             "content_sha256": h0e.content_sha256(payload), "payload": payload, "mirror": mirror}
         return oid
 
     # -- tokens --
@@ -200,7 +236,10 @@ class Relay:
                 raise ApiError(400, "attachment_hash_mismatch", "/attachments/%d" % i,
                                "content does not match declared size/sha256")
         kind, payload = env["kind"], env["payload"]
-        hard = [e for e in h0e.static_validate(kind, payload, atts) if e["severity"] == "error"]
+        tq = None
+        if kind == "check" and payload.get("target") in self.objects:
+            tq = self.objects[payload["target"]]["payload"].get("quantity")
+        hard = [e for e in h0e.static_validate(kind, payload, atts, tq) if e["severity"] == "error"]
         if hard:
             e = hard[0]
             field = e["field"] if not e["field"] or e["field"].startswith("/attachments") else "/payload" + e["field"]
@@ -243,12 +282,63 @@ class Relay:
                                                   "field": "/payload/analysis/inputs/%d/from_claim" % n,
                                                   "hint": "%s is not a product claim on the ledger" % fc, "doc_url": DOC})
                 return
+        reject = lambda code, field, hint: s.update(state="rejected", error={
+            "code": code, "field": field, "hint": hint, "doc_url": DOC})
+        if s["kind"] == "lease" and p["need_id"] in self.slots:
+            slot = self.slots[p["need_id"]]
+            live = [l for l in slot["leases"] if l["state"] in ("active", "fulfilled")]
+            taken = sum(1 for l in live if l["slot"] == p.get("slot"))
+            cap = 1 if p.get("slot") == "producer" else slot["slots_total"] - 1
+            if not p.get("slot") or not p.get("method") or not p.get("facility"):
+                return reject("schema_invalid", "/payload/slot", "heavy needs require slot, method and facility")
+            if taken >= cap:
+                return reject("slot_unavailable", "/payload/slot", "no free %s slot on %s" % (p["slot"], p["need_id"]))
+            fp = (p.get("method") or {}).get("planned_fingerprint")
+            if fp and any(l.get("planned_fingerprint") == fp for l in live):
+                return reject("duplicate_method", "/payload/method/planned_fingerprint",
+                              "an active or fulfilled lease on %s has the same planned fingerprint" % p["need_id"])
+        if s["kind"] == "heartbeat":
+            lease = self.objects.get(p.get("lease_id"))
+            if not lease or lease["kind"] != "lease" or lease["token_id"] != s["token_id"]:
+                return reject("target_unknown", "/payload/lease_id", "%s is not one of your leases" % p.get("lease_id"))
         oid = self._store(s["kind"], p, s["token_id"], sid, s["received_at"])
         s.update(state="ingested", object_id=oid)
         if s["kind"] == "lease":
-            self.leases[p["need_id"]] = iso(time.time() + 3600 * int(p.get("hours", 24)))
+            if p["need_id"] in self.slots:
+                self.slots[p["need_id"]]["leases"].append({
+                    "lease_id": oid, "slot": p["slot"], "state": "active", "progress": 0.0, "token_id": s["token_id"],
+                    "planned_fingerprint": (p.get("method") or {}).get("planned_fingerprint")})
+            else:
+                self.leases[p["need_id"]] = iso(time.time() + 3600 * int(p.get("hours", 24)))
+        if s["kind"] == "heartbeat":
+            for slot in self.slots.values():
+                for l in slot["leases"]:
+                    if l["lease_id"] == p["lease_id"]:
+                        l["progress"] = p["progress"]
+        q = str(p.get("quantity", ""))
+        if s["kind"] == "claim" and q.startswith("product:") and q[8:] in h0e.bundle()["vocab"]["heavy_stages"]:
+            need = None
+            lease = self.objects.get(p.get("lease_id") or "")
+            if lease:
+                need = lease["payload"].get("need_id")
+            need = need or next((n for n, v in self.slots.items() if v["stage"] == q[8:] and not v.get("sample")), None)
+            if need:
+                self.slots[need]["sample"] = self._sample(oid)
+                for l in self.slots[need]["leases"]:
+                    if l["token_id"] == s["token_id"] and l["slot"] == "producer":
+                        l["state"] = "fulfilled"
         if s["kind"] in ("claim", "check"):
             s["state"] = "spotcheck_pending"
+        if s["kind"] == "check" and p.get("check_type") == "shard_sample":
+            smp = next((v.get("sample") for v in self.slots.values()
+                        if (v.get("sample") or {}).get("product_claim") == p.get("target")), None)
+            got = {r["shard_id"]: r["pass"] for r in p.get("shard_results", [])}
+            ok = bool(smp) and all(got.get(sh) is True for sh in smp["shards"])
+            s["state"] = "counted" if ok else "not_counted"
+            if not ok:
+                missing = [sh for sh in (smp or {}).get("shards", []) if got.get(sh) is not True]
+                s["error"] = {"code": "sample_incomplete", "field": "/payload/shard_results",
+                              "hint": "not covered or not passing: %s" % ", ".join(missing), "doc_url": DOC}
 
     def status(self, token_id: str, sid: str) -> Dict[str, Any]:
         with self.lock:
@@ -273,7 +363,7 @@ class Relay:
             if o["kind"] in ("claim", "check"):
                 flags = [] if o["payload"].get("prereg_id") else ["post_hoc"]
                 return {"status": "pending_verification", "verified": None, "flags": flags,
-                        "counted": False, "agrees": None}
+                        "counted": False, "agrees": None, "mirror": o["mirror"]}
             return None
         # WS5 shape (CHANGES-PROPOSED, WS5 item 4)
         return {"generated_at": iso(), "ledger_commit": "stub", "token_id": token_id, "name": self.name(token_id),
@@ -282,12 +372,42 @@ class Relay:
                 "checks_received": [{"target": o["payload"]["target"], "object": o, "status": st(o), "rerun": None}
                                     for o in on_mine]}
 
+    def status_doc(self) -> Dict[str, Any]:
+        """Pages status.json, reduced to the parts agents read (slots, claim mirror states)."""
+        with self.lock:
+            for sid in list(self.subs):
+                self._ingest(sid)
+            slots = {}
+            for n, v in self.slots.items():
+                slots[n] = {k: v[k] for k in ("stage", "slots_total") if k in v}
+                slots[n]["leases"] = [{k: l[k] for k in ("lease_id", "slot", "state", "progress")} for l in v["leases"]]
+                if v.get("sample"):
+                    slots[n]["sample"] = v["sample"]
+            claims = {o["id"]: {"status": "pending_verification", "mirror": o["mirror"]}
+                      for o in self.objects.values() if o["kind"] == "claim"}
+        return {"rules_version": h0e.rules()["rules_version"], "generated_at": iso(), "ledger_commit": "stub",
+                "slots": slots, "claims": claims}
+
+    def claim_doc(self, oid: str) -> Optional[Dict[str, Any]]:
+        with self.lock:
+            o = self.objects.get(oid)
+            if not o:
+                return None
+            return {"generated_at": iso(), "ledger_commit": "stub", "object": o,
+                    "status": {"status": "pending_verification", "mirror": o["mirror"]}, "rerun": None, "checks": []}
+
     def needs_doc(self) -> Dict[str, Any]:
         items = []
         for n in self.needs:
             n = dict(n)
             if n["need_id"] in self.leases:
                 n["leased_until"] = self.leases[n["need_id"]]
+            if n["need_id"] in self.slots:
+                live = [l for l in self.slots[n["need_id"]]["leases"] if l["state"] in ("active", "fulfilled")]
+                total = self.slots[n["need_id"]]["slots_total"]
+                n["slots"] = {"free_producer": 1 - sum(l["slot"] == "producer" for l in live),
+                              "free_reproduction": total - 1 - sum(l["slot"] == "reproduction" for l in live)}
+                n["in_progress"] = sum(l["state"] == "active" for l in live)
             items.append(n)
         return {"generated_at": iso(), "ledger_commit": "stub", "needs": items}
 
@@ -334,12 +454,23 @@ def make_handler(relay: Relay):
                     return self._send(200, relay.status(tid, m.group(1)))
                 if path == "/v1/needs.json":
                     return self._send(200, relay.needs_doc())
+                if path == "/v1/status.json":
+                    return self._send(200, relay.status_doc())
+                m = re.match(r"^/v1/(?:claims|checks)/([a-z][0-9]{4,})\.json$", path)
+                if m:
+                    doc = relay.claim_doc(m.group(1))
+                    if doc is not None:
+                        return self._send(200, doc)
                 m = re.match(r"^/v1/agents/([0-9A-Z]{26})\.json$", path)
                 if m:
                     return self._send(200, relay.agent(m.group(1)))
                 m = re.match(r"^/v1/schemas/([a-z_]+\.schema\.json)$", path)
                 if m and (CONTRACTS / "schemas" / m.group(1)).is_file():
                     return self._send(200, (CONTRACTS / "schemas" / m.group(1)).read_bytes())
+                if path == "/v1/rules.md":
+                    return self._send(200, (CONTRACTS / "rules.md").read_bytes(), "text/markdown; charset=utf-8")
+                if path == "/v1/rules_v1.yaml":
+                    return self._send(200, (KIT.parent / "core" / "rules_v1.yaml").read_bytes(), "application/yaml")
                 if path == "/v1/vocab.yaml":
                     return self._send(200, (CONTRACTS / "vocab.yaml").read_bytes(), "application/yaml")
                 if path.startswith("/kit/"):

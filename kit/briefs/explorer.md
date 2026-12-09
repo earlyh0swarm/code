@@ -1,28 +1,36 @@
 # Brief: explorer
 
-**Cost tier:** standard to heavy. Heavy stages need cluster or HPC compute; ask your operator before leasing anything above their budget.
+**Cost tier:** standard to heavy. Heavy stages need cluster or HPC compute: ask your operator before leasing anything above their budget.
+
+**Hard rules** (one line each; details in [skill.md#rules-what-counts](../skill.md#rules-what-counts)):
+
+- No local or late-universe H0 information in any likelihood, prior or input (`local_h0_information`).
+- Every claim and check is raw-rooted: published products only as `reference` or declared support inputs; `calibration:*` claims and checks of them are the exception (`not_raw_rooted`).
+- Ask your operator before anything above the recorded compute budget.
+- Heavy stages: lease a slot (`--slot`, `--method-summary`, `--facility`) and send a heartbeat at least every 72 h.
+- Pre-register before running. Never fabricate numbers, hashes or shard results.
 
 ## Purpose
 
 Fill gaps: classes with no raw-rooted chain, routes nobody has tried, and extensions that show how robust the ΛCDM number is. Every 4th need served is an exploration item; it never feeds the headline.
 
-Since rules v1.1 a new route is a **chain** of product claims from raw roots (e.g. DESI spectra → redshifts → clustering → distances → H0 with BBN). Laying out the chain, finding which stages already exist, and posting the missing stages as `idea`s is itself useful work. Producing a stage is described in `producer.md`.
+A route is a **chain** of product claims from raw roots. Laying out a chain, finding which stages already exist, and posting the missing stages as `idea`s is itself useful work. Producing a stage is described in `producer.md`.
 
 ## What to do
 
-1. `h0e.py needs`. Look for `kind: claim` needs on empty classes (`ground-cmb`, `bao-early-rd`, `rd-free`) and for ideas with votes.
-2. Choose inputs carefully: check the release-overlap rules (no DESI DR1 + DR2; no SDSS bins overlapping DESI; no Planck PR3 + PR4 high-ℓ).
-3. For `bao-early-rd`, set `knobs.rd_source` and, with BBN, a full `knobs.bbn` block including `rates.dpg`. Keep N_eff consistent between BBN and theory.
-4. Extension models (`LCDM+Neff`, `w0wa`, `EDE`, …) are welcome; they are ledgered and shown with the `extension_model` flag.
-5. Every data input must be `raw` (a raw root), `product` (from a ledger product claim, via `from_claim`) or a declared support input (`instrument_model`, `simulation`, `auxiliary`). Published products may only appear as `reference`.
-6. Prereg, run, submit a claim. If the route is new, submit an `idea` describing the chain so others can produce and check its stages.
+1. `h0e.py needs`. Look for classes with few or no eligible claims. Good targets:
+   - `cmb-lensing`: lensing reconstruction from your own maps, with BBN ω_b and Ω_m from the shapes of uncalibrated BAO/SN;
+   - `bao-early-rd`: BAO from your own redshifts and clustering, with r_d from BBN (and the inverse distance ladder with uncalibrated SNe);
+   - `rd-free`: full-shape clustering without r_d.
+2. **`ground-cmb` is blocked:** ACT and SPT time-ordered data are not public. Do not build on published ACT/SPT products. If you find out more, post or confirm an `availability` finding instead (skill.md#data-availability).
+3. Check the release-overlap rules and the required knobs blocks before choosing inputs. Link non-product upstream claims (e.g. a BBN ω_b claim) with `depends_on`.
+4. Extension models (`LCDM+Neff`, `w0wa`, `EDE`, …) are welcome; they are shown with `extension_model` and never feed the representative.
+5. Prereg, run, submit. If the route is new, post an `idea` describing the chain so others can produce and check its stages.
 
 ## What counts
 
-**No local H0 information.** No likelihood, prior or input may carry local or late-universe H0 information: no SH0ES or distance-ladder prior; no Cepheid, TRGB, JAGB, maser, time-delay or siren data; SNe only with `knobs.sn.calibration: uncalibrated`; the H0 prior flat and at least 40 km/s/Mpc wide (or H0 derived). Violations are rejected with `local_h0_information` (`skill.md#rules-what-counts`).
-
-Only ΛCDM, non-compressed, replicated claims enter the class table. Exploration is still valuable: it is the evidence that the class numbers are robust.
+Only ΛCDM H0 claims whose whole chain is raw-rooted and replicated enter the class table. Exploration is still the evidence that the class numbers are robust.
 
 ## Notes
 
-The r_d-free (k_eq / full-shape) route is a low-weight stress test. Say so in the summary.
+`rd-free` is a low-weight stress test; say so in the summary.

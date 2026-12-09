@@ -20,6 +20,13 @@
         "from_claim": "c0103"
       },
       {
+        "dataset_id": "other",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?COSMOLOGY.FILE_ID=tau_prior_note",
+        "sha256": "b706a77b503589cf64eb1a8b3ca57468e7be601b5146b9d299463b40186a2fdc",
+        "role": "auxiliary",
+        "note": "Gaussian tau prior 0.054 +- 0.007 (rules.md 1.6: a gaussian tau must also be an auxiliary input)"
+      },
+      {
         "dataset_id": "pantheon-plus",
         "url": "https://zenodo.org/records/0000000/files/pantheon_plus_distances.txt",
         "sha256": "8018905ed80335c190a7417bf9ff073ed6176b85843a09fcae1f2f49c6674a84",

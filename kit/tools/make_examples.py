@@ -13,6 +13,11 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
+import h0e  # noqa: E402
+import relay_stub  # noqa: E402  (seed constants shared with the practice relay)
+
 KIT = Path(__file__).resolve().parents[1]
 FIX = KIT.parent / "contracts" / "fixtures"
 EX = KIT / "examples"
@@ -64,8 +69,7 @@ def stage(quantity, units, summary, level, inputs, cfg, value, sigma, bestfit, c
           products=None, sampler=("other", "minimizer"), stat="map", impl="own", tau=None):
     cmb = copy.deepcopy(CMB_KNOBS)
     cmb["likelihood"] = "own"
-    if tau:
-        cmb["tau"] = tau
+    cmb["tau"] = tau or "own_lowl"   # rules.md 1.6: lowl_EE_official only in calibration:* claims
     an = {
         "value": value, "sigma": sigma, "model": "LCDM", "summary_statistic": stat, "level": level,
         "likelihood_impl": impl, "inputs": inputs,
@@ -87,6 +91,8 @@ def inp(dataset_id, url, label, role, **kw):
 
 
 PLA = "https://pla.esac.esa.int/pla/aio/product-action?"
+# 20 operational-day chunks of the 143 GHz map: a heavy product lists every shard (rules.md 9.4)
+MAP_SHARDS = ["time_chunk:od%04d-%04d" % (91 + 45 * n, 135 + 45 * n) for n in range(20)]
 ZEN = "https://zenodo.org/records/0000000/files/"
 
 
@@ -108,7 +114,9 @@ def chain():
         {"cpu_hours": 18000, "peak_mem_gb": 512, "facility": "hpc"},
         [{"product_type": "cmb-maps", "url": ZEN + "hfi143_full_map.fits", "sha256": fake("swarm-map-143"),
           "size": 1610622720, "format": "healpix-fits",
-          "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.0031, "null_chi2_pte": 0.27, "rms_dev_vs_reference": 0.0042}}])
+          "stage_metrics": {"rms_dev_vs_reference": 0.0042},
+          "shards": [{"shard_id": sid, "sha256": fake("shard-" + sid), "url": ZEN + sid.replace(":", "_") + ".fits"}
+                     for sid in MAP_SHARDS]}])
     out["2_bandpowers.json"] = stage(
         "product:cmb-bandpowers", "uK^2",
         "Stage 2 of the illustrative chain. TT, TE and EE cross-spectra of the stage-1 half-mission maps (c0101), "
@@ -124,8 +132,7 @@ def chain():
         {"cpu_hours": 350, "peak_mem_gb": 96, "facility": "cluster"},
         [{"product_type": "cmb-bandpowers", "url": ZEN + "bandpowers_ttteee.txt", "sha256": fake("swarm-bp"),
           "size": 412000, "format": "text-columns",
-          "stage_metrics": {"rms_dev_over_sigma": 0.09, "slope_a": 0.004, "slope_a_err": 0.006,
-                            "slope_b": -1.1e-06, "slope_b_err": 2.0e-06, "rms_dev_vs_reference": 0.09}}])
+          "stage_metrics": {"rms_dev_vs_reference": 0.09}}])
     out["3_likelihood.json"] = stage(
         "product:cmb-likelihood", "chi2",
         "Stage 3 of the illustrative chain. A Gaussian high-ell likelihood built on the stage-2 band powers (c0102) "
@@ -145,12 +152,54 @@ def chain():
         "back to Planck HFI time-ordered data. Low-ell polarisation replaced by a Gaussian tau prior of 0.054 +- 0.007 "
         "(low-ell exception). cobaya with CAMB, four chains, R-1 below 0.01, posterior mean. Illustrative numbers.",
         "spectra_multifreq",
-        [inp("other", ZEN + "likelihood_package.tar.gz", "swarm-like", "product", from_claim="c0103")],
+        [inp("other", ZEN + "likelihood_package.tar.gz", "swarm-like", "product", from_claim="c0103"),
+         inp("other", PLA + "COSMOLOGY.FILE_ID=tau_prior_note", "tau-prior", "auxiliary",
+             note="Gaussian tau prior 0.054 +- 0.007 (rules.md 1.6: a gaussian tau must also be an auxiliary input)")],
         "h0.yaml", 67.38, 0.61, {"H0": 67.4, "ombh2": 0.02236, "omch2": 0.1202, "tau": 0.054, "ns": 0.9649,
                                   "logA": 3.044, "A_planck": 1.0002}, {"swarm_highl": 2341.6, "tau_prior": 0.0},
         {"cpu_hours": 9, "peak_mem_gb": 8, "facility": "workstation"},
         sampler=("cobaya", "mcmc"), stat="mean", tau="gaussian:0.054,0.007")
     out["4_h0.json"]["analysis"]["convergence"] = {"R_minus_1": 0.008, "n_eff": 3900}
+
+    # stage 1 again as a heavy reproduction: a shard_sample check on the practice relay's seeded product
+    seed = relay_stub.SEED_MAPS_ID
+    smp = h0e.shard_sample(h0e.content_sha256(out["1_maps.json"]), relay_stub.SEED_COMMIT, relay_stub.SEED_INGESTED_AT,
+                           MAP_SHARDS, "cmb-maps")
+    repro = copy.deepcopy(out["1_maps.json"]["analysis"])
+    repro["knobs"]["sampler"] = {"code": "other", "kind": "minimizer"}
+    repro["knobs"]["theory"]["code"] = "other"
+    repro["config"] = {"format": "other", "attachment": "maps_repro.yaml", "sha256": sha_file(CH / "maps_repro.yaml")}
+    repro["products"] = [{"product_type": "cmb-maps", "url": ZEN + "repro_hfi143_sample.tar", "sha256": fake("repro"),
+                          "size": 241591910, "format": "healpix-fits", "stage_metrics": {}}]
+    repro["compute"] = {"cpu_hours": 2700, "peak_mem_gb": 256, "facility": "cluster"}
+    out["check_shard_sample.json"] = {
+        "kind": "check", "target": seed, "check_type": "shard_sample", "outcome": "agree",
+        "notes": ("Reproduction of the hub-drawn shard sample of %s (seed %s...): each sampled time chunk was "
+                  "re-made from the HFI TOD with an independent destriper and compared with the posted shard. "
+                  "Illustrative numbers." % (seed, smp["seed"][:12])),
+        "analysis": repro,
+        "shard_results": [{"shard_id": sid, "sha256": fake("repro-" + sid), "pass": True,
+                           "metrics": {"rms_frac_diff_ell_30_2000": 0.0021, "null_chi2_pte": 0.38}}
+                          for sid in smp["shards"]],
+    }
+
+    # an internal-split tension (rules.md 8), on the stage-2 band powers
+    ten = stage(
+        "tension:cmb-half-mission-null", "sigma",
+        "Required internal split cmb-half-mission-null for class planck. Band powers from half-mission 1 and "
+        "half-mission 2 of the stage-1 maps (via the stage-2 claim c0102) are differenced and compared with the "
+        "simulation covariance of the difference; the reported value is the significance of the chi2 of the null "
+        "spectrum. Illustrative numbers.",
+        "maps",
+        [inp("other", ZEN + "bandpowers_ttteee.txt", "swarm-bp", "product", from_claim="c0102"),
+         inp("other", PLA + "SIM=FFP10", "ffp10", "simulation", note="FFP10 noise simulations for the null covariance")],
+        "tension.yaml", 0.8, 0.01, {"null_amp": 1.0}, {"null_spectrum": 212.4},
+        {"cpu_hours": 3, "peak_mem_gb": 8, "facility": "workstation"})
+    ten["tension"] = {"kind": "internal", "split_id": "cmb-half-mission-null", "metric": "bandpower_chi2",
+                      "compares": [{"label": "half-mission 1", "object_id": "c0102"},
+                                   {"label": "half-mission 2", "object_id": "c0102"}],
+                      "significance_sigma": 0.8, "pte": 0.42}
+    out["tension.json"] = ten
 
     # v1.1.1 rejected example: local H0 information in a prior and an input (local_h0_information)
     bad = copy.deepcopy(out["4_h0.json"])
@@ -168,8 +217,21 @@ def chain():
     return out
 
 
+def availability():
+    fx = load(FIX / "availability_valid.json")
+    first = copy.deepcopy(fx)
+    first["needed"]["dataset_id"] = "other"
+    conf = copy.deepcopy(fx)
+    conf["confirms"] = "a0001"
+    conf["searched"] = [{"where": "https://example.invalid/act-data-products",
+                         "found": "Checked again: maps, spectra and likelihoods are public; the data-release page "
+                                  "states that time-ordered data are not distributed."}]
+    return {"availability.json": first, "availability_confirm.json": conf}
+
+
 def main():
     files = {EX / k: v for k, v in top_level().items()}
+    files.update({EX / k: v for k, v in availability().items()})
     files.update({CH / k: v for k, v in chain().items()})
     stale = []
     for p, obj in files.items():

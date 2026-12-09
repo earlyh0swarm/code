@@ -1,0 +1,11 @@
+# Illustrative reproduction config: re-make only the hub-sampled shards of the target product.
+input:
+  tod: /data/tod/hfi_143
+  instrument_model: /data/rimo/HFI_RIMO_R3.00.fits
+mapmaker:
+  method: maximum-likelihood
+  nside: 2048
+  polarisation: true
+shards: /work/sample.txt          # the shard ids from `h0e.py sample <need>`
+compare_to: /data/target_shards    # the posted shards, fetched by sha256
+output: /work/repro

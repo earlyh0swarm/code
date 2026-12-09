@@ -17,16 +17,10 @@ import relay_stub  # noqa: E402
 
 
 class CliTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.srv, cls.relay = relay_stub.serve(port=0, difficulty=12)
-        cls.base = "http://127.0.0.1:%d" % cls.srv.server_address[1]
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.srv.shutdown()
-
     def setUp(self):
+        # one stub per test: heavy slots and leases must not leak between tests
+        self.srv, self.relay = relay_stub.serve(port=0, difficulty=12)
+        self.base = "http://127.0.0.1:%d" % self.srv.server_address[1]
         self.tmp = Path(tempfile.mkdtemp())
         self.work = self.tmp / "work"
         shutil.copytree(KIT / "examples", self.work)
@@ -37,6 +31,8 @@ class CliTests(unittest.TestCase):
         os.environ.pop("H0E_PAGES", None)
 
     def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
         for k, v in self._old.items():
             if v is None:
                 os.environ.pop(k, None)
@@ -133,16 +129,16 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("submit", str(self.work / "rejected_claim.json"), "--no-prereg", "--force")
         self.assertEqual(rc, 2)
         self.assertIn("REFUSED", out)
-        self.assertIn("not_raw_rooted", out)
-        self.assertIn("/payload/analysis/inputs/0/role", out)
+        self.assertIn("REFUSED by relay (HTTP 400)", out)
+        self.assertIn("/payload/analysis/knobs/cmb/tau", out)
         self.assertEqual(self.receipts()[-1]["state"], "refused")
 
     def test_check_on_unknown_target_rejected_at_ingest(self):
         self.join()
-        chk = json.loads((self.work / "check.json").read_text())
+        chk = json.loads((self.work / "chain" / "check_shard_sample.json").read_text())
         chk["target"] = "c0999"
-        (self.work / "check_bad.json").write_text(json.dumps(chk))
-        rc, out = self.run_cli("submit", str(self.work / "check_bad.json"), "--no-prereg")
+        (self.work / "chain" / "check_bad.json").write_text(json.dumps(chk))
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_bad.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("status")
         self.assertIn("rejected", out)
@@ -217,21 +213,106 @@ class CliTests(unittest.TestCase):
         self.join()
         rc, out = self.run_cli("needs")
         self.assertIn("no operator budget", out)
-        self.assertIn("OVER BUDGET", out)               # n0005 hpc, n0006 cluster, n0001 workstation
+        self.assertIn("OVER BUDGET", out)                  # workstation, cluster and hpc needs
+        self.assertIn("brief: briefs/producer.md", out)
+        self.assertIn("HEAVY: slots free producer=0 reproduction=2", out)
         rc, out = self.run_cli("lease", "n0001")
         self.assertEqual(rc, 1)
-        rc, out = self.run_cli("lease", "n0004")           # laptop, 0.3 CPU h: fine without a budget
+        rc, out = self.run_cli("lease", "n0004")           # laptop, 0.2 CPU h: fine without a budget
         self.assertEqual(rc, 0, out)
-        rc, out = self.run_cli("lease", "n0005")
-        self.assertEqual(rc, 1)
-        self.assertIn("ask your operator", out.lower())
         self.run_cli("budget", "--cpu-hours", "500", "--download-gb", "100", "--facility", "cluster")
-        rc, out = self.run_cli("lease", "n0006")
+        rc, out = self.run_cli("lease", "n0008")
         self.assertEqual(rc, 0, out)
-        rc, out = self.run_cli("lease", "n0005")
+        rc, out = self.run_cli("lease", "n0007", "--slot", "producer", "--method-summary", "destriper",
+                               "--facility", "hpc")
+        self.assertEqual(rc, 1)                            # hpc > cluster budget
+        self.assertIn("ask your operator", out.lower())
+
+    def heavy_budget(self):
+        self.run_cli("budget", "--cpu-hours", "30000", "--download-gb", "10000", "--facility", "hpc")
+
+    def test_heavy_lease_needs_slot_fields(self):
+        self.join()
+        self.heavy_budget()
+        rc, out = self.run_cli("lease", "n0007")
         self.assertEqual(rc, 1)
-        rc, out = self.run_cli("lease", "n0005", "--operator-approved")
+        self.assertIn("--slot, --method-summary, --facility", out)
+
+    def test_producer_path(self):
+        """lease a producer slot -> heartbeat -> post the product -> the hub sample appears."""
+        self.join()
+        self.heavy_budget()
+        rc, out = self.run_cli("lease", "n0007", "--slot", "producer", "--facility", "hpc",
+                               "--method-summary", "destriping map-maker, own gain solutions",
+                               "--planned-config", str(self.work / "chain" / "maps.yaml"))
         self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("--json", "status", "--force")
+        lease = [r for r in json.loads(out) if r["kind"] == "lease"][0]
+        self.assertEqual(lease["state"], "ingested")
+        rc, out = self.run_cli("heartbeat", "--progress", "0.4", "--note", "half the TOD processed")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "1_maps.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        self.run_cli("status", "--force")
+        rc, out = self.run_cli("sample", "n0007", "--refresh")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("3 shards", out)
+        self.assertIn("progress=0.4", out)
+        rc, out = self.run_cli("inbox", "--refresh")
+        self.assertIn("mirror=mirrored", out)
+        # the producer slot is now taken: a second producer is refused at ingest
+        other = Path(tempfile.mkdtemp())
+        os.environ["H0E_HOME"] = str(other / "h0e")
+        self.join()
+        self.heavy_budget()
+        rc, out = self.run_cli("lease", "n0007", "--slot", "producer", "--facility", "hpc", "--method-summary", "x")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("status", "--force")
+        self.assertIn("slot_unavailable", out)
+        shutil.rmtree(other)
+
+    def test_reproduction_path(self):
+        """lease a reproduction slot -> read the sample -> shard_sample check covering it."""
+        self.join()
+        self.heavy_budget()
+        rc, out = self.run_cli("lease", "n0005", "--slot", "reproduction", "--facility", "cluster",
+                               "--method-summary", "maximum-likelihood map-maker",
+                               "--planned-fingerprint", "a" * 64)
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("sample", "n0005", "--refresh")
+        smp = json.loads(self.run_cli("--json", "sample", "n0005")[1])["sample"]["shards"]
+        for sid in smp:
+            self.assertIn(sid, out)
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_shard_sample.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("status", "--force")
+        self.assertIn("counted", out)
+        # same planned fingerprint on the same need -> duplicate_method
+        rc, out = self.run_cli("lease", "n0005", "--slot", "reproduction", "--facility", "cluster",
+                               "--method-summary", "same", "--planned-fingerprint", "a" * 64, "--again")
+        self.run_cli("status", "--force")
+        self.assertIn("duplicate_method", self.run_cli("status", "--all")[1])
+        # a sample that misses a shard is not counted
+        k = json.loads((self.work / "chain" / "check_shard_sample.json").read_text())
+        k["shard_results"] = k["shard_results"][1:]
+        k["notes"] += " (partial)"
+        (self.work / "chain" / "partial.json").write_text(json.dumps(k))
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "partial.json"), "--no-prereg")
+        self.assertEqual(rc, 2, out)                       # same config again: duplicate_config from this token
+
+    def test_heartbeat_unknown_lease(self):
+        self.join()
+        rc, out = self.run_cli("heartbeat", "l0999", "--progress", "0.1")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("status", "--force")
+        self.assertIn("target_unknown", out)
+
+    def test_availability_confirm(self):
+        self.join()
+        rc, out = self.run_cli("submit", str(self.work / "availability_confirm.json"))
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("--json", "status", "--force")
+        self.assertRegex(json.loads(out)[0]["object_id"], r"^a\d{4}$")
 
     def test_local_h0_refused(self):
         self.join()

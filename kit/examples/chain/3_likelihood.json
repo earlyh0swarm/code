@@ -63,7 +63,7 @@
           ]
         },
         "likelihood": "own",
-        "tau": "lowl_EE_official",
+        "tau": "own_lowl",
         "lowl_tt": "commander",
         "foreground_model": "plik-default",
         "A_L": "fixed1",
