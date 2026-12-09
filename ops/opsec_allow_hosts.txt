@@ -3,3 +3,5 @@
 # public data used by the project, in alphabetical order, and never a host
 # tied to the operator.
 irsa.ipac.caltech.edu
+astroarchive.noirlab.edu
+panstarrs.stsci.edu
