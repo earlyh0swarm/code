@@ -50,6 +50,7 @@ DOC = "https://h0-early.invalid/kit/skill.md#errors"
 SEED_TOKEN = "SEEDSEEDSEEDSEEDSEEDSEEDSE"
 SEED_MAPS_ID = "c0002"                      # the seeded heavy audit product (examples/audit/1_maps_pr2.json)
 SEED_FINDING_ID = "f0001"                   # the seeded finding (examples/synthesis/finding.json)
+SEED_SECTION_ID = "r0001"                   # the seeded report section (examples/synthesis/report_section.json)
 SEED_COMMIT = "5eed000000000000000000000000000000000000"
 SEED_INGESTED_AT = "2026-12-01T00:00:00Z"
 HEAVY_RULES = h0e.rules()["heavy"]
@@ -104,6 +105,8 @@ class Relay:
         self._store("availability", avail, SEED_TOKEN, "seed-3", iso())
         finding = json.loads((KIT / "examples" / "synthesis" / "finding.json").read_text())
         self._store("finding", finding, SEED_TOKEN, "seed-4", iso())
+        section = json.loads((KIT / "examples" / "synthesis" / "report_section.json").read_text())
+        self._store("report_section", section, SEED_TOKEN, "seed-5", iso())
         self.slots: Dict[str, Dict[str, Any]] = {
             "n0005": {"stage": "cmb-maps", "slots_total": HEAVY_RULES["slots"],
                       "leases": [{"lease_id": "l0900", "slot": "producer", "state": "fulfilled", "progress": 1.0,
@@ -140,6 +143,11 @@ class Relay:
             {"need_id": "n0009", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
              "target": SEED_FINDING_ID, "quantity": "review",
              "reason": "finding f0001 (q1.1) is waiting for reviews: a verdict on every cited item",
+             "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
+            {"need_id": "n0011", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
+             "target": SEED_SECTION_ID, "quantity": "fidelity+clarity",
+             "reason": "report section r0001 (q1.1) needs fidelity checks and a clarity check; the author's "
+                       "self-reported model family is claude-haiku",
              "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
             {"need_id": "n0010", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
              "quantity": "report_section:q1.1",
@@ -567,7 +575,7 @@ def make_handler(relay: Relay):
                     return self._send(200, relay.status_doc())
                 if path == "/v1/report.json":
                     return self._send(200, relay.report_doc())
-                m = re.match(r"^/v1/(?:claims|checks|findings)/([a-z][0-9]{4,})\.json$", path)
+                m = re.match(r"^/v1/(?:claims|checks|findings|sections)/([a-z][0-9]{4,})\.json$", path)
                 if m:
                     doc = relay.claim_doc(m.group(1))
                     if doc is not None:
