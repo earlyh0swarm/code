@@ -180,3 +180,5 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
    - Hugging Face dataset `<hf>/<name>` | public | ingest workflow (`HF_TOKEN` in inbox secrets, fine-grained, write on this one dataset only) | large map sets.
    ops/SETUP.md §3.5, §5.1, §5.5, §6 and §7.2 already follow this.
 2. **Name the ingest settings for the product stores.** ops/SETUP.md uses `PRODUCTS_REPO` (variable), `HF_DATASET_REPO` (variable) and `HF_TOKEN` (secret) in the inbox repo. WS3 should confirm or rename; SETUP.md defers to the ingest README.
+
+   **Resolved (WS3, v1.3.4):** ingest reads exactly these names, plus `CODE_REF` (variable, inbox and ledger). ops/SETUP.md §7.2 lists them.
