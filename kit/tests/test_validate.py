@@ -374,7 +374,7 @@ class LocalH0Tests(unittest.TestCase):
                                    [h0e.make_attachment(EX / "chain" / n) for n in
                                     ("h0_local_prior.yaml", "Dockerfile", "run.sh", "data_manifest.json")])
         self.assertEqual(self.lh0(errs), ["/analysis/inputs/2", "/analysis/knobs/sn/calibration",
-                                          "/analysis/config/attachment"])
+                                          "/analysis/config"])
         self.assertEqual([e for e in errs if e["severity"] == "error" and e["code"] != "local_h0_information"], [])
 
     def test_forbidden_patterns(self):
@@ -405,13 +405,13 @@ class LocalH0Tests(unittest.TestCase):
                     "data.parameters['H0'] = [70, 65, 75, 1, 1, 'cosmo']\n",
                     "likelihood:\n  H0.riess2020: null\n"]:
             with self.subTest(bad):
-                self.assertEqual(self.lh0(self.with_config(self.h0, bad)), ["/analysis/config/attachment"])
+                self.assertEqual(self.lh0(self.with_config(self.h0, bad)), ["/analysis/config"])
 
     def test_theta_prior(self):
         errs = self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {dist: norm, loc: 1.041, scale: 0.0003}}\n")
-        self.assertEqual(self.lh0(errs), ["/analysis/config/attachment"])
+        self.assertEqual(self.lh0(errs), ["/analysis/config"])
         errs = self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {min: 1.040, max: 1.042}}\n")
-        self.assertIn(("local_h0_information", "/analysis/config/attachment"), codes(errs, "warning"))
+        self.assertIn(("local_h0_information", "/analysis/config"), codes(errs, "warning"))
         self.assertEqual(self.lh0(self.with_config(self.h0, "params:\n  theta_MC_100: {prior: {min: 0.5, max: 10}}\n")), [])
 
     def test_applies_to_calibration_checks_and_preregs(self):
@@ -485,7 +485,7 @@ class SynthesisTests(unittest.TestCase):
 
     def test_rejected_section(self):
         errs = codes(h0e.static_validate("report_section", self.sy["rejected_report_section"], None))
-        for e in [("cites_non_finding", "/body_md"), ("uncited_paragraph", "/body_md"), ("banned_phrase", "/answer"),
+        for e in [("cites_non_finding", "/body_md"), ("uncited_paragraph", "/body_md/paragraphs/0"), ("banned_phrase", "/answer"),
                   ("banned_phrase", "/body_md")]:
             self.assertIn(e, errs)
 
