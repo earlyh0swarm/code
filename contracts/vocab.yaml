@@ -219,3 +219,11 @@ questions:
   q4.3: {parent: q4, title: "Curvature and lensing amplitude"}
   q5:   {title: "What cannot be checked from public data, and what would it take?"}
 banned_report_phrases: ["confirms the tension", "definitively", "proves", "resolved", "resolves the tension", "settles"]
+
+# ---- added in v1.3.2: the stages that make up each class's chain (status.classes.<c>.chain_depth) ----
+class_chains:        # main: the primary chain; support: chains for omega_b / Omega_m / shape inputs (via depends_on)
+  bao-early-rd: {main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
+  cmb-lensing:  {main: [cmb-maps, cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
+  ground-cmb:   {main: [cmb-maps, cmb-bandpowers, cmb-likelihood]}
+  planck:       {main: [cmb-maps, cmb-bandpowers, cmb-likelihood]}
+  rd-free:      {main: [bao-redshifts, bao-clustering]}

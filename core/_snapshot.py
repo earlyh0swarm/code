@@ -2739,6 +2739,63 @@ CONTRACTS = json.loads(r'''{
    "resolves the tension",
    "settles"
   ],
+  "class_chains": {
+   "bao-early-rd": {
+    "main": [
+     "bao-redshifts",
+     "bao-clustering",
+     "bao-distances"
+    ],
+    "support": {
+     "omega_b": [
+      "dh-abundance",
+      "nuclear-rates"
+     ],
+     "sn_shape": [
+      "sn-photometry",
+      "sn-distances"
+     ]
+    }
+   },
+   "cmb-lensing": {
+    "main": [
+     "cmb-maps",
+     "cmb-lensing-reconstruction",
+     "cmb-lensing-spectrum",
+     "cmb-lensing-likelihood"
+    ],
+    "support": {
+     "omega_b": [
+      "dh-abundance",
+      "nuclear-rates"
+     ],
+     "omega_m_shape": [
+      "bao-redshifts",
+      "bao-clustering"
+     ]
+    }
+   },
+   "ground-cmb": {
+    "main": [
+     "cmb-maps",
+     "cmb-bandpowers",
+     "cmb-likelihood"
+    ]
+   },
+   "planck": {
+    "main": [
+     "cmb-maps",
+     "cmb-bandpowers",
+     "cmb-likelihood"
+    ]
+   },
+   "rd-free": {
+    "main": [
+     "bao-redshifts",
+     "bao-clustering"
+    ]
+   }
+  },
   "class_overlaps": {
    "bao-early-rd": [
     "cmb-lensing",
