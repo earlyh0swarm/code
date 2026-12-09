@@ -200,8 +200,10 @@ class TestCrossClass(unittest.TestCase):
             rec = yaml.safe_load(fh)
         block = cc.recipe_block(res, rec["classes"])
         np.testing.assert_allclose(np.array(block["correlation"]), np.array(rec["correlation"]), atol=0.006)
-        # classes left out of the recipe (blocked) get zero correlation from gls_reference
-        self.assertEqual(g.rho(rec, "ground-cmb", "planck"), 0.0)
+        # v1.3.6: ground-cmb is in the recipe with the draft planck correlation; a class
+        # missing from `classes` gets zero correlation from gls_reference
+        self.assertAlmostEqual(g.rho(rec, "ground-cmb", "planck"), 0.29)
+        self.assertEqual(g.rho({"classes": ["planck"], "correlation": [[1.0]]}, "ground-cmb", "planck"), 0.0)
         self.assertAlmostEqual(res["components"]["dlnH0_dlnob_bao_early_rd"], 0.13 / 0.54, delta=0.01)
 
 
