@@ -57,3 +57,48 @@ WS5 builds against the shapes below now. Each item says what `site/build.py` doe
 7. **Reruns repo configuration.** Repository *variables* (not secrets) `H0E_LEDGER_REPO`,
    `H0E_CODE_REPO`, `H0E_CODE_SHA`; the workflow fetches runner scripts anonymously from
    `code` at that commit, so the `reruns` repo still holds only `rerun.yml`.
+
+## WS4 (rerun runner): sub-unit spot checks for heavy stages (v1.1 rules.md §8 item 4), 2026-12-09
+
+All additive; every v1 `rerun_result` stays valid. Full proposed schema:
+`pipelines/rerun/schemas/rerun_result.v1_2-proposed.schema.json`.
+
+8. **`rerun_result.schema.json` (additive).**
+   - New optional top-level `mode`: `"spotcheck"` (default when absent) | `"subunit"`.
+   - New optional `tests.subunit`:
+     `{product_type: cmb-maps|bao-redshifts, subunit_kind: detector-day|healpix-tile|exposure,
+       subunit_id: str, match_policy?: hash|hash_or_metric, expected_sha256: sha256 (posted tile),
+       got_sha256: sha256 (recomputed tile), match_by: hash|metric|none,
+       metrics?: {name: number}, tolerances?: {name: number}, pass: bool}`.
+   - `failure` enum gains `subunit_mismatch`.
+9. **`common.schema.json#/$defs/bundle` (additive).** Optional `subunit`: the attachment name of the
+   sub-unit declaration. Until adopted, the runner uses an attachment named `subunit.json`
+   (allowed today, since attachment names are free).
+10. **Sub-unit declaration (`subunit.json`), documented in api.md §7.**
+    `{product_type, kind, id, raw: [{dataset_id, url, sha256}], tile: {url, sha256, of_product}, output, match?}`.
+    - `raw[].dataset_id` must be a `vocab.yaml#raw_roots` dataset; `tile.of_product` must be the sha256
+      of one of the claim's `analysis.products[]` of that type.
+    - Every `data_manifest` entry must be a declared raw file of the sub-unit or a declared
+      non-`reference` input of the claim; at least one must be raw.
+    - The posted tile may not be an attachment or a manifest entry. The runner fetches it into a
+      directory the container never sees.
+    - `run.sh subunit` must write `/work/<output>`. Env adds `H0E_MODE`, `H0E_SUBUNIT_KIND`,
+      `H0E_SUBUNIT_ID`, `H0E_SUBUNIT_OUTPUT`.
+    - Time limit: min(class timeout, 45 min).
+    - Scoring: pass if sha256(output) == tile.sha256; otherwise, unless `match: "hash"`, the trusted
+      runner computes the stage metric itself (the bundle's self-reported metrics are never used).
+11. **Sub-unit tolerances for `core/rules_v1.yaml` (WS1)**, `spotcheck.subunit`:
+    - `cmb-maps` (one tile, pixel domain): `rms_frac_diff_max: 0.005` (rms(got−posted)/rms(posted) over
+      pixels seen in both; the per-tile analogue of the 0.5% cross-spectrum criterion) and
+      `mask_agreement_min: 0.999`.
+    - `bao-redshifts`: `match_dz_over_1pz: 0.0033`, `match_fraction_min: 0.99`,
+      `catastrophic_fraction_max: 0.005`, and `catastrophic_dz_over_1pz: 0.01` (≈3000 km/s).
+    - **Needs a decision:** rules.md §8 does not define "catastrophic". The WS4 assumption is
+      |Δz|/(1+z) > 0.01, or a redshift on one side only, or a missing target.
+12. **Tile formats the trusted comparator reads (stdlib):** `.npy` (little-endian numeric, C order) or
+    JSON (`{"values": [...]}` for map tiles, `{"targets": [{"id", "z"}]}` for redshifts; `z: null` = no
+    redshift). HEALPix UNSEEN / non-finite pixels count as unobserved. Producers post the sub-unit tile
+    in one of these formats alongside the full product.
+13. **Known limit.** The runner checks that the tile is declared as part of a posted product, but cannot
+    check that it really is a slice of the full product without downloading the full product.
+    Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.

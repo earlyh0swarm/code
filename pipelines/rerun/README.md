@@ -8,6 +8,8 @@ secret-free `reruns` repo; the scripts here are fetched at a pinned commit of `c
 | `rerun.yml` | workflow: `permissions: {}`, anonymous clones, cache keyed by data sha256, networkless Docker, artifact upload |
 | `rerun.py` | trusted steps: `ledger-paths`, `prepare`, `fetch`, `run`, `all` |
 | `score.py` | turns `job.json` + `run_status.json` + `out/spotcheck.json` into `rerun_result.json` (schema-validated before writing) |
+| `subunit.py` | sub-unit mode for heavy product stages (declaration checks, tile readers, stage metrics) |
+| `schemas/` | proposed additive `rerun_result` schema (v1.2) used for sub-unit results until the contract adopts it |
 | `schema_check.py` | validator (uses `jsonschema` if installed, else a stdlib subset) |
 | `rules_stub.json` | tolerances/timeouts until `core/rules_v1.yaml` exists (rules.md §3) |
 | `images/{cmb,bao,bbn}/` | kit base images; `images/kit-images.json` holds their digests once published |
@@ -52,6 +54,40 @@ container is killed (`docker kill`) at the time limit.
 `bundle_sha256` = sha256 of canonical JSON of the sorted `[name, sha256]` pairs
 of the object's attachments (proposed in `contracts/CHANGES-PROPOSED.md`).
 
+## Sub-unit mode (heavy product stages)
+
+The v1.1 rules (`rules.md` §8 item 4) say `product:cmb-maps` and
+`product:bao-redshifts` claims are too heavy to rerun whole. The bundle then
+declares ONE sub-unit in a `subunit.json` attachment, and the runner reruns
+just that unit:
+
+```json
+{"product_type": "cmb-maps", "kind": "detector-day", "id": "143-5a/OD-1001",
+ "raw":  [{"dataset_id": "planck-pr3-tod-hfi", "url": "https://...", "sha256": "..."}],
+ "tile": {"url": "https://...", "sha256": "<posted tile>", "of_product": "<sha256 of analysis.products[i]>"},
+ "output": "tile.npy", "match": "hash_or_metric"}
+```
+
+1. **Prepare.** The runner checks the declaration:
+   - the raw datasets are listed in `vocab.yaml` `raw_roots`;
+   - the tile belongs to one of the claim's posted products;
+   - every manifest entry is a declared raw file or support input;
+   - the posted tile is neither an attachment nor a manifest entry.
+2. **Fetch.** The raw files go into `/data`. The posted tile goes into
+   `<work>/expected`, which is never mounted into the container.
+3. **Run.** `run.sh subunit` runs in the same networkless container, with
+   `H0E_SUBUNIT_{KIND,ID,OUTPUT}` set and a limit of min(class timeout, 45 min).
+4. **Score.** The run passes if its output has the posted tile's sha256.
+   Otherwise, unless the declaration says `"match": "hash"`, trusted code
+   computes the stage metric:
+   - `cmb-maps`: rms fractional pixel difference < 0.5% and mask agreement ≥ 99.9%;
+   - `bao-redshifts`: match fraction > 99% and catastrophic fraction < 0.5%.
+   Failing either gives `subunit_mismatch`.
+
+Results carry `mode: "subunit"` and `tests.subunit`. They are validated against
+`schemas/rerun_result.v1_2-proposed.schema.json`, which is the v1 schema plus
+those additions (proposals 8–13 in `contracts/CHANGES-PROPOSED.md`).
+
 ## Tests
 
 ```bash
@@ -65,6 +101,14 @@ re-minimisation mismatch, timeout, network attempt):
   unprivileged `unshare --net` (Linux) to deny network. Test-only, never used in Actions.
 - `docker`: the production path. Skipped when no Docker daemon is reachable;
   pulls the pinned `python:3.11-slim` once.
+
+`test_subunit.py` uses a toy TOD → map bundle (`bundles/toy_tod_map`: 6000
+samples of one detector-day binned into a 64-pixel tile with an instrument-model
+gain). It covers a hash match, a metric match when the bytes differ by rounding,
+a hash-only policy that rejects rounding, a wrong calibration (1% gain) giving
+`subunit_mismatch`, a timeout, tampered raw TOD and tampered posted tile, the
+declaration checks above, and the comparators (npy reader, map masks, redshift
+match and catastrophic fractions).
 
 Plus hash/tamper tests (data tampered on the server, poisoned cache restored
 under the right key, tampered attachment in the ledger store), manifest

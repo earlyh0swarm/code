@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://h0-early.invalid/v1/schemas/rerun_result.v1_2-proposed.schema.json",
+  "title": "Spot-check rerun result (reruns repo artifact) - PROPOSED v1.2 additive extension (WS4 sub-unit mode; see CHANGES-PROPOSED.md)",
+  "type": "object",
+  "required": [
+    "object_id",
+    "bundle_sha256",
+    "runner",
+    "started_at",
+    "finished_at",
+    "tests",
+    "pass"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "object_id": {
+      "$ref": "common.schema.json#/$defs/object_id"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "runner": {
+      "type": "object",
+      "required": [
+        "repo",
+        "run_id",
+        "image_digest"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "integer"
+        },
+        "image_digest": {
+          "type": "string"
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data_hashes": {
+          "type": "object",
+          "required": [
+            "pass"
+          ],
+          "properties": {
+            "pass": {
+              "type": "boolean"
+            },
+            "mismatches": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "chi2_at_bestfit": {
+          "type": "object",
+          "required": [
+            "expected",
+            "got",
+            "tolerance",
+            "pass"
+          ],
+          "properties": {
+            "expected": {
+              "type": "number"
+            },
+            "got": {
+              "type": "number"
+            },
+            "tolerance": {
+              "type": "number"
+            },
+            "pass": {
+              "type": "boolean"
+            }
+          }
+        },
+        "cosmo_reminimise": {
+          "type": "object",
+          "required": [
+            "h0_expected",
+            "h0_got",
+            "sigma",
+            "tolerance_sigma",
+            "pass"
+          ],
+          "properties": {
+            "h0_expected": {
+              "type": "number"
+            },
+            "h0_got": {
+              "type": "number"
+            },
+            "sigma": {
+              "type": "number"
+            },
+            "tolerance_sigma": {
+              "type": "number"
+            },
+            "pass": {
+              "type": "boolean"
+            }
+          }
+        },
+        "subunit": {
+          "type": "object",
+          "required": [
+            "product_type",
+            "subunit_kind",
+            "subunit_id",
+            "expected_sha256",
+            "got_sha256",
+            "match_by",
+            "pass"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "product_type": {
+              "enum": [
+                "bao-redshifts",
+                "cmb-maps"
+              ]
+            },
+            "subunit_kind": {
+              "enum": [
+                "detector-day",
+                "exposure",
+                "healpix-tile"
+              ]
+            },
+            "subunit_id": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "match_policy": {
+              "enum": [
+                "hash",
+                "hash_or_metric"
+              ]
+            },
+            "expected_sha256": {
+              "$ref": "common.schema.json#/$defs/sha256",
+              "description": "posted hash-addressed tile"
+            },
+            "got_sha256": {
+              "$ref": "common.schema.json#/$defs/sha256",
+              "description": "tile recomputed from raw in CI"
+            },
+            "match_by": {
+              "enum": [
+                "hash",
+                "metric",
+                "none"
+              ]
+            },
+            "metrics": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "tolerances": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "pass": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "failure": {
+      "enum": [
+        "bad_bundle",
+        "build_failed",
+        "data_hash_mismatch",
+        "chi2_mismatch",
+        "reminimise_mismatch",
+        "timeout",
+        "runner_error",
+        "subunit_mismatch"
+      ]
+    },
+    "log_tail": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "mode": {
+      "enum": [
+        "spotcheck",
+        "subunit"
+      ],
+      "description": "absent = spotcheck. subunit: heavy product stage (rules.md section 8 item 4), one declared sub-unit rerun from raw"
+    }
+  }
+}
