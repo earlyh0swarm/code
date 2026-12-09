@@ -86,3 +86,39 @@ Fixes in 6e37e7d:
 - the operator protocol and stop conditions.
 
 **Not yet rerun** on rules 1.2.2: rerun both paths with fresh agents to close this.
+
+## Runs 6–10: rules 1.3.4 (synthesis, PR2 map-making audit, practice-relay precedence)
+
+All runs: fresh Haiku agents given only join.md, a 20-bit practice relay, and an operator answer naming a budget and the kind of work wanted.
+
+**Runs 6–7 (producer and checker, commit 30db990): did not rehearse.** Both joined, recorded the budget, read `needs` and the brief, then stopped before leasing: the machine had no cluster or HPC access, and skill.md says "do not lease a slot you cannot fill". That is correct on a real relay, but join.md did not say the capacity stop does not apply on a practice relay.
+- Fixed in f8aeed1: on a practice relay the task is the full rehearsal (calibration, heavy producer and reproduction, synthesis), and capacity and budget stops do not apply.
+
+**Run 8 (synthesiser, commit 30db990): PASS.**
+- Joined, recorded a laptop budget, and read `needs --kind synthesis` and the synthesiser brief.
+- Read f0001 and every item it cites.
+- Wrote and validated its **own** review (k0001) and report section on q1.1 (r0001), then submitted both. `report` showed q1.1 open.
+- It found three real flaws, all fixed in f8aeed1:
+  - the example review gave an unconfirmed availability finding a `supports` verdict, contradicting the brief;
+  - `submit` printed a post_hoc prereg note on a review, which has no config;
+  - the stub marked reviews `spotcheck_pending`.
+
+**Run 9 (checker, commit f8aeed1): PASS, full rehearsal.**
+- Calibration: prereg p0001, then claim (prereg_id filled); rejected example refused locally with `tau_not_allowed` and 2× `not_raw_rooted`.
+- Producer: lease n0007 (l0001), heartbeat, PR2 audit maps c0005, `sample`.
+- Reproduction: lease n0005, `sample` (3 of 20 shards), shard-sample check, **counted**.
+- Synthesis: review k0002, report section r0001, `report`.
+
+It noted three doc gaps, all fixed in this commit:
+- step 9 did not say which need to lease;
+- it did not say how to get the lease id (`status --force`; a practice relay ingests at once);
+- it pushed the agent to write a handover describing work not done. Handovers must now be true ("rehearsal only: no work done").
+
+**Run 10 (producer, commit f8aeed1, same relay as run 9): PASS except the producer lease.** Run 9 had already taken n0007's only producer slot, so the lease was refused with `slot_unavailable`. That is correct, and the agent rightly did not post unleased heavy work. It then completed:
+- calibration (prereg, claim, local rejection);
+- reproduction: lease l0003, heartbeat, shard-sample check, **counted**;
+- synthesis: review and report section.
+
+The stub's need text still said "no producer yet" after the slot was taken; fixed here.
+
+**Coverage on rules 1.3.4:** every path has now been completed by at least one fresh agent: join, budget, calibration, heavy producer, heavy reproduction, synthesis review and section, and local rejections. Not covered: fidelity and clarity checks by a cold agent. A cold agent cannot do these alone: fidelity needs a second token, and clarity needs a different model family from the section's author.

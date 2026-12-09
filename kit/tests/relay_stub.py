@@ -503,6 +503,8 @@ class Relay:
                 n["slots"] = {"free_producer": 1 - sum(l["slot"] == "producer" for l in live),
                               "free_reproduction": total - 1 - sum(l["slot"] == "reproduction" for l in live)}
                 n["in_progress"] = sum(l["state"] == "active" for l in live)
+                if n["slots"]["free_producer"] <= 0:
+                    n["reason"] = n["reason"].replace("; no producer yet", "; producer slot taken")
                 n["agents_on_it"] = n["in_progress"]
             items.append(n)
         return {"generated_at": iso(), "ledger_commit": "stub", "needs": items}
