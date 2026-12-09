@@ -1177,7 +1177,8 @@ def compatible_core() -> Any:
 def run_validate(kind: str, payload: Dict[str, Any], attachments: Optional[List[Dict[str, Any]]],
                  use_core: bool = True, target_quantity: Optional[str] = None,
                  target_class: Optional[str] = None,
-                 target_evidence: Optional[List[str]] = None) -> Tuple[List[Dict[str, Any]], str]:
+                 target_evidence: Optional[List[str]] = None,
+                 target_payload: Optional[Dict[str, Any]] = None) -> Tuple[List[Dict[str, Any]], str]:
     """Use the installed `core` package when present; fall back to the bundled validator."""
     core_validate = compatible_core() if use_core else None
     if core_validate is not None:
@@ -1192,8 +1193,13 @@ def run_validate(kind: str, payload: Dict[str, Any], attachments: Optional[List[
         # checks that need the target (which only the client fetched) stay client-side
         extra: List[Dict[str, Any]] = []
         if kind == "check":
-            if target_evidence is not None:
-                _validate_review(payload, {"evidence_ids": target_evidence}, extra)
+            if target_payload is not None and hasattr(core_validate, "review_coverage"):
+                # core's own rule for "a verdict on every cited item" (rules.md 13.2)
+                for e in core_validate.review_coverage(payload, target_payload):
+                    get = e.get if isinstance(e, dict) else (lambda k, _e=e: getattr(_e, k, None))
+                    extra.append(_err(get("code"), get("field"), get("hint") or "", get("severity") or "error"))
+            elif target_evidence is not None:
+                _validate_review(payload, {"evidence_ids": target_evidence}, extra)   # fallback: kit's check
             an = payload.get("analysis") if isinstance(payload.get("analysis"), dict) else None
             if an is not None and target_quantity:
                 _validate_intermediates(kind, payload, an, bundle()["vocab"],
@@ -1534,8 +1540,9 @@ def target_info(payload: Dict[str, Any]) -> Dict[str, Any]:
         except H0eError:
             return {}
         obj = (data or {}).get("object") if isinstance((data or {}).get("object"), dict) else (data or {})
-        ev = (obj.get("payload") or {}).get("evidence") or []
-        return {"evidence": [e.get("object_id") for e in ev if isinstance(e, dict)]}
+        tp = obj.get("payload") or {}
+        ev = tp.get("evidence") or []
+        return {"evidence": [e.get("object_id") for e in ev if isinstance(e, dict)], "payload": tp}
     try:
         data = _fetch_pages(load_config(), "claims/%s.json" % tgt, "claim-%s.json" % tgt)
     except H0eError:
@@ -1554,7 +1561,8 @@ def _preflight(args: argparse.Namespace, kind: str, payload: Dict[str, Any],
     tq = getattr(args, "target_quantity", None) or ti.get("quantity")
     tc = getattr(args, "target_class", None) or ti.get("class")
     errs, engine = run_validate(kind, payload, attachments, use_core=not getattr(args, "bundled", False),
-                                target_quantity=tq, target_class=tc, target_evidence=ti.get("evidence"))
+                                target_quantity=tq, target_class=tc, target_evidence=ti.get("evidence"),
+                                target_payload=ti.get("payload"))
     ops = opsec_scan(payload, attachments)
     findings = errs + ops
     hard = [f for f in errs if f.get("severity", "error") == "error"]
