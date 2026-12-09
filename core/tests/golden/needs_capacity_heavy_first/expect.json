@@ -1,5 +1,10 @@
 {
+  "needs_by_id.calibration:planck-pr3-baseline.cost.cpu_hours": 40.0,
+  "needs_by_id.stage:bao-redshifts.cost.download_gb": 30000.0,
+  "needs_by_id.stage:cmb-bandpowers.cost.cpu_hours": 50.0,
+  "needs_by_id.stage:cmb-maps.cost.cpu_hours": 2000.0,
   "needs_by_id.stage:cmb-maps.in_progress": 0,
+  "needs_by_id.stage:cmb-maps.tier": "heavy",
   "needs_head": [
     "stage:bao-redshifts",
     "stage:cmb-maps",

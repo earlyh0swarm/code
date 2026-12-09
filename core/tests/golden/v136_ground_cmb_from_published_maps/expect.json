@@ -1,0 +1,26 @@
+{
+  "claims.c0002.derived_class": "ground-cmb",
+  "claims.c0006.derived_class": "ground-cmb",
+  "claims.c0006.headline_eligible": true,
+  "claims.c0008.derived_class": "combined",
+  "classes.ground-cmb.chain_depth": [
+    {
+      "chain": "main",
+      "stage": "cmb-bandpowers",
+      "status": "replicated"
+    },
+    {
+      "chain": "main",
+      "stage": "cmb-likelihood",
+      "status": "replicated"
+    }
+  ],
+  "classes.ground-cmb.chain_root": "maps",
+  "classes.ground-cmb.consistency.tests.0.split_id": "cmb-frequency-channels",
+  "classes.ground-cmb.representative": {
+    "sigma": 0.7,
+    "value": 67.9
+  },
+  "classes.ground-cmb.state": "active",
+  "classes.planck.chain_depth.0.status": "none"
+}

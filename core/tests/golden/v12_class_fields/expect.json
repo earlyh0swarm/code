@@ -2,7 +2,7 @@
   "claims.c0004.headline_eligible": false,
   "classes.bao-early-rd.chain_root": "spectra",
   "classes.combined.overlaps": [],
-  "classes.ground-cmb.chain_root": "none_public",
+  "classes.ground-cmb.chain_root": "maps",
   "classes.planck.chain_depth": [
     {
       "chain": "main",

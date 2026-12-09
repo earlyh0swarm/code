@@ -529,10 +529,10 @@ def evaluate(
             if b.get("token_id") == tok and rank[b["id"]] < r and baseline_ok[b["id"]] \
                     and verified(b) is True and b["id"] not in withdrawn:
                 return True
-        for k in numeric_checks:
+        for k in numeric_checks:  # v1.3.6: a counted check of another token's claim, calibration or not
             tgt = by_id.get(_payload(k).get("target"))
             if k.get("token_id") == tok and rank[k["id"]] < r and check_out[k["id"]]["counted"] \
-                    and tgt is not None and tgt.get("kind") == "claim" and not V.is_calibration(q_of(tgt["id"])):
+                    and tgt is not None and tgt.get("kind") == "claim":
                 return True
         return False
 
@@ -1052,13 +1052,16 @@ BRIEF = {"availability": "scout", "calibration": "baseline", "check": "checker",
          "stage": "producer", "stuck": "checker"}
 COST_KEY = {"availability": "idea", "calibration": "baseline", "check": "check", "claim": "claim",
             "clarity": "idea", "dispute": "dispute", "fidelity": "idea", "finding": "idea", "idea": "idea",
-            "review": "idea", "section": "idea", "split": "claim", "stage": "claim", "stuck": "check"}
+            "review": "idea", "section": "idea", "split": "claim", "stage": "stage", "stuck": "check"}
 CHECK_KINDS = ("stuck", "check", "dispute")
 
 
-def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool) -> tuple[dict, str]:
-    table = cfg.get("needs", "cost", COST_KEY.get(kind, kind), default={}) or {}
-    row = dict(table.get(cls) or table.get("*") or {})
+def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool, stage: Optional[str] = None) -> tuple[dict, str]:
+    table = cfg.get("needs", "cost", COST_KEY.get(kind, kind), default=None)
+    if not table and kind == "stage":
+        table = cfg.get("needs", "cost", "claim", default={})
+    table = table or {}
+    row = dict((table.get(stage) if stage else None) or table.get(cls) or table.get("*") or {})
     tier = "heavy" if heavy else row.pop("tier", "standard")
     row.pop("tier", None)
     cost = {
@@ -1073,7 +1076,7 @@ def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool) -> tuple[dict, str
 
 def _need(cfg: RulesConfig, need_id: str, kind: str, cls: str, reason: str, *, target: Optional[str] = None,
           quantity: Optional[str] = None, stage: Optional[str] = None, heavy: bool = False) -> dict:
-    cost, tier = _cost(cfg, kind, cls, heavy)
+    cost, tier = _cost(cfg, kind, cls, heavy, stage)
     item = {"need_id": need_id, "kind": kind, "class": cls, "brief": BRIEF.get(kind, "explorer"),
             "reason": reason, "cost": cost, "tier": tier, "in_progress": 0}
     for k, v in (("target", target), ("quantity", quantity), ("stage", stage)):

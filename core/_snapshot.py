@@ -3917,6 +3917,36 @@ RULES_DEFAULT = json.loads(r'''{
      "needs_mcmc": true,
      "tier": "standard"
     }
+   },
+   "stage": {
+    "*": {
+     "cpu_hours": 50.0,
+     "download_gb": 50.0,
+     "install_risk": "med",
+     "needs_mcmc": false,
+     "tier": "standard"
+    },
+    "bao-redshifts": {
+     "cpu_hours": 20000.0,
+     "download_gb": 30000.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    },
+    "cmb-lensing-reconstruction": {
+     "cpu_hours": 3000.0,
+     "download_gb": 500.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    },
+    "cmb-maps": {
+     "cpu_hours": 2000.0,
+     "download_gb": 6000.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    }
    }
   },
   "exploration_every": 4,

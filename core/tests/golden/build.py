@@ -744,6 +744,10 @@ def needs_capacity_heavy_first():
     c = L.claim(A, 1, planck())
     L.lease(G, 2, f"check:{c}", facility="hpc")
     return L, 10, {"needs_head": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
+                   "needs_by_id.stage:cmb-maps.cost.cpu_hours": 2000.0, "needs_by_id.stage:cmb-maps.tier": "heavy",
+                   "needs_by_id.stage:bao-redshifts.cost.download_gb": 30000.0,
+                   "needs_by_id.stage:cmb-bandpowers.cost.cpu_hours": 50.0,
+                   "needs_by_id.calibration:planck-pr3-baseline.cost.cpu_hours": 40.0,
                    "needs_by_id.stage:cmb-maps.in_progress": 0}, {"needs_token": G}
 
 
@@ -969,7 +973,7 @@ def v12_class_fields():
         "classes.planck.chain_depth": [{"stage": "cmb-bandpowers", "status": "replicated", "chain": "main"},
                                        {"stage": "cmb-likelihood", "status": "none", "chain": "main"}],
         "classes.planck.chain_root": "maps", "classes.bao-early-rd.chain_root": "spectra",
-        "classes.ground-cmb.chain_root": "none_public",
+        "classes.ground-cmb.chain_root": "maps",          # v1.3.6: published ACT DR6 / SPT-3G D1 maps
         "classes.planck.extensions": {"LCDM+Neff": {"value": 67.0, "sigma": 1.0}},
         "classes.planck.representative": {"value": 67.31, "sigma": 0.54},
         "classes.planck.consistency.worst_sigma": None, "classes.planck.consistency.tests.0.status": "missing",
@@ -1056,8 +1060,8 @@ def v12_tensions_and_consistency():
 # --------------------------------------------------------------------------- v1.2: gate (§9.9)
 @case
 def v12_first_claim_gate():
-    """§9.9: a verified calibration baseline, or a counted check of another token's NON-calibration
-    claim, opens the gate; checks of calibration claims do not."""
+    """§9.9 (v1.3.6): a verified calibration baseline, or a counted check of another token's claim
+    (calibration or not), opens the gate; an off-target calibration of one's own does not."""
     L = Ledger(auto_onboard=False)
     L.onboard(A, 1)
     ca = L.claim(A, 2, planck())
@@ -1068,7 +1072,7 @@ def v12_first_claim_gate():
     cd = L.claim(D, 7, planck(67.30, knobs__theory__accuracy="d"))
     far = L.claim(E, 8, calibration(67.9), quantity="calibration:planck-pr3-baseline")   # outside 0.1 sigma
     ce = L.claim(E, 9, planck(67.32, knobs__theory__accuracy="e"))
-    return L, 20, {f"claims.{ca}.status": "unchecked", f"claims.{cb}.status": "pending_verification",
+    return L, 20, {f"claims.{ca}.status": "unchecked", f"claims.{cb}.status": "unchecked",  # v1.3.6: B checked C's calibration
                    f"claims.{cd}.status": "unchecked", f"claims.{far}.status": "unchecked",
                    f"claims.{ce}.status": "pending_verification"}
 
@@ -1362,6 +1366,52 @@ def v135_clarity_needs_a_declared_model():
     k = L.review(tok("3"), 23, r, "clarity", score=5)
     return L, 30, {f"checks.{k}.agrees": False, f"checks.{k}.reasons.0": "clarity: model family unknown (agent_model missing)",
                    f"report.sections.{r}.qualifies": False, f"report.sections.{r}.answer_status": "supported"}
+
+
+@case
+def v136_ground_cmb_from_published_maps():
+    """v1.3.6: ground-cmb is unblocked; its raw roots are the published ACT DR6 / SPT-3G D1 maps. A chain
+    act-dr6-maps -> cmb-bandpowers -> cmb-likelihood -> H0 derives ground-cmb and feeds its representative;
+    mixing ground and Planck maps is combined."""
+    L = Ledger()
+    act = [inp("act-dr6-maps", "raw")]
+    bp, _ = _stage(L, D, 1, "cmb-bandpowers", act, BP_OK)
+    lk, _ = _stage(L, E, 2, "cmb-likelihood", [from_claim(bp, "cmb-bandpowers", "D")], None)
+    a = planck(67.9, 0.7, knobs__theory__accuracy="act")
+    a["inputs"] = [from_claim(lk, "cmb-likelihood", "E")]
+    c = L.claim(A, 3, a, cls="ground-cmb")
+    for i, t in enumerate((B, C)):
+        b = planck(67.92, 0.7, knobs__theory__code="CLASS" if i == 0 else "CAMB", knobs__theory__accuracy=f"act{i}")
+        b["inputs"] = a["inputs"]
+        L.check(t, 4 + i, c, b)
+    mix = planck(67.6, 0.5, knobs__theory__accuracy="mix")
+    mix["inputs"].append(inp("spt3g-d1-maps", "raw"))
+    m = L.claim(F, 6, mix, cls="combined")
+    return L, 20, {f"claims.{bp}.derived_class": "ground-cmb", f"claims.{c}.derived_class": "ground-cmb",
+                   f"claims.{c}.headline_eligible": True, f"claims.{m}.derived_class": "combined",
+                   "classes.ground-cmb.representative": {"value": 67.9, "sigma": 0.7},
+                   "classes.ground-cmb.state": "active", "classes.ground-cmb.chain_root": "maps",
+                   "classes.ground-cmb.chain_depth": [{"stage": "cmb-bandpowers", "status": "replicated", "chain": "main"},
+                                                      {"stage": "cmb-likelihood", "status": "replicated", "chain": "main"}],
+                   "classes.ground-cmb.consistency.tests.0.split_id": "cmb-frequency-channels",
+                   "classes.planck.chain_depth.0.status": "none"}   # ground products never count for planck
+
+
+@case
+def v136_gate_opened_by_checking_a_calibration():
+    """§9.9 (v1.3.6): a counted check of another token's calibration claim opens the gate (and counts for
+    nothing else); checking one's own calibration never counts."""
+    L = Ledger(auto_onboard=False)
+    cal = L.onboard(B, 1)
+    k = L.check(A, 2, cal, calibration(67.28, knobs__theory__code="CLASS", knobs__theory__accuracy="onboard-B"))
+    ca = L.claim(A, 3, planck(knobs__theory__accuracy="a"))
+    own = L.onboard(C, 4)
+    L.check(C, 5, own, calibration(67.28, knobs__theory__code="CLASS", knobs__theory__accuracy="onboard-C"))
+    far = L.claim(D, 6, calibration(67.9), quantity="calibration:planck-pr3-baseline")       # outside 0.1 sigma
+    L.check(C, 7, far, calibration(67.91, knobs__theory__code="CLASS"))                     # C checks D's
+    cc = L.claim(C, 8, planck(knobs__theory__accuracy="c"))
+    return L, 20, {f"checks.{k}.counted": True, f"claims.{ca}.status": "unchecked",
+                   f"claims.{cal}.status": "unchecked", f"claims.{cc}.status": "unchecked"}
 
 
 @case
@@ -1773,6 +1823,17 @@ def v12_product_sizes_and_shards():
             ("claim", prod("cmb-maps", 10 ** 6), [], [("schema_invalid", "/analysis/products/0/shards")], []),
             ("claim", prod("cmb-maps", 10 ** 6, ["sky_tile:1"]), [],
              [("vocab_unknown", "/analysis/products/0/shards/0/shard_id")], [])]
+
+
+@static_case
+def v136_luna_inputs_need_bbn_knobs():
+    """§1.2 (v1.3.6): luna2020-* inputs require knobs.bbn."""
+    a = generic(0.02236, 0.0004, [inp("luna2020-dpg-table", "raw")], {"rd_source": "bbn"}, level="exfor", cfg="luna")
+    ok = generic(0.02236, 0.0004, [inp("luna2020-dpg-table", "raw")], {"bbn": BBN, "rd_source": "bbn"}, level="exfor",
+                 cfg="luna-ok")
+    return [("claim", _claim(a, quantity="omega_b", units="dimensionless", **{"class": "bao-early-rd"}), [],
+             [("knobs_missing_block", "/analysis/knobs/bbn")], []),
+            ("claim", _claim(ok, quantity="omega_b", units="dimensionless", **{"class": "bao-early-rd"}), [], [], [])]
 
 
 @static_case

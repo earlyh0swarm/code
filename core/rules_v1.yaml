@@ -119,6 +119,11 @@ needs:
       rd-free:      {cpu_hours: 24.0, download_gb: 20.0, needs_mcmc: true, install_risk: high, tier: heavy}
     dispute:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+    stage:                          # per product stage (rough planning numbers; WS7 to refine)
+      "*":                        {cpu_hours: 50.0, download_gb: 50.0, needs_mcmc: false, install_risk: med, tier: standard}
+      bao-redshifts:              {cpu_hours: 20000.0, download_gb: 30000.0, needs_mcmc: false, install_risk: high, tier: heavy}   # own redshift fits, DESI DR1 spectra
+      cmb-lensing-reconstruction: {cpu_hours: 3000.0, download_gb: 500.0, needs_mcmc: false, install_risk: high, tier: heavy}      # maps + simulations for mean field / N0
+      cmb-maps:                   {cpu_hours: 2000.0, download_gb: 6000.0, needs_mcmc: false, install_risk: high, tier: heavy}     # PR2 audit, one frequency of ~24.5 TB timelines
     idea:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
 

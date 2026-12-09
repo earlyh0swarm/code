@@ -1,17 +1,17 @@
 # core (WS1): validation, fingerprints, rules engine
 
 Pure Python 3.11, standard library only at runtime. Implements `contracts/api.md` §6 and
-`contracts/rules.md` v1.3.5 (§1–§13). No I/O and no network inside the engine:
+`contracts/rules.md` v1.3.6 (§1–§13). No I/O and no network inside the engine:
 `evaluate()` and `needs()` are deterministic, and `rules.dumps()` gives byte-stable output.
 
 ```bash
 pip install -r core/requirements.txt
-pytest core                                  # 196 tests, offline, about 1 s
+pytest core                                  # 202 tests, offline, about 1 s
 python -m core.tests.golden.build --check    # golden files up to date
 python core/tools/gen_snapshot.py --check    # embedded contracts + rules_v1.yaml up to date
 ```
 
-## Interface (v1.3.5)
+## Interface (v1.3.6)
 
 ```python
 # core/validate.py
@@ -88,7 +88,9 @@ and `seen_through` (the last object evaluated, so the next run knows which objec
   - Non-heavy leased items go last.
   - With `token_id`, heavy stage needs go first for tokens whose latest lease declares a facility in `heavy_facilities`, and after the rest for everyone else.
   - Items carry `brief`, `in_progress`, `cost.facility`, and `slots` for heavy needs.
-- **§9.9 gate.** A verified `calibration:planck-pr3-baseline` within tolerance opens it, as does a counted check of another token's non-calibration claim. Checks of calibration claims don't open it.
+- **§9.9 gate (v1.3.6).** A verified `calibration:planck-pr3-baseline` within tolerance opens it, as does a counted check of another token's claim, calibration or not. Checks of calibration claims count toward the gate and nothing else.
+- **Ground CMB (v1.3.6).** The published ACT DR6 and SPT-3G D1 maps (`act-dr6-maps`, `spt3g-d1-maps`) are ground-cmb raw roots and signal `ground` in class derivation. Mixed with Planck maps, a chain is `combined`.
+- **Needs costs.** `needs.cost.stage` rows in `rules_v1.yaml` give per-stage planning numbers for stage needs: rough heavy-stage values for WS7 to refine, and a default of 50 CPU-h for the rest.
 
 ## Golden tests
 
