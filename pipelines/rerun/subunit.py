@@ -111,6 +111,10 @@ def parse_declaration(raw: bytes, analysis: dict, allow_file_urls: bool) -> dict
         if roots and r["dataset_id"] not in roots:
             raise DeclarationError(f"subunit raw[{i}].dataset_id {r['dataset_id']!r} is not a raw root")
         _check_url(r["url"], allow_file_urls, f"raw[{i}].url")
+        rng = r.get("range")
+        if rng is not None and not (isinstance(rng, list) and len(rng) == 2
+                                    and all(type(v) is int for v in rng) and 0 <= rng[0] < rng[1]):
+            raise DeclarationError(f"subunit raw[{i}].range must be [start, end) integers or null")
     return {"product_type": pt, "kind": d["kind"], "id": d["id"], "raw": raw_entries,
             "tile": tile, "output": d["output"], "match": d.get("match", "hash_or_metric")}
 

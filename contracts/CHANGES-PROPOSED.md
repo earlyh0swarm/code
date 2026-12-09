@@ -399,3 +399,14 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 14. **Question tree.** See `science/question_tree_review.md`: add thresholds, add q1.6 (SN photometry),
     q1.7 (lensing chain), q2.4 (cross-class χ²/PTE) and q4.4 (w0wa), split q1.1/q1.2/q1.3/q1.5, and make
     q5 one child per class.
+
+## WS4 (rerun runner): WS7 compatibility, 2026-12-09
+
+14. **Byte ranges (supports WS7 item 11).** The runner now implements `range: [start, end)` on
+    `data_manifest.json` entries and on `subunit.json` `raw` entries: an HTTP Range request that must
+    come back as `206` with the matching `Content-Range`; sha256 is of the slice; cache keys are
+    unchanged (they are already the slice sha256s). A server that ignores Range is `bad_bundle`.
+    Checked against IRSA with WS7's PR2 OD0500 slice. To be documented in api.md §7 (v1.3.5).
+15. **Bundle environment.** api.md §5 should list what WS7's bundles read: `H0E_SCRATCH` (writable
+    scratch, `/tmp/h0e` on the tmpfs), `H0E_BESTFIT` (`/bundle/object.json`), `H0E_NPROC` (1 in spot
+    checks), next to `H0E_WORK`, `H0E_DATA`, `H0E_BUNDLE`, `H0E_OFFSET_SEED`, `H0E_MODE`.

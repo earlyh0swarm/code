@@ -26,10 +26,15 @@ docker run --network none --read-only --tmpfs /tmp:rw,exec,size=4g \
 
 - `/bundle`: every attachment by name, plus `object.json` (the ledger payload, so
   `run.sh` can read `analysis.bestfit.params`).
-- `/data`: `data_manifest.json` entries at their `dest`, sha256-verified.
+- `/data`: `data_manifest.json` entries at their `dest`, sha256-verified. An entry may carry
+  `range: [start, end)` (WS7 proposal 11): the runner fetches only those bytes with an HTTP
+  Range request, requires a `206` with the matching `Content-Range` (a server that ignores
+  Range is `bad_bundle`, never a whole-file fallback) and checks sha256 of the slice.
 - `/work`: empty and writable; `run.sh` must write `/work/spotcheck.json`.
 - Env: `H0E_OFFSET_SEED`, `H0E_OBJECT_ID`, `H0E_THREADS`, `OMP_NUM_THREADS`,
-  `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`.
+  `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`, and for WS7's bundle
+  contract `H0E_SCRATCH=/tmp/h0e` (on the tmpfs), `H0E_BESTFIT=/bundle/object.json`,
+  `H0E_NPROC=1`.
 
 `bundle.env` is one of `image:<ref>@sha256:<digest>` (pulled), a Dockerfile
 attachment (built, with network, by the runner), or an `environment.yml`
