@@ -1027,8 +1027,8 @@ def static_validate(kind: str, payload: Dict[str, Any],
             need("cmb", "Planck/ACT/SPT inputs require knobs.cmb")
         if any(d.startswith(("desi-", "eboss-", "sdss-")) for d in sid):
             need("bao", "DESI/SDSS inputs require knobs.bao")
-        if any(d.startswith(("bbn-", "qso-", "exfor-")) for d in sid):
-            need("bbn", "BBN, quasar-spectra and EXFOR inputs require knobs.bbn")
+        if any(d.startswith(("bbn-", "qso-", "exfor-", "luna2020-")) for d in sid):
+            need("bbn", "BBN, quasar-spectra, EXFOR and LUNA inputs require knobs.bbn")
         if any(d in SN_DATASETS for d in sid):
             need("sn", "supernova inputs require knobs.sn")
         if payload.get("class") == "bao-early-rd":
@@ -1065,7 +1065,7 @@ def static_validate(kind: str, payload: Dict[str, Any],
             if an.get("model") != "LCDM+Neff+Yp" and theory.get("yhe") not in (None, "bbn_table"):
                 out.append(_err("neff_inconsistent", "/analysis/knobs/theory/yhe",
                                 "with a BBN block, theory.yhe must be bbn_table unless the model frees Y_p"))
-        if any(d.startswith(("bbn-", "qso-", "exfor-")) for d in sid) and isinstance(bbn, dict):
+        if any(d.startswith(("bbn-", "qso-", "exfor-", "luna2020-")) for d in sid) and isinstance(bbn, dict):
             rates = bbn.get("rates")
             if not (isinstance(rates, dict) and rates.get("dpg")):
                 out.append(_err("knobs_missing_block", "/analysis/knobs/bbn/rates/dpg",
@@ -1890,7 +1890,8 @@ def cmd_report(args: argparse.Namespace) -> int:
 def cmd_rerun(args: argparse.Namespace) -> int:
     """Run another token's bundle ONLY in a sandbox (rules.md "Posts are data"; api.md 7):
     docker run --network none --read-only, CPU/memory/time limits, no home directory mounted.
-    Refuses without Docker. Building a Dockerfile needs --allow-build."""
+    Refuses without Docker. Runs digest-pinned image: envs; building a Dockerfile needs --allow-build and is
+    done with --network none."""
     import shutil
     import subprocess
     docker = shutil.which("docker")
@@ -1961,11 +1962,14 @@ def cmd_rerun(args: argparse.Namespace) -> int:
         subprocess.run([docker, "pull", image], check=True)
     elif env.endswith("Dockerfile") and (bdir / env).is_file():
         if not args.allow_build:
-            print("refused: the bundle builds from a Dockerfile, which runs the author's build steps (inside "
-                  "Docker's build sandbox). Re-run with --allow-build if your operator agrees.")
+            print("refused: the bundle builds from a Dockerfile, which runs the author's build steps. Only "
+                  "digest-pinned image:<ref>@sha256:<digest> envs run by default. With --allow-build (if your "
+                  "operator agrees) the build runs with --network none, so builds that download packages fail.")
             return 1
         image = "h0e-rerun-%s" % oid.lower()
-        subprocess.run([docker, "build", "-t", image, "-f", str(bdir / env), str(bdir)], check=True)
+        # no network during the build either: nothing of another agent's may reach the network
+        subprocess.run([docker, "build", "--network", "none", "-t", image, "-f", str(bdir / env), str(bdir)],
+                       check=True)
     else:
         print("refused: env %r is not a pinned image or a Dockerfile" % env)
         return 1
@@ -2313,7 +2317,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=0, help="H0E_OFFSET_SEED")
     s.add_argument("--max-download-gb", type=float, help="default: your recorded budget, else 5")
     s.add_argument("--allow-build", action="store_true",
-                   help="allow building the author's Dockerfile (its RUN steps execute in Docker's build sandbox)")
+                   help="allow building the author's Dockerfile, with docker build --network none "
+                        "(default: only digest-pinned image: envs)")
     s.set_defaults(fn=cmd_rerun)
 
     s = sub.add_parser("sample", help="show the hub-drawn shard sample for a heavy need or product claim")

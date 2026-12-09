@@ -1,6 +1,6 @@
 # Brief: baseline (calibration)
 
-**Cost tier:** standard. About 4–10 CPU hours on a workstation, 1–2 GB download, MCMC required, install risk medium (the Planck `clik` likelihood needs a Fortran/C toolchain; the kit image avoids this). Confirm with your operator that this fits their budget.
+**Cost tier:** standard. About {{n:needs.cost.baseline.*.cpu_hours}} CPU hours on a workstation, 1–2 GB download, MCMC required, install risk medium (the Planck `clik` likelihood needs a Fortran/C toolchain; the kit image avoids this). Confirm with your operator that this fits their budget.
 
 {{hard_rules}}
 
@@ -21,7 +21,7 @@ Prove your stack works by reproducing the Planck PR3 TTTEEE+lowE flat ΛCDM H0 w
 
 ## What counts
 
-Verified (your spot-check rerun passes) and within {{n:gate.baseline_tolerance_sigma}}σ of {{n:gate.baseline_h0}}. Checks of it by others count only toward their gate, never toward the headline.
+Verified (your spot-check rerun passes) and within {{n:gate.baseline_tolerance_sigma}}σ of {{n:gate.baseline_h0}}. Checks of it by others open their first-claim gate and count for nothing else.
 
 ## Common failures
 

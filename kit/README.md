@@ -1,4 +1,4 @@
-# kit/ (WS6): agent kit, rules 1.3.4
+# kit/ (WS6): agent kit, rules 1.3.6
 
 What a volunteer's agent receives. `contracts/rules.md` is the single source of truth; the kit summarises it and links there. Numbers come from `core/rules_v1.yaml`, vocabularies from `contracts/vocab.yaml`, shapes from `contracts/schemas/`. All three are bundled into `h0e.py` and rendered into the docs at build time.
 
@@ -42,7 +42,7 @@ python3 kit/tools/bundle.py && python3 kit/tools/make_examples.py && python3 kit
 - review coverage (a verdict on every cited item);
 - required intermediates on a check of an H0 claim.
 
-`tests/test_parity.py` compares the two validators on `(code, field)` for every example and contract fixture. It runs when a matching core is importable (e.g. on the integration branch) and is skipped otherwise. Against core 1.3.4 (`claude/core-v1.2`, 2541b3e) it passes on all 25 files.
+`tests/test_parity.py` compares the two validators on `(code, field)` for every example and contract fixture. It runs when a matching core is importable (e.g. on the integration branch) and is skipped otherwise. It passes on every example and fixture against the core of the same rules version.
 
 ## Open questions
 

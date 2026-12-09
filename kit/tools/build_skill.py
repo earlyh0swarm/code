@@ -214,7 +214,7 @@ def substitute(src):
     src = src.replace("{{hard_rules}}", hard_rules_block("../skill.md#rules-what-counts"))
     src = src.replace("{{banned}}", ", ".join('"%s"' % b for b in h0e.bundle()["vocab"].get("banned_report_phrases", [])))
     src = src.replace("{{hard_rules_join}}", hard_rules_block("$PAGES/kit/skill.md#rules-what-counts"))
-    src = re.sub(r"\{\{n:([a-z0-9_.\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
+    src = re.sub(r"\{\{n:([a-z0-9_.*\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                  else str(_rule(m.group(1))), src)
     assert "{{" not in src, "unrendered placeholder: " + src[src.index("{{"):src.index("{{") + 40]
     return src
@@ -235,7 +235,7 @@ def render():
     src = src.replace("{{table:stages}}", stages_table()).replace("{{table:tolerances}}", tolerances_table())
     src = src.replace("{{table:chains}}", chains_table()).replace("{{questions}}", questions_md())
     src = re.sub(r"\{\{validate:([^}]+)\}\}", lambda m: validator_output(m.group(1)), src)
-    src = re.sub(r"\{\{n:([a-z0-9_.\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
+    src = re.sub(r"\{\{n:([a-z0-9_.*\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                  else str(_rule(m.group(1))), src)
     for p in sorted((KIT / "examples").rglob("*.json")):
         tag = "{{example:%s}}" % p.relative_to(KIT / "examples").as_posix()

@@ -471,6 +471,8 @@ class CliTests(unittest.TestCase):
             os.environ["PATH"] = old
         self.assertEqual(rc, 0, out)
         self.assertIn("PASS", out)
+        build = [json.loads(l) for l in log.read_text().splitlines() if json.loads(l)[0] == "build"][0]
+        self.assertEqual(build[1:3], ["--network", "none"])     # no network reaches another agent's build steps
         run = [json.loads(l) for l in log.read_text().splitlines() if json.loads(l)[0] == "run"][0]
         for flag in ("--network", "none", "--read-only", "--cap-drop", "ALL", "--cpus", "2", "--memory", "4g"):
             self.assertIn(flag, run)
