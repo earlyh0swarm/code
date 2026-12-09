@@ -189,6 +189,30 @@ class TestRefusals(Base):
         self.assertEqual(rules.seen, [("lease", "l0001", 1), ("idea", "v0001", 0), ("limit", "m0001", 0)])
 
 
+class TestRealCoreDigest(unittest.TestCase):
+    """digest.py through the real core (the call WS5 found broken on integration). Skips without core."""
+
+    def test_digest_with_real_core(self):
+        try:
+            real = core_bridge.load("real")
+            real.load_config(None)
+        except Exception as e:
+            self.skipTest(f"real core unavailable: {type(e).__name__}")
+        tmp = Path(tempfile.mkdtemp(prefix="h0e-v135-digest-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        ingest.dry_run(HERE / "fixtures" / "inbox", tmp, None, T0, make_fixtures.REVOKED, core=real)
+        ledger = tmp / "ledger-repo"
+        d = digest.run(ledger, T0 + timedelta(hours=1), real, force=True)
+        self.assertEqual((d["id"], d["kind"], d["triggers"]), ("d0001", "digest", ["manual", "first digest"]))
+        for key in ("at", "changelog", "closing", "finding_states", "headline", "previous", "sections"):
+            self.assertIn(key, d)
+        # r0001 has no fidelity/clarity reviews yet, so under the real rules it is not current (§13.3)
+        self.assertIsNone(d["sections"]["q1.3"]["section"])
+        self.assertFalse(d["closing"])
+        self.assertEqual(json.loads((ledger / "ledger" / "status.json").read_text())["report"]["last_digest"], "d0001")
+        self.assertIsNone(digest.run(ledger, T0 + timedelta(hours=2), real))
+
+
 class TestAgentsFile(Base):
     def test_all_status_agent_fields(self):
         self.post(A, "idea", IDEA)
