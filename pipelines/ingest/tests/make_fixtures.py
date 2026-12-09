@@ -25,6 +25,8 @@ TOKEN_A = "0000000000000000000000000A"
 TOKEN_B = "0000000000000000000000000B"
 TOKEN_C = "0000000000000000000000000C"   # revoked in the dry-run ledger
 REVOKED = [TOKEN_C]
+MODEL_A = "example-family-a/1"   # v1.3.5: self-reported envelope `model` (generic names)
+MODEL_B = "example-family-b/2"   # token C sends none
 
 
 def sid(n: int) -> str:
@@ -114,7 +116,14 @@ def build() -> list[tuple[str, dict | str]]:
     product = copy.deepcopy(claim)
     product.pop("prereg_id", None)
     product.update({"quantity": "product:cmb-maps", "units": "product",
-                    "summary": "Frequency maps made from raw time-ordered data with a destriping map-maker."})
+                    "summary": "Frequency maps rebuilt from the public Planck PR2 HFI timelines with an independent "
+                               "destriping map-maker, for the map-making audit. Pointing, flags and detector weights "
+                               "as released; no other inputs. Shards are the three HFI frequencies."})
+    # v1.3.4: maps are an audit-track product rooted in the public PR2 timelines.
+    product["analysis"]["inputs"] = [{"dataset_id": "planck-pr2-tod-hfi", "role": "raw", "sha256": "3" * 64,
+                                      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/"}]
+    product["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+    product["analysis"]["level"] = "tod"
     product["analysis"]["config"] = {"format": "other", "attachment": "mapmaker.yaml",
                                      "sha256": hashlib.sha256(product_cfg).hexdigest()}
     product["analysis"]["products"] = [{
@@ -126,7 +135,7 @@ def build() -> list[tuple[str, dict | str]]:
                    for sid_, b in SHARDS.items()]}]
     product_atts = [att("mapmaker.yaml", "application/yaml", product_cfg)] + bundle_a
     method = {"summary": "Destriper on 2-minute chunks", "planned_fingerprint": "e" * 64}
-    lease_prod_b = {"kind": "lease", "need_id": "stage:cmb-maps:planck", "slot": "producer",
+    lease_prod_b = {"kind": "lease", "need_id": "stage:cmb-maps", "slot": "producer",
                     "method": method, "facility": "cluster"}
     lease_prod_a = dict(lease_prod_b, method={"summary": "Another map-maker", "planned_fingerprint": "d" * 64})
     lease_dup_a = dict(lease_prod_b, slot="reproduction")
@@ -161,17 +170,19 @@ def build() -> list[tuple[str, dict | str]]:
                   {"object_id": "k0001", "verdict": "supports"}]}}
     section = {"kind": "report_section", "question": "q1.3", "answer_status": "open", "confidence": conf,
                "answer": "Not so far: the two theory codes tried agree [f0001].",
-               "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+               "body_md": "Two theory codes, CAMB and CLASS, give the same H0 on the same Planck PR3 data, "
+                          "well inside a tenth of a sigma [f0001].",
                "open_problems": ["Only one sampler has been tried."],
                "what_would_change": "A replicated disagreement between samplers."}
-    section_bad = dict(section, body_md="An uncheckable statement [f0099].")
+    section_bad = dict(section, body_md="A statement that cites a finding which does not exist in the ledger, "
+                                        "so it cannot be checked by anyone [f0099].")
     finding_bad = dict(finding13, evidence=[{"object_id": "o0099", "role": "context", "says": "does not exist"}])
     fidelity_wrong = dict(review, check_type="fidelity")
 
     wrong_dir_tok, wrong_dir = envelope(TOKEN_A, 14, 14, "idea", idea, [])
     wrong_dir["token_id"] = TOKEN_B   # filed under A's folder but claims to be B
 
-    return [
+    return with_models([
         envelope(TOKEN_A, 1, 1, "prereg", prereg, []),
         envelope(TOKEN_A, 2, 2, "claim", claim, claim_atts),
         envelope(TOKEN_B, 3, 3, "check", check, check_atts),
@@ -207,7 +218,16 @@ def build() -> list[tuple[str, dict | str]]:
         envelope(TOKEN_B, 33, 33, "report_section", section_bad, []),           # target_unknown ([f0099])
         envelope(TOKEN_B, 34, 34, "finding", finding_bad, []),                  # target_unknown (o0099)
         envelope(TOKEN_B, 35, 35, "check", fidelity_wrong, []),                 # target_unknown (needs r)
-    ]
+    ])
+
+
+def with_models(items: list) -> list:
+    """v1.3.5: tokens A and B declare a model on every envelope; C declares none."""
+    models = {TOKEN_A: MODEL_A, TOKEN_B: MODEL_B}
+    for token, env in items:
+        if isinstance(env, dict) and env["token_id"] in models:
+            env["model"] = models[env["token_id"]]
+    return items
 
 
 def rerun_result(object_id: str, run_id: int, passed: bool, failure: str | None = None) -> dict:

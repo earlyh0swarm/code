@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "check",
+  "model": "example-family-b/2",
   "payload": {
     "check_type": "review",
     "kind": "check",

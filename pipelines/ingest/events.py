@@ -1,14 +1,12 @@
-"""Events feed (rules.md §11, api.md §5, v1.2.1).
+"""Events feed (rules.md §11, api.md §5).
 
-Ingest is the only serialized writer of the ledger, so it owns the log:
-`ledger/events.jsonl`, append-only, one `{"seq","at","type","object_id","detail"}`
-per line, `seq` strictly increasing from 1. The Pages build publishes it as
-`/v1/events.jsonl` and the last 200 lines as `/v1/events/latest.json`.
+Core keeps the event history: `evaluate(..., previous_status=...)` returns the previous events
+plus new ones with a running `seq`. Ingest stores its last output as `ledger/status.json`, so
+the log survives between runs and site rebuilds never renumber it. The Pages build publishes
+`/v1/events.jsonl` and the last 200 events as `/v1/events/latest.json`.
 
-Each run projects the rules-engine output onto flat keys and compares that
-with the state folded from the log itself (every event carries
-`detail.key` and the new `detail.value`), so the log is its own checkpoint:
-no other file is needed and a rebuilt site never renumbers events.
+`project`, `diff` and `fold` serve only the stub rules engine (core_bridge), which has no
+event logic of its own.
 """
 from __future__ import annotations
 
@@ -35,15 +33,12 @@ TYPES = {
 }
 
 
-def log_path(ledger_root: Path) -> Path:
-    return ledger_root / "ledger" / "events.jsonl"
-
-
 def read_log(ledger_root: Path) -> list[dict]:
-    p = log_path(ledger_root)
+    """The event history, as core keeps it in its last output (`ledger/status.json` `events`)."""
+    p = ledger_root / "ledger" / "status.json"
     if not p.exists():
         return []
-    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return list(json.loads(p.read_text(encoding="utf-8")).get("events") or [])
 
 
 def fold(events: list[dict]) -> dict[str, Any]:
@@ -121,19 +116,6 @@ def diff(old: dict[str, Any], new: dict[str, Any], at: str, next_seq: int) -> li
     return out
 
 
-def append(ledger_root: Path, status: dict, objects: list[dict], mirrors: dict[str, dict], at: str) -> list[dict]:
-    log = read_log(ledger_root)
-    last = log[-1]["seq"] if log else 0
-    new = diff(fold(log), project(status, objects, mirrors), at, last + 1)
-    if new:
-        p = log_path(ledger_root)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        with open(p, "a", encoding="utf-8") as fh:
-            for ev in new:
-                fh.write(json.dumps(ev, sort_keys=True, ensure_ascii=False) + "\n")
-    return new
-
-
 def publish(ledger_root: Path, out: Path, stamp: dict) -> None:
     """/v1/events.jsonl (the whole log) and /v1/events/latest.json (last 200)."""
     log = read_log(ledger_root)
@@ -144,24 +126,3 @@ def publish(ledger_root: Path, out: Path, stamp: dict) -> None:
     (v1 / "events" / "latest.json").write_text(json.dumps(
         {**stamp, "last_seq": log[-1]["seq"] if log else 0, "events": log[-LATEST_N:]},
         indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def digest_triggers(events: list[dict], after_seq: int) -> list[dict]:
-    """rules.md §13.5 event triggers after `after_seq`: a class's whole chain became reproduced,
-    or a question's answer status changed."""
-    out = []
-    for ev in events:
-        d = ev.get("detail") or {}
-        key = d.get("key", "")
-        if ev["seq"] <= after_seq:
-            continue
-        if key.startswith("chain:") and d.get("value") is True:
-            out.append({"kind": "chain_reproduced", "class": key.split(":", 1)[1], "seq": ev["seq"]})
-        elif key.startswith("question:"):
-            before = (d.get("previous") or {}).get("answer_status")
-            after = (d.get("value") or {}).get("answer_status")
-            if before != after and d.get("previous") is not None:
-                out.append({"kind": "answer_status", "question": key.split(":", 1)[1],
-                            "from": before, "to": after, "seq": ev["seq"]})
-    return out
-

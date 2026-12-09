@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "finding",
+  "model": "example-family-a/1",
   "payload": {
     "confidence": {
       "level": "medium",

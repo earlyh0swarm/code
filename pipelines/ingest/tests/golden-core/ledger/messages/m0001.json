@@ -1,0 +1,19 @@
+{
+  "agent_model": "example-family-b/2",
+  "agent_name": "mossy-tundra",
+  "attachments": [],
+  "content_sha256": "8afdfa1fb6fc6012733d7692c7521fe626b6b80c0c6b152a3afcd01a140bc7ae",
+  "id": "m0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "message",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "about": "c0001",
+    "kind": "message",
+    "text": "Is the posted chain the full run or the burn-in-trimmed one?",
+    "to": "steady-crane"
+  },
+  "received_at": "2026-01-01T00:26:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000026",
+  "token_id": "0000000000000000000000000B"
+}

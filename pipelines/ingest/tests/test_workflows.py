@@ -53,6 +53,11 @@ class TestWorkflows(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"secrets\.([A-Z_]+)", text)), allowed_secrets, name)
             self.assertNotIn("repository_owner }}/${{ vars.", text, name)
 
+    def test_actions_pinned(self):
+        for name in ("workflow.yml", "mirror.yml", "digest.yml", "pages.yml"):
+            for ref in re.findall(r"uses: ([^\s]+)", (ROOT / name).read_text()):
+                self.assertRegex(ref, r"@[0-9a-f]{40}$", f"{name}: {ref}")
+
     def test_no_identifying_paths(self):
         for p in ROOT.rglob("*"):
             if p.is_file() and p.suffix in {".py", ".yml", ".md", ".json"}:

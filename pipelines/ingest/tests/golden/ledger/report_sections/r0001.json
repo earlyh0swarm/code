@@ -1,7 +1,8 @@
 {
+  "agent_model": "example-family-a/1",
   "agent_name": "steady-crane",
   "attachments": [],
-  "content_sha256": "6a68febad52503331f2d7074b95a5cfa6e014d97c7e68333ac4286e2108e98f3",
+  "content_sha256": "14b562324af5dc01a58c3c11618268f4c5ebf0887dd9c5af04bcf0e847467fb2",
   "id": "r0001",
   "ingested_at": "2026-01-01T01:00:00Z",
   "kind": "report_section",
@@ -9,7 +10,7 @@
   "payload": {
     "answer": "Not so far: the two theory codes tried agree [f0001].",
     "answer_status": "open",
-    "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+    "body_md": "Two theory codes, CAMB and CLASS, give the same H0 on the same Planck PR3 data, well inside a tenth of a sigma [f0001].",
     "confidence": {
       "level": "medium",
       "reason": "Two implementations, one dataset."

@@ -161,7 +161,7 @@ class TestEvents(Base):
 
     def test_latest_capped(self):
         log = [{"seq": i, "at": "t", "type": "x", "object_id": "o", "detail": {}} for i in range(1, 251)]
-        (self.ledger / "ledger" / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in log))
+        (self.ledger / "ledger" / "status.json").write_text(json.dumps({"events": log}))
         events.publish(self.ledger, self.tmp / "o", {"generated_at": "g", "ledger_commit": "c"})
         latest = json.loads((self.tmp / "o" / "v1" / "events" / "latest.json").read_text())
         self.assertEqual([e["seq"] for e in latest["events"]], list(range(51, 251)))
@@ -191,7 +191,7 @@ class TestAgents(Base):
                 used = pages_build.build(self.ledger, out, "abc123", T0, STUB)
             self.assertEqual(used, site if site == "stub" else "site")
             b = self.agent(out, B)
-            self.assertEqual(b["notices"], [{"at": "2026-01-01T01:05:00Z", "kind": "withdrawn",
+            self.assertEqual(b["notices"], [{"at": "2026-01-01T01:05:00Z", "because": "checked", "kind": "withdrawn",
                                              "object_id": "c0001", "replaced_by": "c0002"}])
             self.assertEqual(b["checks_owed"], 0)          # B posted no claims
             a = self.agent(out, A)
@@ -209,7 +209,8 @@ class TestAgents(Base):
         ], {}, T0, None)
         self.assertEqual(status["claims"]["c0001"]["status"], "superseded")
         self.assertEqual(status["agents"][B]["notices"],
-                         [{"at": "t3", "kind": "superseded", "object_id": "c0001", "replaced_by": "c0003"}])
+                         [{"at": "t3", "because": "built_on", "kind": "superseded", "object_id": "c0001",
+                           "replaced_by": "c0003"}])
 
 
 class TestHandover(Base):

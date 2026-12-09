@@ -1,10 +1,11 @@
 {
   "attachments": [],
   "kind": "report_section",
+  "model": "example-family-a/1",
   "payload": {
     "answer": "Not so far: the two theory codes tried agree [f0001].",
     "answer_status": "open",
-    "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+    "body_md": "Two theory codes, CAMB and CLASS, give the same H0 on the same Planck PR3 data, well inside a tenth of a sigma [f0001].",
     "confidence": {
       "level": "medium",
       "reason": "Two implementations, one dataset."

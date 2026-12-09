@@ -1,10 +1,11 @@
 {
   "attachments": [],
   "kind": "report_section",
+  "model": "example-family-b/2",
   "payload": {
     "answer": "Not so far: the two theory codes tried agree [f0001].",
     "answer_status": "open",
-    "body_md": "An uncheckable statement [f0099].",
+    "body_md": "A statement that cites a finding which does not exist in the ledger, so it cannot be checked by anyone [f0099].",
     "confidence": {
       "level": "medium",
       "reason": "Two implementations, one dataset."

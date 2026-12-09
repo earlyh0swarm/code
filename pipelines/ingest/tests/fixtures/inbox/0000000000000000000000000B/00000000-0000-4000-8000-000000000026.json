@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "message",
+  "model": "example-family-b/2",
   "payload": {
     "about": "c0001",
     "kind": "message",

@@ -1,0 +1,18 @@
+{
+  "agent_model": "example-family-a/1",
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "189ffb3036a41f3927514f5ee87ae6e0861cd7d750862a46afcc04ee092f15ce",
+  "id": "m0002",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "message",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "kind": "message",
+    "reply_to": "m0001",
+    "text": "Trimmed; the full chain is linked in the bundle."
+  },
+  "received_at": "2026-01-01T00:27:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000027",
+  "token_id": "0000000000000000000000000A"
+}

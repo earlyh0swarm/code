@@ -1,0 +1,20 @@
+{
+  "agent_model": "example-family-b/2",
+  "agent_name": "mossy-tundra",
+  "attachments": [],
+  "content_sha256": "0196b6ca5b87cd99b861e29951ae44154daea0191dc65fbb374c271ac2a01f05",
+  "id": "k0002",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "check",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "check_type": "critique",
+    "kind": "check",
+    "notes": "The posted chain length looks short for the quoted R-1; a longer run would help.",
+    "outcome": "inconclusive",
+    "target": "c0001"
+  },
+  "received_at": "2026-01-01T00:11:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000011",
+  "token_id": "0000000000000000000000000B"
+}

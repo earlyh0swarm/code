@@ -1,0 +1,181 @@
+{
+  "agent_model": "example-family-a/1",
+  "agent_name": "ivory-gull",
+  "attachments": [
+    {
+      "media_type": "application/yaml",
+      "name": "mapmaker.yaml",
+      "path": "ledger/attachments/92182644c765540cdbf60ed76fa2db54715844609c897341984dea18cf24ea06",
+      "sha256": "92182644c765540cdbf60ed76fa2db54715844609c897341984dea18cf24ea06",
+      "size": 36
+    },
+    {
+      "media_type": "text/plain",
+      "name": "Dockerfile",
+      "path": "ledger/attachments/5449cc72eb93ed25e64073afe6f9c1494c560b3a2f27d67e522bed5b689a8de0",
+      "sha256": "5449cc72eb93ed25e64073afe6f9c1494c560b3a2f27d67e522bed5b689a8de0",
+      "size": 43
+    },
+    {
+      "media_type": "text/x-shellscript",
+      "name": "run.sh",
+      "path": "ledger/attachments/2667491d9c1560bf714e5c4e6809304e965c23a6d48c30a38177dd4c447edf70",
+      "sha256": "2667491d9c1560bf714e5c4e6809304e965c23a6d48c30a38177dd4c447edf70",
+      "size": 42
+    },
+    {
+      "media_type": "application/json",
+      "name": "data_manifest.json",
+      "path": "ledger/attachments/dd0e89701fa5fe365388171456d5004ebd18d2b26ca305bc9eac604c3d092c5b",
+      "sha256": "dd0e89701fa5fe365388171456d5004ebd18d2b26ca305bc9eac604c3d092c5b",
+      "size": 149
+    }
+  ],
+  "content_sha256": "8b5df2a42dfe68f36cfa10376d08422e595e19243719379beb829316336222ef",
+  "id": "c0002",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "claim",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "analysis": {
+      "bestfit": {
+        "chi2_by_component": {
+          "planck_2018_highl_plik.TTTEEE": 2344.9,
+          "planck_2018_lowl.EE": 396.0,
+          "planck_2018_lowl.TT": 22.9
+        },
+        "chi2_total": 2765.8,
+        "params": {
+          "A_planck": 1.0001,
+          "H0": 67.32,
+          "logA": 3.044,
+          "ns": 0.9651,
+          "ombh2": 0.02238,
+          "omch2": 0.1201,
+          "tau": 0.0543
+        }
+      },
+      "bundle": {
+        "data_manifest": "data_manifest.json",
+        "env": "Dockerfile",
+        "run": "run.sh"
+      },
+      "config": {
+        "attachment": "mapmaker.yaml",
+        "format": "other",
+        "sha256": "92182644c765540cdbf60ed76fa2db54715844609c897341984dea18cf24ea06"
+      },
+      "convergence": {
+        "R_minus_1": 0.008,
+        "n_eff": 4200
+      },
+      "inputs": [
+        {
+          "dataset_id": "planck-pr2-tod-hfi",
+          "role": "raw",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/"
+        }
+      ],
+      "intermediates": {
+        "omega_b": {
+          "sigma": 0.00015,
+          "value": 0.02237
+        },
+        "omega_c": {
+          "sigma": 0.0012,
+          "value": 0.12
+        },
+        "theta_star": {
+          "sigma": 0.00031,
+          "value": 1.0411
+        }
+      },
+      "knobs": {
+        "cmb": {
+          "A_L": "fixed1",
+          "calibration_priors": "plik-default",
+          "ell_ranges": {
+            "EE": [
+              30,
+              1996
+            ],
+            "TE": [
+              30,
+              1996
+            ],
+            "TT": [
+              30,
+              2508
+            ]
+          },
+          "foreground_model": "plik-default",
+          "lensing_reconstruction": false,
+          "likelihood": "plik",
+          "lowl_tt": "commander",
+          "spectra": [
+            "TT",
+            "TE",
+            "EE"
+          ],
+          "tau": "own_lowl"
+        },
+        "sampler": {
+          "code": "cobaya",
+          "kind": "mcmc"
+        },
+        "theory": {
+          "accuracy": "lens_potential_accuracy=1",
+          "code": "CAMB",
+          "n_eff": 3.044,
+          "neutrinos": "one_massive",
+          "nonlinear": "HMcode",
+          "recombination": "CosmoRec",
+          "sum_mnu": 0.06,
+          "version": "1.5.9",
+          "yhe": "bbn_table"
+        }
+      },
+      "level": "tod",
+      "likelihood_impl": "official",
+      "model": "LCDM",
+      "products": [
+        {
+          "format": "healpix-fits",
+          "product_type": "cmb-maps",
+          "sha256": "1bc04b5291c26a46d918139138b992d2de976d6851d0893b0476b85bfbdfc6e6",
+          "shards": [
+            {
+              "sha256": "11b96c0ad7ce92929ca23d178cf6b17032c0412393b453dc9510abf48150d0b5",
+              "shard_id": "frequency:100",
+              "url": "https://data.example.invalid/maps/frequency_100.fits"
+            },
+            {
+              "sha256": "a050af47fa1a7c409d7800ed2d6aec82b3f8988477a11a8d8ad7776d63e75841",
+              "shard_id": "frequency:143",
+              "url": "https://data.example.invalid/maps/frequency_143.fits"
+            },
+            {
+              "sha256": "c42759860fb95a0a159de6028b56f696be805f3f55e89ec3915397f7042a9b1b",
+              "shard_id": "frequency:217",
+              "url": "https://data.example.invalid/maps/frequency_217.fits"
+            }
+          ],
+          "size": 1536,
+          "url": "https://data.example.invalid/maps/index.json"
+        }
+      ],
+      "sigma": 0.54,
+      "summary_statistic": "mean",
+      "value": 67.31
+    },
+    "class": "planck",
+    "kind": "claim",
+    "quantity": "product:cmb-maps",
+    "summary": "Frequency maps rebuilt from the public Planck PR2 HFI timelines with an independent destriping map-maker, for the map-making audit. Pointing, flags and detector weights as released; no other inputs. Shards are the three HFI frequencies.",
+    "units": "product"
+  },
+  "received_at": "2026-01-01T00:15:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000015",
+  "token_id": "0000000000000000000000000A"
+}

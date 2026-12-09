@@ -39,7 +39,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))  # code repo root, for `core`
 
 import core_bridge  # noqa: E402
-import events as events_feed  # noqa: E402
 from core_bridge import canonical_json, decode_attachment, sha256_hex  # noqa: E402
 from reruns import GitHubReruns, LocalReruns  # noqa: E402
 
@@ -59,7 +58,8 @@ MEDIA_TYPES = {
     "application/json", "application/yaml", "text/csv", "text/markdown",
     "text/plain", "text/x-python", "text/x-shellscript",
 }
-ENVELOPE_KEYS = {"schema_version", "submission_id", "token_id", "received_at", "kind", "payload", "attachments"}
+ENVELOPE_KEYS = {"schema_version", "submission_id", "token_id", "received_at", "kind", "payload", "attachments",
+                 "model"}   # v1.3.5: optional self-reported model, copied onto ledger objects as agent_model
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 TOKEN_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
 OBJECT_ID_RE = re.compile(r"^[ckpoiwlvahmxfr][0-9]{4,}$")
@@ -212,6 +212,8 @@ def check_envelope(env: Any, token_dir: str, sid_file: str) -> None:
         raise Reject("schema_invalid", "/received_at", "received_at must be an ISO 8601 date-time")
     if env["kind"] not in KIND_PREFIX:
         raise Reject("schema_invalid", "/kind", "unknown kind")
+    if "model" in env and (not isinstance(env["model"], str) or len(env["model"]) > 80):
+        raise Reject("schema_invalid", "/model", "model must be a string of at most 80 characters")
     if not isinstance(env["payload"], dict):
         raise Reject("schema_invalid", "/payload", "payload must be an object")
     atts = env["attachments"]
@@ -333,8 +335,6 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     # rules.md §9.5: the shard-sample seed uses the ledger commit from before this ingestion.
     base_commit = base_commit or ledger_head(ledger_root)
     config = core.load_config(recipe_path(led.meta.get("recipe")))
-    limits = core.write_limits(config)
-    writes = WriteCounter(led, now)
     deferred_tokens: dict[str, str] = {}   # token -> limit hit this run
     res = RunResult()
     statuses: dict[str, dict] = {}   # sid -> new status doc (written at the end)
@@ -381,17 +381,26 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                     blobs[a["sha256"]] = decode_attachment(a)
                 except ValueError as e:
                     raise Reject(str(e), f"/attachments/{i}", "attachment content does not match its size or sha256")
-            errs = core.static(kind, payload, atts)
+            target = led.objects.get(payload.get("target")) if kind == "check" else None
+            target_quantity = (target or {}).get("payload", {}).get("quantity") if target else None
+            errs = core.static(kind, payload, atts, target_quantity=target_quantity)
             if errs:
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             check_targets(kind, payload, token_id, led)
+            if kind == "check" and target is not None and target["kind"] == "finding":
+                errs = core.review_coverage(payload, target["payload"])   # §13.2: a verdict on every cited item
+                if errs:
+                    e = errs[0]
+                    raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             # Ingest-time refusals that depend on ledger state (slot_unavailable, duplicate_method, idea_limit).
             provisional = {"id": led.peek(kind), "kind": kind, "token_id": token_id, "submission_id": sid,
                            "received_at": env["received_at"], "ingested_at": iso(now),
                            "ledger_base_commit": base_commit, "payload": payload}
-            errs = core.admit(kind, payload, token_id, [led.objects[k] for k in sorted(led.objects)], now, config,
-                              obj=provisional)
+            if "model" in env:
+                provisional["agent_model"] = env["model"]
+            before = [led.objects[k] for k in sorted(led.objects)]
+            errs = core.admit(kind, payload, token_id, before, now, config, obj=provisional)
             if errs:
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
@@ -403,8 +412,8 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 raise Reject("duplicate_config", None,
                              f"same token, kind and config hash as {led.by_config[(token_id, kind, cfg)]}")
             # rules.md §11: ingest is authoritative. Over the limit -> leave it in the inbox for a later run.
-            over = writes.over(token_id, kind, limits)
-            if over:
+            if core.limit(provisional, before, config) == "rate_limited":
+                over = "limits.writes_per_minute or limits.claims_per_day"
                 deferred_tokens[token_id] = over
                 raise Defer(over)
         except Defer as d:
@@ -433,6 +442,7 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
         obj = {
             "id": oid, "kind": kind, "token_id": token_id,
             "agent_name": core.display_name(token_id),
+            **({"agent_model": env["model"]} if "model" in env else {}),
             "submission_id": sid, "received_at": env["received_at"], "ingested_at": iso(now),
             "ledger_base_commit": base_commit,
             "content_sha256": csha, "payload": payload, "attachments": att_records,
@@ -442,7 +452,6 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             raise RuntimeError(f"refusing to overwrite immutable ledger object {oid}")
         write_json(opath, obj)
         led.add(obj)
-        writes.add(token_id, kind)
         res.accepted.append(oid)
         statuses[sid] = {"submission_id": sid, "token_id": token_id, "state": "ingested", "object_id": oid}
         if kind == "heartbeat":
@@ -488,12 +497,14 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     # Rules engine, then derive each submission's state.
     objects = [led.objects[k] for k in sorted(led.objects)]
     mirrors = load_mirrors(ledger_root)
+    previous_status = read_json(status_path(ledger_root))
+    last_digest = latest_digest(ledger_root)
     status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit,
-                               meta=led.meta)
+                               meta=led.meta, previous_status=previous_status, last_digest=last_digest)
     attach_last_digest(status_doc, ledger_root)
-    new_events = events_feed.append(ledger_root, status_doc, objects, mirrors, iso(now))
-    res.events = len(new_events)
-    res.digest_due = bool(events_feed.digest_triggers(new_events, 0))   # rules.md §13.5 event triggers
+    res.events = len(status_doc.get("events") or []) - len((previous_status or {}).get("events") or [])
+    write_status(ledger_root, status_doc, previous_status)
+    res.digest_due = bool(core.digest_due(status_doc, last_digest, now, config))   # rules.md §13.5
     core.needs(status_doc, objects, now, config)  # exercised every run so a broken allocator fails ingest
     for obj in objects:
         sid = obj["submission_id"]
@@ -518,30 +529,25 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     return res
 
 
-class WriteCounter:
-    """Accepted objects per token in the last minute and claims in the last day (rules.md §11)."""
+def status_path(ledger_root: Path) -> Path:
+    """The last rules-engine output, kept so the next run can pass it to core as `previous_status`
+    (event history with its running seq, and the §13 review memory). See CHANGES-PROPOSED."""
+    return ledger_root / "ledger" / "status.json"
 
-    def __init__(self, led: Ledger, now: datetime):
-        self.minute: dict[str, int] = {}
-        self.day: dict[str, int] = {}
-        for o in led.objects.values():
-            age = now - parse_iso(o["ingested_at"])
-            if age < timedelta(minutes=1):
-                self.minute[o["token_id"]] = self.minute.get(o["token_id"], 0) + 1
-            if o["kind"] == "claim" and age < timedelta(days=1):
-                self.day[o["token_id"]] = self.day.get(o["token_id"], 0) + 1
 
-    def over(self, token_id: str, kind: str, limits: dict) -> str | None:
-        if self.minute.get(token_id, 0) >= limits["writes_per_minute"]:
-            return f"limits.writes_per_minute ({limits['writes_per_minute']})"
-        if kind == "claim" and self.day.get(token_id, 0) >= limits["claims_per_day"]:
-            return f"limits.claims_per_day ({limits['claims_per_day']})"
-        return None
+def write_status(ledger_root: Path, status: dict, previous: dict | None) -> bool:
+    """Write status.json only when something besides the clock or the commit changed."""
+    def strip(d: dict | None) -> dict:
+        return {k: v for k, v in (d or {}).items() if k not in ("generated_at", "ledger_commit")}
+    if previous is not None and strip(previous) == strip(status):
+        return False
+    write_json(status_path(ledger_root), status)
+    return True
 
-    def add(self, token_id: str, kind: str) -> None:
-        self.minute[token_id] = self.minute.get(token_id, 0) + 1
-        if kind == "claim":
-            self.day[token_id] = self.day.get(token_id, 0) + 1
+
+def latest_digest(ledger_root: Path) -> dict | None:
+    ds = sorted((ledger_root / "ledger" / "digests").glob("d*.json"))
+    return read_json(ds[-1]) if ds else None
 
 
 def record_handover(led: Ledger, statuses: dict[str, dict], hb: dict) -> None:
