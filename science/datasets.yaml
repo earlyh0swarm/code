@@ -756,7 +756,16 @@ datasets:
     install: "curl -L -O 'https://raw.githubusercontent.com/rubind/union3_release/d12d011df389a2492ee57e9a13cbb9c134c59401/mu_mat_union3_cosmo=2_mu.fits'"
     notes:
       - "knobs.sn.version should name the Union release (3.0/UNITY1.5, 3.1/UNITY1.7, 3.1/UNITY1.8)."
-
+  luna2020-dpg-table:
+    status: unconfirmed
+    checked: "2026-12-09"
+    description: >-
+      S-factor data table for d(p,gamma)3He published with the LUNA 2020 measurement (Nature 587, 210; 2020).
+      Not in EXFOR, so it is the earliest public product of that measurement. A transcription is a
+      product:nuclear-rates-input claim that needs an independent second transcriber (rules.md section 5).
+    files: []
+    licence: "check the publisher's terms for the data table before transcription"
+    install: "Locate the published data table (paper supplementary material); record its URL and sha256 here."
 
 codes:   # analysis codes the starter bundles pin (alphabetical)
   AlterBBN: {version: "2.2", url: "https://alterbbn.hepforge.org/downloads/?f=alterbbn_v2.2.tgz", size_bytes: 4499370, sha256: 46b94253cde6afce15ddb9367fa454bac91b25c9a1d3412cc19e512ec3515c17, licence: not stated, note: "d(p,g) rate predates LUNA 2020"}
