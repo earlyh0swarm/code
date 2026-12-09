@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import http.server
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -190,3 +191,29 @@ class TestBundleEnv(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+WS7_MANIFEST = (HERE.parents[2] / "science" / "starter_tasks" / "pr2-detday-map"
+                / "data_manifest.json")
+
+
+@unittest.skipUnless(WS7_MANIFEST.is_file(), "WS7 pr2-detday-map bundle not in this checkout")
+class TestWS7PR2Manifest(unittest.TestCase):
+    """WS7's PR2 detector-day bundle as a real-world fixture."""
+
+    def test_manifest_parses_with_ranges(self):
+        entries = rerun.parse_manifest(WS7_MANIFEST.read_bytes(), False)
+        ranged = [e for e in entries if "range" in e]
+        self.assertGreaterEqual(len(ranged), 1)
+        # Same OD file sliced more than once: dests and shas stay distinct.
+        self.assertEqual(len({e["dest"] for e in entries}), len(entries))
+
+    @unittest.skipUnless(os.environ.get("H0E_NETWORK_TESTS") == "1",
+                         "live IRSA fetch; set H0E_NETWORK_TESTS=1")
+    def test_live_irsa_slice_matches_sha256(self):
+        entries = rerun.parse_manifest(WS7_MANIFEST.read_bytes(), False)
+        e = min((e for e in entries if "range" in e), key=lambda e: e["range"][1] - e["range"][0])
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        rerun._download(e["url"], tmp / "slice", 10 ** 9, e["range"])
+        self.assertEqual(hashlib.sha256((tmp / "slice").read_bytes()).hexdigest(), e["sha256"])

@@ -30,6 +30,7 @@ docker run --network none --read-only --tmpfs /tmp:rw,exec,size=4g \
   `range: [start, end)` (WS7 proposal 11): the runner fetches only those bytes with an HTTP
   Range request, requires a `206` with the matching `Content-Range` (a server that ignores
   Range is `bad_bundle`, never a whole-file fallback) and checks sha256 of the slice.
+  `H0E_NETWORK_TESTS=1` adds a live check against WS7's PR2 detector-day slices on IRSA.
 - `/work`: empty and writable; `run.sh` must write `/work/spotcheck.json`.
 - Env: `H0E_OFFSET_SEED`, `H0E_OBJECT_ID`, `H0E_THREADS`, `OMP_NUM_THREADS`,
   `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`, and for WS7's bundle
