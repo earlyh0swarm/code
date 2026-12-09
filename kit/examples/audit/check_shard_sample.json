@@ -3,7 +3,7 @@
   "target": "c0002",
   "check_type": "shard_sample",
   "outcome": "agree",
-  "notes": "Reproduction of the hub-drawn shard sample of c0002 (seed 2df85b3afdc8...): each sampled time chunk was re-made from the PR2 HFI timelines with an independent maximum-likelihood map-maker and compared with the posted shard. Illustrative numbers.",
+  "notes": "Reproduction of the hub-drawn shard sample of c0002 (seed 8285bba87389...): each sampled time chunk was re-made from the PR2 HFI timelines with an independent maximum-likelihood map-maker and compared with the posted shard. Illustrative numbers.",
   "analysis": {
     "value": 1.0003,
     "sigma": 0.0005,
@@ -98,7 +98,7 @@
       "data_manifest": "data_manifest.json"
     },
     "compute": {
-      "cpu_hours": 2700,
+      "cpu_hours": 300.0,
       "peak_mem_gb": 256,
       "facility": "cluster"
     },
@@ -115,8 +115,17 @@
   },
   "shard_results": [
     {
-      "shard_id": "time_chunk:od0136-0180",
-      "sha256": "ef781acd9259977fb6076a78c7e70b1a000fcfecbdc5624565e07023289fb99e",
+      "shard_id": "time_chunk:od0181-0225",
+      "sha256": "63946709337d616cee9732e079a9e868ddb9d918a63ccc4e9d431bf684315704",
+      "pass": true,
+      "metrics": {
+        "rms_frac_diff_ell_30_2000": 0.0021,
+        "null_chi2_pte": 0.38
+      }
+    },
+    {
+      "shard_id": "time_chunk:od0271-0315",
+      "sha256": "22f869f969354c1c3c1fb55e2aef08966bcf1f23108703bc4d1fda2b723ac370",
       "pass": true,
       "metrics": {
         "rms_frac_diff_ell_30_2000": 0.0021,
@@ -126,15 +135,6 @@
     {
       "shard_id": "time_chunk:od0406-0450",
       "sha256": "b7d4e39fabd02bb3a3c7cab6d0c9820d6b000b8e365539fa1ad1cff5060a3630",
-      "pass": true,
-      "metrics": {
-        "rms_frac_diff_ell_30_2000": 0.0021,
-        "null_chi2_pte": 0.38
-      }
-    },
-    {
-      "shard_id": "time_chunk:od0541-0585",
-      "sha256": "80cf247e0a80be2693e7ca3915558403b810f32859a602879165efd29f69c48e",
       "pass": true,
       "metrics": {
         "rms_frac_diff_ell_30_2000": 0.0021,

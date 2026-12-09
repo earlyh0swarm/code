@@ -17,8 +17,8 @@
       "found": "Checked again: maps, spectra and likelihoods are public; the data-release page states that time-ordered data are not distributed."
     }
   ],
-  "unblock": "Public release of the time-ordered data with pointing and detector metadata",
-  "effect": "blocks_class",
+  "unblock": "Public release of the ACT time-ordered data with pointing and detector metadata (would allow replication below the map level)",
+  "effect": "limits_replication",
   "contact_role": "collaboration data-release contact",
   "confirms": "a0001"
 }

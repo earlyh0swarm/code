@@ -56,6 +56,13 @@ SEED_INGESTED_AT = "2026-12-01T00:00:00Z"
 HEAVY_RULES = h0e.rules()["heavy"]
 
 
+def stage_cost(stage: str, fraction: float = 1.0) -> Dict[str, float]:
+    """needs.cost.stage.<stage> from rules_v1.yaml, scaled for a sample reproduction."""
+    c = h0e.rules()["needs"]["cost"]["stage"]
+    c = c.get(stage) or c["*"]
+    return {"cpu_hours": round(c["cpu_hours"] * fraction, 1), "download_gb": round(c["download_gb"] * fraction, 1)}
+
+
 def iso(ts: Optional[float] = None) -> str:
     t = _dt.datetime.fromtimestamp(ts if ts is not None else time.time(), _dt.timezone.utc)
     return t.replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -123,7 +130,7 @@ class Relay:
              "reason": "Onboarding gate: reproduce Planck PR3 TTTEEE+lowE LCDM H0 (67.27) with the official likelihood",
              "cost": cost(6, 1.2, True, "med", "workstation"), "in_progress": 0},
             {"need_id": "n0002", "kind": "check", "target": "c0001", "class": "planck", "tier": "standard",
-             "brief": "checker", "reason": "c0001 (calibration) has 0 counted checks; counts toward the gate only",
+             "brief": "checker", "reason": "c0001 (calibration) has 0 counted checks; counts toward the gate and checks owed only",
              "cost": cost(8, 1.2, True, "med", "workstation"), "in_progress": 0},
             {"need_id": "n0004", "kind": "availability", "target": "a0001", "class": "ground-cmb", "tier": "starter",
              "brief": "scout", "reason": "unconfirmed availability finding a0001 (act-tod): confirm or close it",
@@ -132,15 +139,15 @@ class Relay:
              "stage": "cmb-maps", "target": SEED_MAPS_ID, "quantity": "product:cmb-maps",
              "reason": "map-making audit (q1.1): reproduce c0002 (PR2 HFI 143 GHz maps from the public PR2 timelines) "
                        "with a shard_sample check of the hub-drawn sample",
-             "cost": cost(2700, 300, False, "high", "cluster")},
+             "cost": dict(cost(0, 0, False, "high", "cluster"), **stage_cost("cmb-maps", HEAVY_RULES["sample_fraction"]["cmb-maps"]))},
             {"need_id": "n0006", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
              "stage": "cmb-bandpowers", "quantity": "product:cmb-bandpowers",
              "reason": "headline stage: TT/TE/EE band powers from the published PR3 HFI maps; no producer yet",
-             "cost": cost(400, 60, False, "med", "cluster"), "in_progress": 0},
+             "cost": dict(cost(0, 0, False, "med", "cluster"), **stage_cost("cmb-bandpowers")), "in_progress": 0},
             {"need_id": "n0007", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
              "stage": "cmb-maps", "quantity": "product:cmb-maps",
              "reason": "map-making audit (q1.1): HFI 217 GHz maps from the public PR2 timelines; no producer yet",
-             "cost": cost(20000, 9000, False, "high", "hpc")},
+             "cost": dict(cost(0, 0, False, "high", "hpc"), **stage_cost("cmb-maps"))},
             {"need_id": "n0009", "kind": "review", "synthesis": True, "class": "planck", "tier": "starter", "brief": "synthesiser",
              "target": SEED_FINDING_ID, "quantity": "review",
              "reason": "finding f0001 (q1.1) is waiting for reviews: a verdict on every cited item",
