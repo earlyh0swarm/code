@@ -142,3 +142,11 @@ product_types:      # stages of a chain; each is its own claim and must be repli
 
 # v1.1 dataset additions (raw roots)
 datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr3-tod-hfi, planck-pr3-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
+
+# ---- v1.1.1: no local H0 information (operator rule) -------------------------------
+forbidden_inputs:   # any input whose dataset_id or note matches is rejected (local_h0_information)
+  dataset_patterns: [sh0es, cepheid, trgb, jagb, maser, megamaser, h0licow, tdcosmo, time-delay, siren, gw170817, ccHP, local-h0, distance-ladder]
+  sn_absolute_magnitude: forbidden   # SN samples allowed only with M_B free/marginalised (knobs.sn.calibration == uncalibrated)
+h0_prior:
+  min_width_km_s_mpc: 40             # flat prior on H0 (or the equivalent range implied by a theta_star prior) must span >= 40 km/s/Mpc
+  allowed_shapes: [flat]

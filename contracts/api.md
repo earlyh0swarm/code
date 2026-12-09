@@ -77,6 +77,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `knobs_missing_block` | 400 |
 | `neff_inconsistent` | 400 |
 | `release_overlap` | 400, e.g. DESI DR1 stacked with DR2 |
+| `local_h0_information` | 400 (v1.1.1): local/late-universe H0 information in a likelihood, prior or input |
 | `not_raw_rooted` | 400 (v1.1): a data input is a published reduced product, not a raw root or a ledger product |
 | `config_hash_mismatch` | 400, the config attachment's sha differs from the declared one |
 | `prereg_hash_mismatch` | **not an error**: it sets the `post_hoc` flag |

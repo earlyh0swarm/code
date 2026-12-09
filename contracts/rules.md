@@ -18,7 +18,14 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K. Threshol
 4. If both `knobs.bbn` and `knobs.theory` are present: `bbn.n_eff == theory.n_eff`, and `theory.yhe == bbn_table` unless the model frees Y_p.
 5. The config attachment exists and its sha256 equals `analysis.config.sha256`.
 6. **Low-ℓ exception:** `knobs.cmb.tau` must be either `lowl_EE_official` or `gaussian:<m>,<s>`.
-7. `personal_host` flag: input or chain URLs on a personal file host (Dropbox, Google Drive, a personal GitHub raw path, `*.edu/~user`), or absolute paths in attachments matching `/Users/|/home/|/global/`. This is a warning flag, not a rejection.
+7. **No local H0 information (operator rule, v1.1.1).** These are rejected with `local_h0_information`:
+   - any input whose `dataset_id`, URL or note matches `vocab.yaml#forbidden_inputs.dataset_patterns`;
+   - any SN input unless `knobs.sn.calibration == "uncalibrated"`, meaning M_B is free and marginalised;
+   - any prior on H0 (or on `theta_star`/`100*theta_s` with its implied H0 range) that is not flat or is narrower than `h0_prior.min_width_km_s_mpc`, read from the resolved config;
+   - any prior or input named after a reference band (Planck 2018, SH0ES).
+
+   This applies to claims, checks and calibration runs alike.
+8. `personal_host` flag: input or chain URLs on a personal file host (Dropbox, Google Drive, a personal GitHub raw path, `*.edu/~user`), or absolute paths in attachments matching `/Users/|/home/|/global/`. This is a warning flag, not a rejection.
 
 ## 2. Derived properties
 
