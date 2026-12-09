@@ -19,14 +19,14 @@ starter_tasks/            9 bundles + tasks.yaml (cost tags, track, measured or 
 anchors/                  stage procedures for cmb-bandpowers, bao-distances and nuclear-rates replications
 calibration/              plan.md (C1-C5), notes.md (measurements; section 4 DRAFT), cross_class_corr.py
 recipes/                  headline-v1.yaml (core format, DRAFT, not signed), gls_reference.py
-tests/                    offline unit tests (40)
+tests/                    offline unit tests (41)
 ```
 
 ## Starter tasks (`starter_tasks/tasks.yaml`)
 
 | Track | Task | State |
 |---|---|---|
-| headline | `desi-redshift-tile` | written; image not built, not run |
+| headline | `desi-redshift-tile` | run with the pinned Redrock stack (outside Docker): 88 LRG targets in 185 s, match 1.0 vs DESI; tile reproducible |
 | headline | `exfor-dpg-rate` | run on real EXFOR data; deterministic |
 | headline | `planck-maps-bandpowers` | written; beams extracted from the real RIMO tarball; maps not downloaded |
 | headline | `ztf-sn-photometry` | run on real ZTF cutouts (SN 2020jfo); deterministic |

@@ -6,7 +6,7 @@ reference: desi/redrock-main-dark-10000.fits
 healpix: 10000                 # nside 64, nested
 select:
   desi_target_mask: 1          # DESI_TARGET bit 0 = LRG (desitarget main mask)
-  max_targets: 300             # first N LRG TARGETIDs in ascending order; keeps the sub-unit < 45 min on 4 CPUs
+  max_targets: 300             # cap (first N LRG TARGETIDs, ascending); healpix 10000 has 88 LRG targets, all used
 redrock:
   mp: 4
 match_dz_over_1pz: 0.0033      # rules.md section 5 (bao-redshifts)
