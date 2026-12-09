@@ -63,6 +63,7 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   planck-pr4-lollipop: {release_group: planck}
   planck-pr4-lensing: {release_group: planck}
   planck-pr4-npipe-maps: {release_group: planck}
+  planck-pr2-maps: {release_group: planck-pr2, note: "reference only, for the map-making audit"}
   planck-pr4-npipe-sims: {release_group: planck, note: "support input (role simulation): covariances, lensing mean-field and N0"}
   sdss-dr12-bao: {release_group: sdss}
   spt3g-d1: {}
@@ -111,8 +112,11 @@ cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fie
 # must trace, through product claims, to raw roots only. Published reduced products may
 # appear only with role `reference` (comparison) or as declared support inputs below.
 raw_roots:
-  cmb:  {level: tod, status: "FIXED (whether it can be obtained is tracked by availability findings)", datasets: [planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod],
-         note: "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims."}
+  # v1.3.4: raw = the EARLIEST PUBLIC data product of each release (operator decision).
+  cmb:  {level: maps, track: headline, status: FIXED, datasets: [planck-pr3-maps, planck-pr4-npipe-maps],
+         note: "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding). ACT/SPT: no public raw product usable as a root; ground-cmb stays blocked."}
+  cmb_audit: {level: tod, track: audit, status: FIXED, datasets: [planck-pr2-tod-hfi, planck-pr2-tod-lfi], reference: [planck-pr2-maps],
+         note: "Map-making audit (q1.1): PR2 timelines -> own maps, compared like-for-like with the official PR2 maps. Never part of a headline chain."}
   bao:  {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [desi-dr1-spectra],
          note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
   bbn_abundance: {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [qso-echelle-archive],
@@ -128,10 +132,10 @@ support_roles:      # published inputs allowed in a raw-rooted chain; each is li
   auxiliary:        "external templates or priors not derived from the analysed data (must be justified in summary; shown as a flag)"
 
 product_types:      # stages of a chain; each is its own claim and must be replicated
-  cmb-maps:          {from: [tod]}
-  cmb-bandpowers:    {from: [cmb-maps]}
+  cmb-maps:          {from: [tod], track: audit}          # v1.3.4: only the PR2 map-making audit makes maps
+  cmb-bandpowers:    {from: [maps, cmb-maps]}             # headline: from published PR3/PR4 maps; audit: from own PR2 maps
   cmb-likelihood:    {from: [cmb-bandpowers]}
-  cmb-lensing-reconstruction: {from: [cmb-maps]}                 # v1.2
+  cmb-lensing-reconstruction: {from: [maps, cmb-maps]}           # v1.2; headline from published maps
   cmb-lensing-spectrum:       {from: [cmb-lensing-reconstruction]}  # v1.2
   cmb-lensing-likelihood:     {from: [cmb-lensing-spectrum]}        # v1.2
   bao-redshifts:     {from: [spectra_raw]}
@@ -144,7 +148,7 @@ product_types:      # stages of a chain; each is its own claim and must be repli
 
 # v1.1 dataset additions (raw roots)
 datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
-# v1.3.1 (verified): the only PUBLIC Planck time-ordered data are the PR2 (2015) timelines on IRSA (~24.5 TB in total;
+# v1.3.1 (verified), v1.3.4 decision: the only PUBLIC Planck time-ordered data are the PR2 (2015) timelines on IRSA (~24.5 TB in total;
 # one 143 GHz detector-day ~0.6 GB, fetchable by byte range). There is no PR3 TOD release. PR4/NPIPE TOD require an
 # account at one computing centre (restricted_access: report it as an availability finding).
 
@@ -199,7 +203,7 @@ message_topics: [bao-early-rd, cmb-lensing, combined, general, ground-cmb, planc
 questions:
   q0:   {title: "What did we learn since the last digest?", digest_summary: true}
   q1:   {title: "Does the early-universe H0 depend on how the data is processed?"}
-  q1.1: {parent: q1, title: "Does rebuilding Planck maps from time-ordered data with independent map-makers move H0?", stages: [cmb-maps]}
+  q1.1: {parent: q1, title: "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?", stages: [cmb-maps], track: audit}
   q1.2: {parent: q1, title: "Do independent spectrum estimators and foreground models move H0?", stages: [cmb-bandpowers]}
   q1.3: {parent: q1, title: "Do independent likelihoods, theory codes and samplers move H0?", stages: [cmb-likelihood]}
   q1.4: {parent: q1, title: "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?", stages: [bao-redshifts, bao-clustering, bao-distances]}
@@ -221,9 +225,9 @@ questions:
 banned_report_phrases: ["confirms the tension", "definitively", "proves", "resolved", "resolves the tension", "settles"]
 
 # ---- added in v1.3.2: the stages that make up each class's chain (status.classes.<c>.chain_depth) ----
-class_chains:        # main: the primary chain; support: chains for omega_b / Omega_m / shape inputs (via depends_on)
-  bao-early-rd: {main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
-  cmb-lensing:  {main: [cmb-maps, cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
-  ground-cmb:   {main: [cmb-maps, cmb-bandpowers, cmb-likelihood]}
-  planck:       {main: [cmb-maps, cmb-bandpowers, cmb-likelihood]}
-  rd-free:      {main: [bao-redshifts, bao-clustering]}
+class_chains:        # root = how deep the chain starts (shown as "from maps" / "from timelines" / ...); main = primary stages; support via depends_on
+  bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
+  cmb-lensing:  {root: maps, main: [cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
+  ground-cmb:   {root: none_public, main: [cmb-bandpowers, cmb-likelihood]}
+  planck:       {root: maps, main: [cmb-bandpowers, cmb-likelihood], audit: {map_making: {root: timelines, release: pr2, stages: [cmb-maps, cmb-bandpowers, cmb-likelihood]}}}
+  rd-free:      {root: spectra, main: [bao-redshifts, bao-clustering]}

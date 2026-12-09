@@ -2119,6 +2119,7 @@ CONTRACTS = json.loads(r'''{
        "flags": {
         "items": {
          "enum": [
+          "audit_track",
           "auxiliary_input",
           "class_mismatch",
           "compressed",
@@ -2230,6 +2231,10 @@ CONTRACTS = json.loads(r'''{
         },
         "type": "object"
        },
+       "audit": {
+        "description": "audit chains (e.g. PR2 map-making) with their own chain_depth; never feed the representative",
+        "type": "object"
+       },
        "blocked_by": {
         "items": {
          "$ref": "common.schema.json#/$defs/object_id"
@@ -2257,6 +2262,10 @@ CONTRACTS = json.loads(r'''{
          "type": "object"
         },
         "type": "array"
+       },
+       "chain_root": {
+        "description": "how deep the class chain starts: maps | timelines | spectra | none_public",
+        "type": "string"
        },
        "claims": {
         "items": {
@@ -2751,6 +2760,7 @@ CONTRACTS = json.loads(r'''{
      "bao-clustering",
      "bao-distances"
     ],
+    "root": "spectra",
     "support": {
      "omega_b": [
       "dh-abundance",
@@ -2764,11 +2774,11 @@ CONTRACTS = json.loads(r'''{
    },
    "cmb-lensing": {
     "main": [
-     "cmb-maps",
      "cmb-lensing-reconstruction",
      "cmb-lensing-spectrum",
      "cmb-lensing-likelihood"
     ],
+    "root": "maps",
     "support": {
      "omega_b": [
       "dh-abundance",
@@ -2782,23 +2792,35 @@ CONTRACTS = json.loads(r'''{
    },
    "ground-cmb": {
     "main": [
-     "cmb-maps",
      "cmb-bandpowers",
      "cmb-likelihood"
-    ]
+    ],
+    "root": "none_public"
    },
    "planck": {
+    "audit": {
+     "map_making": {
+      "release": "pr2",
+      "root": "timelines",
+      "stages": [
+       "cmb-maps",
+       "cmb-bandpowers",
+       "cmb-likelihood"
+      ]
+     }
+    },
     "main": [
-     "cmb-maps",
      "cmb-bandpowers",
      "cmb-likelihood"
-    ]
+    ],
+    "root": "maps"
    },
    "rd-free": {
     "main": [
      "bao-redshifts",
      "bao-clustering"
-    ]
+    ],
+    "root": "spectra"
    }
   },
   "class_overlaps": {
@@ -2863,6 +2885,10 @@ CONTRACTS = json.loads(r'''{
     "note": "requires url + sha256; flagged for review"
    },
    "pantheon-plus": {},
+   "planck-pr2-maps": {
+    "note": "reference only, for the map-making audit",
+    "release_group": "planck-pr2"
+   },
    "planck-pr3-lowl": {
     "release_group": "planck"
    },
@@ -3196,6 +3222,7 @@ CONTRACTS = json.loads(r'''{
    },
    "cmb-bandpowers": {
     "from": [
+     "maps",
      "cmb-maps"
     ]
    },
@@ -3206,6 +3233,7 @@ CONTRACTS = json.loads(r'''{
    },
    "cmb-lensing-reconstruction": {
     "from": [
+     "maps",
      "cmb-maps"
     ]
    },
@@ -3222,7 +3250,8 @@ CONTRACTS = json.loads(r'''{
    "cmb-maps": {
     "from": [
      "tod"
-    ]
+    ],
+    "track": "audit"
    },
    "dh-abundance": {
     "from": [
@@ -3267,7 +3296,8 @@ CONTRACTS = json.loads(r'''{
     "stages": [
      "cmb-maps"
     ],
-    "title": "Does rebuilding Planck maps from time-ordered data with independent map-makers move H0?"
+    "title": "Map-making audit: do independent map-makers rebuild the official PR2 maps from the public PR2 timelines, and does that move H0 within PR2?",
+    "track": "audit"
    },
    "q1.2": {
     "parent": "q1",
@@ -3408,13 +3438,26 @@ CONTRACTS = json.loads(r'''{
    },
    "cmb": {
     "datasets": [
+     "planck-pr3-maps",
+     "planck-pr4-npipe-maps"
+    ],
+    "level": "maps",
+    "note": "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding). ACT/SPT: no public raw product usable as a root; ground-cmb stays blocked.",
+    "status": "FIXED",
+    "track": "headline"
+   },
+   "cmb_audit": {
+    "datasets": [
      "planck-pr2-tod-hfi",
-     "planck-pr2-tod-lfi",
-     "planck-pr4-npipe-tod"
+     "planck-pr2-tod-lfi"
     ],
     "level": "tod",
-    "note": "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims.",
-    "status": "FIXED (whether it can be obtained is tracked by availability findings)"
+    "note": "Map-making audit (q1.1): PR2 timelines -> own maps, compared like-for-like with the official PR2 maps. Never part of a headline chain.",
+    "reference": [
+     "planck-pr2-maps"
+    ],
+    "status": "FIXED",
+    "track": "audit"
    },
    "sn": {
     "datasets": [

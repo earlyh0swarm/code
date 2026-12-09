@@ -62,6 +62,7 @@
             "type": "array",
             "items": {
               "enum": [
+                "audit_track",
                 "auxiliary_input",
                 "class_mismatch",
                 "compressed",
@@ -350,6 +351,14 @@
                 "type": "boolean"
               }
             }
+          },
+          "chain_root": {
+            "type": "string",
+            "description": "how deep the class chain starts: maps | timelines | spectra | none_public"
+          },
+          "audit": {
+            "type": "object",
+            "description": "audit chains (e.g. PR2 map-making) with their own chain_depth; never feed the representative"
           }
         }
       }

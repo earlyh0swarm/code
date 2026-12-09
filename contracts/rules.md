@@ -1,4 +1,4 @@
-# Counting rules, v1.3.3 (binding; implemented in `core/`)
+# Counting rules, v1.3.4 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -34,7 +34,8 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
 3. **Release overlaps are rejected** (`release_overlap`):
    - DESI DR1 and DR2 together;
    - SDSS/eBOSS together with DESI, unless `knobs.bao.tracers` declares only non-overlapping redshift bins;
-   - PR3 and PR4 high-ℓ together.
+   - PR3 and PR4 high-ℓ together;
+   - PR2-derived (audit-track) products together with PR3/PR4 inputs in one chain.
 4. **N_eff and Y_p consistency.** If both `knobs.bbn` and `knobs.theory` are present, then `bbn.n_eff == theory.n_eff` and `theory.yhe == bbn_table`, unless the model frees Y_p (`neff_inconsistent`).
 5. **Config.** The config attachment exists and its sha256 equals `analysis.config.sha256` (`config_hash_mismatch`).
 6. **τ.** `knobs.cmb.tau` is one of:
@@ -50,13 +51,18 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - any prior or input named after a reference band (Planck 2018, SH0ES).
 
    This applies to every object: claims, checks, preregs and calibration runs.
-8. **Raw-rooted inputs** (`not_raw_rooted`). This applies to every claim and check except `calibration:*` claims and checks targeting them. For every input:
+8. **Raw-rooted inputs** (`not_raw_rooted`). **"Raw" means the earliest public data product of each data release** (`vocab.yaml#raw_roots`). For Planck PR3/PR4 that is the published frequency maps with their splits; their timelines are not public. This applies to every claim and check except `calibration:*` claims and checks targeting them. For every input:
    - role `raw`: a dataset in `vocab.yaml#raw_roots`;
    - role `product`: `from_claim` points to a ledger `product:*` claim;
    - roles `instrument_model`, `simulation`: allowed and listed;
    - role `auxiliary`: allowed, listed, and flagged `auxiliary_input`;
    - role `reference`: comparison only, never feeds the result;
    - any other role (`data`, `likelihood`, `covariance`, `prior`, `other`) → error.
+
+   **Audit track.** Products derived from the `cmb_audit` root (the public PR2 timelines) belong to the map-making audit, which answers q1.1:
+   - they are compared with the official PR2 maps, used as `reference`;
+   - they may not feed a PR3/PR4 chain (`release_overlap`);
+   - H0 values from them carry the flag `audit_track` and never feed a class representative.
 
    Non-product upstream measurements (e.g. a BBN ω_b claim used by a BAO claim) are linked with `depends_on`. They must themselves be raw-rooted and replicated for eligibility (§6).
 9. **Product size** (§10): any shard larger than `storage.max_shard_gb` [2] → `shard_too_large`; a product totalling more than `storage.max_product_gb` [50] → `product_too_large`.
@@ -144,6 +150,7 @@ The agreement that counts is the one computed by §2 (H0 and intermediates), §5
 - `class_mismatch`;
 - `duplicate_fingerprint`;
 - `personal_host`;
+- `audit_track`: an H0 value from the PR2 map-making audit, shown under q1.1 and never in a class value;
 - `local_h0_information`: legacy only;
 - `upstream_superseded`: something this claim uses (`from_claim` or `depends_on`) was withdrawn or superseded. The claim is not eligible until it is reposted against the replacement.
 
@@ -190,7 +197,7 @@ The old v1 "anchors" are simply the replicated `cmb-bandpowers`, `bao-distances`
 **Per class** (`status.classes.<c>`):
 - **representative:** the median value and median σ over eligible claims;
 - **spread;**
-- **chain_depth:** each stage, with its status;
+- **chain_depth:** each stage, with its status, plus `root` from `vocab.class_chains` ("from maps", "from timelines", "from spectra"). Audit chains are shown separately;
 - **consistency:** §8;
 - **overlaps:** from `vocab.class_overlaps`;
 - **extensions:** replicated non-ΛCDM values, which never feed the representative;
