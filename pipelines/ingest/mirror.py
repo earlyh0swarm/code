@@ -12,7 +12,9 @@ A failure that may be transient (unreachable URL, hash mismatch, disk) is
 retried once on the next run; the second failure, or a size-limit failure,
 marks the mirror `failed` with the reason. `core` reads the mirror files.
 
-A product with `shards` is mirrored shard by shard (each shard needs a `url`);
+A product with `shards` is mirrored shard by shard (each shard needs a `url`). A shard that
+declares `size` (v1.3.5) must copy exactly that many bytes, or it fails as `size_mismatch`,
+retried once like a hash mismatch;
 a product without shards is mirrored as one unit from its own `url`.
 
 Storage backends share one interface, `put(claim_id, name, path, sha256, size) -> location`:
@@ -265,7 +267,10 @@ def product_units(claim: dict) -> list[tuple[int, dict, list[dict]]]:
             for sh in pr["shards"]:
                 if not sh.get("url"):
                     raise MirrorError("bad_url", f"shard {sh['shard_id']} has no url", False)
-                units.append({"name": sh["shard_id"], "url": sh["url"], "sha256": sh["sha256"]})
+                unit = {"name": sh["shard_id"], "url": sh["url"], "sha256": sh["sha256"]}
+                if "size" in sh:   # v1.3.5: optional declared size, verified against the bytes copied
+                    unit["size"] = sh["size"]
+                units.append(unit)
         else:
             units = [{"name": pr["product_type"], "url": pr["url"], "sha256": pr["sha256"]}]
         out.append((i, pr, units))
@@ -294,6 +299,9 @@ def download(fetcher: Fetcher, unit: dict, dest: Path, max_bytes: int, budget: i
                 if not chunk:
                     break
                 n += len(chunk)
+                if "size" in unit and n > unit["size"]:   # stop early: it can no longer match
+                    raise MirrorError("size_mismatch", f"size mismatch on {unit['name']}: declared {unit['size']}, "
+                                                       f"got more than {unit['size']}", True)
                 if n > limit:
                     if n > max_bytes:
                         raise MirrorError("shard_too_large",
@@ -303,6 +311,8 @@ def download(fetcher: Fetcher, unit: dict, dest: Path, max_bytes: int, budget: i
                 out.write(chunk)
     finally:
         src.close()
+    if "size" in unit and n != unit["size"]:   # handled like a hash mismatch: one retry, then failed
+        raise MirrorError("size_mismatch", f"size mismatch on {unit['name']}: declared {unit['size']}, got {n}", True)
     if h.hexdigest() != unit["sha256"]:
         raise MirrorError("hash_mismatch", f"{unit['name']}: sha256 differs from the ledger", True)
     return n
