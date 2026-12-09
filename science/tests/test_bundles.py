@@ -17,6 +17,7 @@ SHARED_COPIES = {
     "class-vs-camb": ["cobaya_task.py", "run.sh:run_cobaya.sh", "Dockerfile:Dockerfile.planck"],
     "desi-redshift-tile": [],
     "exfor-dpg-rate": ["sfactor_rate.py", "Dockerfile:Dockerfile.light"],
+    "luna2020-dpg-transcription": ["Dockerfile:Dockerfile.light"],
     "planck-maps-bandpowers": [],
     "pr2-detday-map": ["Dockerfile:Dockerfile.light"],
     "ztf-sn-photometry": ["Dockerfile:Dockerfile.light"],

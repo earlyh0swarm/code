@@ -111,3 +111,31 @@ class TestRedshiftMetrics(unittest.TestCase):
         # 1 match; 2 both flagged -> agree; 3 catastrophic; 4 one-sided -> catastrophic; 5 match (dz/(1+z)=0.001)
         self.assertAlmostEqual(m["match_fraction"], 3 / 5)
         self.assertAlmostEqual(m["catastrophic_fraction"], 2 / 5)
+
+
+class TestLunaTranscription(unittest.TestCase):
+    def _write(self, d, name, rows):
+        p = os.path.join(d, name)
+        with open(p, "w") as fh:
+            fh.write("# test\ndataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac\n")
+            for r in rows:
+                fh.write(",".join(str(x) for x in r) + "\n")
+        return p
+
+    def test_validate_and_compare(self):
+        p = os.path.join(TASKS, "luna2020-dpg-transcription")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import transcription as t
+        cfg = {"expected_rows": 2, "e_cm_kev_range": [32.0, 263.5], "dataset_label": "Mossa2020"}
+        with tempfile.TemporaryDirectory() as d:
+            a = self._write(d, "a.csv", [("Mossa2020", 40.0, 0.40, 0.01, 0.027), ("Mossa2020", 200.0, 1.50, 0.03, 0.027)])
+            b = self._write(d, "b.csv", [("Mossa2020", 40.0, 0.40, 0.01, 0.027), ("Mossa2020", 200.0, 1.502, 0.03, 0.027)])
+            bad = self._write(d, "bad.csv", [("Mossa2020", 300.0, 0.4, 0.01, 0.027)])
+            self.assertTrue(t.validate(cfg, a)["valid"])
+            self.assertFalse(t.validate(cfg, bad)["valid"])
+            m = t.compare(t.read(a), t.read(b))
+            self.assertAlmostEqual(m["max_abs_diff_over_quoted_err"], 0.002 / np.hypot(0.03, 0.027 * 1.5))
+            self.assertTrue(m["pass"])
+            # the shipped template is header-only (the transcription is the task)
+            self.assertEqual(t.read(os.path.join(p, "luna2020_sfactor.csv")), [])

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Starter task: exfor-dpg-rate (product:nuclear-rates). EXFOR d(p,g)3He data -> S(E) fit -> rate table.
+# Starter task: exfor-dpg-rate (product:nuclear-rates). EXFOR d(p,g)3He data + the transcribed LUNA 2020
+# table (product:nuclear-rates-input) -> S(E) fit -> rate table. H0E_EXFOR_ONLY=1 fits EXFOR alone.
 #   run.sh run        writes $H0E_WORK/rate_table.txt, sfactor_rows.csv, result.json
 #   run.sh spotcheck  writes $H0E_WORK/spotcheck.json (fit chi2, S(0), sha256 of the recomputed rate table)
 set -euo pipefail
