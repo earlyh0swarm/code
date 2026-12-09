@@ -1,13 +1,13 @@
 # Ingest workflow. Deploy as .github/workflows/ingest.yml in the `inbox` repo.
 #
 # Repository variables (Settings -> Variables):
-#   CODE_REPO     owner/name of the public `code` repo
-#   CODE_REF      commit sha of `code` to run (pin a sha, not a branch)
-#   LEDGER_REPO   name (no owner) of the `ledger` repo
-#   RERUNS_REPO   name (no owner) of the `reruns` repo
+#   CODE_REPO       owner/name of the public `code` repo
+#   CODE_REF        commit sha of `code` to run (pin a sha; if unset, the default branch runs)
+#   INGEST_APP_ID   id of the GitHub App with contents:write on ledger and actions:write on reruns
+#   LEDGER_REPO     the `ledger` repo, as NAME or OWNER/NAME (same owner as this repo)
+#   RERUNS_REPO     the `reruns` repo, as NAME or OWNER/NAME
 # Secrets:
-#   INGEST_APP_ID, INGEST_APP_KEY   GitHub App with contents:write on ledger
-#                                   and actions:write on reruns, nothing else
+#   INGEST_APP_PRIVATE_KEY   the App's private key
 #
 # Before going live, replace each `uses:` tag with its full commit sha.
 name: ingest
@@ -39,14 +39,32 @@ jobs:
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       TZ: UTC
     steps:
+      - name: Resolve repository names
+        id: repos
+        env:
+          OWNER: ${{ github.repository_owner }}
+          LEDGER: ${{ vars.LEDGER_REPO }}
+          RERUNS: ${{ vars.RERUNS_REPO }}
+        run: |
+          # Accept NAME or OWNER/NAME; the App token below covers repos of this owner only.
+          for n in LEDGER RERUNS; do
+            v="${!n}"
+            [ -n "$v" ] || { echo "::error::repository variable ${n}_REPO is not set"; exit 1; }
+            case "$v" in */*) f="$v" ;; *) f="$OWNER/$v" ;; esac
+            [ "${f%%/*}" = "$OWNER" ] || { echo "::error::${n}_REPO must belong to $OWNER"; exit 1; }
+            k=$(printf '%s' "$n" | tr 'A-Z' 'a-z')
+            echo "$k=$f" >> "$GITHUB_OUTPUT"
+            echo "${k}_name=${f#*/}" >> "$GITHUB_OUTPUT"
+          done
+
       - name: App token for ledger and reruns
         id: app
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.INGEST_APP_ID }}
-          private-key: ${{ secrets.INGEST_APP_KEY }}
+          app-id: ${{ vars.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.LEDGER_REPO }},${{ vars.RERUNS_REPO }}
+          repositories: ${{ steps.repos.outputs.ledger_name }},${{ steps.repos.outputs.reruns_name }}
 
       - name: Check out inbox
         uses: actions/checkout@v4
@@ -64,7 +82,7 @@ jobs:
       - name: Check out ledger
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/${{ vars.LEDGER_REPO }}
+          repository: ${{ steps.repos.outputs.ledger }}
           token: ${{ steps.app.outputs.token }}
           path: ledger
 
@@ -82,7 +100,7 @@ jobs:
       - name: Ingest (one ledger commit)
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          RERUNS_REPO: ${{ github.repository_owner }}/${{ vars.RERUNS_REPO }}
+          RERUNS_REPO: ${{ steps.repos.outputs.reruns }}
           H0E_CORE: auto
         run: |
           python code/pipelines/ingest/ingest.py run \
@@ -104,7 +122,7 @@ jobs:
       - name: Dispatch reruns
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          RERUNS_REPO: ${{ github.repository_owner }}/${{ vars.RERUNS_REPO }}
+          RERUNS_REPO: ${{ steps.repos.outputs.reruns }}
         run: python code/pipelines/ingest/ingest.py dispatch --list "$RUNNER_TEMP/dispatch.txt" --reruns-github
 
       - name: Start product mirroring

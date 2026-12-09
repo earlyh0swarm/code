@@ -41,6 +41,18 @@ class TestWorkflows(unittest.TestCase):
         self.assertIn("permissions: {}", text)
         self.assertIn("pages_build.py build", text)
 
+    def test_deployed_names(self):
+        """Names set on the inbox repo: vars INGEST_APP_ID, LEDGER_REPO, RERUNS_REPO, CODE_REPO,
+        PRODUCTS_REPO (+ HF_DATASET_REPO, CODE_REF); secrets INGEST_APP_PRIVATE_KEY, HF_TOKEN."""
+        allowed_vars = {"CODE_REF", "CODE_REPO", "HF_DATASET_REPO", "INGEST_APP_ID", "LEDGER_REPO",
+                        "PRODUCTS_REPO", "RERUNS_REPO"}
+        allowed_secrets = {"HF_TOKEN", "INGEST_APP_PRIVATE_KEY"}
+        for name in ("workflow.yml", "mirror.yml", "digest.yml", "pages.yml"):
+            text = (ROOT / name).read_text()
+            self.assertLessEqual(set(re.findall(r"vars\.([A-Z_]+)", text)), allowed_vars, name)
+            self.assertLessEqual(set(re.findall(r"secrets\.([A-Z_]+)", text)), allowed_secrets, name)
+            self.assertNotIn("repository_owner }}/${{ vars.", text, name)
+
     def test_no_identifying_paths(self):
         for p in ROOT.rglob("*"):
             if p.is_file() and p.suffix in {".py", ".yml", ".md", ".json"}:

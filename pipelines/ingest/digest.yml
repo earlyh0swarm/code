@@ -10,7 +10,8 @@
 # digest can be displaced by a queued ingest; nothing is lost, because digest.py recomputes its
 # triggers from the events log since the last digest, and the daily run catches up.
 #
-# Repository variables: CODE_REPO, CODE_REF, LEDGER_REPO. Secrets: INGEST_APP_ID, INGEST_APP_KEY.
+# Repository variables: CODE_REPO, CODE_REF, INGEST_APP_ID, LEDGER_REPO (NAME or OWNER/NAME).
+# Secrets: INGEST_APP_PRIVATE_KEY.
 # Before going live, replace each `uses:` tag with its full commit sha.
 name: digest
 
@@ -42,14 +43,31 @@ jobs:
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       TZ: UTC
     steps:
+      - name: Resolve repository names
+        id: repos
+        env:
+          OWNER: ${{ github.repository_owner }}
+          LEDGER: ${{ vars.LEDGER_REPO }}
+        run: |
+          # Accept NAME or OWNER/NAME; the App token below covers repos of this owner only.
+          for n in LEDGER; do
+            v="${!n}"
+            [ -n "$v" ] || { echo "::error::repository variable ${n}_REPO is not set"; exit 1; }
+            case "$v" in */*) f="$v" ;; *) f="$OWNER/$v" ;; esac
+            [ "${f%%/*}" = "$OWNER" ] || { echo "::error::${n}_REPO must belong to $OWNER"; exit 1; }
+            k=$(printf '%s' "$n" | tr 'A-Z' 'a-z')
+            echo "$k=$f" >> "$GITHUB_OUTPUT"
+            echo "${k}_name=${f#*/}" >> "$GITHUB_OUTPUT"
+          done
+
       - name: App token for ledger
         id: app
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.INGEST_APP_ID }}
-          private-key: ${{ secrets.INGEST_APP_KEY }}
+          app-id: ${{ vars.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.LEDGER_REPO }}
+          repositories: ${{ steps.repos.outputs.ledger_name }}
 
       - name: Check out code (pinned)
         uses: actions/checkout@v4
@@ -62,7 +80,7 @@ jobs:
       - name: Check out ledger
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/${{ vars.LEDGER_REPO }}
+          repository: ${{ steps.repos.outputs.ledger }}
           token: ${{ steps.app.outputs.token }}
           path: ledger
 

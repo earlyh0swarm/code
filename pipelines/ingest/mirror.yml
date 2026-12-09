@@ -5,9 +5,9 @@
 # GitHub Releases on the `products` repo or to the hub's Hugging Face dataset repo, and
 # commits ledger/mirrors/<claim_id>.json to the ledger (one commit per claim).
 #
-# Repository variables: CODE_REPO, CODE_REF, LEDGER_REPO, PRODUCTS_REPO (name, no owner),
-#   HF_DATASET_REPO (owner/name on Hugging Face).
-# Secrets: INGEST_APP_ID, INGEST_APP_KEY (App also needs contents:write on `products`), HF_TOKEN.
+# Repository variables: CODE_REPO, CODE_REF, INGEST_APP_ID, LEDGER_REPO, PRODUCTS_REPO (NAME or
+#   OWNER/NAME), HF_DATASET_REPO (owner/name on Hugging Face; needed only for products routed there).
+# Secrets: INGEST_APP_PRIVATE_KEY (the App also needs contents:write on `products`), HF_TOKEN.
 # Before going live, replace each `uses:` tag with its full commit sha.
 name: mirror
 
@@ -35,14 +35,32 @@ jobs:
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       TZ: UTC
     steps:
+      - name: Resolve repository names
+        id: repos
+        env:
+          OWNER: ${{ github.repository_owner }}
+          LEDGER: ${{ vars.LEDGER_REPO }}
+          PRODUCTS: ${{ vars.PRODUCTS_REPO }}
+        run: |
+          # Accept NAME or OWNER/NAME; the App token below covers repos of this owner only.
+          for n in LEDGER PRODUCTS; do
+            v="${!n}"
+            [ -n "$v" ] || { echo "::error::repository variable ${n}_REPO is not set"; exit 1; }
+            case "$v" in */*) f="$v" ;; *) f="$OWNER/$v" ;; esac
+            [ "${f%%/*}" = "$OWNER" ] || { echo "::error::${n}_REPO must belong to $OWNER"; exit 1; }
+            k=$(printf '%s' "$n" | tr 'A-Z' 'a-z')
+            echo "$k=$f" >> "$GITHUB_OUTPUT"
+            echo "${k}_name=${f#*/}" >> "$GITHUB_OUTPUT"
+          done
+
       - name: App token for ledger and products
         id: app
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.INGEST_APP_ID }}
-          private-key: ${{ secrets.INGEST_APP_KEY }}
+          app-id: ${{ vars.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.LEDGER_REPO }},${{ vars.PRODUCTS_REPO }}
+          repositories: ${{ steps.repos.outputs.ledger_name }},${{ steps.repos.outputs.products_name }}
 
       - name: Check out code (pinned)
         uses: actions/checkout@v4
@@ -55,7 +73,7 @@ jobs:
       - name: Check out ledger
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/${{ vars.LEDGER_REPO }}
+          repository: ${{ steps.repos.outputs.ledger }}
           token: ${{ steps.app.outputs.token }}
           path: ledger
 
@@ -71,7 +89,7 @@ jobs:
       - name: Mirror pending products
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          PRODUCTS_REPO: ${{ github.repository_owner }}/${{ vars.PRODUCTS_REPO }}
+          PRODUCTS_REPO: ${{ steps.repos.outputs.products }}
           HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           TMPDIR: ${{ runner.temp }}

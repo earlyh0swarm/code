@@ -71,7 +71,20 @@ H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
 
 ## Deployment
 
-The headers of `workflow.yml` and `pages.yml` list the variables and secrets they need. Before going live:
+Each workflow's header lists what it reads. Combined:
+
+| Where | Kind | Name | Used by |
+|---|---|---|---|
+| inbox repo | variable | `CODE_REPO` (owner/name) | ingest, mirror, digest |
+| inbox repo | variable | `CODE_REF` (commit sha; **not set yet**: without it the code repo's default branch runs, unpinned) | ingest, mirror, digest |
+| inbox repo | variable | `HF_DATASET_REPO` (owner/name on Hugging Face; to follow) | mirror (only products routed to Hugging Face) |
+| inbox repo | variable | `INGEST_APP_ID` | ingest, mirror, digest |
+| inbox repo | variable | `LEDGER_REPO`, `PRODUCTS_REPO`, `RERUNS_REPO` (NAME or OWNER/NAME, same owner as the inbox) | ingest, mirror, digest |
+| inbox repo | secret | `HF_TOKEN` | mirror |
+| inbox repo | secret | `INGEST_APP_PRIVATE_KEY` | ingest, mirror, digest |
+| ledger repo | variable | `CODE_REPO`, `CODE_REF` | pages |
+
+`PAGES_URL` is not read by any WS3 workflow. Before going live:
 - copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
 - replace each action tag with its commit sha.
 
