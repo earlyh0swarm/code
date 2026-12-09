@@ -49,6 +49,27 @@ def with_config(payload, data=b"# config used for tests\nparams: {}\n"):
     return p, [attachment(p["analysis"]["config"]["attachment"], data, "application/yaml")]
 
 
+def vocab():
+    from h0relay import contracts
+    return contracts.vocab()
+
+
+def tau_error_field():
+    """The tau field pointer the contract fixture expects."""
+    fx = fixture("claim_rejected_release_overlap.json")
+    return next(e["field"] for e in fx["expected_errors"] if e["code"] == "tau_not_allowed")
+
+
+def a_question():
+    """A sub-question id from vocab.questions (one with a parent)."""
+    return next(q for q, d in vocab()["questions"].items() if isinstance(d, dict) and d.get("parent"))
+
+
+def error_multiset(errors, keys=("code", "field"), prefix=""):
+    """Order-independent comparison key: rule order between implementations is not part of the contract."""
+    return sorted(tuple((prefix + e[k]) if k == "field" and e[k] is not None else e[k] for k in keys) for e in errors)
+
+
 def envelope(payload, attachments=None, sid=None):
     return {"schema_version": "1", "submission_id": sid or str(uuid.uuid4()), "kind": payload["kind"],
             "payload": payload, "attachments": attachments or []}

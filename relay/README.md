@@ -68,6 +68,16 @@ tests/               offline unittest suite
 
 Generate a secret with `python3.11 -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
+## Tests and real core
+
+The tests take their expectations from the contracts, not from hard-coded values:
+- fixture errors are compared without regard to order (the order between rules is implementation-defined), but exactly, with multiplicity;
+- vocab-dependent inputs (questions, splits, raw roots, required intermediates, banned phrases, the τ field) are read from `vocab.yaml` and the fixture;
+- the YAML reader is checked against core's generated `_snapshot.py` (or PyYAML);
+- code → HTTP status mapping is tested with a stubbed validator result, so it doesn't depend on which rules a given core implements.
+
+To run them against a real core, stage it as `relay/_vendor/core/` (git-ignored) and run the suite. Tests of rules the staged core doesn't implement yet will fail.
+
 ## Run locally
 
 ```bash
