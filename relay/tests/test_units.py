@@ -1,13 +1,14 @@
 import copy
 import hashlib
 import os
+import importlib.util
 import pathlib
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-from helpers import KEYS, fixture, with_config, attachment  # noqa: F401  (sets sys.path)
+from helpers import KEYS, a_question, attachment, error_multiset, fixture, vocab, with_config  # noqa: F401
 
 import _core_stub
 from h0relay import contracts, pow as pow_mod, tokens
@@ -114,18 +115,44 @@ class SchemaTests(unittest.TestCase):
 
 
 class YamlTests(unittest.TestCase):
-    def test_vocab(self):
+    def test_vocab_matches_reference(self):
+        """The stdlib YAML reader must agree with an independent parse of the same file:
+        core's generated snapshot when present, else PyYAML. Nothing is hard-coded."""
         v = contracts.vocab()
         self.assertEqual(v, loads(pathlib.Path(contracts.contracts_dir(), "vocab.yaml").read_text()))
-        self.assertIn("desi-dr2-bao", v["datasets"])
-        self.assertEqual(v["datasets"]["desi-dr2-bao"], {"release_group": "desi"})
-        self.assertEqual(v["knobs"]["bbn"]["rates"]["dpg"], ["LUNA2020", "Marcucci-theory", "other"])
-        self.assertEqual(v["knobs"]["cmb"]["tau"], "lowl_EE_official | gaussian:<mean>,<sigma>")
-        self.assertEqual(v["levels"][0], "tod")  # v1.1
-        self.assertIn("planck-pr4-npipe-tod", v["raw_roots"]["cmb"]["datasets"])
-        self.assertIn("cmb-bandpowers", v["product_types"])
-        self.assertEqual(v["headline_models"], ["LCDM"])
+        # The snapshot must be the one generated from these same contracts: core/ next to contracts/.
+        snap = pathlib.Path(contracts.contracts_dir()).parent / "core" / "_snapshot.py"
+        if snap.is_file():
+            spec = importlib.util.spec_from_file_location("_relay_test_snapshot", snap)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            reference = module.CONTRACTS["vocab"]
+        else:
+            try:
+                import yaml  # type: ignore
+            except ImportError:
+                self.skipTest("no independent YAML reference available")
+            reference = yaml.safe_load(pathlib.Path(contracts.contracts_dir(), "vocab.yaml").read_text())
+        self.assertEqual(_stringify(v), _stringify(reference))
 
+    def test_vocab_has_keys_the_stub_reads(self):
+        v = contracts.vocab()
+        for key in ("banned_report_phrases", "datasets", "knobs", "questions", "raw_roots", "required_intermediates",
+                    "required_splits"):
+            self.assertIn(key, v)
+
+
+def _stringify(x):
+    """miniyaml returns every scalar as a string; compare on that footing."""
+    if isinstance(x, dict):
+        return {str(k): _stringify(val) for k, val in x.items()}
+    if isinstance(x, list):
+        return [_stringify(i) for i in x]
+    if isinstance(x, bool):
+        return "true" if x else "false"
+    if x is None:
+        return None
+    return str(x)
 
 class StubTests(unittest.TestCase):
     def codes(self, kind, payload, atts):
@@ -143,19 +170,19 @@ class StubTests(unittest.TestCase):
         fx = fixture("claim_rejected_release_overlap.json")
         p, a = with_config(fx["payload"])
         errs = _core_stub.static("claim", p, a)
-        self.assertEqual([(e["code"], e["field"]) for e in errs],
-                         [(e["code"], e["field"]) for e in fx["expected_errors"]])
+        self.assertEqual(error_multiset(errs), error_multiset(fx["expected_errors"]))
 
     def test_raw_rooting_v1_1(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         self.assertTrue(p["quantity"].startswith("calibration:"))  # exempt
         p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"  # v1.2: lowl_EE_official is calibration-only
         self.assertEqual(set(self.codes("claim", p, a)), {"not_raw_rooted"})
         ins = p["analysis"]["inputs"]
         ins[0].update(role="product", from_claim="c0012", dataset_id="planck-pr3-plik")
         ins[1].update(role="instrument_model")
         self.assertEqual(self.codes("claim", p, a), [])
-        ins.append(dict(ins[1], role="raw", dataset_id="planck-pr3-tod-hfi"))
+        ins.append(dict(ins[1], role="raw", dataset_id=vocab()["raw_roots"]["cmb"]["datasets"][0]))
         ins.append(dict(ins[1], role="reference"))
         ins.append(dict(ins[1], role="simulation"))
         self.assertEqual(self.codes("claim", p, a), [])
@@ -169,8 +196,9 @@ class StubTests(unittest.TestCase):
     def test_product_claim_schema_v1_1(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         p["quantity"] = "product:cmb-maps"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         p["analysis"]["level"] = "tod"
-        p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id="planck-pr4-npipe-tod", role="raw")]
+        p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id=vocab()["raw_roots"]["cmb"]["datasets"][-1], role="raw")]
         p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m.fits",
                                       "sha256": "1" * 64, "size": 10, "format": "fits",
                                       "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.003, "null_chi2_pte": 0.4}}]
@@ -188,9 +216,15 @@ class StubTests(unittest.TestCase):
         p = copy.deepcopy(base); an(p)["knobs"]["theory"]["code"] = "MyCode"
         self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "whatever"
-        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
+        self.assertEqual(self.codes("claim", p, atts), ["tau_not_allowed"])
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"
+        self.assertEqual(self.codes("claim", p, atts), ["tau_not_allowed"])  # v1.2: prior must be an auxiliary input
+        an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="other", role="auxiliary", note="tau prior"))
         self.assertEqual(self.codes("claim", p, atts), [])
+        p = copy.deepcopy(base); p["quantity"] = "H0"; an(p)["knobs"]["cmb"]["tau"] = "own_lowl"
+        self.assertNotIn("tau_not_allowed", self.codes("claim", p, atts))
+        an(p)["knobs"]["cmb"]["tau"] = "lowl_EE_official"  # v1.2: calibration:* only
+        self.assertIn("tau_not_allowed", self.codes("claim", p, atts))
         p = copy.deepcopy(base); del an(p)["knobs"]["cmb"]
         self.assertEqual(self.codes("claim", p, atts), ["knobs_missing_block"])
         p = copy.deepcopy(base); p["class"] = "bao-early-rd"
@@ -212,6 +246,140 @@ class StubTests(unittest.TestCase):
         self.assertEqual(self.codes("claim", p, atts), ["neff_inconsistent"])
         self.assertEqual(self.codes("claim", base, []), ["config_hash_mismatch"])
         self.assertEqual(self.codes("claim", base, [dict(atts[0], content_b64="eHg=")]), ["config_hash_mismatch"])
+
+    def _tension(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p.update(quantity="tension:planck-half-mission", units="sigma")
+        an = p["analysis"]
+        an["knobs"]["cmb"]["tau"] = "own_lowl"
+        an["inputs"] = [dict(an["inputs"][0], role="product", from_claim="c0001"),
+                        dict(an["inputs"][0], role="product", from_claim="c0002")]
+        an["value"], an["sigma"] = 1.2, 0.01
+        p["tension"] = {"kind": "internal", "split_id": vocab()["required_splits"]["planck"][0], "metric": "bandpower_chi2",
+                        "compares": [{"label": "HM1", "object_id": "c0001"}, {"label": "HM2", "object_id": "c0002"}],
+                        "significance_sigma": 1.2}
+        return p, a
+
+    def test_tension_v1_2(self):
+        p, a = self._tension()
+        self.assertEqual(_core_stub.static("claim", p, a), [])
+        p2 = copy.deepcopy(p); del p2["tension"]
+        self.assertEqual(self.codes("claim", p2, a), ["schema_invalid"])  # tension: needs the block
+        p2 = copy.deepcopy(p); p2["analysis"]["value"] = 2.0
+        self.assertEqual(self.codes("claim", p2, a), ["schema_invalid"])
+        p2 = copy.deepcopy(p); p2["tension"]["split_id"] = "made-up-split"
+        self.assertEqual(self.codes("claim", p2, a), ["vocab_unknown"])
+        # a reference_only side may be a published product
+        p2 = copy.deepcopy(p)
+        p2["tension"].update(kind="between_instruments", metric="difference_over_combined_sigma")
+        p2["tension"]["compares"][1] = {"label": "ACT DR6", "dataset_id": "act-dr6-mflike", "reference_only": True}
+        p2["analysis"]["inputs"][1] = dict(p2["analysis"]["inputs"][1], dataset_id="act-dr6-mflike", role="likelihood")
+        del p2["analysis"]["inputs"][1]["from_claim"]
+        self.assertEqual(self.codes("claim", p2, a), [])
+
+    def test_intermediates_missing_v1_2_2(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        for inp in p["analysis"]["inputs"]:
+            inp.update(role="product", from_claim="c0001")
+        self.assertEqual(self.codes("claim", p, a), [])  # planck: omega_b, omega_c, theta_star posted
+        dropped = vocab()["required_intermediates"]["planck"][-1]
+        del p["analysis"]["intermediates"][dropped]
+        errs = [(e["code"], e["field"]) for e in _core_stub.static("claim", p, a)]
+        self.assertEqual(errs, [("intermediates_missing", f"/analysis/intermediates/{dropped}")])
+        p["quantity"] = "omega_b"  # only H0 claims need them
+        self.assertEqual(self.codes("claim", p, a), [])
+        p["analysis"]["variants"] = [{"label": "TT only", "value": 67.9, "sigma": 0.9, "change": "TT spectra only"}]
+        self.assertEqual(self.codes("claim", p, a), [])
+
+    @staticmethod
+    def section():
+        return dict(StubTests._SECTION, question=a_question())
+
+    _SECTION = {"kind": "report_section", "question": None, "answer_status": "open",
+               "answer": "Not yet known: independent likelihoods are still being replicated [f0003].",
+               "body_md": "## Status\n\nTwo likelihood rewrites agree with the official one so far [f0003].\n\n"
+                          "A third, using a different sampler, is pending review [f0004].",
+               "confidence": {"level": "low", "reason": "Only two replications so far."},
+               "open_problems": ["No profile-likelihood comparison yet."],
+               "what_would_change": "A replicated likelihood rewrite that moves H0 by more than 0.3 sigma."}
+
+    def test_report_section_v1_3(self):
+        sec = self.section()
+        self.assertEqual(_core_stub.static("report_section", sec, []), [])
+        sec["body_md"] += "\n\nThis paragraph has no citation."
+        self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
+                         [("uncited_paragraph", "/body_md")])
+        sec = self.section()
+        sec["body_md"] = sec["body_md"].replace("[f0004]", "[f0004] [c0012]")
+        self.assertEqual(self.codes("report_section", sec, []), ["cites_non_finding"])
+        sec = self.section()
+        sec["answer"] = f"This {vocab()['banned_report_phrases'][0]} that the likelihoods agree [f0003]."
+        self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
+                         [("banned_phrase", "/answer")])
+        sec["answer"] = "This improves on the unresolved earlier comparison [f0003]."  # word boundaries
+        self.assertEqual(self.codes("report_section", sec, []), [])
+        sec["question"] = "q9.9"
+        self.assertEqual(self.codes("report_section", sec, []), ["vocab_unknown"])
+        sec = self.section(); sec["answer_status"] = "contested"  # needs dissent
+        self.assertEqual(self.codes("report_section", sec, []), ["schema_invalid"])
+
+    def test_finding_v1_3(self):
+        f = {"kind": "finding", "question": a_question(), "statement": "Rewriting the Planck likelihood does not move H0.",
+             "evidence": [{"object_id": "k0007", "role": "supports", "says": "independent likelihood agrees within 0.1 sigma"}],
+             "confidence": {"level": "medium", "reason": "two replications"},
+             "what_would_change": "a replicated rewrite that disagrees"}
+        self.assertEqual(_core_stub.static("finding", f, []), [])
+        self.assertEqual(self.codes("finding", dict(f, question="q42"), []), ["vocab_unknown"])
+        self.assertEqual(self.codes("finding", dict(f, evidence=[]), []), ["schema_invalid"])
+
+    def test_anchor_quantity_retired(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "anchor:planck-bandpowers"
+        self.assertEqual(self.codes("claim", p, a), ["schema_invalid"])
+
+    def test_sizes_v1_2(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        prod = {"product_type": "cmb-maps", "url": "https://example.org/m", "sha256": "1" * 64, "format": "fits"}
+        shards = [{"shard_id": f"frequency:{f}", "sha256": "2" * 64} for f in (100, 143, 217)]
+        p["analysis"]["products"] = [dict(prod, size=5 * 10**9, shards=shards)]       # 1.67 GB/shard: fine
+        self.assertEqual(self.codes("claim", p, a), [])
+        p["analysis"]["products"] = [dict(prod, size=7 * 10**9, shards=shards)]       # some shard > 2 GB
+        self.assertEqual(self.codes("claim", p, a), ["shard_too_large"])
+        p["analysis"]["products"] = [dict(prod, size=3 * 10**9)]                       # unsharded = one shard
+        self.assertEqual(self.codes("claim", p, a), ["shard_too_large"])
+        many = [{"shard_id": f"sky_tile:{i}", "sha256": "2" * 64} for i in range(60)]
+        p["analysis"]["products"] = [dict(prod, size=60 * 10**9, shards=many)]         # 1 GB shards, 60 GB total
+        self.assertEqual(self.codes("claim", p, a), ["product_too_large"])
+
+    def test_local_h0_information(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["inputs"].append(dict(p["analysis"]["inputs"][0], dataset_id="other", role="auxiliary", note="SH0ES prior"))
+        self.assertEqual(self.codes("claim", p, a), ["local_h0_information"])
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 60, "max": 80}}
+        self.assertEqual(self.codes("claim", p, a), ["local_h0_information"])
+        p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 40, "max": 100}}
+        self.assertEqual(self.codes("claim", p, a), [])
+
+    def test_audit_track_overlap_v1_3_4(self):
+        """rules.md 1.3 (v1.3.4): audit-track (PR2) inputs never share a chain with PR3/PR4 inputs."""
+        roots = vocab()["raw_roots"]
+        audit, headline = roots["cmb_audit"]["datasets"][0], roots["cmb"]["datasets"][0]
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "product:cmb-maps"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        base = p["analysis"]["inputs"][0]
+        p["analysis"]["inputs"] = [dict(base, dataset_id=audit, role="raw"),
+                                   dict(base, dataset_id=roots["cmb_audit"]["reference"][0], role="reference")]
+        self.assertEqual(self.codes("claim", p, a), [])  # audit chain with its PR2 reference
+        p["analysis"]["inputs"].append(dict(base, dataset_id=headline, role="raw"))
+        self.assertEqual(self.codes("claim", p, a), ["release_overlap"])
+        # a headline chain may still show the PR2 maps as a reference
+        p["analysis"]["inputs"] = [dict(base, dataset_id=headline, role="raw"),
+                                   dict(base, dataset_id=roots["cmb_audit"]["reference"][0], role="reference")]
+        self.assertEqual(self.codes("claim", p, a), [])
 
     def test_personal_host_is_warning(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))

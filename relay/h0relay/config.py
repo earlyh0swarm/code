@@ -25,7 +25,8 @@ class Config:
     time_budget_s: float = 8.0
     max_body_bytes: int = 3 * 1024 * 1024
     revoked_ttl_s: int = 600
-    rate_submit_per_hour: int = 60
+    writes_per_minute: int = 30     # defaults come from core/rules_v1.yaml#limits in from_env
+    claims_per_day: int = 20
     rate_status_per_hour: int = 60
     retry_base_s: float = 0.1
     doc_url_base: str = "https://h0-early.invalid/docs/errors"
@@ -48,6 +49,8 @@ class Config:
         if not env.get("GH_TOKEN") and not (env.get("GH_APP_ID") and env.get("GH_APP_PRIVATE_KEY")
                                              and env.get("GH_APP_INSTALLATION_ID")):
             raise RuntimeError("set GH_TOKEN, or GH_APP_ID + GH_APP_PRIVATE_KEY + GH_APP_INSTALLATION_ID")
+        from .contracts import rule_numbers
+        rules = rule_numbers()
         return cls(
             keys=keys,
             current_kid=current,
@@ -63,7 +66,8 @@ class Config:
             pow_bits=int(env.get("POW_BITS", 20)),
             token_max_age_s=int(float(env.get("TOKEN_MAX_AGE_DAYS", 0)) * 86400),
             time_budget_s=float(env.get("TIME_BUDGET_S", 8)),
-            rate_submit_per_hour=int(env.get("RATE_SUBMIT_PER_HOUR", 60)),
+            writes_per_minute=int(env.get("RATE_WRITES_PER_MINUTE") or rules["writes_per_minute"]),
+            claims_per_day=int(env.get("RATE_CLAIMS_PER_DAY") or rules["claims_per_day"]),
             rate_status_per_hour=int(env.get("RATE_STATUS_PER_HOUR", 60)),
             doc_url_base=env.get("DOC_URL_BASE", cls.doc_url_base),
         )

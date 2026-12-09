@@ -8,8 +8,10 @@ import json
 import threading
 import unittest
 import uuid
+from unittest import mock
 
-from helpers import Harness, attachment, envelope, fixture, with_config, KEYS
+from helpers import (Harness, KEYS, a_question, attachment, envelope, error_multiset, fixture,
+                     tau_error_field, vocab, with_config)
 
 from h0relay import contracts, pow as pow_mod, tokens
 
@@ -23,14 +25,20 @@ class RelayHTTPTests(unittest.TestCase):
     def tearDown(self):
         self.h.close()
 
-    def assertError(self, resp, status, code, field=...):
+    def assertError(self, resp, status, code, field=..., field_prefix=None):
+        """`code` must be among the errors (which one comes first is implementation-defined
+        when several rules fire); `error` is always `errors[0]`. Use `field` where the
+        contracts pin the pointer down, `field_prefix` where they don't."""
         st, headers, body = resp
         self.assertEqual(st, status, body)
-        self.assertEqual(body["error"]["code"], code, body)
         self.assertIn("doc_url", body["error"])
-        self.assertEqual(body["errors"][0]["code"], code)
+        self.assertEqual(body["error"], body["errors"][0])
+        matching = [e for e in body["errors"] if e["code"] == code]
+        self.assertTrue(matching, body)
         if field is not ...:
-            self.assertEqual(body["error"]["field"], field)
+            self.assertIn(field, [e["field"] for e in matching], body)
+        if field_prefix is not None:
+            self.assertTrue(any((e["field"] or "").startswith(field_prefix) for e in matching), body)
         return headers, body
 
     # -- happy paths ------------------------------------------------------------------
@@ -247,22 +255,148 @@ class RelayHTTPTests(unittest.TestCase):
         p, a = with_config(fx["payload"])
         st, _, body = self.h.submit(envelope(p, a), self.token)
         self.assertEqual(st, 400)
-        # Codes and fields must match the fixture exactly. Hints are compared only when the
-        # real core (the reference implementation) is in use; the stub words them its own way.
+        # Exactly the fixture's errors (codes and fields, with multiplicity), in any order:
+        # the order between rules is implementation-defined. Hints are compared only when
+        # the real core (the reference implementation) is in use; the stub words them its own way.
         keys = ("code", "field", "hint") if contracts.static_validator()[1] == "core" else ("code", "field")
-        got = [tuple(e[k] for k in keys) for e in body["errors"]]
-        want = [tuple(("/payload" + e[k]) if k == "field" else e[k] for k in keys) for e in fx["expected_errors"]]
-        self.assertEqual(got, want)
-        self.assertEqual(body["error"]["code"], fx["expected_errors"][0]["code"])
+        self.assertEqual(error_multiset(body["errors"], keys),
+                         error_multiset(fx["expected_errors"], keys, prefix="/payload"))
+        self.assertEqual(body["error"], body["errors"][0])
+
+    def test_new_kinds_v1_2(self):
+        st, _, body = self.h.submit(envelope(fixture("availability_valid.json")), self.token)
+        self.assertEqual(st, 202, body)
+        hb = {"kind": "heartbeat", "lease_id": "l0003", "progress": 0.4, "note": "maps 40% done",
+              "handover": "143 GHz maps done; 217 next; intermediates at the lease's scratch URL"}
+        st, _, body = self.h.submit(envelope(hb), self.token)
+        self.assertEqual(st, 202, body)
+        self.assertError(self.h.submit(envelope(dict(hb, progress=1.5)), self.token), 400, "schema_invalid", "/payload/progress")
+
+    def test_new_kinds_v1_2_2(self):
+        for payload in ({"kind": "message", "text": "Is the 217 GHz beam the PR3 one?", "about": "c0004"},
+                        {"kind": "message", "text": "Looking for a second producer.", "topic": "planck"},
+                        {"kind": "idea_action", "idea_id": "i0002", "action": "take"},
+                        {"kind": "idea_action", "idea_id": "i0002", "action": "done", "result": "c0009"}):
+            st, _, body = self.h.submit(envelope(payload), self.token)
+            self.assertEqual(st, 202, (payload, body))
+        bad = {"kind": "idea_action", "idea_id": "i0002", "action": "drop"}  # drop needs a note
+        self.assertError(self.h.submit(envelope(bad), self.token), 400, "schema_invalid", "/payload/note")
+
+    def test_new_kinds_v1_3(self):
+        from test_units import StubTests
+        st, _, body = self.h.submit(envelope(StubTests.section()), self.token)
+        self.assertEqual(st, 202, body)
+        finding = {"kind": "finding", "question": a_question(), "statement": "Planck and BAO+BBN values agree within 1 sigma.",
+                   "evidence": [{"object_id": "c0010", "role": "supports", "says": "Planck class representative"},
+                                {"object_id": "c0020", "role": "supports", "says": "BAO+BBN class representative"}],
+                   "confidence": {"level": "medium", "reason": "both classes replicated"},
+                   "what_would_change": "a disputed stage in either chain"}
+        st, _, body = self.h.submit(envelope(finding), self.token)
+        self.assertEqual(st, 202, body)
+
+    def test_report_section_errors(self):
+        from test_units import StubTests
+        base = StubTests.section()
+        phrase = vocab()["banned_report_phrases"][0]
+        cases = [
+            (dict(base, body_md=base["body_md"] + "\n\nAn uncited paragraph."), "uncited_paragraph", "/payload/body_md"),
+            (dict(base, answer="See the claim directly [c0012] and [f0003]."), "cites_non_finding", "/payload/answer"),
+            (dict(base, what_would_change=f"Nothing; the result {phrase} the matter."), "banned_phrase", "/payload/what_would_change"),
+        ]
+        for payload, code, prefix in cases:
+            self.assertError(self.h.submit(envelope(payload), self.token), 400, code, field_prefix=prefix)
+
+    def test_review_check_v1_3(self):
+        # v1.3.3: review / fidelity / clarity checks carry a `review` block and no numerical analysis.
+        chk = {"kind": "check", "target": "f0003", "check_type": "review", "outcome": "agree",
+               "notes": "Every cited item was read; each supports the statement as worded."}
+        self.assertError(self.h.submit(envelope(chk), self.token), 400, "schema_invalid", "/payload/review")
+        chk["review"] = {"verdicts": [{"object_id": "c0010", "verdict": "supports"}], "overall": "supports"}
+        self.assertEqual(self.h.submit(envelope(chk), self.token)[0], 202)
+        fidelity = dict(chk, target="r0002", check_type="fidelity", review={"uncited_statements": [], "overall": "pass"})
+        self.assertEqual(self.h.submit(envelope(fidelity), self.token)[0], 202)
+        clarity = dict(chk, target="r0002", check_type="clarity", review={"clarity": {"score": 4}, "overall": "pass"})
+        self.assertEqual(self.h.submit(envelope(clarity), self.token)[0], 202)
+        reanalysis = dict(chk, target="c0010", check_type="reanalysis")  # numerical checks still need analysis
+        del reanalysis["review"]
+        self.assertError(self.h.submit(envelope(reanalysis), self.token), 400, "schema_invalid", "/payload/analysis")
+
+    def test_tau_not_allowed(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"  # no auxiliary input
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "tau_not_allowed",
+                         "/payload" + tau_error_field())
+
+    def test_intermediates_missing(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        for inp in p["analysis"]["inputs"]:
+            inp.update(role="product", from_claim="c0001")
+        self.assertTrue(vocab()["required_intermediates"][p["class"]])
+        del p["analysis"]["intermediates"]
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "intermediates_missing",
+                         field_prefix="/payload/analysis/intermediates")
+
+    def test_claims_per_day_limit(self):
+        self.h.relay.claim_limiter.limit = 1
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        self.assertEqual(self.h.submit(envelope(p, a), self.token)[0], 202)
+        self.assertError(self.h.submit(envelope(p, a), self.token), 429, "rate_limited")
+        self.assertEqual(self.h.submit(fixture("envelope_valid.json"), self.token)[0], 202)  # non-claims unaffected
+
+    def test_status_owner_for_new_prefixes(self):
+        sid = str(uuid.uuid4())
+        self.h.fake.write("o/ledger", f"status/{sid}.json", json.dumps({"state": "ingested", "object_id": "a0002"}).encode())
+        self.h.fake.write("o/ledger", "ledger/availabilitys/a0002.json", json.dumps({"token_id": "SOMEONEELSE"}).encode())
+        self.assertError(self.h.call("GET", f"/v1/status/{sid}", token=self.token), 404, "not_found")
+
+    def _with_static_result(self, code, field):
+        """Make validation return one finding, to test the relay's code -> HTTP status mapping
+        independently of whether (and how) core detects it."""
+        from h0relay import validation
+        fn = lambda kind, payload, attachments: [{"code": code, "field": field, "hint": "test"}]
+        return mock.patch.object(validation.contracts, "static_validator", lambda: (fn, "test"))
+
+    def test_rejected_fixture_any_rule_order(self):
+        """A validator that orders rules differently (e.g. tau first) still matches the fixture."""
+        from h0relay import validation
+        fx = fixture("claim_rejected_release_overlap.json")
+        reordered = sorted(fx["expected_errors"], key=lambda e: e["code"] != "tau_not_allowed")
+        self.assertEqual(reordered[0]["code"], "tau_not_allowed")
+        fn = lambda kind, payload, attachments: [dict(e) for e in reordered]
+        p, a = with_config(fx["payload"])
+        with mock.patch.object(validation.contracts, "static_validator", lambda: (fn, "test")):
+            st, _, body = self.h.submit(envelope(p, a), self.token)
+        self.assertEqual(st, 400)
+        self.assertEqual(body["error"]["code"], "tau_not_allowed")
+        self.assertEqual(error_multiset(body["errors"]), error_multiset(fx["expected_errors"], prefix="/payload"))
+
+    def test_v1_2_size_codes_are_413(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        for code in ("shard_too_large", "product_too_large"):
+            with self._with_static_result(code, "/analysis/products/0"):
+                self.assertError(self.h.submit(envelope(p, a), self.token), 413, code, "/payload/analysis/products/0")
+
+    def test_every_static_code_maps_to_its_status(self):
+        """Every code in the api.md table that static validation can return gets the table's status."""
+        from h0relay.errors import STATUS
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        for code in ("vocab_unknown", "knobs_missing_block", "neff_inconsistent", "release_overlap", "not_raw_rooted",
+                     "config_hash_mismatch", "local_h0_information", "tau_not_allowed", "intermediates_missing",
+                     "uncited_paragraph", "cites_non_finding", "banned_phrase", "shard_too_large", "product_too_large"):
+            with self._with_static_result(code, "/x"):
+                self.assertError(self.h.submit(envelope(p, a), self.token), STATUS[code], code, "/payload/x")
 
     def test_not_raw_rooted(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         self.assertError(self.h.submit(envelope(p, a), self.token), 400, "not_raw_rooted",
                          "/payload/analysis/inputs/0/role")
 
     def test_rate_limited(self):
-        self.h.relay.submit_limiter.per_hour = 1
+        self.h.relay.submit_limiter.limit = 1
         self.assertEqual(self.h.submit(fixture("envelope_valid.json"), self.token)[0], 202)
         headers, _ = self.assertError(self.h.submit(fixture("envelope_valid.json"), self.token), 429, "rate_limited")
         self.assertIn("Retry-After", headers)
