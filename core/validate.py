@@ -457,9 +457,8 @@ def _report_rules(payload: dict) -> list[Error]:
     # banned phrases: every piece of report text, not only the answer and body
     for ptr, text in _pointer_strings({k: v for k, v in payload.items() if k not in ("kind", "question", "supersedes",
                                                                                       "answer_status")}):
-        low = text.lower()
-        for phrase in V.BANNED_REPORT_PHRASES:
-            if phrase.lower() in low:
+        for phrase in V.BANNED_REPORT_PHRASES:  # whole words, case-insensitive ("improves" is not "proves")
+            if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.IGNORECASE):
                 out.append(_err("banned_phrase", ptr, f"banned phrase {phrase!r} (vocab banned_report_phrases)"))
     body = payload.get("body_md")
     if isinstance(body, str):
@@ -572,6 +571,10 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
     if kind == "claim":
         errors += _quantity_rules(payload)
         errors += _tension_rules(payload)
+    if kind in ("finding", "report_section") and isinstance(payload.get("question"), str) \
+            and re.fullmatch(r"q[0-9]+(\.[0-9]+)*", payload["question"]) \
+            and payload["question"] not in V.QUESTIONS:   # §1.1: well-formed ids must come from vocab.questions
+        errors.append(_err("vocab_unknown", "/question", f"unknown question {payload['question']!r} (vocab questions)"))
     if kind == "report_section":
         errors += _report_rules(payload)
     return _dedupe(errors)

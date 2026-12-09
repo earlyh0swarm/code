@@ -147,5 +147,48 @@
       "question": "q1",
       "what_would_change": "Nothing: this proves the point."
     }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "Each new check improves the agreement; the unresolved part is low ell [f0001]. It is written in plain words for a reader outside the project.",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q1",
+      "what_would_change": "more checks"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "vocab_unknown",
+        "field": "/question"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "report_section",
+    "payload": {
+      "answer": "The answer, plainly [f0001].",
+      "answer_status": "open",
+      "body_md": "# Heading\n\nFirst paragraph, with its evidence cited [f0001]. It is written in plain words for a reader outside the project.\n\nSecond paragraph, also cited [f0002].",
+      "confidence": {
+        "level": "low",
+        "reason": "early"
+      },
+      "kind": "report_section",
+      "open_problems": [],
+      "question": "q42",
+      "what_would_change": "more checks"
+    }
   }
 ]

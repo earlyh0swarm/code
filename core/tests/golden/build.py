@@ -1866,13 +1866,17 @@ def v13_report_section_checks():
     elsewhere = sec("A paragraph citing its finding [f0001] with enough words to pass the length limit." + pad)
     elsewhere["what_would_change"] = "Nothing: this proves the point."     # banned outside the body too
     elsewhere["open_problems"] = ["Whether it definitively holds at low ell."]
+    words = sec("Each new check improves the agreement; the unresolved part is low ell [f0001]." + pad)  # whole words only
+    unknown_q = dict(ok, question="q42")
     contested["answer_status"] = "contested"
     return [("report_section", ok, [], [], []),
             ("report_section", uncited, [], [("uncited_paragraph", "/body_md/paragraphs/1")], []),
             ("report_section", raw, [], [("cites_non_finding", "/body_md")], []),
             ("report_section", banned, [], [("banned_phrase", "/body_md"), ("banned_phrase", "/body_md")], []),
             ("report_section", contested, [], [("schema_invalid", "/dissent")], []),
-            ("report_section", elsewhere, [], [("banned_phrase", "/open_problems/0"), ("banned_phrase", "/what_would_change")], [])]
+            ("report_section", elsewhere, [], [("banned_phrase", "/open_problems/0"), ("banned_phrase", "/what_would_change")], []),
+            ("report_section", words, [], [], []),
+            ("report_section", unknown_q, [], [("vocab_unknown", "/question")], [])]
 
 
 @static_case
@@ -1882,6 +1886,7 @@ def v13_synthesis_kinds():
          "evidence": [{"object_id": "c0001", "role": "supports", "says": "replicated reanalysis"}],
          "confidence": {"level": "medium", "reason": "two independent stacks"}, "what_would_change": "a disagreeing check"}
     bad_q = dict(f, question="Q1")
+    unknown_q = dict(f, question="q9.9")
     rv = {"kind": "check", "target": "f0001", "check_type": "review", "outcome": "agree",
           "notes": "Each cited item was opened and compared with the statement; all hold.",
           "review": {"overall": "supports", "verdicts": [{"object_id": "c0001", "verdict": "supports"}]}}
@@ -1890,6 +1895,7 @@ def v13_synthesis_kinds():
     act_drop = {"kind": "idea_action", "idea_id": "i0001", "action": "drop"}
     act_done = {"kind": "idea_action", "idea_id": "i0001", "action": "done", "result": "c0001"}
     return [("finding", f, [], [], []), ("finding", bad_q, [], [("schema_invalid", "/question")], []),
+            ("finding", unknown_q, [], [("vocab_unknown", "/question")], []),
             ("check", rv, [], [], []), ("check", rv_missing, [], [("schema_invalid", "/review")], []),
             ("message", msg, [], [], []), ("idea_action", act_drop, [], [("schema_invalid", "/note")], []),
             ("idea_action", act_done, [], [], [])]
