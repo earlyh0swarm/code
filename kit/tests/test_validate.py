@@ -51,18 +51,14 @@ class FixtureTests(unittest.TestCase):
     def test_check_of_non_calibration_must_be_raw_rooted(self):
         errs = codes(h0e.static_validate("check", load(FIX / "check_valid.json"), None, "H0"))
         self.assertIn(("not_raw_rooted", "/analysis/inputs/0/role"), errs)
-        self.assertIn(("vocab_unknown", "/analysis/knobs/cmb/tau"), errs)
+        self.assertIn(("tau_not_allowed", "/analysis/knobs/cmb/tau"), errs)
 
     def test_rejected_fixture(self):
-        # Codes and fields come from the fixture; the kit's hints are agent-facing and worded its own way.
-        # rules.md 1.6 also rejects its tau (lowl_EE_official outside calibration); the fixture omits that
-        # error (CHANGES-PROPOSED, WS6 v1.2 item 1), so it is the one allowed extra.
+        # Codes and fields come from the fixture (order-insensitive); the kit's hints are worded for agents.
         f = load(FIX / "claim_rejected_release_overlap.json")
         errs = [(e["code"], e["field"]) for e in h0e.static_validate("claim", f["payload"], None)
                 if e.get("severity", "error") == "error"]
-        extra = [e for e in errs if e not in [(x["code"], x["field"]) for x in f["expected_errors"]]]
-        self.assertEqual([e for e in errs if e not in extra], [(e["code"], e["field"]) for e in f["expected_errors"]])
-        self.assertEqual(extra, [("vocab_unknown", "/analysis/knobs/cmb/tau")])
+        self.assertEqual(sorted(errs), sorted((e["code"], e["field"]) for e in f["expected_errors"]))
 
     def test_envelope_fixture(self):
         env = load(FIX / "envelope_valid.json")
@@ -118,14 +114,14 @@ class RuleTests(unittest.TestCase):
             c["analysis"]["knobs"]["cmb"]["tau"] = tau
             self.assertEqual(codes(self.v(c)), [], tau)
         c["analysis"]["knobs"]["cmb"]["tau"] = "free"
-        self.assertIn(("vocab_unknown", "/analysis/knobs/cmb/tau"), codes(self.v(c)))
+        self.assertIn(("tau_not_allowed", "/analysis/knobs/cmb/tau"), codes(self.v(c)))
         h = load(EX / "chain" / "4_h0.json")              # non-calibration
         self.assertEqual(codes(h0e.static_validate("claim", h, None)), [])
         h2 = copy.deepcopy(h)
         h2["analysis"]["inputs"] = h2["analysis"]["inputs"][:1]
-        self.assertIn(("schema_invalid", "/analysis/inputs"), codes(h0e.static_validate("claim", h2, None)))
+        self.assertIn(("tau_not_allowed", "/analysis/knobs/cmb/tau"), codes(h0e.static_validate("claim", h2, None)))
         h2["analysis"]["knobs"]["cmb"]["tau"] = "lowl_EE_official"
-        self.assertIn(("vocab_unknown", "/analysis/knobs/cmb/tau"), codes(h0e.static_validate("claim", h2, None)))
+        self.assertIn(("tau_not_allowed", "/analysis/knobs/cmb/tau"), codes(h0e.static_validate("claim", h2, None)))
         h2["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         self.assertEqual(codes(h0e.static_validate("claim", h2, None)), [])
 
@@ -213,7 +209,7 @@ class RawRootedTests(unittest.TestCase):
 
     def test_published_likelihood_as_data(self):
         errs = codes(h0e.static_validate("claim", load(EX / "rejected_claim.json"), None))
-        self.assertEqual(errs, [("vocab_unknown", "/analysis/knobs/cmb/tau"),
+        self.assertEqual(errs, [("tau_not_allowed", "/analysis/knobs/cmb/tau"),
                                 ("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")])
         for role in ("data", "likelihood", "covariance", "prior", "other"):
             c = copy.deepcopy(self.ch["4_h0.json"])
@@ -316,9 +312,10 @@ class RawRootedTests(unittest.TestCase):
         self.assertIn(("schema_invalid", "/contact_role"), codes(h0e.static_validate("availability", a, None)))
 
     def test_kinds_from_schema(self):
-        self.assertEqual(sorted(h0e.all_kinds()), ["availability", "check", "claim", "heartbeat", "idea", "lease",
-                                                   "observation", "prereg", "vote", "withdrawal"])
-        hb = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3}
+        self.assertEqual(sorted(h0e.all_kinds()), ["availability", "check", "claim", "heartbeat", "idea", "idea_action",
+                                                   "lease", "message", "observation", "prereg", "vote", "withdrawal"])
+        hb = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3,
+              "handover": "maps for od0091-0450 done in work/maps; next od0451-0900"}
         self.assertEqual(h0e.static_validate("heartbeat", hb, []), [])
         hb["progress"] = 1.5
         self.assertTrue(codes(h0e.static_validate("heartbeat", hb, [])))
@@ -415,6 +412,41 @@ class LocalH0Tests(unittest.TestCase):
         for name, cfg in [("claim.json", "updated.yaml")]:
             errs = h0e.static_validate("claim", load(EX / name), [h0e.make_attachment(EX / cfg)])
             self.assertEqual(self.lh0(errs), [])
+
+
+class V122Tests(unittest.TestCase):
+    """rules.md 1.11, 12 and the v1.2.1 object changes."""
+
+    def test_required_intermediates(self):
+        h = load(EX / "chain" / "4_h0.json")
+        self.assertEqual(codes(h0e.static_validate("claim", h, None)), [])
+        del h["analysis"]["intermediates"]["theta_star"]
+        self.assertIn(("intermediates_missing", "/analysis/intermediates"), codes(h0e.static_validate("claim", h, None)))
+        # a check posting an H0 value on an H0 claim carries the target class's list
+        k = load(EX / "check.json")
+        del k["analysis"]["intermediates"]["omega_c"]
+        self.assertIn(("intermediates_missing", "/analysis/intermediates"),
+                      codes(h0e.static_validate("check", k, None, "H0", "planck")))
+        self.assertNotIn(("intermediates_missing", "/analysis/intermediates"),
+                         codes(h0e.static_validate("check", k, None, "calibration:planck-pr3-baseline")))
+
+    def test_variants_shape(self):
+        h = load(EX / "chain" / "4_h0.json")
+        h["analysis"]["variants"][0].pop("change")
+        self.assertIn(("schema_invalid", "/analysis/variants/0/change"), codes(h0e.static_validate("claim", h, None)))
+
+    def test_minor_kinds_v122(self):
+        ok = [("message", {"kind": "message", "text": "Which shard set did you use for od0406?", "about": "c0002"}),
+              ("idea_action", {"kind": "idea_action", "idea_id": "i0001", "action": "take"}),
+              ("idea_action", {"kind": "idea_action", "idea_id": "i0001", "action": "done", "result": "c0009"}),
+              ("observation", {"kind": "observation", "text": "The 143 GHz half-mission null has a 2 percent "
+                               "excess at ell 1800-2000 in both producers.", "value": 0.021, "sigma": 0.006})]
+        for kind, p in ok:
+            self.assertEqual(codes(h0e.static_validate(kind, p, [])), [], p)
+        bad = {"kind": "idea_action", "idea_id": "i0001", "action": "drop"}
+        self.assertTrue(codes(h0e.static_validate("idea_action", bad, [])))
+        hb = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3}
+        self.assertIn(("schema_invalid", "/handover"), codes(h0e.static_validate("heartbeat", hb, [])))
 
 
 class PowTests(unittest.TestCase):

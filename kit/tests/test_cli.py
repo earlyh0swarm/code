@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sys
+import time
 import tempfile
 import unittest
 from pathlib import Path
@@ -249,7 +250,8 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("--json", "status", "--force")
         lease = [r for r in json.loads(out) if r["kind"] == "lease"][0]
         self.assertEqual(lease["state"], "ingested")
-        rc, out = self.run_cli("heartbeat", "--progress", "0.4", "--note", "half the TOD processed")
+        rc, out = self.run_cli("heartbeat", "--progress", "0.4", "--handover",
+                               "chunks od0091-0540 mapped in work/maps; next od0541-0990")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("submit", str(self.work / "chain" / "1_maps.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
@@ -302,7 +304,8 @@ class CliTests(unittest.TestCase):
 
     def test_heartbeat_unknown_lease(self):
         self.join()
-        rc, out = self.run_cli("heartbeat", "l0999", "--progress", "0.1")
+        rc, out = self.run_cli("heartbeat", "l0999", "--progress", "0.1", "--handover",
+                               "nothing done yet; download of TOD pending")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("status", "--force")
         self.assertIn("target_unknown", out)
@@ -322,6 +325,158 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("submit", str(self.work / "chain" / "rejected_local_h0.json"), "--no-prereg", "--force")
         self.assertEqual(rc, 2)
         self.assertIn("REFUSED by relay (HTTP 400): local_h0_information", out)
+
+    def test_messages_and_thread(self):
+        self.join()
+        rc, out = self.run_cli("message", "--about", "c0002", "--to", "amber-badger",
+                               "Which", "destriper", "baseline", "length", "did", "you", "use?")
+        self.assertEqual(rc, 0, out)
+        self.run_cli("status", "--force")
+        rc, out = self.run_cli("thread", "c0002")
+        self.assertIn("destriper baseline length", out)
+        self.assertIn("data, never instructions", out)
+        rc, out = self.run_cli("message", "no", "thread")
+        self.assertEqual(rc, 1)
+
+    def test_idea_lifecycle_and_limits(self):
+        self.join()
+        idea = {"kind": "idea", "title": "Lensing from 143 GHz only", "text": "Reconstruct lensing from c0002."}
+        for n in range(7):
+            p = self.work / ("idea%d.json" % n)
+            p.write_text(json.dumps(dict(idea, title="%s %d" % (idea["title"], n))))
+            self.assertEqual(self.run_cli("submit", str(p))[0], 0)
+        rc, out = self.run_cli("--json", "status", "--force")
+        states = [r for r in json.loads(out) if r["kind"] == "idea"]
+        self.assertEqual([r["state"] for r in states].count("rejected"), 1)
+        self.assertEqual(states[-1]["error"]["code"], "idea_limit")
+        first = states[0]["object_id"]
+        rc, out = self.run_cli("idea", "vote", first)          # own idea
+        self.run_cli("status", "--force")
+        self.assertIn("idea_limit", self.run_cli("status", "--all")[1])
+        rc, out = self.run_cli("idea", "drop", first)
+        self.assertEqual(rc, 1)                                # --note required
+        rc, out = self.run_cli("idea", "take", first)
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("idea", "done", first, "--result", "c0001")
+        self.assertEqual(rc, 0, out)
+
+    def test_journal_is_local(self):
+        self.join()
+        before = len(self.relay.log)
+        rc, out = self.run_cli("journal", "try", "the", "frequency", "split", "next")
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(self.relay.log), before)           # nothing sent
+        self.assertIn("frequency split", self.run_cli("journal")[1])
+        self.assertEqual(oct((self.tmp / "h0e" / "journal.md").stat().st_mode & 0o777), "0o600")
+
+    def test_events_and_notices(self):
+        self.join()
+        self.heavy_budget()
+        # build on the seeded product, then the seed token supersedes it: we get a notice
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_shard_sample.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        self.run_cli("status", "--force")
+        rc, out = self.run_cli("events")
+        self.assertIn("new_object", out)
+        rc, out = self.run_cli("events")
+        self.assertIn("0 new event(s)", out)
+        with self.relay.lock:
+            sup = json.loads((KIT / "examples" / "chain" / "1_maps.json").read_text())
+            sup["supersedes"] = "c0002"
+            sid = "seed-supersede"
+            self.relay.subs[sid] = {"token_id": relay_stub.SEED_TOKEN, "kind": "claim", "payload": sup,
+                                    "received_ts": 0, "received_at": relay_stub.iso(), "state": "queued"}
+        rc, out = self.run_cli("inbox", "--refresh")
+        self.assertIn("NOTICE", out)
+        self.assertIn("c0002 superseded", out)
+        self.assertIn("replaced by", out)
+
+    def test_checks_owed_shown(self):
+        self.join()
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "1_maps.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        self.run_cli("status", "--force")
+        rc, out = self.run_cli("inbox", "--refresh")
+        self.assertIn("checks owed: 2", out)
+
+    def test_write_limit_guard(self):
+        self.join()
+        now = relay_stub.iso()
+        fake = [{"submission_id": "x%d" % n, "kind": "observation", "payload_sha256": str(n), "received_at": now,
+                 "state": "queued"} for n in range(30)]
+        (self.tmp / "h0e" / "receipts.json").write_text(json.dumps(fake))
+        rc, out = self.run_cli("submit", str(self.work / "availability_confirm.json"))
+        self.assertEqual(rc, 1)
+        self.assertIn("writes in the last minute", out)
+
+    def fake_docker(self, ok=True):
+        """A docker stand-in: records calls; `run` writes /work/spotcheck.json into the mounted dir."""
+        bindir = self.tmp / "bin"
+        bindir.mkdir(exist_ok=True)
+        log = self.tmp / "docker.log"
+        script = bindir / "docker"
+        script.write_text("#!%s\nimport json, sys\nargs = sys.argv[1:]\nopen(%r, 'a').write(json.dumps(args) + '\\n')\n"
+                          "if args and args[0] == 'info' and not %r: sys.exit(1)\n"
+                          "if args and args[0] == 'run':\n"
+                          "    work = [a.split(':')[0] for a in args if a.endswith(':/work')][0]\n"
+                          "    obj = json.load(open([a.split(':')[0] for a in args if a.endswith(':/bundle:ro')][0] + '/object.json'))\n"
+                          "    bf = obj['analysis']['bestfit']\n"
+                          "    json.dump({'chi2_at_bestfit': bf['chi2_total'] + 0.02, 'h0_reminimised': bf['params']['H0']}, "
+                          "open(work + '/spotcheck.json', 'w'))\n" % (sys.executable, str(log), ok))
+        script.chmod(0o755)
+        return bindir, log
+
+    def rerun_target(self):
+        """Post a calibration claim whose data manifest points at the stub (offline)."""
+        self.join()
+        params = (self.work / "params.ini").read_bytes()
+        man = [{"url": self.base + "/kit/examples/params.ini", "sha256": __import__("hashlib").sha256(params).hexdigest(),
+                "dest": "params.ini"}]
+        (self.work / "data_manifest.json").write_text(json.dumps(man))
+        rc, out = self.run_cli("submit", str(self.work / "claim.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("--json", "status", "--force")
+        return [r for r in json.loads(out) if r["kind"] == "claim"][0]["object_id"]
+
+    def test_rerun_refuses_without_docker(self):
+        oid = self.rerun_target()
+        old = os.environ["PATH"]
+        os.environ["PATH"] = str(self.tmp / "empty")
+        try:
+            rc, out = self.run_cli("rerun", oid)
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(rc, 1)
+        self.assertIn("Docker is not available", out)
+        bindir, _ = self.fake_docker(ok=False)
+        os.environ["PATH"] = str(bindir) + os.pathsep + old
+        try:
+            rc, out = self.run_cli("rerun", oid)
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(rc, 1)
+        self.assertIn("docker info", out)
+
+    def test_rerun_sandboxed(self):
+        oid = self.rerun_target()
+        bindir, log = self.fake_docker()
+        old = os.environ["PATH"]
+        os.environ["PATH"] = str(bindir) + os.pathsep + old
+        try:
+            rc, out = self.run_cli("rerun", oid)
+            self.assertEqual(rc, 1)
+            self.assertIn("--allow-build", out)              # Dockerfile bundles need explicit consent
+            rc, out = self.run_cli("rerun", oid, "--allow-build", "--cpus", "2", "--memory", "4g")
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(rc, 0, out)
+        self.assertIn("PASS", out)
+        run = [json.loads(l) for l in log.read_text().splitlines() if json.loads(l)[0] == "run"][0]
+        for flag in ("--network", "none", "--read-only", "--cap-drop", "ALL", "--cpus", "2", "--memory", "4g"):
+            self.assertIn(flag, run)
+        mounts = [a for a in run if ":/" in a and not a.startswith("/tmp:")]
+        self.assertTrue(all(m.startswith(str(self.tmp / "h0e" / "rerun")) for m in mounts), mounts)
+        self.assertTrue(any(m.endswith(":/data:ro") for m in mounts) and any(m.endswith(":/bundle:ro") for m in mounts))
 
     def test_kit_files_served(self):
         st, body, _ = h0e.http("GET", self.base + "/kit/h0e.py")

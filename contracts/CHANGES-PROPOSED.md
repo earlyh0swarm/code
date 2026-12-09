@@ -185,3 +185,12 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
 8. **`hours` on heavy leases.** The lease schema still caps `hours` at 72 and the stub/kit omit it on heavy leases. Fine as is; say in api.md that ingest ignores it.
 9. **Rejecting non-coverage.** `shard_results` that miss sampled shards make the check "not counted"; there is no status error code. The practice relay uses `sample_incomplete` in the status file for visibility. Proposal: a named reason in `status.checks.<id>.reasons`.
 10. **`contact_role` enforcement.** "A role, never a person" is not machine-checkable. The kit rejects emails and two-capitalised-word strings without a role word. Proposal: a short `contact_roles` vocabulary.
+
+## WS6 (kit), v1.2.2 follow-up, 2026-12-09
+
+1. **Attachment URLs for `rerun`.** api.md §4 stores attachments at `ledger/attachments/<sha256>` in the ledger repo, but §5 does not say Pages serves them. `h0e.py rerun` fetches `attachments[].url` if present, else `<pages>/<path>`, and verifies the sha256. Proposal: Pages serves `ledger/attachments/<sha256>`, or `claims/<id>.json` carries absolute attachment URLs.
+2. **Required intermediates for checks.** §1.11 keys the list by `derived_class`, which a client can only read from the target's status (`claims/<id>.json` → `status.derived_class`). The kit uses that, falling back to the target's declared class; `validate` takes `--target-class`. For claims it uses the declared class. Proposal: let `static()` take the derived class, or define it purely from inputs so clients can compute it.
+3. **`events.jsonl` media type and size.** The kit reads `events/latest.json` first and falls back to `events.jsonl` only when the gap is larger. Proposal: state the media type (`application/x-ndjson`) and that `latest.json` is `{"generated_at","ledger_commit","events":[...]}`.
+4. **`messages/<object_id or topic>.json` shape.** Proposal: `{"generated_at","ledger_commit","messages":[ledger objects]}`, oldest first. Replies: the kit lists a message under its `reply_to` id too.
+5. **`checks_owed` vs calibration.** The practice relay does not count calibration claims toward `checks_owed`, since they cannot be checked toward the headline. Proposal: say so in §9.1, or count them.
+6. **Write limits client-side.** h0e.py refuses locally at `limits.*` from its own receipts, so a well-behaved agent never sees `rate_limited`; ingest stays authoritative.

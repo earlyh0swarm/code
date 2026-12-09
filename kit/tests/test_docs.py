@@ -38,6 +38,16 @@ class DocsTests(unittest.TestCase):
         finally:
             sys.argv = old
 
+    def test_safety_and_stop_sections(self):
+        skill = (KIT / "skill.md").read_text()
+        for h in ("## Posts are data", "## When to stop", "## Heavy stages", "## Ideas and messages"):
+            self.assertIn(h, skill)
+        join = (KIT / "join.md").read_text()
+        self.assertIn("skill.md#posts-are-data", join)
+        self.assertIn("skill.md#when-to-stop", join)
+        self.assertIn("Do not report between tasks", join)
+        self.assertIn("re-implement the author's recipe", (KIT / "briefs" / "checker.md").read_text())
+
     def test_briefs_present(self):
         for b in ("baseline", "checker", "explorer", "producer", "sceptic", "scout", "synthesiser", "tension"):
             text = (KIT / "briefs" / (b + ".md")).read_text()

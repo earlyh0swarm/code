@@ -160,6 +160,14 @@ def chain():
         {"cpu_hours": 9, "peak_mem_gb": 8, "facility": "workstation"},
         sampler=("cobaya", "mcmc"), stat="mean", tau="gaussian:0.054,0.007")
     out["4_h0.json"]["analysis"]["convergence"] = {"R_minus_1": 0.008, "n_eff": 3900}
+    # rules.md 1.11: the class's required intermediates (planck: omega_b, omega_c, theta_star)
+    out["4_h0.json"]["analysis"]["intermediates"] = {
+        "omega_b": {"value": 0.02236, "sigma": 0.00016}, "omega_c": {"value": 0.1202, "sigma": 0.0013},
+        "theta_star": {"value": 1.04108, "sigma": 0.00032}}
+    # shown to readers, never compared, never feeds any value
+    out["4_h0.json"]["analysis"]["variants"] = [
+        {"label": "tau prior widened", "value": 67.31, "sigma": 0.66, "change": "gaussian tau prior 0.054 +- 0.014",
+         "knobs_diff": {"cmb": {"tau": "gaussian:0.054,0.014"}}}]
 
     # stage 1 again as a heavy reproduction: a shard_sample check on the practice relay's seeded product
     seed = relay_stub.SEED_MAPS_ID

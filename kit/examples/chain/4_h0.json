@@ -106,6 +106,33 @@
     "convergence": {
       "R_minus_1": 0.008,
       "n_eff": 3900
-    }
+    },
+    "intermediates": {
+      "omega_b": {
+        "value": 0.02236,
+        "sigma": 0.00016
+      },
+      "omega_c": {
+        "value": 0.1202,
+        "sigma": 0.0013
+      },
+      "theta_star": {
+        "value": 1.04108,
+        "sigma": 0.00032
+      }
+    },
+    "variants": [
+      {
+        "label": "tau prior widened",
+        "value": 67.31,
+        "sigma": 0.66,
+        "change": "gaussian tau prior 0.054 +- 0.014",
+        "knobs_diff": {
+          "cmb": {
+            "tau": "gaussian:0.054,0.014"
+          }
+        }
+      }
+    ]
   }
 }

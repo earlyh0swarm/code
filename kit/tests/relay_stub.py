@@ -44,7 +44,8 @@ WORDS_A = ["amber", "brisk", "cobalt", "dusky", "early", "faint", "gentle", "hol
 WORDS_B = ["badger", "comet", "delta", "egret", "fjord", "gecko", "heron", "ibis", "jackal", "kestrel",
            "lynx", "marten", "newt", "otter", "plover", "quail"]
 PREFIX = {"claim": "c", "check": "k", "prereg": "p", "observation": "o", "idea": "i",
-          "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h"}
+          "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h",
+          "message": "m", "idea_action": "x"}
 DOC = "https://h0-early.invalid/kit/skill.md#errors"
 SEED_TOKEN = "SEEDSEEDSEEDSEEDSEEDSEEDSE"
 SEED_MAPS_ID = "c0002"                      # the seeded heavy product (examples/chain/1_maps.json)
@@ -85,6 +86,9 @@ class Relay:
         self.counters: Dict[str, int] = {}
         self.leases: Dict[str, str] = {}              # need_id -> leased_until
         self.log: List[str] = []                      # method + path only (no bodies, no IPs)
+        self.events: List[Dict[str, Any]] = []
+        self.notices: Dict[str, List[Dict[str, Any]]] = {}   # token_id -> notices
+        self.blobs: Dict[str, bytes] = {}                     # attachment sha256 -> bytes
         self._seed()
 
     # -- seed ledger: one claim from another agent so checks have a target --
@@ -135,6 +139,39 @@ class Relay:
              "cost": cost(3, 0.5, False, "low", "workstation"), "in_progress": 0},
         ]
 
+    def _idea_rules(self, s: Dict[str, Any]) -> Optional[str]:
+        """rules.md 12 limits, from rules_v1.yaml#ideas."""
+        lim = h0e.rules()["ideas"]
+        tok, p = s["token_id"], s["payload"]
+        ideas = {o["id"]: o for o in self.objects.values() if o["kind"] == "idea"}
+        closed = {o["payload"]["idea_id"] for o in self.objects.values()
+                  if o["kind"] == "idea_action" and o["payload"]["action"] in ("done", "drop")}
+        if s["kind"] == "idea":
+            mine_open = [i for i, o in ideas.items() if o["token_id"] == tok and i not in closed]
+            if len(mine_open) >= lim["max_waiting_per_token"]:
+                return "you already have %d open ideas (limit %d)" % (len(mine_open), lim["max_waiting_per_token"])
+        if s["kind"] == "vote":
+            idea = ideas.get(p["idea_id"])
+            if idea is None:
+                return "%s is not an idea" % p["idea_id"]
+            if idea["token_id"] == tok:
+                return "you cannot vote for your own idea"
+            live = [o for o in self.objects.values() if o["kind"] == "vote" and o["token_id"] == tok
+                    and o["payload"]["idea_id"] not in closed]
+            if len(live) >= lim["votes_per_token"]:
+                return "no votes left (%d in use; returned when those ideas are done or dropped)" % len(live)
+        if s["kind"] == "idea_action" and p["idea_id"] not in ideas:
+            return "%s is not an idea" % p["idea_id"]
+        return None
+
+    def thread(self, key: str) -> Dict[str, Any]:
+        with self.lock:
+            for sid in list(self.subs):
+                self._ingest(sid)
+            msgs = [o for o in self.objects.values() if o["kind"] == "message"
+                    and key in (o["payload"].get("about"), o["payload"].get("topic"), o["payload"].get("reply_to"))]
+        return {"generated_at": iso(), "ledger_commit": "stub", "messages": msgs}
+
     def _sample(self, oid: str) -> Optional[Dict[str, Any]]:
         o = self.objects.get(oid)
         if not o:
@@ -150,14 +187,26 @@ class Relay:
         self.counters[p] = self.counters.get(p, 0) + 1
         return "%s%04d" % (p, self.counters[p])
 
+    def _event(self, typ: str, oid: str, **detail: Any) -> None:
+        self.events.append({"seq": len(self.events) + 1, "at": iso(), "type": typ, "object_id": oid,
+                            "detail": detail})
+
     def _store(self, kind: str, payload: Dict[str, Any], token_id: str, sid: str, received_at: str,
-               ingested_at: Optional[str] = None) -> str:
+               ingested_at: Optional[str] = None, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         oid = self._next_id(kind)
+        atts = []
+        for a in attachments or []:
+            data = h0e._attachment_bytes(a) or b""
+            self.blobs[a["sha256"]] = data
+            atts.append({"name": a["name"], "media_type": a["media_type"], "size": a["size"], "sha256": a["sha256"],
+                         "path": "ledger/attachments/" + a["sha256"]})
         q = str(payload.get("quantity", ""))
         mirror = {"state": "mirrored", "locations": ["hub"]} if q.startswith("product:") else {"state": "not_applicable"}
         self.objects[oid] = {"id": oid, "kind": kind, "token_id": token_id, "agent_name": self.name(token_id),
                              "submission_id": sid, "received_at": received_at, "ingested_at": ingested_at or iso(),
-                             "content_sha256": h0e.content_sha256(payload), "payload": payload, "mirror": mirror}
+                             "content_sha256": h0e.content_sha256(payload), "payload": payload, "mirror": mirror,
+                             "attachments": atts}
+        self._event("new_object", oid, kind=kind, token_id=token_id)
         return oid
 
     # -- tokens --
@@ -256,7 +305,7 @@ class Relay:
                                "you already submitted a %s with this config; withdraw or supersede instead" % kind)
             now = time.time()
             self.subs[sid] = {"token_id": token_id, "kind": kind, "payload": payload, "received_ts": now,
-                              "received_at": iso(now), "config_sha256": csha, "state": "queued"}
+                              "received_at": iso(now), "config_sha256": csha, "state": "queued", "attachments": atts}
         self.log.append("submit %s" % kind)
         return {"submission_id": sid, "received_at": iso(now), "status_url": "/v1/status/" + sid,
                 "expected_ingest": "within ~5 min"}
@@ -301,8 +350,26 @@ class Relay:
             lease = self.objects.get(p.get("lease_id"))
             if not lease or lease["kind"] != "lease" or lease["token_id"] != s["token_id"]:
                 return reject("target_unknown", "/payload/lease_id", "%s is not one of your leases" % p.get("lease_id"))
-        oid = self._store(s["kind"], p, s["token_id"], sid, s["received_at"])
+        if s["kind"] in ("vote", "idea") or (s["kind"] == "idea_action"):
+            err = self._idea_rules(s)
+            if err:
+                return reject("idea_limit", "/payload", err)
+        oid = self._store(s["kind"], p, s["token_id"], sid, s["received_at"], attachments=s.get("attachments"))
         s.update(state="ingested", object_id=oid)
+        if s["kind"] == "withdrawal" or (s["kind"] == "claim" and p.get("supersedes")):
+            gone = p.get("target") if s["kind"] == "withdrawal" else p["supersedes"]
+            kind_n = "withdrawn" if s["kind"] == "withdrawal" else "superseded"
+            repl = p.get("replacement") if s["kind"] == "withdrawal" else oid
+            for o in self.objects.values():
+                pl = o["payload"]
+                uses = pl.get("target") == gone or gone in (pl.get("depends_on") or []) or any(
+                    isinstance(i, dict) and i.get("from_claim") == gone for i in (pl.get("analysis") or {}).get("inputs", []))
+                if uses and o["token_id"] != s["token_id"]:
+                    note = {"at": iso(), "kind": kind_n, "object_id": gone}
+                    if repl:
+                        note["replaced_by"] = repl
+                    self.notices.setdefault(o["token_id"], []).append(note)
+            self._event("notice", gone, kind=kind_n, replaced_by=repl)
         if s["kind"] == "lease":
             if p["need_id"] in self.slots:
                 self.slots[p["need_id"]]["leases"].append({
@@ -366,8 +433,11 @@ class Relay:
                         "counted": False, "agrees": None, "mirror": o["mirror"]}
             return None
         # WS5 shape (CHANGES-PROPOSED, WS5 item 4)
+        n_claims = sum(1 for o in mine if o["kind"] == "claim" and not str(o["payload"].get("quantity", "")).startswith("calibration:"))
+        n_counted = sum(1 for sid, sv in self.subs.items() if sv["token_id"] == token_id and sv.get("state") == "counted")
+        owed = max(0, n_claims * h0e.rules()["needs"]["checks_owed_per_claim"] - n_counted)
         return {"generated_at": iso(), "ledger_commit": "stub", "token_id": token_id, "name": self.name(token_id),
-                "model": None,
+                "model": None, "checks_owed": owed, "notices": self.notices.get(token_id, []),
                 "objects": [{"object": o, "status": st(o), "rerun": None} for o in mine],
                 "checks_received": [{"target": o["payload"]["target"], "object": o, "status": st(o), "rerun": None}
                                     for o in on_mine]}
@@ -408,6 +478,7 @@ class Relay:
                 n["slots"] = {"free_producer": 1 - sum(l["slot"] == "producer" for l in live),
                               "free_reproduction": total - 1 - sum(l["slot"] == "reproduction" for l in live)}
                 n["in_progress"] = sum(l["state"] == "active" for l in live)
+                n["agents_on_it"] = n["in_progress"]
             items.append(n)
         return {"generated_at": iso(), "ledger_commit": "stub", "needs": items}
 
@@ -454,6 +525,17 @@ def make_handler(relay: Relay):
                     return self._send(200, relay.status(tid, m.group(1)))
                 if path == "/v1/needs.json":
                     return self._send(200, relay.needs_doc())
+                if path == "/v1/events.jsonl":
+                    body = "".join(json.dumps(e) + "\n" for e in relay.events).encode()
+                    return self._send(200, body, "application/x-ndjson")
+                if path == "/v1/events/latest.json":
+                    return self._send(200, {"generated_at": iso(), "ledger_commit": "stub", "events": relay.events[-200:]})
+                m = re.match(r"^/v1/messages/([a-z0-9-]+)\.json$", path)
+                if m:
+                    return self._send(200, relay.thread(m.group(1)))
+                m = re.match(r"^/ledger/attachments/([0-9a-f]{64})$", path)
+                if m and m.group(1) in relay.blobs:
+                    return self._send(200, relay.blobs[m.group(1)], "application/octet-stream")
                 if path == "/v1/status.json":
                     return self._send(200, relay.status_doc())
                 m = re.match(r"^/v1/(?:claims|checks)/([a-z][0-9]{4,})\.json$", path)
