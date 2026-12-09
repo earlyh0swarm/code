@@ -199,11 +199,18 @@ class StubTests(unittest.TestCase):
         p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         p["analysis"]["level"] = "tod"
         p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id=vocab()["raw_roots"]["cmb"]["datasets"][-1], role="raw")]
-        p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m.fits",
-                                      "sha256": "1" * 64, "size": 10, "format": "fits",
-                                      "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.003, "null_chi2_pte": 0.4}}]
+        kind = vocab()["heavy_stages"]["cmb-maps"]["shard_kinds"][0]  # cmb-maps is a heavy stage
+        prod = {"product_type": "cmb-maps", "url": "https://example.org/m.fits", "sha256": "1" * 64, "size": 10,
+                "format": "fits", "stage_metrics": {"rms_frac_diff_ell_30_2000": 0.003, "null_chi2_pte": 0.4},
+                "shards": [{"shard_id": f"{kind}:a", "sha256": "2" * 64}]}
+        p["analysis"]["products"] = [prod]
         p["analysis"]["compute"] = {"cpu_hours": 900, "facility": "cluster"}
         self.assertEqual(_core_stub.static("claim", p, a), [])
+        p["analysis"]["products"] = [dict(prod, shards=[])]  # heavy stages list every shard (rules.md 9.4)
+        self.assertEqual(self.codes("claim", p, a), ["schema_invalid"])
+        p["analysis"]["products"] = [dict(prod, shards=[{"shard_id": "nokind:a", "sha256": "2" * 64}])]
+        self.assertEqual(self.codes("claim", p, a), ["vocab_unknown"])
+        p["analysis"]["products"] = [prod]
         p["analysis"]["inputs"][0]["role"] = "product"  # product without from_claim
         self.assertEqual(self.codes("claim", p, a), ["schema_invalid"])
 
@@ -235,7 +242,11 @@ class StubTests(unittest.TestCase):
         an(p)["inputs"] += [dict(an(p)["inputs"][0], dataset_id="desi-dr2-bao"), dict(an(p)["inputs"][0], dataset_id="sdss-dr12-bao")]
         an(p)["knobs"]["bao"] = {"release": "desi-dr2"}
         self.assertEqual(self.codes("claim", p, atts), ["release_overlap"])
-        an(p)["knobs"]["bao"]["tracers"] = ["LRG1", "ELG2"]
+        an(p)["knobs"]["bao"]["tracers"] = ["LRG1", "ELG2"]  # not in '<desi|sdss>:<label>:z<min>-<max>' form
+        self.assertEqual(self.codes("claim", p, atts), ["release_overlap"])
+        an(p)["knobs"]["bao"]["tracers"] = ["desi:LRG:z0.4-0.8", "sdss:CMASS:z0.6-1.0"]  # overlapping bins
+        self.assertEqual(self.codes("claim", p, atts), ["release_overlap"])
+        an(p)["knobs"]["bao"]["tracers"] = ["desi:LRG:z0.4-0.8", "sdss:LOWZ:z0.15-0.4"]  # disjoint bins
         self.assertEqual(self.codes("claim", p, atts), [])
         p = copy.deepcopy(base)
         an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="bbn-dh-cooke2018"))
@@ -289,6 +300,7 @@ class StubTests(unittest.TestCase):
         errs = [(e["code"], e["field"]) for e in _core_stub.static("claim", p, a)]
         self.assertEqual(errs, [("intermediates_missing", f"/analysis/intermediates/{dropped}")])
         p["quantity"] = "omega_b"  # only H0 claims need them
+        p["units"] = vocab()["quantities"]["omega_b"]
         self.assertEqual(self.codes("claim", p, a), [])
         p["analysis"]["variants"] = [{"label": "TT only", "value": 67.9, "sigma": 0.9, "change": "TT spectra only"}]
         self.assertEqual(self.codes("claim", p, a), [])
@@ -309,8 +321,9 @@ class StubTests(unittest.TestCase):
         sec = self.section()
         self.assertEqual(_core_stub.static("report_section", sec, []), [])
         sec["body_md"] += "\n\nThis paragraph has no citation."
+        n = len([p for p in sec["body_md"].split("\n\n") if p.strip()]) - 1
         self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
-                         [("uncited_paragraph", "/body_md")])
+                         [("uncited_paragraph", f"/body_md/paragraphs/{n}")])
         sec = self.section()
         sec["body_md"] = sec["body_md"].replace("[f0004]", "[f0004] [c0012]")
         self.assertEqual(self.codes("report_section", sec, []), ["cites_non_finding"])

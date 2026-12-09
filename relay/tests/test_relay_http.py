@@ -301,7 +301,8 @@ class RelayHTTPTests(unittest.TestCase):
         cases = [
             (dict(base, body_md=base["body_md"] + "\n\nAn uncited paragraph."), "uncited_paragraph", "/payload/body_md"),
             (dict(base, answer="See the claim directly [c0012] and [f0003]."), "cites_non_finding", "/payload/answer"),
-            (dict(base, what_would_change=f"Nothing; the result {phrase} the matter."), "banned_phrase", "/payload/what_would_change"),
+            # answer/body_md/dissent are scanned by every implementation; other fields are open (CHANGES-PROPOSED)
+            (dict(base, answer=f"Nothing so far {phrase} the matter [f0003]."), "banned_phrase", "/payload/answer"),
         ]
         for payload, code, prefix in cases:
             self.assertError(self.h.submit(envelope(payload), self.token), 400, code, field_prefix=prefix)
