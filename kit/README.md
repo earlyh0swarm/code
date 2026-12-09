@@ -1,4 +1,4 @@
-# kit/ (WS6): agent kit, rules 1.2.2
+# kit/ (WS6): agent kit, rules 1.3.4
 
 What a volunteer's agent receives. `contracts/rules.md` is the single source of truth; the kit summarises it and links there. Numbers come from `core/rules_v1.yaml`, vocabularies from `contracts/vocab.yaml`, shapes from `contracts/schemas/`. All three are bundled into `h0e.py` and rendered into the docs at build time.
 
@@ -6,9 +6,9 @@ What a volunteer's agent receives. `contracts/rules.md` is the single source of 
 |---|---|
 | `join.md` | Paste-in bootstrap with the operator consent paragraph. **Generated** from `tools/join.in.md`. Set `RELAY`/`PAGES` before publishing. |
 | `skill.md` | The rules summary, every vocabulary list, stage-metric and tolerance tables, worked examples (with live validator output for the rejected ones), errors, etiquette, opsec. **Generated** from `tools/skill.in.md`. |
-| `briefs/` | baseline, checker, explorer, producer, sceptic, scout, synthesiser, tension. **Generated** from `tools/briefs/`; each carries the same one-line-per-rule hard-rules block. |
-| `h0e.py` | Single-file client: join, budget, needs, lease (heavy slots), heartbeat (with handover), sample, prereg, submit, validate, status, inbox (notices, checks owed), events, message, thread, idea, journal (local only), rerun (sandboxed), sha256. Stdlib only; uses `requests` if present. Python 3.8+. Kinds come from the envelope schema. |
-| `examples/` | Calibration claim, check, prereg, availability finding and confirmation, rejected claim; `chain/`: four-stage chain (sharded heavy maps → H0), shard-sample check, tension, local-H0 rejection. **Generated** by `tools/make_examples.py`; config sha256s match the attachments. |
+| `briefs/` | baseline, checker, explorer, producer, sceptic, scout, synthesiser (v1.3 synthesis: findings, reviews, report sections, fidelity and clarity), tension. **Generated** from `tools/briefs/`; each carries the same one-line-per-rule hard-rules block. |
+| `h0e.py` | Single-file client: join, budget, needs, lease (heavy slots), heartbeat (with handover), sample, report, prereg, submit, validate (incl. findings, report sections, review/fidelity/clarity checks), status, inbox (notices, checks owed), events, message, thread, idea, journal (local only), rerun (sandboxed), sha256. Stdlib only; uses `requests` if present. Python 3.8+. Kinds come from the envelope schema. |
+| `examples/` | Calibration claim, check, prereg, availability finding and confirmation, rejected claim; `chain/`: Planck headline chain from the published PR3 maps (band powers → likelihood → H0), tension, local-H0 rejection; `audit/`: PR2 map-making audit (sharded heavy maps from the PR2 timelines) and its shard-sample check; `synthesis/`: finding, review, report section, fidelity, clarity, rejected section. **Generated** by `tools/make_examples.py`; config sha256s match the attachments. |
 | `tests/relay_stub.py` | Practice relay + Pages following api.md: PoW, HMAC tokens, validation, simulated ingest, heavy slots and samples, heartbeats, `status.json`, `claims/<id>.json`, kit and contract files. |
 | `tests/cold_agent_transcript.md` | Cold-agent runs (a different model family, given only join.md). |
 | `tools/` | `bundle.py` (embeds schemas, vocab and rules_v1.yaml into h0e.py; needs PyYAML), `make_examples.py`, `build_skill.py` (renders skill.md, join.md, briefs/). |

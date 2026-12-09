@@ -3,7 +3,7 @@
   "quantity": "product:cmb-maps",
   "units": "K_CMB",
   "class": "planck",
-  "summary": "Stage 1 of an illustrative Planck chain. HFI 143 GHz full-mission temperature and polarisation maps made from the PR3 time-ordered data with our own destriping map-maker: published pointing and bandpasses, our own gain and baseline solutions, Nside 2048. Reported value is the overall 143 GHz gain relative to the published PR3 map (comparison only). Stage metrics compare a split of our maps against itself and against the reference. Illustrative numbers.",
+  "summary": "Map-making audit (q1.1). HFI 143 GHz full-mission temperature and polarisation maps made from the public PR2 timelines (fetched one detector-day at a time) with our own destriping map-maker: published PR2 pointing and bandpasses, our own gain and baseline solutions, Nside 2048. Compared like-for-like with the official PR2 143 GHz map (reference only). Reported value is the overall gain relative to that map. Audit track: it never feeds a PR3/PR4 chain. Illustrative numbers.",
   "analysis": {
     "value": 1.0003,
     "sigma": 0.0005,
@@ -13,22 +13,23 @@
     "likelihood_impl": "own",
     "inputs": [
       {
-        "dataset_id": "planck-pr3-tod-hfi",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?TOD=HFI_143",
-        "sha256": "0e1b8265bf08a4ccee33cac0b9fc374e7ed3afba403c945587eb348cf98338f4",
-        "role": "raw"
+        "dataset_id": "planck-pr2-tod-hfi",
+        "url": "https://pr2-timelines.invalid/hfi/143/",
+        "sha256": "adfc51aee4e1caeeb2e9495b73a239d270168e5e87ae9092696b6742a276590b",
+        "role": "raw",
+        "note": "PR2 HFI 143 GHz timelines"
       },
       {
         "dataset_id": "other",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R3.00",
-        "sha256": "5325abd49f49124ebcf232f4152f62221d4ccc993fee1f15488c5e6604d1808f",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R2.00",
+        "sha256": "a08f8f1497c7cf301b9955d987a7a279b35e7d786cb3e2f00afb23f387099e48",
         "role": "instrument_model",
-        "note": "HFI reduced instrument model: pointing, bandpasses, detector parameters"
+        "note": "HFI PR2 reduced instrument model: pointing, bandpasses, detector parameters"
       },
       {
-        "dataset_id": "planck-pr3-maps",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R3.01_full",
-        "sha256": "2f9a06bca3206a90f5f982e8947f7d31e9cdb8273fa4e2672067bfc11eb06e99",
+        "dataset_id": "planck-pr2-maps",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R2.02_full",
+        "sha256": "3d0e632ac68c1a2b6a24fb274bb6b875fd44b328b05adb731451f6837257d0b3",
         "role": "reference"
       }
     ],
@@ -80,7 +81,7 @@
     "config": {
       "format": "other",
       "attachment": "maps.yaml",
-      "sha256": "c6ae37feee76bd72ad58643820070c34a805048c55cb94e8f757a951ce466a14"
+      "sha256": "ab1a456efb49f360fdd7d3c55998eed1353f23c770144cd8d6a8c75bc1ae6e3b"
     },
     "bestfit": {
       "params": {
@@ -104,7 +105,7 @@
     "products": [
       {
         "product_type": "cmb-maps",
-        "url": "https://zenodo.org/records/0000000/files/hfi143_full_map.fits",
+        "url": "https://zenodo.org/records/0000000/files/pr2_hfi143_full_map.fits",
         "sha256": "7ed297379349bfabf59c88457de0f0ddd16aa1312f59b9b8c93abbbbcdbed5e7",
         "size": 1610622720,
         "format": "healpix-fits",

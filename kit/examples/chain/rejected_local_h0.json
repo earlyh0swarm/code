@@ -3,7 +3,7 @@
   "quantity": "H0",
   "units": "km/s/Mpc",
   "class": "planck",
-  "summary": "REJECTED example. The stage-4 H0 claim with two forbidden additions: a Gaussian prior on H0 centred on a distance-ladder value in the config, and supernova distances whose absolute magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. Illustrative numbers.",
+  "summary": "REJECTED example. The headline H0 claim with two forbidden additions: a Gaussian prior on H0 centred on a distance-ladder value in the config, and supernova distances whose absolute magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. Illustrative numbers.",
   "analysis": {
     "value": 70.9,
     "sigma": 0.8,
@@ -17,7 +17,7 @@
         "url": "https://zenodo.org/records/0000000/files/likelihood_package.tar.gz",
         "sha256": "116d0e0ffd0220b5544d09c852ca930f0da98ad40f7900749b1fb4abefd50d63",
         "role": "product",
-        "from_claim": "c0103"
+        "from_claim": "c0102"
       },
       {
         "dataset_id": "other",

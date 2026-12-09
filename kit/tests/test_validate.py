@@ -115,7 +115,7 @@ class RuleTests(unittest.TestCase):
             self.assertEqual(codes(self.v(c)), [], tau)
         c["analysis"]["knobs"]["cmb"]["tau"] = "free"
         self.assertIn(("tau_not_allowed", "/analysis/knobs/cmb/tau"), codes(self.v(c)))
-        h = load(EX / "chain" / "4_h0.json")              # non-calibration
+        h = load(EX / "chain" / "3_h0.json")              # non-calibration
         self.assertEqual(codes(h0e.static_validate("claim", h, None)), [])
         h2 = copy.deepcopy(h)
         h2["analysis"]["inputs"] = h2["analysis"]["inputs"][:1]
@@ -188,18 +188,20 @@ class RawRootedTests(unittest.TestCase):
     """rules.md section 8 (v1.1)."""
 
     def setUp(self):
-        self.ch = {n: load(EX / "chain" / n) for n in ("1_maps.json", "2_bandpowers.json", "3_likelihood.json", "4_h0.json")}
+        # "maps" = the PR2 audit maps product; the headline chain starts from the published PR3 maps
+        self.ch = {"maps": load(EX / "audit" / "1_maps_pr2.json"), "bp": load(EX / "chain" / "1_bandpowers.json"),
+                   "like": load(EX / "chain" / "2_likelihood.json"), "h0": load(EX / "chain" / "3_h0.json")}
 
-    def chain_atts(self, cfg):
-        return [h0e.make_attachment(EX / "chain" / n) for n in (cfg, "Dockerfile", "run.sh", "data_manifest.json")]
+    def chain_atts(self, cfg, d="chain"):
+        return [h0e.make_attachment(EX / d / n) for n in (cfg, "Dockerfile", "run.sh", "data_manifest.json")]
 
     def test_chain_examples_valid(self):
-        for name, cfg in [("1_maps.json", "maps.yaml"), ("2_bandpowers.json", "bandpowers.yaml"),
-                          ("3_likelihood.json", "likelihood.yaml"), ("4_h0.json", "h0.yaml")]:
+        for name, cfg, d in [("maps", "maps.yaml", "audit"), ("bp", "bandpowers.yaml", "chain"),
+                             ("like", "likelihood.yaml", "chain"), ("h0", "h0.yaml", "chain")]:
             with self.subTest(name):
-                errs = h0e.static_validate("claim", self.ch[name], self.chain_atts(cfg))
+                errs = h0e.static_validate("claim", self.ch[name], self.chain_atts(cfg, d))
                 self.assertEqual([e for e in errs if e["code"] != "auxiliary_input"], [])
-        self.assertEqual(codes(h0e.static_validate("claim", self.ch["4_h0.json"], None), "warning"),
+        self.assertEqual(codes(h0e.static_validate("claim", self.ch["h0"], None), "warning"),
                          [("auxiliary_input", "/analysis/inputs/1/role")])
 
     def test_calibration_exempt(self):
@@ -212,55 +214,73 @@ class RawRootedTests(unittest.TestCase):
         self.assertEqual(errs, [("tau_not_allowed", "/analysis/knobs/cmb/tau"),
                                 ("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")])
         for role in ("data", "likelihood", "covariance", "prior", "other"):
-            c = copy.deepcopy(self.ch["4_h0.json"])
+            c = copy.deepcopy(self.ch["h0"])
             c["analysis"]["inputs"][0]["role"] = role
             self.assertIn(("not_raw_rooted", "/analysis/inputs/0/role"), codes(h0e.static_validate("claim", c, None)), role)
 
     def test_raw_must_be_raw_root(self):
-        c = copy.deepcopy(self.ch["1_maps.json"])
-        c["analysis"]["inputs"][0]["dataset_id"] = "planck-pr3-maps"
+        c = copy.deepcopy(self.ch["bp"])
+        c["analysis"]["inputs"][0]["dataset_id"] = "planck-pr3-plik"     # a likelihood is not a raw root
         self.assertIn(("not_raw_rooted", "/analysis/inputs/0/dataset_id"), codes(h0e.static_validate("claim", c, None)))
 
+    def test_headline_vs_audit(self):
+        """rules.md 1.8 (v1.3.4): raw = earliest public product; PR2 audit never mixes with PR3/PR4."""
+        bp = copy.deepcopy(self.ch["bp"])
+        self.assertEqual(bp["analysis"]["inputs"][0]["dataset_id"], "planck-pr3-maps")
+        self.assertEqual(codes(h0e.static_validate("claim", bp, None)), [])
+        bp["analysis"]["inputs"].append({"dataset_id": "planck-pr2-tod-hfi", "url": "https://x.invalid/t",
+                                         "sha256": "8" * 64, "role": "raw"})
+        self.assertIn(("release_overlap", "/analysis/inputs"), codes(h0e.static_validate("claim", bp, None)))
+        # cmb-maps is audit-only: built from timelines, so published maps cannot feed it as raw
+        m = copy.deepcopy(self.ch["maps"])
+        m["analysis"]["inputs"][0]["dataset_id"] = "planck-pr3-maps"
+        self.assertIn(("not_raw_rooted", "/analysis/inputs"), codes(h0e.static_validate("claim", m, None)))
+        # an H0 from PR2 timelines is flagged audit_track
+        h = copy.deepcopy(self.ch["h0"])
+        h["analysis"]["inputs"].append({"dataset_id": "planck-pr2-tod-hfi", "url": "https://x.invalid/t",
+                                        "sha256": "9" * 64, "role": "raw"})
+        self.assertIn(("audit_track", "/analysis/inputs"), codes(h0e.static_validate("claim", h, None), "warning"))
+
     def test_product_needs_from_claim(self):
-        c = copy.deepcopy(self.ch["4_h0.json"])
+        c = copy.deepcopy(self.ch["h0"])
         del c["analysis"]["inputs"][0]["from_claim"]
         self.assertIn(("schema_invalid", "/analysis/inputs/0/from_claim"), codes(h0e.static_validate("claim", c, None)))
 
     def test_stage_graph(self):
-        c = copy.deepcopy(self.ch["2_bandpowers.json"])
+        c = copy.deepcopy(self.ch["like"])
         c["analysis"]["inputs"] = [i for i in c["analysis"]["inputs"] if i["role"] != "product"]
         self.assertIn(("not_raw_rooted", "/analysis/inputs"), codes(h0e.static_validate("claim", c, None)))
-        c = copy.deepcopy(self.ch["1_maps.json"])
+        c = copy.deepcopy(self.ch["maps"])
         c["quantity"] = "product:cmb-mapz"
         self.assertIn(("vocab_unknown", "/quantity"), codes(h0e.static_validate("claim", c, None)))
 
     def test_products_and_metrics(self):
-        c = copy.deepcopy(self.ch["1_maps.json"])
+        c = copy.deepcopy(self.ch["maps"])
         c["analysis"]["products"][0]["stage_metrics"] = {}       # producers are not warned (rules.md 5)
         self.assertEqual(h0e.static_validate("claim", c, None), [])
         del c["analysis"]["products"]
         self.assertIn(("schema_invalid", "/analysis/products"), codes(h0e.static_validate("claim", c, None)))
 
     def test_heavy_shards(self):
-        c = copy.deepcopy(self.ch["1_maps.json"])
+        c = copy.deepcopy(self.ch["maps"])
         del c["analysis"]["products"][0]["shards"]
         self.assertIn(("schema_invalid", "/analysis/products/0/shards"), codes(h0e.static_validate("claim", c, None)))
-        c = copy.deepcopy(self.ch["1_maps.json"])
+        c = copy.deepcopy(self.ch["maps"])
         c["analysis"]["products"][0]["shards"][0]["shard_id"] = "sky_tile:0001"
         self.assertIn(("vocab_unknown", "/analysis/products/0/shards/0/shard_id"),
                       codes(h0e.static_validate("claim", c, None)))
 
     def test_storage_limits(self):
         gb = 1024 ** 3
-        c = copy.deepcopy(self.ch["2_bandpowers.json"])
+        c = copy.deepcopy(self.ch["bp"])
         c["analysis"]["products"][0]["size"] = 3 * gb
         self.assertIn(("shard_too_large", "/analysis/products/0/size"), codes(h0e.static_validate("claim", c, None)))
-        c = copy.deepcopy(self.ch["1_maps.json"])
+        c = copy.deepcopy(self.ch["maps"])
         c["analysis"]["products"][0]["size"] = 60 * gb
         self.assertIn(("product_too_large", "/analysis/products/0/size"), codes(h0e.static_validate("claim", c, None)))
 
     def test_shard_sample_check(self):
-        k = load(EX / "chain" / "check_shard_sample.json")
+        k = load(EX / "audit" / "check_shard_sample.json")
         self.assertEqual(codes(h0e.static_validate("check", k, None, "product:cmb-maps")), [])
         k2 = copy.deepcopy(k)
         del k2["shard_results"][0]["metrics"]["null_chi2_pte"]
@@ -312,8 +332,9 @@ class RawRootedTests(unittest.TestCase):
         self.assertIn(("schema_invalid", "/contact_role"), codes(h0e.static_validate("availability", a, None)))
 
     def test_kinds_from_schema(self):
-        self.assertEqual(sorted(h0e.all_kinds()), ["availability", "check", "claim", "heartbeat", "idea", "idea_action",
-                                                   "lease", "message", "observation", "prereg", "vote", "withdrawal"])
+        self.assertEqual(sorted(h0e.all_kinds()), ["availability", "check", "claim", "finding", "heartbeat", "idea",
+                                                   "idea_action", "lease", "message", "observation", "prereg",
+                                                   "report_section", "vote", "withdrawal"])
         hb = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3,
               "handover": "maps for od0091-0450 done in work/maps; next od0451-0900"}
         self.assertEqual(h0e.static_validate("heartbeat", hb, []), [])
@@ -321,7 +342,7 @@ class RawRootedTests(unittest.TestCase):
         self.assertTrue(codes(h0e.static_validate("heartbeat", hb, [])))
 
     def test_auxiliary_flag(self):
-        c = copy.deepcopy(self.ch["4_h0.json"])
+        c = copy.deepcopy(self.ch["h0"])
         c["analysis"]["inputs"].append({"dataset_id": "other", "url": "https://example.org/prior", "sha256": "2" * 64,
                                         "role": "auxiliary"})
         errs = h0e.static_validate("claim", c, None)
@@ -333,7 +354,7 @@ class LocalH0Tests(unittest.TestCase):
     """rules.md 1.7 (v1.1.1): no local or late-universe H0 information."""
 
     def setUp(self):
-        self.h0 = load(EX / "chain" / "4_h0.json")
+        self.h0 = load(EX / "chain" / "3_h0.json")
 
     def with_config(self, payload, text):
         payload = copy.deepcopy(payload)
@@ -418,7 +439,7 @@ class V122Tests(unittest.TestCase):
     """rules.md 1.11, 12 and the v1.2.1 object changes."""
 
     def test_required_intermediates(self):
-        h = load(EX / "chain" / "4_h0.json")
+        h = load(EX / "chain" / "3_h0.json")
         self.assertEqual(codes(h0e.static_validate("claim", h, None)), [])
         del h["analysis"]["intermediates"]["theta_star"]
         self.assertIn(("intermediates_missing", "/analysis/intermediates"), codes(h0e.static_validate("claim", h, None)))
@@ -431,7 +452,7 @@ class V122Tests(unittest.TestCase):
                          codes(h0e.static_validate("check", k, None, "calibration:planck-pr3-baseline")))
 
     def test_variants_shape(self):
-        h = load(EX / "chain" / "4_h0.json")
+        h = load(EX / "chain" / "3_h0.json")
         h["analysis"]["variants"][0].pop("change")
         self.assertIn(("schema_invalid", "/analysis/variants/0/change"), codes(h0e.static_validate("claim", h, None)))
 
@@ -447,6 +468,56 @@ class V122Tests(unittest.TestCase):
         self.assertTrue(codes(h0e.static_validate("idea_action", bad, [])))
         hb = {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.3}
         self.assertIn(("schema_invalid", "/handover"), codes(h0e.static_validate("heartbeat", hb, [])))
+
+
+class SynthesisTests(unittest.TestCase):
+    """rules.md 13 static checks."""
+
+    def setUp(self):
+        self.sy = {p.stem: load(p) for p in (EX / "synthesis").glob("*.json")}
+
+    def test_examples(self):
+        self.assertEqual(codes(h0e.static_validate("finding", self.sy["finding"], None)), [])
+        self.assertEqual(codes(h0e.static_validate("report_section", self.sy["report_section"], None)), [])
+        ev = [e["object_id"] for e in self.sy["finding"]["evidence"]]
+        for k in ("review", "fidelity", "clarity"):
+            self.assertEqual(codes(h0e.static_validate("check", self.sy[k], None, target_evidence=ev)), [], k)
+
+    def test_rejected_section(self):
+        errs = codes(h0e.static_validate("report_section", self.sy["rejected_report_section"], None))
+        for e in [("cites_non_finding", "/body_md"), ("uncited_paragraph", "/body_md"), ("banned_phrase", "/answer"),
+                  ("banned_phrase", "/body_md")]:
+            self.assertIn(e, errs)
+
+    def test_contested_needs_dissent(self):
+        r = copy.deepcopy(self.sy["report_section"])
+        r["answer_status"] = "contested"
+        self.assertIn(("schema_invalid", "/dissent"), codes(h0e.static_validate("report_section", r, None)))
+        r["dissent"] = "A second map-maker finds 1.1 percent rms [f0002]."
+        self.assertEqual(codes(h0e.static_validate("report_section", r, None)), [])
+
+    def test_finding_rules(self):
+        f = copy.deepcopy(self.sy["finding"])
+        f["question"] = "q9.9"
+        self.assertIn(("vocab_unknown", "/question"), codes(h0e.static_validate("finding", f, None)))
+        f = copy.deepcopy(self.sy["finding"])
+        f["statement"] += " This settles it."
+        self.assertIn(("banned_phrase", "/statement"), codes(h0e.static_validate("finding", f, None)))
+
+    def test_review_covers_every_citation(self):
+        rv = copy.deepcopy(self.sy["review"])
+        rv["review"]["verdicts"] = rv["review"]["verdicts"][:1]
+        self.assertIn(("schema_invalid", "/review/verdicts"),
+                      codes(h0e.static_validate("check", rv, None, target_evidence=["c0002", "a0001"])))
+        cl = copy.deepcopy(self.sy["clarity"])
+        del cl["review"]["clarity"]["score"]
+        self.assertIn(("schema_invalid", "/review/clarity/score"), codes(h0e.static_validate("check", cl, None)))
+        fd = copy.deepcopy(self.sy["fidelity"])
+        fd["target"] = "f0001"
+        self.assertIn(("schema_invalid", "/target"), codes(h0e.static_validate("check", fd, None)))
+        fd = copy.deepcopy(self.sy["fidelity"])
+        fd["review"]["uncited_statements"] = ["Map-making is irrelevant."]
+        self.assertIn(("schema_invalid", "/review/overall"), codes(h0e.static_validate("check", fd, None)))
 
 
 class PowTests(unittest.TestCase):

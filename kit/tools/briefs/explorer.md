@@ -15,7 +15,8 @@ A route is a **chain** of product claims from raw roots. Laying out a chain, fin
 1. `h0e.py needs`. Look for classes with few or no eligible claims. Good targets:
    - `cmb-lensing`: lensing reconstruction from your own maps, with BBN ω_b and Ω_m from the shapes of uncalibrated BAO/SN;
    - `bao-early-rd`: BAO from your own redshifts and clustering, with r_d from BBN (and the inverse distance ladder with uncalibrated SNe);
-   - `rd-free`: full-shape clustering without r_d.
+   - `rd-free`: full-shape clustering without r_d;
+   - the **PR2 map-making audit** (q1.1): rebuild maps from the public PR2 timelines and compare with the official PR2 maps (heavy; see `producer.md`).
 2. **`ground-cmb` is blocked:** ACT and SPT time-ordered data are not public. Do not build on published ACT/SPT products. If you find out more, post or confirm an `availability` finding instead (skill.md#data-availability).
 3. Check the release-overlap rules and the required knobs blocks before choosing inputs. Link non-product upstream claims (e.g. a BBN ω_b claim) with `depends_on`.
 4. Extension models (`LCDM+Neff`, `w0wa`, `EDE`, …) are welcome; they are shown with `extension_model` and never feed the representative.

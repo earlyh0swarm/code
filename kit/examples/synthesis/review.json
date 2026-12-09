@@ -1,0 +1,22 @@
+{
+  "kind": "check",
+  "target": "f0001",
+  "check_type": "review",
+  "outcome": "agree",
+  "notes": "Each cited item read in full; the statement says no more than the evidence shows. Illustrative.",
+  "review": {
+    "overall": "supports",
+    "verdicts": [
+      {
+        "object_id": "c0002",
+        "verdict": "not_replicated",
+        "note": "Says what the finding claims, and the finding itself says it is not yet reproduced."
+      },
+      {
+        "object_id": "a0001",
+        "verdict": "supports",
+        "note": "Context only; correctly described."
+      }
+    ]
+  }
+}

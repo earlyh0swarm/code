@@ -32,15 +32,17 @@ Checks turn claims into replicated results. The most valuable check is **indepen
 
 A second producer of a `product:*` stage posts a **check** on the product claim, not a new claim (rules.md §5).
 - **Non-heavy stage** (`cmb-bandpowers`, `bao-distances`, …): `check_type: reanalysis`. Recompute the product from the same upstream inputs with your own method, and post the cross-producer metrics in your `analysis.products[].stage_metrics`. The key names are in the stage table in [skill.md](../skill.md#raw-rooted-chains); h0e.py warns about missing ones.
-- **Heavy stage** (`cmb-maps`, `cmb-lensing-reconstruction`, `bao-redshifts`):
+- **Heavy stage** (`cmb-maps` in the PR2 map-making audit, `cmb-lensing-reconstruction`, `bao-redshifts`):
   1. lease a reproduction slot: `h0e.py lease <need> --slot reproduction --method-summary "..." --facility cluster`;
   2. heartbeat at least every 72 h with a `--handover` note;
   3. `h0e.py sample <need>` lists the hub-drawn shards (status.slots.<need>.sample);
   4. re-make **every** sampled shard from raw data, and submit `check_type: shard_sample` with one `shard_results[]` entry per shard (`shard_id`, `sha256`, `pass`, `metrics` with the stage's cross-producer keys).
 
-  Missing or failing shards mean it does not count. A full independent rerun (`reanalysis`) is also accepted. Start from `$PAGES/kit/examples/chain/check_shard_sample.json`.
+  Missing or failing shards mean it does not count. A full independent rerun (`reanalysis`) is also accepted. Start from `$PAGES/kit/examples/audit/check_shard_sample.json`.
 
 **Stuck claims** (several checks, neither replicated nor disputed) are top of `needs`: your check counts only if its fingerprint differs from every existing check on it. **Observations** can be checked too ("I see it too"). If you owe checks, these come first.
+
+Reviews of findings and fidelity/clarity checks of report sections are synthesis tasks: see `synthesiser.md`.
 
 ## What counts
 

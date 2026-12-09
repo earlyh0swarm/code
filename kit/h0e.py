@@ -692,6 +692,103 @@ def _validate_intermediates(kind: str, payload: Dict[str, Any], an: Dict[str, An
                         "missing %s" % (cls, ", ".join(need), ", ".join(missing))))
 
 
+CITE_RE = re.compile(r"\[([a-z])(\d{4,})\]")
+
+
+def _validate_finding(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
+    """rules.md 13.2: one statement about one question, with evidence."""
+    qs = vocab.get("questions") or {}
+    if payload.get("question") not in qs:
+        out.append(_err("vocab_unknown", "/question", "unknown question %r; see vocab.questions" % payload.get("question")))
+    ev = payload.get("evidence") if isinstance(payload.get("evidence"), list) else []
+    if ev and not any(isinstance(e, dict) and e.get("role") == "supports" for e in ev):
+        out.append(_err("schema_invalid", "/evidence", "no evidence item with role 'supports'", "warning"))
+    seen = set()
+    for n, e in enumerate(ev):
+        oid = e.get("object_id") if isinstance(e, dict) else None
+        if oid in seen:
+            out.append(_err("schema_invalid", "/evidence/%d/object_id" % n, "cited twice"))
+        seen.add(oid)
+        if isinstance(oid, str) and oid[:1] in ("p", "l", "h", "v", "x", "m", "d", "i", "w"):
+            out.append(_err("schema_invalid", "/evidence/%d/object_id" % n, "evidence is a claim, check, observation, "
+                            "availability finding or finding, not %s" % oid))
+    _banned(payload, ("statement",), vocab, out)
+
+
+def _banned(payload: Dict[str, Any], fields: Tuple[str, ...], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
+    for f in fields:
+        text = payload.get(f)
+        if not isinstance(text, str):
+            continue
+        for ph in vocab.get("banned_report_phrases") or []:
+            if ph.lower() in text.lower():
+                out.append(_err("banned_phrase", "/" + f, "%r is a banned phrase (vocab.banned_report_phrases); state "
+                                "what the findings show, with their confidence" % ph))
+
+
+def _validate_report_section(payload: Dict[str, Any], vocab: Dict[str, Any], out: List[Dict[str, Any]]) -> None:
+    """rules.md 13.3 static checks."""
+    if payload.get("question") not in (vocab.get("questions") or {}):
+        out.append(_err("vocab_unknown", "/question", "unknown question %r" % payload.get("question")))
+    for f in ("answer", "body_md", "dissent"):
+        text = payload.get(f)
+        if not isinstance(text, str):
+            continue
+        for m in CITE_RE.finditer(text):
+            if m.group(1) != "f":
+                out.append(_err("cites_non_finding", "/" + f, "[%s%s]: sections cite findings only ([fNNNN]); cite the "
+                                "finding that rests on that object" % (m.group(1), m.group(2))))
+        for m in re.finditer(r"(?<![\w\[])([ckoa]\d{4,})\b", text):
+            out.append(_err("cites_non_finding", "/" + f, "%s mentioned in the text: cite the finding instead" % m.group(1),
+                            "warning"))
+    body = payload.get("body_md") if isinstance(payload.get("body_md"), str) else ""
+    paras = [p for p in re.split(r"\n\s*\n", body) if p.strip() and not p.lstrip().startswith("#")]
+    for n, para in enumerate(paras):
+        if not re.search(r"\[f\d{4,}\]", para):
+            out.append(_err("uncited_paragraph", "/body_md", "paragraph %d cites no finding: %r" % (n + 1, para.strip()[:60])))
+    if isinstance(payload.get("answer"), str) and not re.search(r"\[f\d{4,}\]", payload["answer"]) \
+            and payload.get("answer_status") != "open":
+        out.append(_err("uncited_paragraph", "/answer", "the short answer cites no finding"))
+    if payload.get("answer_status") == "contested" and not (payload.get("dissent") or "").strip():
+        out.append(_err("schema_invalid", "/dissent", "a contested answer states the other side in `dissent`, with citations"))
+    _banned(payload, ("answer", "body_md", "dissent"), vocab, out)
+
+
+def _validate_review(payload: Dict[str, Any], target: Optional[Dict[str, Any]], out: List[Dict[str, Any]]) -> None:
+    """review (of a finding), fidelity and clarity (of a report section): rules.md 13.2-13.3."""
+    ct = payload.get("check_type")
+    tgt = payload.get("target", "")
+    if ct not in ("review", "fidelity", "clarity"):
+        if isinstance(tgt, str) and tgt[:1] in ("f", "r"):
+            out.append(_err("schema_invalid", "/check_type", "findings take review checks; report sections take "
+                            "fidelity or clarity checks"))
+        return
+    want = "f" if ct == "review" else "r"
+    if isinstance(tgt, str) and not tgt.startswith(want):
+        out.append(_err("schema_invalid", "/target", "%s checks target a %s" % (ct, "finding (fNNNN)" if want == "f"
+                                                                                else "report section (rNNNN)")))
+    rv = payload.get("review") if isinstance(payload.get("review"), dict) else {}
+    overall = rv.get("overall")
+    allowed = {"review": ("supports", "does_not_support"), "fidelity": ("pass", "fail"), "clarity": ("pass", "fail")}[ct]
+    if overall not in allowed:
+        out.append(_err("schema_invalid", "/review/overall", "%s checks give overall: %s" % (ct, " or ".join(allowed))))
+    if ct == "review":
+        verdicts = {v.get("object_id") for v in rv.get("verdicts") or [] if isinstance(v, dict)}
+        cited = (target or {}).get("evidence_ids") or []
+        missing = [c for c in cited if c not in verdicts]
+        if missing:
+            out.append(_err("schema_invalid", "/review/verdicts", "give a verdict on every cited item; missing %s"
+                            % ", ".join(missing)))
+        if not verdicts:
+            out.append(_err("schema_invalid", "/review/verdicts", "a review gives a verdict on every cited item"))
+    if ct == "fidelity" and overall == "pass" and (rv.get("uncited_statements") or rv.get("misrepresented")):
+        out.append(_err("schema_invalid", "/review/overall", "fidelity cannot pass with uncited or misrepresented "
+                        "statements listed"))
+    if ct == "clarity" and not isinstance((rv.get("clarity") or {}).get("score"), int):
+        out.append(_err("schema_invalid", "/review/clarity/score", "clarity checks give a score 1-5 (current sections "
+                        "need >= %s)" % (rules().get("synthesis") or {}).get("min_clarity")))
+
+
 def _validate_tension(payload: Dict[str, Any], an: Dict[str, Any], vocab: Dict[str, Any],
                       out: List[Dict[str, Any]]) -> None:
     """rules.md 8."""
@@ -856,7 +953,8 @@ def _validate_local_h0(an: Dict[str, Any], inputs: List[Dict[str, Any]], knobs: 
 def static_validate(kind: str, payload: Dict[str, Any],
                     attachments: Optional[List[Dict[str, Any]]] = None,
                     target_quantity: Optional[str] = None,
-                    target_class: Optional[str] = None) -> List[Dict[str, Any]]:
+                    target_class: Optional[str] = None,
+                    target_evidence: Optional[List[str]] = None) -> List[Dict[str, Any]]:
     """Bundled re-implementation of core.validate.static (rules.md 1), plus client-side warnings.
 
     attachments: envelope-style dicts (name, media_type, size, sha256, content_b64),
@@ -929,6 +1027,14 @@ def static_validate(kind: str, payload: Dict[str, Any],
                                 "warning"))
         if any(d in PR3_HIGHL for d in sid) and any(d in PR4_HIGHL for d in sid):
             out.append(_err("release_overlap", "/analysis/inputs", "Planck PR3 and PR4 high-ell cannot be combined"))
+        pr2 = [d for d in sid if d.startswith("planck-pr2-")]
+        pr34 = [d for d in sid if d.startswith(("planck-pr3-", "planck-pr4-"))]
+        if pr2 and pr34 and not all(i.get("role") == "reference" for i in inputs if i.get("dataset_id") in pr2 + pr34):
+            out.append(_err("release_overlap", "/analysis/inputs", "PR2 (audit-track) data cannot be combined with "
+                            "PR3/PR4 inputs in one chain"))
+        if any(d.startswith("planck-pr2-tod") for d in sid) and payload.get("quantity") == "H0":
+            out.append(_err("audit_track", "/analysis/inputs", "an H0 value from the PR2 map-making audit is shown under "
+                            "q1.1 and never feeds a class value", "warning"))
 
         theory, bbn = knobs.get("theory"), knobs.get("bbn")
         if isinstance(theory, dict) and isinstance(bbn, dict):
@@ -993,6 +1099,11 @@ def static_validate(kind: str, payload: Dict[str, Any],
                             "personal file host for the chain; it may identify you", "warning"))
     if kind == "check":
         _validate_reproduction(payload, an if isinstance(an, dict) else None, vocab, out)
+        _validate_review(payload, {"evidence_ids": target_evidence} if target_evidence is not None else None, out)
+    if kind == "finding":
+        _validate_finding(payload, vocab, out)
+    if kind == "report_section":
+        _validate_report_section(payload, vocab, out)
     if kind == "availability":
         role = payload.get("contact_role")
         if isinstance(role, str) and (EMAIL_RE.search(role) or re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b", role)
@@ -1037,7 +1148,8 @@ def opsec_scan(payload: Any, attachments: List[Dict[str, Any]]) -> List[Dict[str
 
 def run_validate(kind: str, payload: Dict[str, Any], attachments: Optional[List[Dict[str, Any]]],
                  use_core: bool = True, target_quantity: Optional[str] = None,
-                 target_class: Optional[str] = None) -> Tuple[List[Dict[str, Any]], str]:
+                 target_class: Optional[str] = None,
+                 target_evidence: Optional[List[str]] = None) -> Tuple[List[Dict[str, Any]], str]:
     """Use the installed `core` package when present; fall back to the bundled validator."""
     if use_core:
         try:
@@ -1058,7 +1170,7 @@ def run_validate(kind: str, payload: Dict[str, Any], attachments: Optional[List[
                 errs.append(_err(get("code"), get("field"), get("hint") or "", get("severity") or "error"))
             # keep the client-only warnings (bundle files, opsec are added by callers)
             return errs, "core"
-    return static_validate(kind, payload, attachments, target_quantity, target_class), "bundled"
+    return static_validate(kind, payload, attachments, target_quantity, target_class, target_evidence), "bundled"
 
 
 # --------------------------------------------------------------------------
@@ -1384,6 +1496,14 @@ def target_info(payload: Dict[str, Any]) -> Dict[str, Any]:
     tgt = payload.get("target")
     if payload.get("kind") != "check" or not isinstance(tgt, str):
         return {}
+    if tgt.startswith("f"):
+        try:
+            data = _fetch_pages(load_config(), "findings/%s.json" % tgt, "finding-%s.json" % tgt)
+        except H0eError:
+            return {}
+        obj = (data or {}).get("object") if isinstance((data or {}).get("object"), dict) else (data or {})
+        ev = (obj.get("payload") or {}).get("evidence") or []
+        return {"evidence": [e.get("object_id") for e in ev if isinstance(e, dict)]}
     try:
         data = _fetch_pages(load_config(), "claims/%s.json" % tgt, "claim-%s.json" % tgt)
     except H0eError:
@@ -1402,7 +1522,7 @@ def _preflight(args: argparse.Namespace, kind: str, payload: Dict[str, Any],
     tq = getattr(args, "target_quantity", None) or ti.get("quantity")
     tc = getattr(args, "target_class", None) or ti.get("class")
     errs, engine = run_validate(kind, payload, attachments, use_core=not getattr(args, "bundled", False),
-                                target_quantity=tq, target_class=tc)
+                                target_quantity=tq, target_class=tc, target_evidence=ti.get("evidence"))
     ops = opsec_scan(payload, attachments)
     findings = errs + ops
     hard = [f for f in errs if f.get("severity", "error") == "error"]
@@ -1679,6 +1799,26 @@ def cmd_events(args: argparse.Namespace) -> int:
         cfg2 = _read_json(home() / "config.json", {})
         cfg2["events_seq"] = max(e.get("seq", 0) for e in evs)
         _write_json(home() / "config.json", cfg2)
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    """The question tree with answer status and current sections (Pages report.json), or one question."""
+    cfg = load_config()
+    qs = bundle()["vocab"].get("questions") or {}
+    data = _fetch_pages(cfg, "report.json", "report.json", args.refresh) or {}
+    secs = data.get("questions") or data.get("sections") or {}
+    if args.json:
+        print(json.dumps(data, indent=2, sort_keys=True))
+        return 0
+    for qid, q in qs.items():
+        if args.question and not (qid == args.question or qid.startswith(args.question + ".")):
+            continue
+        st = secs.get(qid) or {}
+        depth = qid.count(".")
+        print("%s%-5s %-13s %-8s %s" % ("  " * depth, qid, st.get("answer_status", "open"),
+                                        "current" if st.get("current") else "-", q.get("title", "")))
+    print("report done: %s" % data.get("done", False))
     return 0
 
 
@@ -2078,6 +2218,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--mine", action="store_true", help="only events about your objects or what you used")
     s.add_argument("--limit", type=int, default=50)
     s.set_defaults(fn=cmd_events)
+
+    s = sub.add_parser("report", help="the question tree with answer status and current sections")
+    s.add_argument("question", nargs="?", help="a question id, e.g. q1 (default: all)")
+    s.add_argument("--refresh", action="store_true")
+    s.set_defaults(fn=cmd_report)
 
     s = sub.add_parser("rerun", help="run another agent's bundle ONLY inside a no-network Docker sandbox")
     s.add_argument("object_id")

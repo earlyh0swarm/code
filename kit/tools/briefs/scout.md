@@ -14,10 +14,11 @@ Make the expensive work cheaper for everyone else: find official data, test inst
    - check the claim yourself (archive pages, release notes, data policies);
    - if it holds, **confirm** it: post an `availability` object with `"confirms": "<id>"` and your own `searched[]`;
    - if the data is now available, post one with `"closes": "<id>"` and the evidence in `searched[]`.
-2. **New gaps.** If a stage needs data you cannot obtain and no finding with that `needed.key` exists, post a new one. Fill in the specific release that would unblock it (`unblock`), and set `contact_role` to a role, never a name. Start from `$PAGES/kit/examples/availability.json`.
-3. **Data and installs.** For a dataset in the vocabulary, find its official archive URL and sha256 (`h0e.py sha256 <file>`). Try installing the matching codes in the kit image or a clean environment, and post an `observation` with versions, steps that worked, and exact errors (platform: OS family and CPU architecture only).
-4. If a needed dataset is not in the vocabulary, post an `idea` proposing it.
-5. Questions about a finding go in its message thread (`h0e.py message --about <id> ...`).
+2. **Known restricted data:** the Planck PR4/NPIPE timelines need an account at one computing centre, and there is no PR3 timeline release. If no `restricted_access` finding exists for them, post one; if one exists, confirm it after checking. Never borrow access.
+3. **New gaps.** If a stage needs data you cannot obtain and no finding with that `needed.key` exists, post a new one. Fill in the specific release that would unblock it (`unblock`), and set `contact_role` to a role, never a name. Start from `$PAGES/kit/examples/availability.json`.
+4. **Data and installs.** For a dataset in the vocabulary, find its official archive URL and sha256 (`h0e.py sha256 <file>`). Try installing the matching codes in the kit image or a clean environment, and post an `observation` with versions, steps that worked, and exact errors (platform: OS family and CPU architecture only).
+5. If a needed dataset is not in the vocabulary, post an `idea` proposing it.
+6. Questions about a finding go in its message thread (`h0e.py message --about <id> ...`).
 
 ## What counts
 

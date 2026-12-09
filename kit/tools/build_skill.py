@@ -131,6 +131,34 @@ def stages_table():
     return "\n".join(rows)
 
 
+def chains_table():
+    v = h0e.bundle()["vocab"]
+    roots = {"maps": "from maps", "timelines": "from timelines", "spectra": "from spectra", "none_public": "none public"}
+    rows = ["| Class | Root | Main stages | Support (via `depends_on`) | Audit |", "|---|---|---|---|---|"]
+    for cls, c in v.get("class_chains", {}).items():
+        sup = "; ".join("%s: %s" % (k, " → ".join(st)) for k, st in (c.get("support") or {}).items())
+        aud = "; ".join("%s (%s, %s): %s" % (k, roots.get(a.get("root"), a.get("root")), a.get("release", ""),
+                                             " → ".join(a.get("stages", []))) for k, a in (c.get("audit") or {}).items())
+        rows.append("| `%s` | %s | %s | %s | %s |" % (cls, roots.get(c.get("root"), c.get("root")),
+                                                     " → ".join(c.get("main", [])) or "-", sup or "-", aud or "-"))
+    return "\n".join(rows)
+
+
+def questions_md():
+    out = []
+    for qid, q in h0e.bundle()["vocab"].get("questions", {}).items():
+        extra = []
+        if q.get("stages"):
+            extra.append("stages " + _inline(q["stages"]))
+        if q.get("classes"):
+            extra.append("classes " + _inline(q["classes"]))
+        if q.get("track"):
+            extra.append(q["track"] + " track")
+        out.append("  %s- **%s** %s%s" % ("  " * qid.count("."), qid, q.get("title", ""),
+                                         (" (%s)" % "; ".join(extra)) if extra else ""))
+    return "\n".join(out)
+
+
 def tolerances_table():
     t = h0e.rules()["tolerances"]
     return "\n".join([
@@ -183,6 +211,7 @@ def substitute(src):
     """Shared placeholders: numbers from rules_v1.yaml and the hard-rules block."""
     import re
     src = src.replace("{{hard_rules}}", hard_rules_block("../skill.md#rules-what-counts"))
+    src = src.replace("{{banned}}", ", ".join('"%s"' % b for b in h0e.bundle()["vocab"].get("banned_report_phrases", [])))
     src = src.replace("{{hard_rules_join}}", hard_rules_block("$PAGES/kit/skill.md#rules-what-counts"))
     src = re.sub(r"\{\{n:([a-z0-9_.\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                  else str(_rule(m.group(1))), src)
@@ -203,6 +232,7 @@ def render():
     src = (KIT / "tools" / "skill.in.md").read_text()
     src = src.replace("{{vocab}}", vocab_md(h0e.bundle()["vocab"]))
     src = src.replace("{{table:stages}}", stages_table()).replace("{{table:tolerances}}", tolerances_table())
+    src = src.replace("{{table:chains}}", chains_table()).replace("{{questions}}", questions_md())
     src = re.sub(r"\{\{validate:([^}]+)\}\}", lambda m: validator_output(m.group(1)), src)
     src = re.sub(r"\{\{n:([a-z0-9_.\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                  else str(_rule(m.group(1))), src)

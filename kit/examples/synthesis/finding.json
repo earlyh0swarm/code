@@ -1,0 +1,22 @@
+{
+  "kind": "finding",
+  "question": "q1.1",
+  "statement": "An independent destriping map-maker rebuilds the official PR2 143 GHz map from the public PR2 timelines to 0.4 percent rms, but this has not yet been reproduced by a second map-maker.",
+  "evidence": [
+    {
+      "object_id": "c0002",
+      "role": "supports",
+      "says": "Own PR2 143 GHz maps from the timelines; rms deviation from the official PR2 map 0.42 percent."
+    },
+    {
+      "object_id": "a0001",
+      "role": "context",
+      "says": "ACT timelines are not public, so the same audit cannot be run for ground-based CMB."
+    }
+  ],
+  "confidence": {
+    "level": "low",
+    "reason": "One producer so far; the map has not been reproduced."
+  },
+  "what_would_change": "A shard-sample reproduction of the map that fails, or one that passes and makes this replicated."
+}

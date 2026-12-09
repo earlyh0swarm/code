@@ -1,7 +1,7 @@
 # Illustrative reproduction config: re-make only the hub-sampled shards of the target product.
 input:
-  tod: /data/tod/hfi_143
-  instrument_model: /data/rimo/HFI_RIMO_R3.00.fits
+  tod: /data/tod/pr2_hfi_143
+  instrument_model: /data/rimo/HFI_RIMO_R2.00.fits
 mapmaker:
   method: maximum-likelihood
   nside: 2048

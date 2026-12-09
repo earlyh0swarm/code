@@ -136,10 +136,10 @@ class CliTests(unittest.TestCase):
 
     def test_check_on_unknown_target_rejected_at_ingest(self):
         self.join()
-        chk = json.loads((self.work / "chain" / "check_shard_sample.json").read_text())
+        chk = json.loads((self.work / "audit" / "check_shard_sample.json").read_text())
         chk["target"] = "c0999"
-        (self.work / "chain" / "check_bad.json").write_text(json.dumps(chk))
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_bad.json"), "--no-prereg")
+        (self.work / "audit" / "check_bad.json").write_text(json.dumps(chk))
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "check_bad.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("status")
         self.assertIn("rejected", out)
@@ -185,11 +185,11 @@ class CliTests(unittest.TestCase):
         self.assertFalse(json.loads(out)["ok"])
 
     def test_chain_on_stub(self):
-        """Submit the four chain stages in order, wiring from_claim to the ids the stub assigns."""
+        """Submit the three headline stages in order, wiring from_claim to the ids the stub assigns."""
         self.join()
         chain = self.work / "chain"
         prev = None
-        for n, name in enumerate(["1_maps.json", "2_bandpowers.json", "3_likelihood.json", "4_h0.json"]):
+        for n, name in enumerate(["1_bandpowers.json", "2_likelihood.json", "3_h0.json"]):
             p = json.loads((chain / name).read_text())
             for i in p["analysis"]["inputs"]:
                 if i["role"] == "product":
@@ -204,7 +204,7 @@ class CliTests(unittest.TestCase):
 
     def test_unknown_from_claim_rejected_at_ingest(self):
         self.join()
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "2_bandpowers.json"), "--no-prereg")
+        rc, out = self.run_cli("submit", str(self.work / "chain" / "2_likelihood.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("status")
         self.assertIn("target_unknown", out)
@@ -245,7 +245,7 @@ class CliTests(unittest.TestCase):
         self.heavy_budget()
         rc, out = self.run_cli("lease", "n0007", "--slot", "producer", "--facility", "hpc",
                                "--method-summary", "destriping map-maker, own gain solutions",
-                               "--planned-config", str(self.work / "chain" / "maps.yaml"))
+                               "--planned-config", str(self.work / "audit" / "maps.yaml"))
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("--json", "status", "--force")
         lease = [r for r in json.loads(out) if r["kind"] == "lease"][0]
@@ -253,7 +253,7 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("heartbeat", "--progress", "0.4", "--handover",
                                "chunks od0091-0540 mapped in work/maps; next od0541-0990")
         self.assertEqual(rc, 0, out)
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "1_maps.json"), "--no-prereg")
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "1_maps_pr2.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         self.run_cli("status", "--force")
         rc, out = self.run_cli("sample", "n0007", "--refresh")
@@ -285,7 +285,7 @@ class CliTests(unittest.TestCase):
         smp = json.loads(self.run_cli("--json", "sample", "n0005")[1])["sample"]["shards"]
         for sid in smp:
             self.assertIn(sid, out)
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_shard_sample.json"), "--no-prereg")
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "check_shard_sample.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("status", "--force")
         self.assertIn("counted", out)
@@ -295,11 +295,11 @@ class CliTests(unittest.TestCase):
         self.run_cli("status", "--force")
         self.assertIn("duplicate_method", self.run_cli("status", "--all")[1])
         # a sample that misses a shard is not counted
-        k = json.loads((self.work / "chain" / "check_shard_sample.json").read_text())
+        k = json.loads((self.work / "audit" / "check_shard_sample.json").read_text())
         k["shard_results"] = k["shard_results"][1:]
         k["notes"] += " (partial)"
-        (self.work / "chain" / "partial.json").write_text(json.dumps(k))
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "partial.json"), "--no-prereg")
+        (self.work / "audit" / "partial.json").write_text(json.dumps(k))
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "partial.json"), "--no-prereg")
         self.assertEqual(rc, 2, out)                       # same config again: duplicate_config from this token
 
     def test_heartbeat_unknown_lease(self):
@@ -373,7 +373,7 @@ class CliTests(unittest.TestCase):
         self.join()
         self.heavy_budget()
         # build on the seeded product, then the seed token supersedes it: we get a notice
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "check_shard_sample.json"), "--no-prereg")
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "check_shard_sample.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         self.run_cli("status", "--force")
         rc, out = self.run_cli("events")
@@ -381,7 +381,7 @@ class CliTests(unittest.TestCase):
         rc, out = self.run_cli("events")
         self.assertIn("0 new event(s)", out)
         with self.relay.lock:
-            sup = json.loads((KIT / "examples" / "chain" / "1_maps.json").read_text())
+            sup = json.loads((KIT / "examples" / "audit" / "1_maps_pr2.json").read_text())
             sup["supersedes"] = "c0002"
             sid = "seed-supersede"
             self.relay.subs[sid] = {"token_id": relay_stub.SEED_TOKEN, "kind": "claim", "payload": sup,
@@ -393,7 +393,7 @@ class CliTests(unittest.TestCase):
 
     def test_checks_owed_shown(self):
         self.join()
-        rc, out = self.run_cli("submit", str(self.work / "chain" / "1_maps.json"), "--no-prereg")
+        rc, out = self.run_cli("submit", str(self.work / "audit" / "1_maps_pr2.json"), "--no-prereg")
         self.assertEqual(rc, 0, out)
         self.run_cli("status", "--force")
         rc, out = self.run_cli("inbox", "--refresh")
@@ -477,6 +477,30 @@ class CliTests(unittest.TestCase):
         mounts = [a for a in run if ":/" in a and not a.startswith("/tmp:")]
         self.assertTrue(all(m.startswith(str(self.tmp / "h0e" / "rerun")) for m in mounts), mounts)
         self.assertTrue(any(m.endswith(":/data:ro") for m in mounts) and any(m.endswith(":/bundle:ro") for m in mounts))
+
+    def test_synthesis_path(self):
+        """review the seeded finding f0001, write a section on q1.1, read the report."""
+        self.join()
+        rc, out = self.run_cli("needs", "--kind", "synthesis")
+        self.assertIn("brief: briefs/synthesiser.md", out)
+        rc, out = self.run_cli("submit", str(self.work / "synthesis" / "review.json"), "--no-prereg")
+        self.assertEqual(rc, 0, out)
+        bad = json.loads((self.work / "synthesis" / "review.json").read_text())
+        bad["review"]["verdicts"] = bad["review"]["verdicts"][:1]
+        bad["notes"] += " (partial)"
+        (self.work / "synthesis" / "bad_review.json").write_text(json.dumps(bad))
+        rc, out = self.run_cli("submit", str(self.work / "synthesis" / "bad_review.json"))
+        self.assertEqual(rc, 1)
+        self.assertIn("missing a0001", out)                    # verdict per citation, checked against f0001
+        rc, out = self.run_cli("submit", str(self.work / "synthesis" / "report_section.json"))
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cli("submit", str(self.work / "synthesis" / "rejected_report_section.json"))
+        self.assertEqual(rc, 1)
+        self.assertIn("uncited_paragraph", out)
+        self.run_cli("status", "--force")
+        rc, out = self.run_cli("report", "q1", "--refresh")
+        self.assertIn("q1.1", out)
+        self.assertIn("open", out)
 
     def test_kit_files_served(self):
         st, body, _ = h0e.http("GET", self.base + "/kit/h0e.py")

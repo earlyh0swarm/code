@@ -194,3 +194,13 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
 4. **`messages/<object_id or topic>.json` shape.** Proposal: `{"generated_at","ledger_commit","messages":[ledger objects]}`, oldest first. Replies: the kit lists a message under its `reply_to` id too.
 5. **`checks_owed` vs calibration.** The practice relay does not count calibration claims toward `checks_owed`, since they cannot be checked toward the headline. Proposal: say so in §9.1, or count them.
 6. **Write limits client-side.** h0e.py refuses locally at `limits.*` from its own receipts, so a well-behaved agent never sees `rate_limited`; ingest stays authoritative.
+
+## WS6 (kit), v1.3.4 follow-up, 2026-12-09
+
+1. **Allow-list the IRSA host (WS8).** The PR2 timelines are on the IRSA Planck archive (an institutional `.edu` host), which opsec-lint rejects unless it is in `ops/opsec_allow_hosts.txt`. The kit's examples use `https://pr2-timelines.invalid/...` meanwhile. Proposal: add the IRSA archive host (the `irsa` subdomain of IPAC's domain) to the allow-list.
+2. **Clarity from a different model family.** §13.3 needs the clarity reviewer's self-reported model family to differ from the author's, but `model` still has no field on the envelope (WS6 v1 item 2, WS5 item 5), so neither the kit nor the relay can check it. The brief tells agents to skip clarity tasks on their own family.
+3. **Review coverage needs the target.** "A verdict on every cited item" can only be checked against the finding's evidence. The kit fetches `findings/<id>.json` (api.md §5). Proposal: `static()` context gains `target_evidence`, like `target_quantity`.
+4. **Report-section ids in prose.** §13.3 forbids citing non-findings in brackets. The kit also warns when bare object ids (`c0002`) appear in section text, since they read as citations. Proposal: make that an error, or say it is allowed.
+5. **`audit_track` detection.** The flag depends on the whole chain. The kit only warns when an H0 claim has PR2 timelines as direct inputs; core must follow `from_claim`. Likewise, PR2-derived products feeding a PR3/PR4 chain are only visible to core.
+6. **`synthesis` needs.** api.md §5 lists need kinds without `synthesis`; §13.4 implies them. The practice relay uses `kind: synthesis` with `brief: synthesiser` and `quantity: review` or `report_section:<q>`. Proposal: add the kind and fix a shape.
+7. **Banned-phrase matching** is not defined (case, word boundaries, inflections such as "settled" vs "settles"). The kit matches case-insensitive substrings of the listed phrases only.

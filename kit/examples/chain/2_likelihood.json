@@ -3,7 +3,7 @@
   "quantity": "product:cmb-likelihood",
   "units": "chi2",
   "class": "planck",
-  "summary": "Stage 3 of the illustrative chain. A Gaussian high-ell likelihood built on the stage-2 band powers (c0102) and their simulation covariance, with a foreground model of the plik form refitted to our spectra. Reported value is the chi2 difference at the published best-fit cosmology between our likelihood and the official one (comparison only). Illustrative numbers.",
+  "summary": "Headline stage 2. A Gaussian high-ell likelihood built on the stage-1 band powers (c0101) and their simulation covariance, with a foreground model of the plik form refitted to our spectra. Reported value is the chi2 difference at the published best-fit cosmology between our likelihood and the official one (comparison only). Illustrative numbers.",
   "analysis": {
     "value": 3.1,
     "sigma": 2.4,
@@ -17,7 +17,7 @@
         "url": "https://zenodo.org/records/0000000/files/bandpowers_ttteee.txt",
         "sha256": "5ea6142f35000e7a07b5f8d60d40c6d2cc7b1c4c4aa230fee94f784591cfdc9a",
         "role": "product",
-        "from_claim": "c0102"
+        "from_claim": "c0101"
       },
       {
         "dataset_id": "planck-pr3-plik",

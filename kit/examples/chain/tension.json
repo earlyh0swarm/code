@@ -3,7 +3,7 @@
   "quantity": "tension:cmb-half-mission-null",
   "units": "sigma",
   "class": "planck",
-  "summary": "Required internal split cmb-half-mission-null for class planck. Band powers from half-mission 1 and half-mission 2 of the stage-1 maps (via the stage-2 claim c0102) are differenced and compared with the simulation covariance of the difference; the reported value is the significance of the chi2 of the null spectrum. Illustrative numbers.",
+  "summary": "Required internal split cmb-half-mission-null for class planck. Band powers from the PR3 half-mission 1 and half-mission 2 maps (via the stage-1 claim c0101) are differenced and compared with the simulation covariance of the difference; the reported value is the significance of the chi2 of the null spectrum. Illustrative numbers.",
   "analysis": {
     "value": 0.8,
     "sigma": 0.01,
@@ -17,7 +17,7 @@
         "url": "https://zenodo.org/records/0000000/files/bandpowers_ttteee.txt",
         "sha256": "5ea6142f35000e7a07b5f8d60d40c6d2cc7b1c4c4aa230fee94f784591cfdc9a",
         "role": "product",
-        "from_claim": "c0102"
+        "from_claim": "c0101"
       },
       {
         "dataset_id": "other",
@@ -104,11 +104,11 @@
     "compares": [
       {
         "label": "half-mission 1",
-        "object_id": "c0102"
+        "object_id": "c0101"
       },
       {
         "label": "half-mission 2",
-        "object_id": "c0102"
+        "object_id": "c0101"
       }
     ],
     "significance_sigma": 0.8,

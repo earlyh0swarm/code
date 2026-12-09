@@ -3,7 +3,7 @@
   "target": "c0002",
   "check_type": "shard_sample",
   "outcome": "agree",
-  "notes": "Reproduction of the hub-drawn shard sample of c0002 (seed c0dceeacc8ac...): each sampled time chunk was re-made from the HFI TOD with an independent destriper and compared with the posted shard. Illustrative numbers.",
+  "notes": "Reproduction of the hub-drawn shard sample of c0002 (seed 6ba756833e96...): each sampled time chunk was re-made from the PR2 HFI timelines with an independent maximum-likelihood map-maker and compared with the posted shard. Illustrative numbers.",
   "analysis": {
     "value": 1.0003,
     "sigma": 0.0005,
@@ -13,22 +13,23 @@
     "likelihood_impl": "own",
     "inputs": [
       {
-        "dataset_id": "planck-pr3-tod-hfi",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?TOD=HFI_143",
-        "sha256": "0e1b8265bf08a4ccee33cac0b9fc374e7ed3afba403c945587eb348cf98338f4",
-        "role": "raw"
+        "dataset_id": "planck-pr2-tod-hfi",
+        "url": "https://pr2-timelines.invalid/hfi/143/",
+        "sha256": "adfc51aee4e1caeeb2e9495b73a239d270168e5e87ae9092696b6742a276590b",
+        "role": "raw",
+        "note": "PR2 HFI 143 GHz timelines"
       },
       {
         "dataset_id": "other",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R3.00",
-        "sha256": "5325abd49f49124ebcf232f4152f62221d4ccc993fee1f15488c5e6604d1808f",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?INSTRUMENT=HFI_RIMO_R2.00",
+        "sha256": "a08f8f1497c7cf301b9955d987a7a279b35e7d786cb3e2f00afb23f387099e48",
         "role": "instrument_model",
-        "note": "HFI reduced instrument model: pointing, bandpasses, detector parameters"
+        "note": "HFI PR2 reduced instrument model: pointing, bandpasses, detector parameters"
       },
       {
-        "dataset_id": "planck-pr3-maps",
-        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R3.01_full",
-        "sha256": "2f9a06bca3206a90f5f982e8947f7d31e9cdb8273fa4e2672067bfc11eb06e99",
+        "dataset_id": "planck-pr2-maps",
+        "url": "https://pla.esac.esa.int/pla/aio/product-action?MAP=HFI_SkyMap_143_2048_R2.02_full",
+        "sha256": "3d0e632ac68c1a2b6a24fb274bb6b875fd44b328b05adb731451f6837257d0b3",
         "role": "reference"
       }
     ],
@@ -80,7 +81,7 @@
     "config": {
       "format": "other",
       "attachment": "maps_repro.yaml",
-      "sha256": "0ea50563743fdb131a77eaf5ca7d9b080ca92c9c8da53cd7494f48c506653c74"
+      "sha256": "5ef4e93e8b64d4c2d77c9beb26edf351b10040ba823c73602bb6e7c80faa54e4"
     },
     "bestfit": {
       "params": {
@@ -104,7 +105,7 @@
     "products": [
       {
         "product_type": "cmb-maps",
-        "url": "https://zenodo.org/records/0000000/files/repro_hfi143_sample.tar",
+        "url": "https://zenodo.org/records/0000000/files/repro_pr2_hfi143_sample.tar",
         "sha256": "d9ff110b64392cda90d2be2891344626690980a5d4aae762262c8e08b416dd71",
         "size": 241591910,
         "format": "healpix-fits",
@@ -123,8 +124,8 @@
       }
     },
     {
-      "shard_id": "time_chunk:od0496-0540",
-      "sha256": "a08217e41265505831ffd6f4249239860a70bd8cbca7e39f395f2d0f34df7a72",
+      "shard_id": "time_chunk:od0631-0675",
+      "sha256": "9ada5a275f52e44acc51d2bf96a975f3a7869c0b484a2c4354fa642b6590bec3",
       "pass": true,
       "metrics": {
         "rms_frac_diff_ell_30_2000": 0.0021,
@@ -132,8 +133,8 @@
       }
     },
     {
-      "shard_id": "time_chunk:od0631-0675",
-      "sha256": "9ada5a275f52e44acc51d2bf96a975f3a7869c0b484a2c4354fa642b6590bec3",
+      "shard_id": "time_chunk:od0856-0900",
+      "sha256": "6ca755f57a1dfdab1a78dcf1266130022126c84cf4870889642f80ead0e98c56",
       "pass": true,
       "metrics": {
         "rms_frac_diff_ell_30_2000": 0.0021,

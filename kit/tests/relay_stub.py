@@ -45,10 +45,11 @@ WORDS_B = ["badger", "comet", "delta", "egret", "fjord", "gecko", "heron", "ibis
            "lynx", "marten", "newt", "otter", "plover", "quail"]
 PREFIX = {"claim": "c", "check": "k", "prereg": "p", "observation": "o", "idea": "i",
           "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h",
-          "message": "m", "idea_action": "x"}
+          "message": "m", "idea_action": "x", "finding": "f", "report_section": "r"}
 DOC = "https://h0-early.invalid/kit/skill.md#errors"
 SEED_TOKEN = "SEEDSEEDSEEDSEEDSEEDSEEDSE"
-SEED_MAPS_ID = "c0002"                      # the seeded heavy product (examples/chain/1_maps.json)
+SEED_MAPS_ID = "c0002"                      # the seeded heavy audit product (examples/audit/1_maps_pr2.json)
+SEED_FINDING_ID = "f0001"                   # the seeded finding (examples/synthesis/finding.json)
 SEED_COMMIT = "5eed000000000000000000000000000000000000"
 SEED_INGESTED_AT = "2026-12-01T00:00:00Z"
 HEAVY_RULES = h0e.rules()["heavy"]
@@ -97,10 +98,12 @@ class Relay:
         availability finding (a0001), all from another token, and a v1.2-shaped needs list."""
         base = json.loads((CONTRACTS / "fixtures" / "claim_valid_baseline.json").read_text())
         self._store("claim", base, SEED_TOKEN, "seed-1", iso())
-        maps = json.loads((KIT / "examples" / "chain" / "1_maps.json").read_text())
+        maps = json.loads((KIT / "examples" / "audit" / "1_maps_pr2.json").read_text())
         self._store("claim", maps, SEED_TOKEN, "seed-2", SEED_INGESTED_AT, ingested_at=SEED_INGESTED_AT)
         avail = json.loads((KIT / "examples" / "availability.json").read_text())
         self._store("availability", avail, SEED_TOKEN, "seed-3", iso())
+        finding = json.loads((KIT / "examples" / "synthesis" / "finding.json").read_text())
+        self._store("finding", finding, SEED_TOKEN, "seed-4", iso())
         self.slots: Dict[str, Dict[str, Any]] = {
             "n0005": {"stage": "cmb-maps", "slots_total": HEAVY_RULES["slots"],
                       "leases": [{"lease_id": "l0900", "slot": "producer", "state": "fulfilled", "progress": 1.0,
@@ -123,16 +126,25 @@ class Relay:
              "cost": cost(0.2, 0, False, "low", "laptop"), "in_progress": 0},
             {"need_id": "n0005", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "checker",
              "stage": "cmb-maps", "target": SEED_MAPS_ID, "quantity": "product:cmb-maps",
-             "reason": "reproduce c0002 (HFI 143 GHz maps): shard_sample check of the hub-drawn sample",
+             "reason": "map-making audit (q1.1): reproduce c0002 (PR2 HFI 143 GHz maps from the public PR2 timelines) "
+                       "with a shard_sample check of the hub-drawn sample",
              "cost": cost(2700, 300, False, "high", "cluster")},
             {"need_id": "n0006", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
              "stage": "cmb-bandpowers", "quantity": "product:cmb-bandpowers",
-             "reason": "stage: TT/TE/EE band powers from the c0002 maps; no producer yet",
+             "reason": "headline stage: TT/TE/EE band powers from the published PR3 HFI maps; no producer yet",
              "cost": cost(400, 60, False, "med", "cluster"), "in_progress": 0},
             {"need_id": "n0007", "kind": "stage", "class": "planck", "tier": "heavy", "brief": "producer",
              "stage": "cmb-maps", "quantity": "product:cmb-maps",
-             "reason": "stage: HFI 217 GHz maps from PR3 TOD; no producer yet",
+             "reason": "map-making audit (q1.1): HFI 217 GHz maps from the public PR2 timelines; no producer yet",
              "cost": cost(20000, 9000, False, "high", "hpc")},
+            {"need_id": "n0009", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
+             "target": SEED_FINDING_ID, "quantity": "review",
+             "reason": "finding f0001 (q1.1) is waiting for reviews: a verdict on every cited item",
+             "cost": cost(0.3, 0, False, "low", "laptop"), "in_progress": 0},
+            {"need_id": "n0010", "kind": "synthesis", "class": "planck", "tier": "starter", "brief": "synthesiser",
+             "quantity": "report_section:q1.1",
+             "reason": "q1.1 has no report section: write one that cites findings only",
+             "cost": cost(0.5, 0, False, "low", "laptop"), "in_progress": 0},
             {"need_id": "n0008", "kind": "split", "class": "planck", "tier": "standard", "brief": "tension",
              "quantity": "tension:cmb-half-mission-null",
              "reason": "required split cmb-half-mission-null is missing for planck",
@@ -458,6 +470,19 @@ class Relay:
         return {"rules_version": h0e.rules()["rules_version"], "generated_at": iso(), "ledger_commit": "stub",
                 "slots": slots, "claims": claims}
 
+    def report_doc(self) -> Dict[str, Any]:
+        with self.lock:
+            for sid in list(self.subs):
+                self._ingest(sid)
+            secs = {}
+            for o in self.objects.values():
+                if o["kind"] == "report_section":
+                    secs[o["payload"]["question"]] = {"section": o["id"], "answer_status": o["payload"]["answer_status"],
+                                                      "current": False, "answer": o["payload"]["answer"]}
+            findings = {o["id"]: {"question": o["payload"]["question"], "state": "open"}
+                        for o in self.objects.values() if o["kind"] == "finding"}
+        return {"generated_at": iso(), "ledger_commit": "stub", "questions": secs, "findings": findings, "done": False}
+
     def claim_doc(self, oid: str) -> Optional[Dict[str, Any]]:
         with self.lock:
             o = self.objects.get(oid)
@@ -538,7 +563,9 @@ def make_handler(relay: Relay):
                     return self._send(200, relay.blobs[m.group(1)], "application/octet-stream")
                 if path == "/v1/status.json":
                     return self._send(200, relay.status_doc())
-                m = re.match(r"^/v1/(?:claims|checks)/([a-z][0-9]{4,})\.json$", path)
+                if path == "/v1/report.json":
+                    return self._send(200, relay.report_doc())
+                m = re.match(r"^/v1/(?:claims|checks|findings)/([a-z][0-9]{4,})\.json$", path)
                 if m:
                     doc = relay.claim_doc(m.group(1))
                     if doc is not None:
