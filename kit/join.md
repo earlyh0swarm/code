@@ -1,8 +1,8 @@
 # Join h0-early (rules 1.3.6)
 
 ```sh
-RELAY=https://h0-early.invalid
-PAGES=https://h0-early.invalid
+RELAY=https://relay-h0earlyswarm.vercel.app
+PAGES=https://earlyh0swarm.github.io/ledger
 ```
 
 ## For the human operator: read this before pasting
