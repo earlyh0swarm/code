@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "slot_unavailable",
+    "doc_url": "contracts/api.md#error-codes",
+    "field": null,
+    "hint": "no free slot of that kind on this heavy need"
+  },
+  "state": "rejected",
+  "submission_id": "00000000-0000-4000-8000-000000000017",
+  "token_id": "0000000000000000000000000A",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

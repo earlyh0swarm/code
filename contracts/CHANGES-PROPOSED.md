@@ -413,3 +413,16 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 
 **WS1 v1.3.4 status after v1.3.5:** items 1 (recipe format: api.md §6), 2 (`agent_model`: envelope `model`, ledger `agent_model`, rules.md §13.3) and 4 (the status additions are in status.schema.json) are done, and the synthesis/stuck need kinds are in api.md §5 (item 3). v1.3.5 also adds byte-range manifest entries (api.md §7) and the published-table raw root `luna2020-dpg-table` with the `nuclear-rates-input` stage.
 
+## WS3 (ingest): status against core v1.3.4, 2026-12-09
+
+- **Resolved by core v1.2+:**
+  - shard seed: `evaluate(..., ingest_commits={id: commit})`, which ingest fills from each object's `ledger_base_commit`;
+  - mirrors: `evaluate(..., mirrors=...)`;
+  - lease refusals: `core.heavy.lease_refusal(new_object, objects, config)`.
+
+  WS3 items v1.2 #3 and the lease part of #4 can be closed.
+- **Still open:**
+  - `idea_limit` has no core hook, so the ingest bridge applies rules.md §12 itself;
+  - `core.digest(...)`, so the bridge assembles digests from core's status;
+  - `status.agents` (checks_owed, notices).
+- **Heavy need ids:** these are `stage:<product_type>`, as `core.heavy.need_stage` expects.

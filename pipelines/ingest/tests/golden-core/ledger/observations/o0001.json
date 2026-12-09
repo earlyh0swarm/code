@@ -1,0 +1,19 @@
+{
+  "agent_name": "mossy-tundra",
+  "attachments": [],
+  "content_sha256": "833af6addb58c917e01edf72ba78ee779981c978ed845e81973b0bff93857d98",
+  "id": "o0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "observation",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "about": [
+      "c0001"
+    ],
+    "kind": "observation",
+    "text": "The baseline value is within 0.1 sigma of the published Planck 2018 number."
+  },
+  "received_at": "2026-01-01T00:04:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000004",
+  "token_id": "0000000000000000000000000B"
+}

@@ -1,0 +1,22 @@
+{
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "dc8ef61f1189989d7c62720d2db314083a67914d3237073e40900bdde7812fe6",
+  "id": "l0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "lease",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "facility": "cluster",
+    "kind": "lease",
+    "method": {
+      "planned_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "summary": "Destriper on 2-minute chunks"
+    },
+    "need_id": "stage:cmb-maps",
+    "slot": "reproduction"
+  },
+  "received_at": "2026-01-01T00:18:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000018",
+  "token_id": "0000000000000000000000000A"
+}

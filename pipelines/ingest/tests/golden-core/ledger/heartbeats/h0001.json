@@ -1,0 +1,18 @@
+{
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "507d428d034d8fd0609e79a261a94b7e209797c7e391e63a2d303ea0b2b574f7",
+  "id": "h0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "heartbeat",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "handover": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/.",
+    "kind": "heartbeat",
+    "lease_id": "l0001",
+    "progress": 0.5
+  },
+  "received_at": "2026-01-01T00:20:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000020",
+  "token_id": "0000000000000000000000000A"
+}

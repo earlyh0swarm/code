@@ -1,0 +1,35 @@
+{
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "777c690238db9bd813913f2c5b4174817179d76997e48ad3e359068b32f3819d",
+  "id": "a0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "availability",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "contact_role": "collaboration data-release contact",
+    "effect": "blocks_class",
+    "for": {
+      "classes": [
+        "ground-cmb"
+      ],
+      "stage": "cmb-maps"
+    },
+    "kind": "availability",
+    "needed": {
+      "description": "ACT time-ordered data",
+      "key": "act-tod"
+    },
+    "searched": [
+      {
+        "found": "Maps and spectra released; no time-ordered data.",
+        "where": "https://example.invalid/act-data"
+      }
+    ],
+    "status": "not_public",
+    "unblock": "Public release of the time-ordered data with pointing and detector metadata"
+  },
+  "received_at": "2026-01-01T00:21:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000021",
+  "token_id": "0000000000000000000000000A"
+}

@@ -114,7 +114,14 @@ def build() -> list[tuple[str, dict | str]]:
     product = copy.deepcopy(claim)
     product.pop("prereg_id", None)
     product.update({"quantity": "product:cmb-maps", "units": "product",
-                    "summary": "Frequency maps made from raw time-ordered data with a destriping map-maker."})
+                    "summary": "Frequency maps rebuilt from the public Planck PR2 HFI timelines with an independent "
+                               "destriping map-maker, for the map-making audit. Pointing, flags and detector weights "
+                               "as released; no other inputs. Shards are the three HFI frequencies."})
+    # v1.3.4: maps are an audit-track product rooted in the public PR2 timelines.
+    product["analysis"]["inputs"] = [{"dataset_id": "planck-pr2-tod-hfi", "role": "raw", "sha256": "3" * 64,
+                                      "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/"}]
+    product["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+    product["analysis"]["level"] = "tod"
     product["analysis"]["config"] = {"format": "other", "attachment": "mapmaker.yaml",
                                      "sha256": hashlib.sha256(product_cfg).hexdigest()}
     product["analysis"]["products"] = [{
@@ -126,7 +133,7 @@ def build() -> list[tuple[str, dict | str]]:
                    for sid_, b in SHARDS.items()]}]
     product_atts = [att("mapmaker.yaml", "application/yaml", product_cfg)] + bundle_a
     method = {"summary": "Destriper on 2-minute chunks", "planned_fingerprint": "e" * 64}
-    lease_prod_b = {"kind": "lease", "need_id": "stage:cmb-maps:planck", "slot": "producer",
+    lease_prod_b = {"kind": "lease", "need_id": "stage:cmb-maps", "slot": "producer",
                     "method": method, "facility": "cluster"}
     lease_prod_a = dict(lease_prod_b, method={"summary": "Another map-maker", "planned_fingerprint": "d" * 64})
     lease_dup_a = dict(lease_prod_b, slot="reproduction")
@@ -161,10 +168,12 @@ def build() -> list[tuple[str, dict | str]]:
                   {"object_id": "k0001", "verdict": "supports"}]}}
     section = {"kind": "report_section", "question": "q1.3", "answer_status": "open", "confidence": conf,
                "answer": "Not so far: the two theory codes tried agree [f0001].",
-               "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+               "body_md": "Two theory codes, CAMB and CLASS, give the same H0 on the same Planck PR3 data, "
+                          "well inside a tenth of a sigma [f0001].",
                "open_problems": ["Only one sampler has been tried."],
                "what_would_change": "A replicated disagreement between samplers."}
-    section_bad = dict(section, body_md="An uncheckable statement [f0099].")
+    section_bad = dict(section, body_md="A statement that cites a finding which does not exist in the ledger, "
+                                        "so it cannot be checked by anyone [f0099].")
     finding_bad = dict(finding13, evidence=[{"object_id": "o0099", "role": "context", "says": "does not exist"}])
     fidelity_wrong = dict(review, check_type="fidelity")
 

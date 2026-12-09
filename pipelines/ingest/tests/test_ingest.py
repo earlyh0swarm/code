@@ -142,6 +142,42 @@ class TestDryRun(Base):
         self.assertEqual(before, tree(self.tmp / "ledger-repo"))
 
 
+GOLDEN_CORE = HERE / "golden-core"
+
+
+class TestRealCoreGolden(Base):
+    """The same run as test_golden, through the real `core`. Runs only when the core that made
+    tests/golden-core/ (its VERSION file) is importable; regenerate with H0E_UPDATE_GOLDEN=1."""
+
+    def test_golden_real_core(self):
+        try:
+            real = core_bridge.load("real")
+            version = real.rules_version(real.load_config(None))
+        except Exception as e:  # core or its pinned deps missing, or mid-migration
+            self.skipTest(f"real core unavailable: {type(e).__name__}")
+        update = bool(os.environ.get("H0E_UPDATE_GOLDEN"))
+        want = (GOLDEN_CORE / "VERSION").read_text().strip() if (GOLDEN_CORE / "VERSION").exists() else None
+        if not update and version != want:
+            self.skipTest(f"golden-core made with core {want}, this core is {version}")
+        ingest.dry_run(FIXTURES / "inbox", self.tmp, None, T0, make_fixtures.REVOKED, core=real)
+        for p in (FIXTURES / "reruns").glob("*.json"):
+            shutil.copy(p, self.tmp / "reruns" / p.name)
+        client = LocalReruns(self.tmp / "reruns")
+        res = ingest.ingest(self.tmp / "inbox-repo", self.tmp / "ledger-repo", client, T0 + timedelta(hours=1),
+                            core=real)
+        for oid in res.dispatch:
+            client.dispatch(oid)
+        got = tree(self.tmp / "ledger-repo")
+        got["dispatched.jsonl"] = (self.tmp / "reruns" / "dispatched.jsonl").read_text()
+        got["VERSION"] = version + "\n"
+        if update:
+            shutil.rmtree(GOLDEN_CORE, ignore_errors=True)
+            for rel, text in got.items():
+                (GOLDEN_CORE / rel).parent.mkdir(parents=True, exist_ok=True)
+                (GOLDEN_CORE / rel).write_text(text)
+        self.assertEqual(got, tree(GOLDEN_CORE))
+
+
 class TestReruns(Base):
     def test_timeout_retried_once(self):
         self.dry()

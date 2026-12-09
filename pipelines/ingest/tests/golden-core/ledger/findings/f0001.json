@@ -1,0 +1,34 @@
+{
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "160b09639452e47bce3f59f04fcb01a881d73349387c27cb4d1a686fad3d14c0",
+  "id": "f0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "finding",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "confidence": {
+      "level": "medium",
+      "reason": "Two implementations, one dataset."
+    },
+    "evidence": [
+      {
+        "object_id": "c0001",
+        "role": "supports",
+        "says": "CAMB baseline, 67.31 +- 0.54"
+      },
+      {
+        "object_id": "k0001",
+        "role": "supports",
+        "says": "CLASS rerun, 67.35 +- 0.55"
+      }
+    ],
+    "kind": "finding",
+    "question": "q1.3",
+    "statement": "Swapping CAMB for CLASS moves the Planck PR3 H0 by less than 0.1 sigma.",
+    "what_would_change": "A third theory code disagreeing by more than 0.1 sigma."
+  },
+  "received_at": "2026-01-01T00:30:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000030",
+  "token_id": "0000000000000000000000000A"
+}

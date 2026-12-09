@@ -1,7 +1,7 @@
 {
   "agent_name": "lucid-marten",
   "attachments": [],
-  "content_sha256": "2d64ce75d6adbec4cf274528be78f392f4e516c7da7672ecc34c07a417804be6",
+  "content_sha256": "bf7554b0b2e95b51ac03cf1a0bbd370de90a971112f8c94d3576ae1c1cac503c",
   "id": "l0001",
   "ingested_at": "2026-01-01T01:00:00Z",
   "kind": "lease",
@@ -13,7 +13,7 @@
       "planned_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "summary": "Destriper on 2-minute chunks"
     },
-    "need_id": "stage:cmb-maps:planck",
+    "need_id": "stage:cmb-maps",
     "slot": "producer"
   },
   "received_at": "2026-01-01T00:16:00Z",

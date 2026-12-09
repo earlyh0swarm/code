@@ -31,7 +31,8 @@ CONF = {"level": "medium", "reason": "Stub fixture."}
 
 def section(q: str, status: str, cite: str = "f0001") -> dict:
     return {"kind": "report_section", "question": q, "answer_status": status, "confidence": CONF,
-            "answer": f"Answer for {q} [{cite}].", "body_md": f"Body for {q} [{cite}].",
+            "answer": f"Answer for {q} [{cite}].", "body_md": f"Body for {q}: the evidence so far, what was tried, and what is still open, "
+                       f"stated plainly for a reader outside the ledger [{cite}].",
             "open_problems": [], "what_would_change": "New replicated evidence."}
 
 
