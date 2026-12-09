@@ -111,7 +111,7 @@ cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fie
 # must trace, through product claims, to raw roots only. Published reduced products may
 # appear only with role `reference` (comparison) or as declared support inputs below.
 raw_roots:
-  cmb:  {level: tod, status: "FIXED (whether it can be obtained is tracked by availability findings)", datasets: [planck-pr3-tod-lfi, planck-pr3-tod-hfi, planck-pr4-npipe-tod],
+  cmb:  {level: tod, status: "FIXED (whether it can be obtained is tracked by availability findings)", datasets: [planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod],
          note: "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims."}
   bao:  {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [desi-dr1-spectra],
          note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
@@ -143,7 +143,10 @@ product_types:      # stages of a chain; each is its own claim and must be repli
   sn-distances:      {from: [sn-photometry]}
 
 # v1.1 dataset additions (raw roots)
-datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr3-tod-hfi, planck-pr3-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
+datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
+# v1.3.1 (verified): the only PUBLIC Planck time-ordered data are the PR2 (2015) timelines on IRSA (~24.5 TB in total;
+# one 143 GHz detector-day ~0.6 GB, fetchable by byte range). There is no PR3 TOD release. PR4/NPIPE TOD require an
+# account at one computing centre (restricted_access: report it as an availability finding).
 
 # ---- v1.1.1: no local H0 information (operator rule) -------------------------------
 forbidden_inputs:   # any input whose dataset_id or note matches is rejected (local_h0_information)

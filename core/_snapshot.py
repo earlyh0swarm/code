@@ -2842,8 +2842,8 @@ CONTRACTS = json.loads(r'''{
    "desi-dr1-spectra",
    "exfor-dd",
    "exfor-dpg",
-   "planck-pr3-tod-hfi",
-   "planck-pr3-tod-lfi",
+   "planck-pr2-tod-hfi",
+   "planck-pr2-tod-lfi",
    "planck-pr4-npipe-tod",
    "qso-echelle-archive",
    "sn-survey-images"
@@ -3346,8 +3346,8 @@ CONTRACTS = json.loads(r'''{
    },
    "cmb": {
     "datasets": [
-     "planck-pr3-tod-lfi",
-     "planck-pr3-tod-hfi",
+     "planck-pr2-tod-hfi",
+     "planck-pr2-tod-lfi",
      "planck-pr4-npipe-tod"
     ],
     "level": "tod",
