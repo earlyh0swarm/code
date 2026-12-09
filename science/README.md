@@ -1,20 +1,38 @@
-# science/ (WS7)
+# science/ (WS7), contracts v1.3.4
 
-The science pack: what data exists, starter tasks agents can run, raw-anchor procedures, and
-the calibration that sets tolerances and the headline recipe. A human reviews this directory;
-items needing sign-off are marked **DRAFT**.
+The science pack covers:
+- what data exists and how to get it;
+- starter tasks that agents can run;
+- procedures for the stages;
+- the calibration that sets tolerances and the headline recipe;
+- the seed availability findings and a review of the question tree.
+
+Items that need human sign-off are marked **DRAFT**.
 
 ```
-datasets.yaml           every dataset_id in contracts/vocab.yaml: URLs, sha256, sizes, licences,
-                        install recipes; checked on the web 2026-12-09
-starter_tasks/          four bundles (bao-bbn, baseline, bbn-omegab-dpg, class-vs-camb) + tasks.yaml
-anchors/                bbn-dpg-rate, desi-dr1-lrg-xi, planck-bandpowers: procedure.md + scripts
-calibration/            plan.md (steps C1-C5), notes.md (measurements, assumptions; section 4 DRAFT),
-                        cross_class_corr.py
-recipes/                headline-v1.yaml (DRAFT, not signed), gls_reference.py
-tests/                  offline unit tests (34)
-requirements-test.txt   pinned test dependencies
+datasets.yaml             every dataset_id in contracts/vocab.yaml (incl. datasets_v1_1): URLs, sha256, sizes,
+                          licences, install recipes; raw roots marked; checked on the web 2026-12-09
+raw_data_feasibility.md   what raw data is public, sizes, compute, the smallest spot-checkable sub-units
+seed_availability.md/.json  8 availability findings, schema-valid, ready to post after launch
+question_tree_review.md   critique of vocab.yaml#questions (rules.md §13)
+starter_tasks/            9 bundles + tasks.yaml (cost tags, track, measured or estimated runtimes, blockers)
+anchors/                  stage procedures for cmb-bandpowers, bao-distances and nuclear-rates replications
+calibration/              plan.md (C1-C5), notes.md (measurements; section 4 DRAFT), cross_class_corr.py
+recipes/                  headline-v1.yaml (core format, DRAFT, not signed), gls_reference.py
+tests/                    offline unit tests (40)
 ```
+
+## Starter tasks (`starter_tasks/tasks.yaml`)
+
+| Track | Task | State |
+|---|---|---|
+| headline | `desi-redshift-tile` | written; image not built, not run |
+| headline | `exfor-dpg-rate` | run on real EXFOR data; deterministic |
+| headline | `planck-maps-bandpowers` | written; beams extracted from the real RIMO tarball; maps not downloaded |
+| headline | `ztf-sn-photometry` | run on real ZTF cutouts (SN 2020jfo); deterministic |
+| audit (q1.1) | `pr2-detday-map` | run on real PR2 timelines (HTTP byte ranges); tile reproducible; compared with the official PR2 map |
+| calibration | `baseline` (calibration:planck-pr3-baseline), `class-vs-camb` | written; low-ℓ path run; PLA tarball hash pending |
+| legacy | `bao-bbn`, `bbn-omegab-dpg` | run end to end; not raw-rooted under v1.3.4 |
 
 ## Run the tests
 
@@ -23,60 +41,31 @@ python3.11 -m venv .venv && .venv/bin/pip install -r science/requirements-test.t
 .venv/bin/python -m unittest discover -s science/tests
 ```
 
-The tests are offline and take about 5 s. They cover:
-- datasets.yaml against the vocabulary, alphabetical order, and hash format;
-- bundle structure: attachment limits, byte-identical shared files, pinned Dockerfiles,
-  manifests, `bash -n` on every run.sh;
-- the rate integrator against the analytic Gamow-peak result;
-- recovery of injected values in the S-factor fit, the BAO fitter and the BBN posterior;
-- the band-power and α comparison statistics;
-- the GLS recipe, with a stdlib χ² PTE checked against scipy values;
-- the draft correlation matrix agreeing with `cross_class_corr.py`;
-- staging and rendering in `cobaya_task.py`, including path-traversal rejection;
-- an opsec scan for paths, hosts and e-mails.
+The tests take about 5 s and use no network.
 
-End-to-end runs, made outside the test suite with the pinned versions:
+## Findings worth knowing
 
-| Task | Result |
-|---|---|
-| bao-bbn | H0 = 68.33 ± 0.45; spot check 0.002σ |
-| bbn-omegab-dpg (LUNA) | ω_b = 0.02192 ± 0.00022 |
-| baseline, low-ℓ only | staging and minimiser path verified |
+- **Planck timelines:** there are no public PR3 timelines, and NPIPE (PR4) timelines need a
+  computing-centre account. The only public timelines are PR2 (2015), about 24.5 TB on IRSA.
+- **ACT/SPT:** their timelines are not public; ground-cmb is blocked.
+- **DESI:** DR2 spectra are not public; DR1 spectra are, at about 280 TB.
+- **d(p,γ) rate:** LUNA 2020 is not in EXFOR. An EXFOR-only fit comes out 6–15% below the LUNA-based
+  rate over 0.05–0.5 GK.
+- **BBN ω_b:** with PRIMAT d+d rates and Cooke 2018 D/H, ω_b = 0.02192 ± 0.00022. The d+d choice
+  matters at least as much as the d(p,γ) choice.
+- **Overlap rule:** hash-based overlap classes plik vs CamSpec as `disjoint`
+  (CHANGES-PROPOSED, WS7 item 3).
 
-Details are in `starter_tasks/tasks.yaml`.
+## Open items (also in contracts/CHANGES-PROPOSED.md, WS7 sections)
 
-## What was verified on the web (2026-12-09)
-
-| Item | Finding |
-|---|---|
-| DESI DR2 LSS catalogues | **not public**: `dr2/` returns 401; DR1 is the latest release |
-| DESI DR1 full-shape products | **public**: the clustering VAC v1.0 (Feb 2026) has data vectors, EZmock/RascalC covariances, likelihoods and sha256sum files. It has no dataset_id yet (proposed). |
-| SPT-3G D1 covariance | **public**: `spt_candl_data` v3.0.1, `SPT3G_D1_TnE_cov.dat` (49 MB) |
-| SPT-3G D1 maps | **public since 2026-03-23**: LAMBDA, HEALPix Nside 8192 |
-| DES-SN5YR | `main` is now the DES-Dovekie recalibration (commit c9a4fcaf, no tag); the original release is tag `1.3`. `knobs.sn.version` should be `dovekie` or `original` accordingly. |
-
-Not confirmed:
-- sha256 of every file over ~30 MB, since none is published (the Planck PLA endpoint was also
-  down that day);
-- licences of the LAMBDA, SDSS, PArthENoPE and AlterBBN data;
-- the Cooke 2018 per-system table;
-- EXFOR entries for LUNA 2020 and the older d(p,γ) data (only Turkat 2021 = O2556 was confirmed).
-
-## Open questions (also in contracts/CHANGES-PROPOSED.md, WS7 section)
-
-1. Where the rerun step puts the best fit, and spot checks for non-H0 quantities (proposals 1–2).
-2. Hash-based overlap classes plik vs CamSpec, and other repackagings of the same data, as
-   `disjoint` (proposal 3; calibration/notes.md §2.2). This is the largest correctness issue
-   WS7 found in the rules.
-3. bbn-dpg-rate pass test: include the refit's own error? A human decision is needed (proposal 8).
-4. The `Marcucci-theory` configuration needs a transcribed theory S-factor; no machine-readable
-   source was found.
-5. Sign-off of `recipes/headline-v1.yaml` (correlation 0.29 planck–ground-cmb, 0.08
-   bao-early-rd–rd-free, 0 elsewhere) and of the tolerance recommendations in
-   calibration/notes.md §2.3.
-6. For WS4:
-   - the Planck image builds classy from the sdist (about 5 min);
-   - the baseline spot check is estimated at 5–10 min but has not been measured with plik;
-   - the PLA tarball hash is pending.
-7. For WS6: the kit brief should tell BBN agents to smooth PRyMordial output over a grid
-   (calibration/notes.md §1).
+1. Byte ranges in data manifests (item 11): needed by the PR2 audit sub-unit.
+2. `import core.rules` fails on the v1.3.4 vocabulary (`KeyError: 'anchors'`; item 13).
+3. Pending hashes:
+   - the PLA likelihood tarball (PLA downloads failing on 2026-12-09);
+   - the PR3 maps and masks (2 GB files, not downloaded by WS7);
+   - the plik bin edges.
+4. Human decisions:
+   - sign-off of `recipes/headline-v1.yaml`;
+   - whether the LUNA 2020 table may be transcribed as a declared input;
+   - the bbn-dpg-rate pass test (item 8);
+   - the definition of a "catastrophic" redshift (WS4 item 11).

@@ -114,7 +114,8 @@ tasks:
     cost: {cpu_hours: 4, download_gb: 6.5, needs_mcmc: false, install_risk: med}
     tier: standard
     estimate: {run: "40-80 min on 4 cores, 9-11 GB peak (NaMaster at nside 2048, n_iter 0)"}
-    blockers: ["map and mask sha256 pending (2 GB files not downloaded by WS7)", "beam window member name in HFI_RIMO_BEAMS_R3.01.tar.gz and plik bin edges still to extract (anchors/planck-bandpowers/procedure.md step 1)"]
+    measured: {beams: "extract_beam.py reads Wl_R3.01_plikmask_143hm1x143hm2 from HFI_RIMO_BEAMS_R3.01.tar.gz (sha256 1877554...); B_T within 1-8% of a 7.3 arcmin Gaussian for ell 500-2000"}
+    blockers: ["map and mask sha256 pending (2 GB files not downloaded by WS7)", "plik bin edges still to extract from the PLA likelihood tarball (anchors/planck-bandpowers/procedure.md step 1; PLA downloads failing on 2026-12-09)"]
 
   pr2-detday-map:
     dir: pr2-detday-map

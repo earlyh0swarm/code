@@ -45,7 +45,8 @@ workspaces fill most of 16 GB.
    143×143 and 143×217 to 1996, 217×217 to 2508; TE/EE: all six pairs to 1996), run
    `spectra_namaster.py` with the hm1 map of frequency 1 and the hm2 map of frequency 2.
    - plik averages the hm1×hm2 and hm2×hm1 crosses for unequal frequencies. Run both and average.
-   - Beam: the effective window for that half-mission cross.
+   - Beam: the effective window for that half-mission cross, `BeamWf_HFI_R3.01/Wl_R3.01_plikmask_<f1>hm1x<f2>hm2.fits`
+     in `HFI_RIMO_BEAMS_R3.01.tar.gz` (see `starter_tasks/planck-maps-bandpowers/extract_beam.py`).
    - Pixel window: healpy `pixwin(2048, pol=True)`.
 3. **Compare:**
    ```bash
