@@ -35,7 +35,9 @@ _SUPPORT_ROLES = {"auxiliary", "instrument_model", "reference", "simulation"}
 
 def _known_datasets(vocab):
     known = set(vocab.get("datasets") or {})
-    known.update(vocab.get("datasets_v1_1") or [])
+    for key, extra in vocab.items():  # datasets_v1_1, datasets_v1_3_5, ... (later additions)
+        if key.startswith("datasets_v") and isinstance(extra, list):
+            known.update(extra)
     known.update(_raw_root_datasets(vocab))
     return known
 
@@ -224,7 +226,7 @@ def _quantity(payload, vocab):
 
 
 _CITATION_RE = re.compile(r"\[([a-z])(\d{4,})\]")
-_SECTION_TEXT_FIELDS = ("answer", "body_md", "dissent")
+_CITATION_FIELDS = ("answer", "body_md", "dissent")
 
 
 def _question(payload, vocab):
@@ -234,20 +236,25 @@ def _question(payload, vocab):
 
 
 def _report_section(payload, vocab):
-    """rules.md 13.3 static checks, aligned with core: cites_non_finding and banned_phrase on
-    answer/body_md/dissent; uncited_paragraph per body_md paragraph (a one-line heading is not a
-    paragraph). Banned phrases match whole words (core matches substrings; see CHANGES-PROPOSED)."""
+    """rules.md 13.3 static checks, aligned with core v1.3.5: cites_non_finding on
+    answer/body_md/dissent; banned_phrase (whole words, case-insensitive) on every text field;
+    uncited_paragraph per body_md paragraph (a one-line heading is not a paragraph)."""
     out = []
-    for field in _SECTION_TEXT_FIELDS:
+    for field in _CITATION_FIELDS:
         text = payload.get(field)
+        if isinstance(text, str):
+            for m in _CITATION_RE.finditer(text):
+                if m.group(1) != "f":
+                    out.append(_err("cites_non_finding", f"/{field}", f"{m.group(0)} is not a finding; sections cite findings only"))
+    texts = [(f"/{f}", payload.get(f)) for f in ("answer", "body_md", "dissent", "what_would_change")]
+    texts += [(f"/open_problems/{i}", t) for i, t in enumerate(payload.get("open_problems") or [])]
+    texts.append(("/confidence/reason", (payload.get("confidence") or {}).get("reason")))
+    for ptr, text in texts:
         if not isinstance(text, str):
             continue
-        for m in _CITATION_RE.finditer(text):
-            if m.group(1) != "f":
-                out.append(_err("cites_non_finding", f"/{field}", f"{m.group(0)} is not a finding; sections cite findings only"))
         for phrase in vocab.get("banned_report_phrases") or []:
             if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.I):
-                out.append(_err("banned_phrase", f"/{field}", f"'{phrase}' is not allowed in report text; state what the findings show"))
+                out.append(_err("banned_phrase", ptr, f"'{phrase}' is not allowed in report text; state what the findings show"))
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", payload["body_md"]) if p.strip()]
     for i, para in enumerate(paragraphs):
         if para.startswith("#") and "\n" not in para:
