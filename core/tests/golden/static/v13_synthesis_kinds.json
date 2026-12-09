@@ -52,6 +52,34 @@
   },
   {
     "attachments": [],
+    "expected_errors": [
+      {
+        "code": "vocab_unknown",
+        "field": "/question"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "finding",
+    "payload": {
+      "confidence": {
+        "level": "medium",
+        "reason": "two independent stacks"
+      },
+      "evidence": [
+        {
+          "object_id": "c0001",
+          "role": "supports",
+          "says": "replicated reanalysis"
+        }
+      ],
+      "kind": "finding",
+      "question": "q9.9",
+      "statement": "Independent likelihoods agree on H0 within tolerance.",
+      "what_would_change": "a disagreeing check"
+    }
+  },
+  {
+    "attachments": [],
     "expected_errors": [],
     "expected_warnings": [],
     "kind": "check",
