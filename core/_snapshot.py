@@ -3015,7 +3015,7 @@ CONTRACTS = json.loads(r'''{
      "cmb-bandpowers",
      "cmb-likelihood"
     ],
-    "root": "none_public"
+    "root": "maps"
    },
    "planck": {
     "audit": {
@@ -3065,7 +3065,7 @@ CONTRACTS = json.loads(r'''{
   },
   "classes": {
    "bao-early-rd": "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe).",
-   "cmb-lensing": "v1.2: CMB lensing reconstruction from own maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated).",
+   "cmb-lensing": "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated).",
    "combined": "Mixes inputs from more than one class. Never a class representative; allowed as synthesis.",
    "ground-cmb": "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed).",
    "planck": "Analyses using Planck high-ell primary CMB (PR3 or PR4).",
@@ -3079,6 +3079,9 @@ CONTRACTS = json.loads(r'''{
   ],
   "datasets": {
    "act-dr6-lensing": {},
+   "act-dr6-maps": {
+    "note": "published ACT DR6 frequency maps with splits; raw root for ground-cmb (v1.3.6)"
+   },
    "act-dr6-mflike": {},
    "bbn-dh-cooke2018": {},
    "bbn-dh-other": {
@@ -3147,6 +3150,9 @@ CONTRACTS = json.loads(r'''{
     "release_group": "sdss"
    },
    "spt3g-d1": {},
+   "spt3g-d1-maps": {
+    "note": "published SPT-3G D1 frequency maps with splits; raw root for ground-cmb (v1.3.6)"
+   },
    "union3": {}
   },
   "datasets_v1_1": [
@@ -3676,7 +3682,7 @@ CONTRACTS = json.loads(r'''{
      "planck-pr4-npipe-maps"
     ],
     "level": "maps",
-    "note": "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding). ACT/SPT: no public raw product usable as a root; ground-cmb stays blocked.",
+    "note": "Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding).",
     "status": "FIXED",
     "track": "headline"
    },
@@ -3692,6 +3698,16 @@ CONTRACTS = json.loads(r'''{
     ],
     "status": "FIXED",
     "track": "audit"
+   },
+   "ground_cmb": {
+    "datasets": [
+     "act-dr6-maps",
+     "spt3g-d1-maps"
+    ],
+    "level": "maps",
+    "note": "Published ACT DR6 and SPT-3G D1 maps (with splits) are the earliest public products; their timelines are not public (availability finding, effect limits_replication).",
+    "status": "FIXED (v1.3.6)",
+    "track": "headline"
    },
    "sn": {
     "datasets": [
@@ -3743,7 +3759,11 @@ CONTRACTS = json.loads(r'''{
     "lens-random-field-null",
     "lens-reconstruction-vs-peak-smoothing"
    ],
-   "ground-cmb": [],
+   "ground-cmb": [
+    "cmb-frequency-channels",
+    "cmb-low-vs-high-ell",
+    "cmb-spectrum-type"
+   ],
    "planck": [
     "cmb-AL-free",
     "cmb-frequency-channels",
@@ -3827,7 +3847,7 @@ RULES_DEFAULT = json.loads(r'''{
   "cost": {
    "baseline": {
     "*": {
-     "cpu_hours": 6.0,
+     "cpu_hours": 40.0,
      "download_gb": 1.0,
      "install_risk": "med",
      "needs_mcmc": true,
@@ -3897,6 +3917,36 @@ RULES_DEFAULT = json.loads(r'''{
      "needs_mcmc": true,
      "tier": "standard"
     }
+   },
+   "stage": {
+    "*": {
+     "cpu_hours": 50.0,
+     "download_gb": 50.0,
+     "install_risk": "med",
+     "needs_mcmc": false,
+     "tier": "standard"
+    },
+    "bao-redshifts": {
+     "cpu_hours": 20000.0,
+     "download_gb": 30000.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    },
+    "cmb-lensing-reconstruction": {
+     "cpu_hours": 3000.0,
+     "download_gb": 500.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    },
+    "cmb-maps": {
+     "cpu_hours": 2000.0,
+     "download_gb": 6000.0,
+     "install_risk": "high",
+     "needs_mcmc": false,
+     "tier": "heavy"
+    }
    }
   },
   "exploration_every": 4,
@@ -3911,7 +3961,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.5",
+ "rules_version": "1.3.6",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,

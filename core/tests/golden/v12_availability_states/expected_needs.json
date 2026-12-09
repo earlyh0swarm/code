@@ -4,11 +4,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 20000.0,
+      "download_gb": 30000.0,
       "facility": "cluster",
       "install_risk": "high",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -27,11 +27,11 @@
     "brief": "producer",
     "class": "planck",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 2000.0,
+      "download_gb": 6000.0,
       "facility": "cluster",
       "install_risk": "high",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -50,11 +50,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -69,11 +69,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -88,11 +88,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -107,11 +107,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -126,11 +126,11 @@
     "brief": "producer",
     "class": "planck",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -164,11 +164,11 @@
     "brief": "producer",
     "class": "cmb-lensing",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 3000.0,
+      "download_gb": 500.0,
       "facility": "cluster",
       "install_risk": "high",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -187,11 +187,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -206,11 +206,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -225,11 +225,11 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -244,11 +244,11 @@
     "brief": "producer",
     "class": "cmb-lensing",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -263,11 +263,11 @@
     "brief": "producer",
     "class": "planck",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -282,11 +282,11 @@
     "brief": "producer",
     "class": "cmb-lensing",
     "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
       "facility": "workstation",
       "install_risk": "med",
-      "needs_mcmc": true
+      "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
@@ -791,7 +791,7 @@
     "brief": "baseline",
     "class": "planck",
     "cost": {
-      "cpu_hours": 6.0,
+      "cpu_hours": 40.0,
       "download_gb": 1.0,
       "facility": "workstation",
       "install_risk": "med",

@@ -784,10 +784,23 @@
           "status": "none"
         }
       ],
-      "chain_root": "none_public",
+      "chain_root": "maps",
       "claims": [],
       "consistency": {
-        "tests": [],
+        "tests": [
+          {
+            "split_id": "cmb-frequency-channels",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-low-vs-high-ell",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-spectrum-type",
+            "status": "missing"
+          }
+        ],
         "warning": false,
         "worst_sigma": null
       },
@@ -1759,7 +1772,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.5",
+  "rules_version": "1.3.6",
   "seen_through": [
     "2026-12-01T13:00:00Z",
     "c0024"

@@ -1,0 +1,233 @@
+[
+  {
+    "attachments": [],
+    "expected_errors": [
+      {
+        "code": "knobs_missing_block",
+        "field": "/analysis/knobs/bbn"
+      }
+    ],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "970ec274ca867815174ebe4eff19282000f9495a6c7254e94991d1fb4dc3df30"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "luna2020-dpg-table",
+            "role": "raw",
+            "sha256": "e060b67595f04633972667cf47fec364597bd7ab5bd5c9e103da7fb4a43afd7a",
+            "url": "https://data.example.org/luna2020-dpg-table"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "rd_source": "bbn",
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "exfor",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.0004,
+        "summary_statistic": "mean",
+        "value": 0.02236
+      },
+      "class": "bao-early-rd",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "omega_b",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "dimensionless"
+    }
+  },
+  {
+    "attachments": [],
+    "expected_errors": [],
+    "expected_warnings": [],
+    "kind": "claim",
+    "payload": {
+      "analysis": {
+        "bestfit": {
+          "chi2_by_component": {
+            "planck_2018_highl_plik.TTTEEE": 2344.9,
+            "planck_2018_lowl.EE": 396.0,
+            "planck_2018_lowl.TT": 22.9
+          },
+          "chi2_total": 2765.8,
+          "params": {
+            "A_planck": 1.0001,
+            "H0": 67.32,
+            "logA": 3.044,
+            "ns": 0.9651,
+            "ombh2": 0.02238,
+            "omch2": 0.1201,
+            "tau": 0.0543
+          }
+        },
+        "bundle": {
+          "data_manifest": "data_manifest.json",
+          "env": "Dockerfile",
+          "run": "run.sh"
+        },
+        "config": {
+          "attachment": "updated.yaml",
+          "format": "cobaya_updated_yaml",
+          "sha256": "c0d5e5f0ee0ed38c7868e9b894b026348342da14b3196e5b7d5ea7e52a272a02"
+        },
+        "convergence": {
+          "R_minus_1": 0.008,
+          "n_eff": 4200
+        },
+        "inputs": [
+          {
+            "dataset_id": "luna2020-dpg-table",
+            "role": "raw",
+            "sha256": "e060b67595f04633972667cf47fec364597bd7ab5bd5c9e103da7fb4a43afd7a",
+            "url": "https://data.example.org/luna2020-dpg-table"
+          }
+        ],
+        "intermediates": {
+          "Omega_m": {
+            "sigma": 0.01,
+            "value": 0.31
+          },
+          "omega_b": {
+            "sigma": 0.00015,
+            "value": 0.02237
+          },
+          "omega_c": {
+            "sigma": 0.0012,
+            "value": 0.12
+          },
+          "rd": {
+            "sigma": 0.3,
+            "value": 147.1
+          },
+          "rd_h": {
+            "sigma": 0.9,
+            "value": 99.2
+          },
+          "theta_star": {
+            "sigma": 0.00031,
+            "value": 1.0411
+          }
+        },
+        "knobs": {
+          "bbn": {
+            "code": "PRyMordial",
+            "dh_combination": "weighted-mean",
+            "dh_systems": [
+              "cooke2018"
+            ],
+            "n_eff": 3.044,
+            "rate_error_propagation": "marginalised",
+            "rates": {
+              "ddn": "default",
+              "ddp": "default",
+              "dpg": "LUNA2020"
+            },
+            "version": "1.2",
+            "yp_handling": "predicted"
+          },
+          "rd_source": "bbn",
+          "sampler": {
+            "code": "cobaya",
+            "kind": "mcmc"
+          },
+          "theory": {
+            "accuracy": "default",
+            "code": "CAMB",
+            "n_eff": 3.044,
+            "neutrinos": "one_massive",
+            "nonlinear": "HMcode",
+            "recombination": "CosmoRec",
+            "sum_mnu": 0.06,
+            "version": "1.5.9",
+            "yhe": "bbn_table"
+          }
+        },
+        "level": "exfor",
+        "likelihood_impl": "official",
+        "model": "LCDM",
+        "sigma": 0.0004,
+        "summary_statistic": "mean",
+        "value": 0.02236
+      },
+      "class": "bao-early-rd",
+      "kind": "claim",
+      "prereg_id": "p0001",
+      "quantity": "omega_b",
+      "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
+      "units": "dimensionless"
+    }
+  }
+]

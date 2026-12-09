@@ -103,7 +103,7 @@ PLANCK_HIGHL_PR3 = frozenset({"planck-pr3-maps", "planck-pr3-plik", "planck-pr3-
 PLANCK_HIGHL_PR4 = frozenset({"planck-pr4-camspec", "planck-pr4-hillipop", "planck-pr4-npipe-maps",
                               "planck-pr4-npipe-tod"})
 PLANCK_HIGHL = PLANCK_HIGHL_PR2 | PLANCK_HIGHL_PR3 | PLANCK_HIGHL_PR4
-GROUND_PRIMARY = frozenset({"act-dr6-mflike", "spt3g-d1"})
+GROUND_PRIMARY = frozenset({"act-dr6-maps", "act-dr6-mflike", "spt3g-d1", "spt3g-d1-maps"})   # v1.3.6: maps are the roots
 LENSING_DATASETS = frozenset({"act-dr6-lensing", "planck-pr4-lensing"})
 
 # Numbers static validation needs (it has no config argument): the shipped rules_v1.yaml.
@@ -120,7 +120,7 @@ BBN_ROOTS: frozenset[str] = frozenset(d for k, r in VOCAB.get("raw_roots", {}).i
 
 
 def is_bbn(ds: str) -> bool:
-    return ds.startswith(("bbn-", "exfor-", "qso-")) or ds in BBN_ROOTS
+    return ds.startswith(("bbn-", "exfor-", "qso-", "luna2020-")) or ds in BBN_ROOTS   # §1.2 (v1.3.6: luna2020-*)
 
 
 def is_cmb(ds: str) -> bool:

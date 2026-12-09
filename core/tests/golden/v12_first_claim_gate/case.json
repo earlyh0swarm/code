@@ -1,5 +1,5 @@
 {
-  "description": "§9.9: a verified calibration baseline, or a counted check of another token's NON-calibration\n    claim, opens the gate; checks of calibration claims do not.",
+  "description": "§9.9 (v1.3.6): a verified calibration baseline, or a counted check of another token's claim\n    (calibration or not), opens the gate; an off-target calibration of one's own does not.",
   "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
   "mirrors": {},

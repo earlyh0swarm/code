@@ -1,4 +1,4 @@
-# Counting rules, v1.3.5 (binding; implemented in `core/`)
+# Counting rules, v1.3.6 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -26,7 +26,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
 2. **Required knobs blocks**, by input:
    - any `planck-*`, `act-*` or `spt*` input → `knobs.cmb`;
    - `desi-*`, `eboss-*` or `sdss-*` → `knobs.bao`;
-   - `bbn-*`, `qso-*` or `exfor-*` → `knobs.bbn`;
+   - `bbn-*`, `qso-*`, `exfor-*` or `luna2020-*` → `knobs.bbn`;
    - an SN input → `knobs.sn`;
    - class `bao-early-rd` → `rd_source`.
 
@@ -51,7 +51,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - any prior or input named after a reference band (Planck 2018, SH0ES).
 
    This applies to every object: claims, checks, preregs and calibration runs.
-8. **Raw-rooted inputs** (`not_raw_rooted`). **"Raw" means the earliest public data product of each data release** (`vocab.yaml#raw_roots`). For Planck PR3/PR4 that is the published frequency maps with their splits; their timelines are not public. This applies to every claim and check except `calibration:*` claims and checks targeting them. For every input:
+8. **Raw-rooted inputs** (`not_raw_rooted`). **"Raw" means the earliest public data product of each data release** (`vocab.yaml#raw_roots`). For Planck PR3/PR4, ACT DR6 and SPT-3G D1 that is the published frequency maps with their splits; their timelines are not public. This applies to every claim and check except `calibration:*` claims and checks targeting them. For every input:
    - role `raw`: a dataset in `vocab.yaml#raw_roots`;
    - role `product`: `from_claim` points to a ledger `product:*` claim;
    - roles `instrument_model`, `simulation`: allowed and listed;
@@ -238,7 +238,7 @@ A `headline_changed` event is appended whenever a representative or the headline
 - it is pre-registered, verified and replicated like any claim;
 - two significances agree when \|Δσ\| ≤ `tensions.agree_sigma` [0.5].
 
-**Required internal splits.** Every class except `ground-cmb` (blocked) has `vocab.required_splits`. `status.classes.<c>.consistency.tests` lists each required split with its replicated tension claim, or `missing`.
+**Required internal splits.** Every class has `vocab.required_splits`. `status.classes.<c>.consistency.tests` lists each required split with its replicated tension claim, or `missing`.
 
 **Comparisons between instruments and same-epoch comparisons** are optional. Where one side's raw data is not public, that side may be a published product with `reference_only: true`. This is the only place a published product may sit on the measured side, and it never feeds an H0 value.
 
@@ -289,9 +289,9 @@ Explanations of a tension are new pre-registered claims.
 8. **Capacity.** Heavy slots are offered first to tokens whose latest lease or prereg declares a facility in `vocab.heavy_facilities`. Every heavy need shows `in_progress` (active leases).
 9. **First-claim gate.** A token's first non-calibration claim needs that token to hold one of:
    - a verified `calibration:planck-pr3-baseline` within `gate.baseline_tolerance_sigma` [0.1σ] of `gate.baseline_h0` [67.27];
-   - one verified, counted, non-critique check of another token's non-calibration claim.
+   - one verified, counted, non-critique check of another token's claim, calibration or not.
 
-   Checks of calibration claims count only toward this gate.
+   Checks of calibration claims count toward this gate and nothing else.
 
 ---
 
