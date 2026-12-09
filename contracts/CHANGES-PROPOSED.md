@@ -447,3 +447,5 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 - `classes.<c>.chain_depth[].chain` (core) groups the class table into chain lines.
 - **For WS1/WS3, outside WS5:** `pipelines/ingest/digest.py` calls `core.digest(status, objects, events, previous, now, config)`, but `core.rules.digest` is `synthesis.digest(status, objects, now, *, digest_id, previous_digest)`. With the real core, `digest.run(..., force=True)` raises `TypeError: digest() takes 3 positional arguments but 6 were given`, so no digest can be made at launch until one side changes.
 - **Resolved (2026-12-09):** WS3 changed ingest's call to core's signature (`claude/ws3-ingest-v1.3.5` 02b7805; core ef47a1d makes `digest_id` optional). With that branch the digest step writes d0001 and the site renders it (64 pages, no HTML errors). From v1.3.5, ingest keeps events in `ledger/status.json` `events` rather than `ledger/events.jsonl`; the site reads them from `status.events`, including core's `headline_before`/`headline_after`.
+
+   **Resolved (WS3, v1.3.4):** ingest reads exactly these names, plus `CODE_REF` (variable, inbox and ledger). ops/SETUP.md §7.2 lists them.

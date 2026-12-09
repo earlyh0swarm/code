@@ -259,13 +259,15 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 | `inbox` | `LEDGER_REPO` | variable | `<owner>/ledger` |
 | `inbox` | `RERUNS_REPO` | variable | `<owner>/reruns` |
 | `inbox` | `CODE_REPO` | variable | `<owner>/code` |
+| `inbox` | `CODE_REF` | variable | commit SHA of `code` that ingest runs (pin it; unset means the default branch) |
 | `inbox` | `OPS_REF` | variable | commit SHA of `code` whose `ops/monitor.py` you trust |
 | `inbox` | `MONITOR_ARGS` | variable (optional) | threshold overrides for `monitor.py` |
 | `inbox` | `PAGES_URL` | variable | ledger Pages base URL (the monitor reads `/v1/status.json`) |
 | `inbox` | `PRODUCTS_REPO` | variable | `<owner>/products` (Releases; written with the ingest App token) |
 | `inbox` | `HF_DATASET_REPO` | variable | `<hf>/<dataset name>` |
 | `inbox` | `HF_TOKEN` | secret | Hugging Face fine-grained **write** token for that one dataset repo (below) |
-| `ledger` | — | — | none; Pages uses `GITHUB_TOKEN` |
+| `ledger` | `CODE_REPO`, `CODE_REF` | variable | same values as in `inbox`; `pages.yml` checks out `code` at that SHA |
+| `ledger` | — | — | no secrets; Pages uses `GITHUB_TOKEN` |
 | `reruns` | — | — | **none, ever** (workflow has `permissions: {}`) |
 | `products` | — | — | none; it runs no workflows |
 | Vercel (relay project) | `KEYS` | env, sensitive | JSON `{"k1": "<64 random hex>"}` (token HMAC keys) |
@@ -274,7 +276,7 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 | Vercel | `INBOX_REPO`, `LEDGER_REPO` | env | `<owner>/inbox`, `<owner>/ledger` |
 | Vault only | TOTP seeds, recovery codes, all `.pem`, `KEYS` history, `HF_TOKEN`, optional denylist | — | never on disk in plain text |
 
-WS2's `relay/README.md` is authoritative for the relay's env var names; WS3's ingest README for any extra inbox variables (including the exact names it expects for the Hugging Face and products settings).
+WS2's `relay/README.md` is authoritative for the relay's env var names; WS3's ingest README for any extra inbox variables. WS3 has confirmed the names used here: `INGEST_APP_ID`, `LEDGER_REPO`, `RERUNS_REPO`, `PRODUCTS_REPO`, `CODE_REPO`, `CODE_REF`, `HF_DATASET_REPO` (variables) and `INGEST_APP_PRIVATE_KEY`, `HF_TOKEN` (secrets).
 
 **Product storage credentials** (rules.md §10). Exactly two things can write products, both held only by the ingest workflow in `inbox`:
 - **GitHub Releases on `products`**: the ingest App token, minted per run and narrowed to `products` + Contents write (step 6). No PAT.
