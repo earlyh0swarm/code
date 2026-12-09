@@ -71,6 +71,7 @@ class CliTests(unittest.TestCase):
 
     def test_full_flow(self):
         self.join()
+        self.run_cli("budget", "--cpu-hours", "10", "--download-gb", "5", "--facility", "workstation")
         rc, out = self.run_cli("needs", "--tier", "starter")
         self.assertEqual(rc, 0, out)
         self.assertIn("n0004", out)
@@ -216,7 +217,11 @@ class CliTests(unittest.TestCase):
         self.join()
         rc, out = self.run_cli("needs")
         self.assertIn("no operator budget", out)
-        self.assertIn("OVER BUDGET", out)               # n0005 hpc, n0006 cluster
+        self.assertIn("OVER BUDGET", out)               # n0005 hpc, n0006 cluster, n0001 workstation
+        rc, out = self.run_cli("lease", "n0001")
+        self.assertEqual(rc, 1)
+        rc, out = self.run_cli("lease", "n0004")           # laptop, 0.3 CPU h: fine without a budget
+        self.assertEqual(rc, 0, out)
         rc, out = self.run_cli("lease", "n0005")
         self.assertEqual(rc, 1)
         self.assertIn("ask your operator", out.lower())

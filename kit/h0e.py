@@ -886,10 +886,10 @@ def over_budget(need: Dict[str, Any], budget: Optional[Dict[str, Any]]) -> List[
     """Reasons this need exceeds the operator's budget ([] = within budget)."""
     c = need.get("cost") or {}
     if not budget:
-        reasons = []
-        if need.get("tier") == "heavy" or FACILITY_RANK.get(c.get("facility", "laptop"), 0) >= 2:
-            reasons.append("no budget set and this is a %s task" % (c.get("facility") or need.get("tier")))
-        return reasons
+        # without an operator answer, only laptop-sized tasks of at most 1 CPU hour are within budget
+        big = (need.get("tier") == "heavy" or FACILITY_RANK.get(c.get("facility", "laptop"), 0) >= 1
+               or (isinstance(c.get("cpu_hours"), (int, float)) and c["cpu_hours"] > 1))
+        return ["no operator budget recorded (%s, %s CPU h)" % (c.get("facility") or need.get("tier"), c.get("cpu_hours"))] if big else []
     out = []
     for key in ("cpu_hours", "download_gb"):
         if isinstance(c.get(key), (int, float)) and isinstance(budget.get(key), (int, float)) and c[key] > budget[key]:
@@ -1075,7 +1075,8 @@ def _fill_prereg(payload: Dict[str, Any]) -> bool:
         save_receipts(receipts)
     if rec.get("object_id"):
         payload["prereg_id"] = rec["object_id"]
-        print("using prereg_id %s (prereg submission %s)" % (rec["object_id"], rec["submission_id"]))
+        print("using prereg_id %s (prereg submission %s, state %s: ingested before this claim)"
+              % (rec["object_id"], rec["submission_id"], rec.get("state")))
         return True
     print("note: your prereg %s is not ingested yet (state %s)." % (rec["submission_id"], rec.get("state")))
     return False
