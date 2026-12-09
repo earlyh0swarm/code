@@ -146,7 +146,7 @@
     "class": "planck",
     "kind": "claim",
     "prereg_id": "p0001",
-    "quantity": "H0",
+    "quantity": "calibration:planck-pr3-baseline",
     "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM using the official plik, Commander and SimAll likelihoods via cobaya with CAMB. One massive neutrino of 0.06 eV, N_eff 3.044, BBN-consistent helium. Default plik nuisance priors. Four chains, R-1 below 0.01. Reported value is the posterior mean of H0. No choices deviate from the published baseline.",
     "units": "km/s/Mpc"
   },
