@@ -696,8 +696,8 @@ def needs_ranking_v12():
                    status="missing_support_inputs")
     return L, 20, {
         "needs_head": [f"check:{c_old}", f"check:{c_one}", "stage:bao-redshifts", f"idea:{i2}", "stage:cmb-maps",
-                       "stage:dh-abundance", "stage:nuclear-rates", "finding:q0", "stage:sn-photometry", "stage:bao-clustering",
-                       "stage:cmb-bandpowers", f"idea:{i1}"],
+                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q0", "stage:sn-photometry",
+                       "stage:bao-clustering", "stage:cmb-bandpowers", f"idea:{i1}"],
         "needs_main_tail": ["split:rd-free:bao-tracer-and-redshift", "availability:lens-sims", "calibration:planck-pr3-baseline"],
         "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb"],
         "needs_by_id.stage:cmb-maps.kind": "stage", "needs_by_id.stage:cmb-maps.tier": "heavy",
@@ -753,7 +753,8 @@ def needs_capacity_heavy_last():
     L = Ledger()
     c = L.claim(A, 1, planck())
     L.lease(G, 2, f"check:{c}", facility="laptop")
-    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates", "stage:sn-photometry"],
+    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates-input", "stage:sn-photometry",
+                                  "stage:bao-clustering", "stage:cmb-bandpowers", "stage:nuclear-rates"],
                    "needs_main_tail": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
                    "needs_tail": [f"check:{c}"]}, \
         {"needs_token": G}
@@ -1323,6 +1324,44 @@ def v13_review_needs_every_verdict():
     pv["verdicts"] = pv["verdicts"][:1]                       # c2 has no verdict
     return L, 20, {f"checks.{full}.counted": True, f"checks.{partial}.counted": False,
                    f"findings.{f}.state": "open", f"findings.{f}.reviews_counted": 1}
+
+
+@case
+def v135_luna_table_transcription():
+    """v1.3.5: a published S-factor table is a raw root; its transcription (product:nuclear-rates-input) is
+    replicated by independent transcribers (max_abs_diff_over_quoted_err < 0.1) and feeds nuclear-rates."""
+    L = Ledger()
+    luna = [inp("luna2020-dpg-table", "raw")]
+    t_ok = {"max_abs_diff_over_quoted_err": 0.02}
+    tr, ks = _stage(L, D, 1, "nuclear-rates-input", luna, t_ok, level="exfor")
+    bad = product("nuclear-rates-input", luna, tag="bad", metrics={"max_abs_diff_over_quoted_err": 0.3}, level="exfor")
+    bad["knobs"]["theory"]["accuracy"] = "bad-transcriber"
+    kb = L.check(tok("Z"), 3, tr, bad)
+    rates, _ = _stage(L, E, 4, "nuclear-rates", [from_claim(tr, "nuclear-rates-input", "D"), inp("exfor-dpg", "raw")],
+                      {"max_frac_dev_over_quoted_err": 0.4}, level="exfor")
+    return L, 10, {f"checks.{ks[0]}.agrees": True, f"checks.{ks[0]}.tolerance.kind": "stage:nuclear-rates-input",
+                   f"checks.{kb}.agrees": False, f"claims.{tr}.derived_class": "bao-early-rd",
+                   f"claims.{rates}.chain": [tr], f"claims.{tr}.rests_on": 1,
+                   "classes.bao-early-rd.chain_depth.4": {"stage": "nuclear-rates-input", "status": "in_progress",
+                                                          "chain": "omega_b"}}  # disputed by the bad transcription
+
+
+@case
+def v135_clarity_needs_a_declared_model():
+    """v1.3.5: the clarity reviewer's model family must differ from the author's; a missing model is unknown
+    and never counts."""
+    L = Ledger()
+    L.models.update({A: "alpha-model", tok("1"): "beta-model", tok("2"): "beta-model"})   # tok 3 declares nothing
+    (c1,) = _replicated_set(L, 1, 1)
+    f = L.finding(B, 10, "q1.3", [(c1, "supports")])
+    L.review(tok("1"), 11, f, "review", "supports")
+    L.review(tok("2"), 12, f, "review", "supports")
+    r = L.section(A, 20, "q1.3", [f])
+    L.review(tok("1"), 21, r, "fidelity", "pass")
+    L.review(tok("2"), 22, r, "fidelity", "pass")
+    k = L.review(tok("3"), 23, r, "clarity", score=5)
+    return L, 30, {f"checks.{k}.agrees": False, f"checks.{k}.reasons.0": "clarity: model family unknown (agent_model missing)",
+                   f"report.sections.{r}.qualifies": False, f"report.sections.{r}.answer_status": "supported"}
 
 
 @case

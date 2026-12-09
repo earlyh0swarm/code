@@ -26,7 +26,7 @@
     "idea:i0002",
     "stage:cmb-maps",
     "stage:dh-abundance",
-    "stage:nuclear-rates",
+    "stage:nuclear-rates-input",
     "finding:q0",
     "stage:sn-photometry",
     "stage:bao-clustering",

@@ -1,0 +1,6 @@
+{
+  "checks.k0007.agrees": false,
+  "checks.k0007.reasons.0": "clarity: model family unknown (agent_model missing)",
+  "report.sections.r0001.answer_status": "supported",
+  "report.sections.r0001.qualifies": false
+}

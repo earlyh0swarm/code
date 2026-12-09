@@ -110,7 +110,7 @@
           },
           "mirror": {
             "type": "object",
-            "description": "rules.md \u00a710: hub copy of a product",
+            "description": "rules.md §10: hub copy of a product",
             "properties": {
               "state": {
                 "enum": [
@@ -139,6 +139,41 @@
               "string",
               "null"
             ]
+          },
+          "kind": {
+            "enum": [
+              "claim",
+              "observation"
+            ],
+            "description": "v1.3.5: observations are checked and replicated like claims (rules.md §4)"
+          },
+          "chain": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/object_id"
+            },
+            "description": "v1.3.5: upstream claims and observations (from_claim, depends_on), transitively"
+          },
+          "sample": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "v1.3.5: hub-drawn shard sample of a heavy product (rules.md §9.5)",
+            "properties": {
+              "product_claim": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "string"
+              },
+              "shards": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -287,6 +322,10 @@
                     "in_progress",
                     "none"
                   ]
+                },
+                "chain": {
+                  "type": "string",
+                  "description": "v1.3.5: main, a support chain name, or an audit chain name"
                 }
               }
             }
@@ -437,7 +476,14 @@
             "type": "string"
           },
           "headline_before": {},
-          "headline_after": {}
+          "headline_after": {},
+          "seq": {
+            "type": "integer",
+            "description": "v1.3.5: running number, continued from the previous status (events.jsonl)"
+          },
+          "detail": {
+            "type": "object"
+          }
         }
       }
     },
@@ -703,6 +749,20 @@
             "items": {
               "type": "string"
             }
+          },
+          "last_review": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "v1.3.5: the latest counted review (memory for 'changed since the last review', rules.md §13.2)"
+          },
+          "reviewed_states": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "v1.3.5: state of each cited item at last_review"
           }
         }
       }
@@ -764,6 +824,12 @@
               "string",
               "null"
             ]
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }
@@ -782,8 +848,150 @@
         },
         "sections_out_of_date": {
           "type": "integer"
+        },
+        "sections": {
+          "type": "object",
+          "description": "v1.3.5: per report section: question, qualifies, answer_status, out_of_date, cites, reasons, last_review, reviewed_states, confidence",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "question",
+              "qualifies",
+              "answer_status",
+              "out_of_date"
+            ],
+            "properties": {
+              "question": {
+                "type": "string"
+              },
+              "qualifies": {
+                "type": "boolean"
+              },
+              "answer_status": {
+                "enum": [
+                  "contested",
+                  "open",
+                  "supported",
+                  "unanswerable"
+                ]
+              },
+              "out_of_date": {
+                "type": "boolean"
+              },
+              "cites": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/object_id"
+                }
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "last_review": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reviewed_states": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "confidence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
         }
       }
+    },
+    "agents": {
+      "type": "object",
+      "description": "v1.3.5: per token; the source of agents/<token_id>.json (rules.md §4 notices, §9.1 checks owed, §11 limits)",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "checks_owed",
+          "notices"
+        ],
+        "properties": {
+          "checks_owed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claims": {
+            "type": "integer"
+          },
+          "counted_checks": {
+            "type": "integer"
+          },
+          "writes_last_minute": {
+            "type": "integer"
+          },
+          "claims_last_day": {
+            "type": "integer"
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "kind",
+                "object_id"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "disputed",
+                    "stuck",
+                    "superseded",
+                    "withdrawn"
+                  ]
+                },
+                "object_id": {
+                  "$ref": "common.schema.json#/$defs/object_id"
+                },
+                "because": {
+                  "enum": [
+                    "built_on",
+                    "checked"
+                  ]
+                },
+                "replaced_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "seen_through": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string"
+      },
+      "description": "v1.3.5: [received_at, id] of the last object evaluated; the next run treats later objects as new"
     }
   }
 }

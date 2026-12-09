@@ -1,4 +1,4 @@
-# Closed vocabularies, rules v1.2.0. Lists are alphabetical (anonymity: no editorial weighting).
+# Closed vocabularies, rules v1.3.5. Lists are alphabetical (anonymity: no editorial weighting).
 # Vocabularies only: every NUMBER lives in core/rules_v1.yaml. Semantics: rules.md.
 # The validator rejects values outside these lists unless the field says `other` is allowed.
 
@@ -121,8 +121,8 @@ raw_roots:
          note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
   bbn_abundance: {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [qso-echelle-archive],
          note: "Own Voigt-profile fits to archival quasar spectra (e.g. KOA/ESO raw or reduced frames)."}
-  bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd],
-         note: "Own rate fits from experimental cross-section/S-factor data."}
+  bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd, luna2020-dpg-table],
+         note: "Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input)."}
   sn:   {level: images, status: DRAFT-SIGNOFF, datasets: [sn-survey-images],
          note: "Own photometry from survey images, as in the late-universe swarm."}
 
@@ -142,12 +142,17 @@ product_types:      # stages of a chain; each is its own claim and must be repli
   bao-clustering:    {from: [bao-redshifts]}
   bao-distances:     {from: [bao-clustering]}
   dh-abundance:      {from: [spectra_raw]}
-  nuclear-rates:     {from: [exfor]}
+  nuclear-rates-input: {from: [exfor]}                   # v1.3.5: transcription of a published S-factor table (e.g. luna2020-dpg-table)
+  nuclear-rates:     {from: [exfor, nuclear-rates-input]}
   sn-photometry:     {from: [images]}
   sn-distances:      {from: [sn-photometry]}
 
 # v1.1 dataset additions (raw roots)
 datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
+# v1.3.5: S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that
+# measurement (raw root under bbn_nuclear). A transcription of it is a product:nuclear-rates-input claim, replicated by an
+# independent transcriber (rules_v1.yaml#stages.nuclear-rates-input). Without it, EXFOR-only d(p,gamma) rates come out 6-15% low.
+datasets_v1_3_5: [luna2020-dpg-table]
 # v1.3.1 (verified), v1.3.4 decision: the only PUBLIC Planck time-ordered data are the PR2 (2015) timelines on IRSA (~24.5 TB in total;
 # one 143 GHz detector-day ~0.6 GB, fetchable by byte range). There is no PR3 TOD release. PR4/NPIPE TOD require an
 # account at one computing centre (restricted_access: report it as an availability finding).
@@ -207,7 +212,7 @@ questions:
   q1.2: {parent: q1, title: "Do independent spectrum estimators and foreground models move H0?", stages: [cmb-bandpowers]}
   q1.3: {parent: q1, title: "Do independent likelihoods, theory codes and samplers move H0?", stages: [cmb-likelihood]}
   q1.4: {parent: q1, title: "Does fitting our own redshifts, clustering and BAO from survey spectra move the BAO+BBN H0?", stages: [bao-redshifts, bao-clustering, bao-distances]}
-  q1.5: {parent: q1, title: "Do our own D/H fits and nuclear rates move omega_b and hence H0?", stages: [dh-abundance, nuclear-rates]}
+  q1.5: {parent: q1, title: "Do our own D/H fits and nuclear rates move omega_b and hence H0?", stages: [dh-abundance, nuclear-rates-input, nuclear-rates]}
   q2:   {title: "Do the independent early-universe probes agree with each other?"}
   q2.1: {parent: q2, title: "Planck CMB vs CMB lensing", classes: [planck, cmb-lensing]}
   q2.2: {parent: q2, title: "CMB vs BAO + BBN", classes: [planck, bao-early-rd]}
@@ -226,8 +231,8 @@ banned_report_phrases: ["confirms the tension", "definitively", "proves", "resol
 
 # ---- added in v1.3.2: the stages that make up each class's chain (status.classes.<c>.chain_depth) ----
 class_chains:        # root = how deep the chain starts (shown as "from maps" / "from timelines" / ...); main = primary stages; support via depends_on
-  bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
-  cmb-lensing:  {root: maps, main: [cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
+  bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
+  cmb-lensing:  {root: maps, main: [cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
   ground-cmb:   {root: none_public, main: [cmb-bandpowers, cmb-likelihood]}
   planck:       {root: maps, main: [cmb-bandpowers, cmb-likelihood], audit: {map_making: {root: timelines, release: pr2, stages: [cmb-maps, cmb-bandpowers, cmb-likelihood]}}}
   rd-free:      {root: spectra, main: [bao-redshifts, bao-clustering]}

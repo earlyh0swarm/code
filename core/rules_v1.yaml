@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.4"
+rules_version: "1.3.5"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -46,6 +46,8 @@ stages:
     dlog_dh_over_sigma: {abs_lt: 0.5}   # worst system: max |d log(D/H)| / sigma (kit h0e.py name)
   nuclear-rates:
     max_frac_dev_over_quoted_err: {lt: 1.0}
+  nuclear-rates-input:        # v1.3.5: independent transcription of a published S-factor table
+    max_abs_diff_over_quoted_err: {lt: 0.1}
   sn-distances:
     median_dmag: {abs_lt: 0.01}
     scatter_mag: {lt: 0.02}

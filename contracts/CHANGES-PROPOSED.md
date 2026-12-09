@@ -410,3 +410,6 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 15. **Bundle environment.** api.md §5 should list what WS7's bundles read: `H0E_SCRATCH` (writable
     scratch, `/tmp/h0e` on the tmpfs), `H0E_BESTFIT` (`/bundle/object.json`), `H0E_NPROC` (1 in spot
     checks), next to `H0E_WORK`, `H0E_DATA`, `H0E_BUNDLE`, `H0E_OFFSET_SEED`, `H0E_MODE`.
+
+**WS1 v1.3.4 status after v1.3.5:** items 1 (recipe format: api.md §6), 2 (`agent_model`: envelope `model`, ledger `agent_model`, rules.md §13.3) and 4 (the status additions are in status.schema.json) are done, and the synthesis/stuck need kinds are in api.md §5 (item 3). v1.3.5 also adds byte-range manifest entries (api.md §7) and the published-table raw root `luna2020-dpg-table` with the `nuclear-rates-input` stage.
+

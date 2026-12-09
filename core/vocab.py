@@ -10,7 +10,8 @@ from ._snapshot import CONTRACTS, RULES_DEFAULT
 
 VOCAB: dict = CONTRACTS["vocab"]
 
-DATASETS: frozenset[str] = frozenset(VOCAB["datasets"]) | frozenset(VOCAB.get("datasets_v1_1", []))
+DATASETS: frozenset[str] = frozenset(VOCAB["datasets"]).union(
+    *(VOCAB[k] for k in VOCAB if k.startswith("datasets_v") and isinstance(VOCAB[k], list)))
 CLASSES: tuple[str, ...] = tuple(sorted(VOCAB["classes"]))
 RESULT_CLASSES: tuple[str, ...] = tuple(c for c in CLASSES if c != "combined")
 QUANTITIES: dict[str, str] = VOCAB["quantities"]
@@ -89,7 +90,7 @@ STAGE_HOME: dict[str, str] = {
     "bao-clustering": "bao-early-rd", "bao-distances": "bao-early-rd", "bao-redshifts": "bao-early-rd",
     "cmb-bandpowers": "planck", "cmb-likelihood": "planck", "cmb-maps": "planck",
     "cmb-lensing-likelihood": "cmb-lensing", "cmb-lensing-reconstruction": "cmb-lensing",
-    "cmb-lensing-spectrum": "cmb-lensing", "dh-abundance": "bao-early-rd", "nuclear-rates": "bao-early-rd",
+    "cmb-lensing-spectrum": "cmb-lensing", "dh-abundance": "bao-early-rd", "nuclear-rates": "bao-early-rd", "nuclear-rates-input": "bao-early-rd",
     "sn-distances": "bao-early-rd", "sn-photometry": "bao-early-rd",
 }
 PRIMARY_CMB_STAGES = frozenset({"cmb-bandpowers", "cmb-likelihood", "cmb-maps"})
@@ -114,8 +115,12 @@ def is_lss(ds: str) -> bool:
     return ds.startswith(("desi-", "eboss-", "sdss-"))
 
 
+BBN_ROOTS: frozenset[str] = frozenset(d for k, r in VOCAB.get("raw_roots", {}).items() if k.startswith("bbn")
+                                      for d in r.get("datasets", []))
+
+
 def is_bbn(ds: str) -> bool:
-    return ds.startswith(("bbn-", "exfor-", "qso-"))
+    return ds.startswith(("bbn-", "exfor-", "qso-")) or ds in BBN_ROOTS
 
 
 def is_cmb(ds: str) -> bool:
@@ -150,7 +155,7 @@ def stage_signal(ptype: str) -> str | None:
         return "primary"  # planck or ground, decided by the product's raw roots
     if ptype.startswith("bao-"):
         return "lss"
-    if ptype in ("dh-abundance", "nuclear-rates"):
+    if ptype in ("dh-abundance", "nuclear-rates", "nuclear-rates-input"):
         return "bbn"
     if ptype.startswith("sn-"):
         return "sn"

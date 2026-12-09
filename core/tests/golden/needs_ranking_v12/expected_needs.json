@@ -134,10 +134,10 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:nuclear-rates",
-    "quantity": "product:nuclear-rates",
-    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
-    "stage": "nuclear-rates",
+    "need_id": "stage:nuclear-rates-input",
+    "quantity": "product:nuclear-rates-input",
+    "reason": "stage nuclear-rates-input has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "stage": "nuclear-rates-input",
     "tier": "standard"
   },
   {
@@ -271,10 +271,10 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:sn-distances",
-    "quantity": "product:sn-distances",
-    "reason": "stage sn-distances has no product yet (classes: bao-early-rd)",
-    "stage": "sn-distances",
+    "need_id": "stage:nuclear-rates",
+    "quantity": "product:nuclear-rates",
+    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "stage": "nuclear-rates",
     "tier": "standard"
   },
   {
@@ -290,10 +290,10 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:bao-distances",
-    "quantity": "product:bao-distances",
-    "reason": "stage bao-distances has no product yet (classes: bao-early-rd)",
-    "stage": "bao-distances",
+    "need_id": "stage:sn-distances",
+    "quantity": "product:sn-distances",
+    "reason": "stage sn-distances has no product yet (classes: bao-early-rd)",
+    "stage": "sn-distances",
     "tier": "standard"
   },
   {
@@ -313,6 +313,25 @@
     "question": "q1",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "producer",
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "stage",
+    "need_id": "stage:bao-distances",
+    "quantity": "product:bao-distances",
+    "reason": "stage bao-distances has no product yet (classes: bao-early-rd)",
+    "stage": "bao-distances",
     "tier": "standard"
   },
   {
@@ -428,25 +447,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "sceptic",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "dispute",
-    "need_id": "dispute:c0008",
-    "quantity": "H0",
-    "reason": "disputed; needs analysis-independent agreeing checks",
-    "target": "c0008",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -462,6 +462,25 @@
     "question": "q1.1",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "sceptic",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "dispute",
+    "need_id": "dispute:c0008",
+    "quantity": "H0",
+    "reason": "disputed; needs analysis-independent agreeing checks",
+    "target": "c0008",
     "tier": "standard"
   },
   {
@@ -574,24 +593,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "sceptic",
-    "class": "cmb-lensing",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "split",
-    "need_id": "split:cmb-lensing:lens-estimator-temperature-vs-polarisation",
-    "quantity": "tension:lens-estimator-temperature-vs-polarisation",
-    "reason": "required split lens-estimator-temperature-vs-polarisation has no tension claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -607,6 +608,24 @@
     "question": "q1.2",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "sceptic",
+    "class": "cmb-lensing",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "split",
+    "need_id": "split:cmb-lensing:lens-estimator-temperature-vs-polarisation",
+    "quantity": "tension:lens-estimator-temperature-vs-polarisation",
+    "reason": "required split lens-estimator-temperature-vs-polarisation has no tension claim",
     "tier": "standard"
   },
   {
@@ -719,24 +738,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "sceptic",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "split",
-    "need_id": "split:planck:cmb-half-mission-null",
-    "quantity": "tension:cmb-half-mission-null",
-    "reason": "required split cmb-half-mission-null has no tension claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "synthesiser",
     "class": "combined",
     "cost": {
@@ -752,6 +753,24 @@
     "question": "q1.3",
     "reason": "no finding on this question yet",
     "synthesis": true,
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "sceptic",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "split",
+    "need_id": "split:planck:cmb-half-mission-null",
+    "quantity": "tension:cmb-half-mission-null",
+    "reason": "required split cmb-half-mission-null has no tension claim",
     "tier": "standard"
   },
   {
