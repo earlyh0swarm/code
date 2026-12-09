@@ -197,9 +197,14 @@ def parse_manifest(raw: bytes, allow_file_urls: bool) -> list[dict]:
     seen: set[str] = set()
     out = []
     for i, e in enumerate(entries):
-        if not isinstance(e, dict) or set(e) - {"url", "sha256", "dest"} or \
+        if not isinstance(e, dict) or set(e) - {"url", "sha256", "dest", "range"} or \
                 not all(isinstance(e.get(k), str) for k in ("url", "sha256", "dest")):
-            raise BundleError(f"data_manifest[{i}] must be {{url, sha256, dest}} strings")
+            raise BundleError(f"data_manifest[{i}] must be {{url, sha256, dest}} strings "
+                              "with optional range")
+        try:
+            rng = parse_range(e.get("range"))
+        except ValueError as err:
+            raise BundleError(f"data_manifest[{i}].range {err}") from None
         if not SHA_RE.match(e["sha256"]):
             raise BundleError(f"data_manifest[{i}].sha256 is not lowercase hex sha256")
         scheme = urllib.parse.urlsplit(e["url"]).scheme
@@ -209,8 +214,24 @@ def parse_manifest(raw: bytes, allow_file_urls: bool) -> list[dict]:
         if dest in seen or any(dest.startswith(s + "/") or s.startswith(dest + "/") for s in seen):
             raise BundleError(f"data_manifest dest {dest!r} collides with another entry")
         seen.add(dest)
-        out.append({"url": e["url"], "sha256": e["sha256"], "dest": dest})
+        entry = {"url": e["url"], "sha256": e["sha256"], "dest": dest}
+        if rng is not None:
+            entry["range"] = rng
+        out.append(entry)
     return out
+
+
+def parse_range(value) -> list[int] | None:
+    """Optional byte range [start, end) of a data_manifest entry (WS7 proposal 11)."""
+    if value is None:
+        return None
+    if not (isinstance(value, list) and len(value) == 2
+            and all(isinstance(v, int) and not isinstance(v, bool) for v in value)):
+        raise ValueError("must be [start, end) integers or null")
+    start, end = value
+    if not 0 <= start < end:
+        raise ValueError("must satisfy 0 <= start < end")
+    return [start, end]
 
 
 def cache_key(manifest: list[dict]) -> str:
@@ -342,19 +363,49 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
 
 # ---------------------------------------------------------------- fetch
 
-def _download(url: str, dest: Path, limit: int) -> None:
+def _download(url: str, dest: Path, limit: int, rng: list[int] | None = None) -> None:
+    """Download url (or bytes [start, end) of it) to dest, within limit bytes."""
     tmp = dest.with_name(dest.name + f".part-{uuid.uuid4().hex[:8]}")
     last: Exception | None = None
+    want = None if rng is None else rng[1] - rng[0]
+    if want is not None and want > limit:
+        raise BundleError(f"download exceeds data budget: {url}")
     for attempt in range(DOWNLOAD_RETRIES):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "h0e-rerun/1"})
+            headers = {"User-Agent": "h0e-rerun/1"}
+            if rng is not None:
+                headers["Range"] = f"bytes={rng[0]}-{rng[1] - 1}"
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=DOWNLOAD_TIMEOUT_S) as r, open(tmp, "wb") as f:
+                local = urllib.parse.urlsplit(url).scheme == "file"
+                if rng is not None:
+                    if local:
+                        r.read(rng[0])  # test-only file:// URLs ignore Range
+                    elif getattr(r, "status", None) != 206 or not str(
+                            r.headers.get("Content-Range", "")).startswith(
+                            f"bytes {rng[0]}-{rng[1] - 1}/"):
+                        # A server that ignores Range would send the whole
+                        # file; never fall back to that.
+                        raise BundleError(f"server did not honour byte range {rng}: {url}")
                 n = 0
-                for chunk in iter(lambda: r.read(1 << 20), b""):
+                cap = limit if want is None else want
+                while True:
+                    # Ask for one byte past the end to detect an over-long
+                    # response, except for file:// slices of a larger file.
+                    step = cap - n if (local and want is not None) else cap - n + 1
+                    if step <= 0:
+                        break
+                    chunk = r.read(min(1 << 20, step))
+                    if not chunk:
+                        break
                     n += len(chunk)
-                    if n > limit:
+                    if n > cap:
+                        if want is not None:
+                            raise BundleError(f"byte range response longer than {want}: {url}")
                         raise BundleError(f"download exceeds data budget: {url}")
                     f.write(chunk)
+                if want is not None and n != want:
+                    raise OSError(f"short byte-range read ({n} of {want}): {url}")
             tmp.replace(dest)
             return
         except BundleError:
@@ -395,7 +446,7 @@ def fetch(work: Path, cache: Path, data: Path) -> dict:
                     job["log"].append(f"fetch: cached copy of {e['dest']} failed sha256; re-downloading")
                     cpath.unlink()
             if not ok:
-                _download(e["url"], cpath, budget)
+                _download(e["url"], cpath, budget, e.get("range"))
                 if sha256_file(cpath) != e["sha256"]:
                     mismatches.append(e["dest"])
                     job["log"].append(f"fetch: {e['dest']} sha256 mismatch after download")
@@ -537,6 +588,7 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
         "H0E_OFFSET_SEED": str(job["offset_seed"]),
         "H0E_OBJECT_ID": job["object_id"],
         "H0E_THREADS": cpus,
+        "H0E_NPROC": "1",  # MPI chains are for `run`; spot checks use threads
         "OMP_NUM_THREADS": cpus,
     }
     if verb == "subunit":
@@ -565,6 +617,7 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
                    "--user", f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "1000:1000",
                    "-e", "HOME=/tmp", "-e", "H0E_WORK=/work", "-e", "H0E_DATA=/data",
                    "-e", "H0E_BUNDLE=/bundle", "-e", "MPLCONFIGDIR=/tmp",
+                   "-e", "H0E_SCRATCH=/tmp/h0e", "-e", "H0E_BESTFIT=/bundle/object.json",
                    "-v", f"{data.resolve()}:/data:ro",
                    "-v", f"{bdir.resolve()}:/bundle:ro",
                    "-v", f"{out.resolve()}:/work",
@@ -578,9 +631,14 @@ def run(work: Path, data: Path, engine: str = "docker", cpus: str = "4", memory:
             if prefix is None:
                 raise RuntimeError("local engine needs sandbox-exec (macOS) or unprivileged unshare (Linux)")
             status["image_digest"] = "local"
+            scratch = work / "scratch"
+            if scratch.exists():
+                shutil.rmtree(scratch)
+            scratch.mkdir()
             env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(out),
                    "H0E_WORK": str(out.resolve()), "H0E_DATA": str(data.resolve()),
-                   "H0E_BUNDLE": str(bdir.resolve()), **env_vars}
+                   "H0E_BUNDLE": str(bdir.resolve()), "H0E_SCRATCH": str(scratch.resolve()),
+                   "H0E_BESTFIT": str((bdir / "object.json").resolve()), **env_vars}
             cmd = prefix + ["bash", str(bdir / job["run"]), verb]
             kill = None
         else:

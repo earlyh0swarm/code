@@ -26,10 +26,15 @@ docker run --network none --read-only --tmpfs /tmp:rw,exec,size=4g \
 
 - `/bundle`: every attachment by name, plus `object.json` (the ledger payload, so
   `run.sh` can read `analysis.bestfit.params`).
-- `/data`: `data_manifest.json` entries at their `dest`, sha256-verified.
+- `/data`: `data_manifest.json` entries at their `dest`, sha256-verified. An entry may carry
+  `range: [start, end)` (WS7 proposal 11): the runner fetches only those bytes with an HTTP
+  Range request, requires a `206` with the matching `Content-Range` (a server that ignores
+  Range is `bad_bundle`, never a whole-file fallback) and checks sha256 of the slice.
 - `/work`: empty and writable; `run.sh` must write `/work/spotcheck.json`.
 - Env: `H0E_OFFSET_SEED`, `H0E_OBJECT_ID`, `H0E_THREADS`, `OMP_NUM_THREADS`,
-  `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`.
+  `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`, and for WS7's bundle
+  contract `H0E_SCRATCH=/tmp/h0e` (on the tmpfs), `H0E_BESTFIT=/bundle/object.json`,
+  `H0E_NPROC=1`.
 
 `bundle.env` is one of `image:<ref>@sha256:<digest>` (pulled), a Dockerfile
 attachment (built, with network, by the runner), or an `environment.yml`
@@ -63,13 +68,13 @@ just that unit:
 
 ```json
 {"product_type": "cmb-maps", "kind": "detector-day", "id": "143-5a/OD-1001",
- "raw":  [{"dataset_id": "planck-pr3-tod-hfi", "url": "https://...", "sha256": "..."}],
+ "raw":  [{"dataset_id": "planck-pr2-tod-hfi", "url": "https://...", "sha256": "..."}],
  "tile": {"url": "https://...", "sha256": "<posted tile>", "of_product": "<sha256 of analysis.products[i]>"},
  "output": "tile.npy", "match": "hash_or_metric"}
 ```
 
 1. **Prepare.** The runner checks the declaration:
-   - the raw datasets are listed in `vocab.yaml` `raw_roots`;
+   - the raw datasets are listed in `vocab.yaml` `raw_roots` (for `cmb-maps`, the PR2 timelines of `raw_roots.cmb_audit`);
    - the tile belongs to one of the claim's posted products;
    - every manifest entry is a declared raw file or support input;
    - the posted tile is neither an attachment nor a manifest entry.
