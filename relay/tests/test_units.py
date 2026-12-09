@@ -1,0 +1,211 @@
+import copy
+import hashlib
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from helpers import KEYS, fixture, with_config, attachment  # noqa: F401  (sets sys.path)
+
+import _core_stub
+from h0relay import contracts, pow as pow_mod, tokens
+from h0relay.errors import RelayError
+from h0relay.miniyaml import loads
+from h0relay.rsa_jwt import app_jwt, load_private_key
+
+
+class TokenTests(unittest.TestCase):
+    ID = tokens.crockford128(bytes(range(16)))
+
+    def test_format_and_roundtrip(self):
+        t = tokens.mint(KEYS, "k1", self.ID, 1_700_000_000)
+        parts = t.split(".")
+        self.assertEqual(parts[0], "h0e1")
+        self.assertEqual(len(parts[2]), 26)
+        self.assertEqual(len(parts[4]), 43)  # base64url of 32 bytes
+        self.assertEqual(tokens.verify(t, KEYS, 1_700_000_100), self.ID)
+
+    def test_crockford_alphabet(self):
+        self.assertEqual(tokens.crockford128(b"\xff" * 16), "7" + "Z" * 25)
+        self.assertEqual(tokens.crockford128(b"\x00" * 16), "0" * 26)
+
+    def assertAuthInvalid(self, token, keys=KEYS, now=1_700_000_100, max_age=0):
+        with self.assertRaises(RelayError) as cm:
+            tokens.verify(token, keys, now, max_age)
+        self.assertEqual(cm.exception.code, "auth_invalid")
+
+    def test_rejections(self):
+        good = tokens.mint(KEYS, "k1", self.ID, 1_700_000_000)
+        self.assertAuthInvalid(good[:-2] + ("AA" if good[-2:] != "AA" else "BB"))
+        self.assertAuthInvalid(good.replace("h0e1", "h0e2", 1))
+        self.assertAuthInvalid("garbage")
+        self.assertAuthInvalid(good, now=1_600_000_000)                   # issued in the future
+        self.assertAuthInvalid(good, now=1_700_000_000 + 10 * 86400, max_age=86400)  # expired
+
+    def test_key_rotation(self):
+        old = tokens.mint(KEYS, "k1", self.ID, 1_700_000_000)
+        self.assertEqual(tokens.verify(old, {"k1": KEYS["k1"], "k2": KEYS["k2"]}, 1_700_000_100), self.ID)
+        self.assertAuthInvalid(old, keys={"k2": KEYS["k2"]})               # k1 dropped
+
+
+class PowTests(unittest.TestCase):
+    def test_issue_and_verify(self):
+        ch = pow_mod.issue(KEYS, "k2", 8, 1000)
+        self.assertEqual(ch["difficulty_bits"], 8)
+        self.assertEqual(ch["expires_at"], "1970-01-01T00:26:40Z")
+        nonce = pow_mod.solve(ch["challenge"], 8)
+        self.assertEqual(pow_mod.verify(ch["challenge"], nonce, KEYS, 1100), ("k2", ch["challenge"]))
+
+    def test_default_difficulty_is_20(self):
+        from h0relay.config import Config
+        self.assertEqual(Config.pow_bits, 20)
+
+    def code(self, *args):
+        with self.assertRaises(RelayError) as cm:
+            pow_mod.verify(*args)
+        return cm.exception.code
+
+    def test_failures(self):
+        ch = pow_mod.issue(KEYS, "k2", 8, 1000)["challenge"]
+        nonce = pow_mod.solve(ch, 8)
+        bad = next(str(i) for i in range(10_000) if not pow_mod.leading_zero_bits_ok(ch, str(i), 8))
+        self.assertEqual(self.code(ch, bad, KEYS, 1100), "pow_invalid")
+        self.assertEqual(self.code(ch, nonce, KEYS, 1000 + 601), "pow_expired")
+        lowered = ch.replace(".8.", ".0.")  # try to lower the difficulty
+        self.assertEqual(self.code(lowered, nonce, KEYS, 1100), "pow_invalid")
+        self.assertEqual(self.code("nonsense", nonce, KEYS, 1100), "pow_invalid")
+        self.assertEqual(self.code(ch, nonce, {"k1": KEYS["k1"]}, 1100), "pow_expired")
+
+
+class SchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.store = contracts.schema_store()
+
+    def test_fixtures_valid(self):
+        self.assertEqual(self.store.validate(fixture("envelope_valid.json"), "envelope.schema.json"), [])
+        self.assertEqual(self.store.validate(fixture("claim_valid_baseline.json"), "claim.schema.json"), [])
+        self.assertEqual(self.store.validate(fixture("check_valid.json"), "check.schema.json"), [])
+        self.assertEqual(self.store.validate(fixture("prereg_valid.json"), "prereg.schema.json"), [])
+
+    def test_pointers(self):
+        claim = fixture("claim_valid_baseline.json")
+        del claim["analysis"]["bundle"]
+        claim["analysis"]["sigma"] = 0
+        claim["analysis"]["inputs"][0]["sha256"] = "XYZ"
+        ptrs = [p for p, _ in self.store.validate(claim, "claim.schema.json")]
+        self.assertIn("/analysis/sigma", ptrs)
+        self.assertIn("/analysis/inputs/0/sha256", ptrs)
+        self.assertIn("/analysis/bundle", ptrs)  # required by if/then for non-compressed levels
+
+    def test_bool_is_not_number_and_dollar_anchor(self):
+        claim = fixture("claim_valid_baseline.json")
+        claim["analysis"]["value"] = True
+        self.assertEqual(self.store.validate(claim, "claim.schema.json")[0][0], "/analysis/value")
+        env = fixture("envelope_valid.json")
+        env["attachments"] = [attachment("a.txt\n", b"x")]
+        self.assertIn("/attachments/0/name", [p for p, _ in self.store.validate(env, "envelope.schema.json")])
+
+    def test_minor_kinds(self):
+        doc, frag = contracts.payload_schema("vote")
+        self.assertEqual(self.store.validate({"kind": "vote", "idea_id": "i0001"}, doc, frag), [])
+        self.assertTrue(self.store.validate({"kind": "vote", "idea_id": "x"}, doc, frag))
+
+
+class YamlTests(unittest.TestCase):
+    def test_vocab(self):
+        v = contracts.vocab()
+        self.assertEqual(v, loads(pathlib.Path(contracts.contracts_dir(), "vocab.yaml").read_text()))
+        self.assertIn("desi-dr2-bao", v["datasets"])
+        self.assertEqual(v["datasets"]["desi-dr2-bao"], {"release_group": "desi"})
+        self.assertEqual(v["knobs"]["bbn"]["rates"]["dpg"], ["LUNA2020", "Marcucci-theory", "other"])
+        self.assertEqual(v["knobs"]["cmb"]["tau"], "lowl_EE_official | gaussian:<mean>,<sigma>")
+        self.assertEqual(v["levels"][0], "maps")
+        self.assertEqual(v["headline_models"], ["LCDM"])
+
+
+class StubTests(unittest.TestCase):
+    def codes(self, kind, payload, atts):
+        return [e["code"] for e in _core_stub.static(kind, payload, atts) if e.get("severity") != "warning"]
+
+    def test_valid_fixtures(self):
+        for name in ("claim_valid_baseline.json", "check_valid.json"):
+            p, a = with_config(fixture(name))
+            self.assertEqual(_core_stub.static(p["kind"], p, a), [], name)
+        self.assertEqual(_core_stub.static("prereg", fixture("prereg_valid.json"), []), [])
+
+    def test_rejected_fixture_exact(self):
+        fx = fixture("claim_rejected_release_overlap.json")
+        p, a = with_config(fx["payload"])
+        self.assertEqual(_core_stub.static("claim", p, a), fx["expected_errors"])
+
+    def test_each_rule(self):
+        base, atts = with_config(fixture("claim_valid_baseline.json"))
+        an = lambda p: p["analysis"]
+
+        p = copy.deepcopy(base); an(p)["inputs"][0]["dataset_id"] = "planck-pr9"
+        self.assertIn("vocab_unknown", self.codes("claim", p, atts))
+        p = copy.deepcopy(base); an(p)["knobs"]["theory"]["code"] = "MyCode"
+        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
+        p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "whatever"
+        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
+        p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"
+        self.assertEqual(self.codes("claim", p, atts), [])
+        p = copy.deepcopy(base); del an(p)["knobs"]["cmb"]
+        self.assertEqual(self.codes("claim", p, atts), ["knobs_missing_block"])
+        p = copy.deepcopy(base); p["class"] = "bao-early-rd"
+        self.assertEqual(self.codes("claim", p, atts), ["knobs_missing_block"])
+        p = copy.deepcopy(base); an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="planck-pr4-camspec"))
+        self.assertEqual(self.codes("claim", p, atts), ["release_overlap"])
+        p = copy.deepcopy(base)
+        an(p)["inputs"] += [dict(an(p)["inputs"][0], dataset_id="desi-dr2-bao"), dict(an(p)["inputs"][0], dataset_id="sdss-dr12-bao")]
+        an(p)["knobs"]["bao"] = {"release": "desi-dr2"}
+        self.assertEqual(self.codes("claim", p, atts), ["release_overlap"])
+        an(p)["knobs"]["bao"]["tracers"] = ["LRG1", "ELG2"]
+        self.assertEqual(self.codes("claim", p, atts), [])
+        p = copy.deepcopy(base)
+        an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="bbn-dh-cooke2018"))
+        an(p)["knobs"]["bbn"] = {"code": "PRyMordial", "n_eff": 3.0, "rates": {"dpg": "LUNA2020"}}
+        self.assertEqual(self.codes("claim", p, atts), ["neff_inconsistent"])
+        an(p)["knobs"]["bbn"]["n_eff"] = 3.044
+        an(p)["knobs"]["theory"]["yhe"] = "fixed"
+        self.assertEqual(self.codes("claim", p, atts), ["neff_inconsistent"])
+        self.assertEqual(self.codes("claim", base, []), ["config_hash_mismatch"])
+        self.assertEqual(self.codes("claim", base, [dict(atts[0], content_b64="eHg=")]), ["config_hash_mismatch"])
+
+    def test_personal_host_is_warning(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["chain"] = {"url": "https://www.dropbox.com/s/abc/chain.txt", "sha256": "0" * 64}
+        errs = _core_stub.static("claim", p, a)
+        self.assertEqual([(e["code"], e.get("severity")) for e in errs], [("personal_host", "warning")])
+
+    def test_names_deterministic(self):
+        self.assertEqual(_core_stub.name_for("0" * 26), _core_stub.name_for("0" * 26))
+        self.assertRegex(_core_stub.name_for("0" * 26), r"^[a-z]+-[a-z]+$")
+
+
+@unittest.skipUnless(shutil.which("openssl"), "openssl not available")
+class RsaJwtTests(unittest.TestCase):
+    def test_sign_verifies(self):
+        with tempfile.TemporaryDirectory() as d:
+            key = os.path.join(d, "k.pem")
+            subprocess.run(["openssl", "genrsa", "-out", key, "2048"], check=True, capture_output=True)
+            pem = pathlib.Path(key).read_text()
+            jwt = app_jwt("123", pem, 1_700_000_000)
+            header, claims, sig = jwt.split(".")
+            import base64
+            raw_sig = base64.urlsafe_b64decode(sig + "=" * (-len(sig) % 4))
+            pathlib.Path(d, "sig").write_bytes(raw_sig)
+            pathlib.Path(d, "msg").write_bytes(f"{header}.{claims}".encode())
+            subprocess.run(["openssl", "rsa", "-in", key, "-pubout", "-out", os.path.join(d, "pub.pem")],
+                           check=True, capture_output=True)
+            r = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(d, "pub.pem"),
+                                "-signature", os.path.join(d, "sig"), os.path.join(d, "msg")], capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            n, _ = load_private_key(pem.replace("\n", "\\n"))  # env-var style escaped newlines
+            self.assertEqual(n.bit_length(), 2048)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -57,3 +57,16 @@ WS5 builds against the shapes below now. Each item says what `site/build.py` doe
 7. **Reruns repo configuration.** Repository *variables* (not secrets) `H0E_LEDGER_REPO`,
    `H0E_CODE_REPO`, `H0E_CODE_SHA`; the workflow fetches runner scripts anonymously from
    `code` at that commit, so the `reruns` repo still holds only `rerun.yml`.
+
+## WS2 (relay), 2026-12-09
+
+1. **Several errors per response.** `static` returns a list, but api.md §3 allows one `error`. Proposal: keep `error` as the first finding and add `errors: [...]` with every finding, in rules.md §1 order. The relay already does this, which is additive and backward compatible.
+2. **Error `field` coordinates.** Proposal: relay pointers are relative to the envelope the client sent, so payload findings start with `/payload`. `static` itself stays payload-relative, as in the fixtures.
+3. **Relay-only codes.** Add `not_found` (404: unknown route, or a status the token doesn't own), `method_not_allowed` (405) and `internal_error` (500).
+4. **`/join` `model`.** api.md says the model is "stored in the first envelope", but `envelope.schema.json` has `additionalProperties: false` and no such field. Proposal: an optional envelope field `agent_model` (string, ≤200), sent by the client.
+5. **Status ownership.** "A token can read only its own submissions" needs the owner. Proposal: ingest writes `token_id` into `status/<sid>.json`. The ledger is public and ledger objects already pair `submission_id` with `token_id`, so this leaks nothing new. Until then the relay checks the ledger object when `object_id` is set and otherwise returns the status.
+6. **Fixtures vs rules.md §1.5.** The claim and check fixtures declare a config attachment and sha but carry no attachments. As written, `static` would therefore also return `config_hash_mismatch` for `claim_rejected_release_overlap.json`. Proposal: either add an `attachments` array (with the real config bytes) to the fixtures, or state that `expected_errors` assume a matching config attachment.
+7. **Token expiry.** api.md §3 step 1 checks "expiry", but no lifetime is defined. The relay supports an optional `TOKEN_MAX_AGE_DAYS`, off by default. Please define it or drop the word.
+8. **SDSS/eBOSS + DESI.** rules.md §1.3's "non-overlapping redshift bins" needs a machine-checkable form, e.g. a vocab list of tracer/bin ids per release with z ranges.
+9. **`core.names` signature.** Please fix the function name (proposal: `name_for(token_id: str) -> str`).
+10. **Replay of `submission_id` across tokens.** `status/<sid>.json` is keyed by sid alone, so sids must be globally unique. The relay treats an existing status file as `duplicate_submission` for any token. Ingest should also reject a second inbox file with the same sid under another token.

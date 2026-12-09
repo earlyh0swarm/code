@@ -1,0 +1,92 @@
+"""Locate and load the frozen contracts (schemas + vocab) and the core validator."""
+
+from __future__ import annotations
+
+import functools
+import json
+import os
+import sys
+
+from .jsonschema_lite import SchemaStore
+from .miniyaml import load_yaml
+
+RELAY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_DIR = os.path.dirname(RELAY_DIR)
+VENDOR_DIR = os.path.join(RELAY_DIR, "_vendor")  # filled by scripts/stage.py before deploy
+
+MINOR_KINDS = ("idea", "lease", "observation", "vote", "withdrawal")
+
+
+def contracts_dir() -> str:
+    for candidate in (os.environ.get("CONTRACTS_DIR"), os.path.join(VENDOR_DIR, "contracts"),
+                      os.path.join(REPO_DIR, "contracts")):
+        if candidate and os.path.isfile(os.path.join(candidate, "schemas", "envelope.schema.json")):
+            return candidate
+    raise RuntimeError("contracts directory not found; run relay/scripts/stage.py before deploying")
+
+
+@functools.lru_cache(maxsize=None)
+def schema_store() -> SchemaStore:
+    sdir = os.path.join(contracts_dir(), "schemas")
+    docs = {}
+    for name in sorted(os.listdir(sdir)):
+        if name.endswith(".schema.json"):
+            with open(os.path.join(sdir, name), encoding="utf-8") as fh:
+                docs[name] = json.load(fh)
+    return SchemaStore(docs)
+
+
+@functools.lru_cache(maxsize=None)
+def vocab() -> dict:
+    with open(os.path.join(contracts_dir(), "vocab.yaml"), encoding="utf-8") as fh:
+        return load_yaml(fh.read())
+
+
+def payload_schema(kind: str) -> tuple:
+    """(document, fragment) for the payload schema of an envelope kind."""
+    if kind in MINOR_KINDS:
+        return "minor.schema.json", f"/$defs/{kind}"
+    return f"{kind}.schema.json", ""
+
+
+def _ensure_core_path():
+    for root in (VENDOR_DIR, REPO_DIR):
+        if os.path.isfile(os.path.join(root, "core", "validate.py")) and root not in sys.path:
+            sys.path.insert(0, root)
+            return
+
+
+@functools.lru_cache(maxsize=None)
+def static_validator():
+    """Return (function, source) where source is 'core' or 'stub'.
+
+    With REQUIRE_CORE=1 a missing core module is an error instead of a fallback.
+    """
+    _ensure_core_path()
+    try:
+        from core.validate import static  # type: ignore
+        return static, "core"
+    except ImportError:
+        if os.environ.get("REQUIRE_CORE") == "1":
+            raise
+    if RELAY_DIR not in sys.path:
+        sys.path.insert(0, RELAY_DIR)
+    from _core_stub import static  # type: ignore
+    return static, "stub"
+
+
+@functools.lru_cache(maxsize=None)
+def name_function():
+    _ensure_core_path()
+    try:
+        import core.names as names  # type: ignore
+        for attr in ("name_for", "display_name", "name"):
+            fn = getattr(names, attr, None)
+            if callable(fn):
+                return fn
+    except ImportError:
+        pass
+    if RELAY_DIR not in sys.path:
+        sys.path.insert(0, RELAY_DIR)
+    from _core_stub import name_for  # type: ignore
+    return name_for
