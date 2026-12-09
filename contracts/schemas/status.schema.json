@@ -68,7 +68,6 @@
                 "duplicate_fingerprint",
                 "extension_model",
                 "local_h0_information",
-                "not_raw_anchored",
                 "not_raw_rooted",
                 "personal_host",
                 "post_hoc",
@@ -105,6 +104,29 @@
           },
           "headline_eligible": {
             "type": "boolean"
+          },
+          "mirror": {
+            "type": "object",
+            "description": "rules.md \u00a710: hub copy of a product",
+            "properties": {
+              "state": {
+                "enum": [
+                  "not_applicable",
+                  "pending",
+                  "mirrored",
+                  "failed"
+                ]
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "error": {
+                "type": "string"
+              }
+            }
           }
         }
       }
@@ -182,8 +204,7 @@
         "type": "object",
         "required": [
           "n_replicated",
-          "claims",
-          "anchor_status"
+          "claims"
         ],
         "properties": {
           "representative": {
@@ -204,14 +225,6 @@
             "items": {
               "$ref": "common.schema.json#/$defs/object_id"
             }
-          },
-          "anchor_status": {
-            "enum": [
-              "none_defined",
-              "missing",
-              "pending",
-              "replicated"
-            ]
           },
           "spread": {
             "type": "object",

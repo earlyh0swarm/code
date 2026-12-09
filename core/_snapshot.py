@@ -262,17 +262,6 @@ CONTRACTS = json.loads(r'''{
     "analysis": {
      "$ref": "common.schema.json#/$defs/analysis"
     },
-    "anchor_result": {
-     "additionalProperties": {
-      "type": [
-       "number",
-       "boolean",
-       "string"
-      ]
-     },
-     "description": "required when quantity starts with anchor:; test outputs defined in rules.md#anchors",
-     "type": "object"
-    },
     "class": {
      "description": "declared; core recomputes from inputs and flags a mismatch",
      "enum": [
@@ -285,6 +274,7 @@ CONTRACTS = json.loads(r'''{
      ]
     },
     "depends_on": {
+     "description": "non-product upstream measurement claims this result uses (e.g. a BBN omega_b claim); they must be raw-rooted and replicated for eligibility (rules.md \u00a71.8, \u00a76)",
      "items": {
       "$ref": "common.schema.json#/$defs/object_id"
      },
@@ -304,8 +294,8 @@ CONTRACTS = json.loads(r'''{
      "$ref": "common.schema.json#/$defs/object_id"
     },
     "quantity": {
-     "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible; v1.2: tension:<split-or-comparison id> = a consistency test (rules.md \u00a79.2); value = significance in sigma",
-     "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
+     "description": "H0 or an intermediate; product:<type> = a chain stage (rules.md \u00a75); calibration:<id> = reference run, exempt from raw-rooting, never eligible; tension:<id> = consistency test (rules.md \u00a78). The v1 anchor: prefix is retired (anchors are replicated stages).",
+     "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
      "type": "string"
     },
     "summary": {
@@ -597,6 +587,37 @@ CONTRACTS = json.loads(r'''{
         "other",
         "w0wa"
        ]
+      },
+      "priors": {
+       "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+         "max": {
+          "type": "number"
+         },
+         "mean": {
+          "type": "number"
+         },
+         "min": {
+          "type": "number"
+         },
+         "shape": {
+          "enum": [
+           "flat",
+           "gaussian"
+          ]
+         },
+         "sigma": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "shape"
+        ],
+        "type": "object"
+       },
+       "description": "optional structured statement of priors; H0 / theta_star priors here are checked by rules.md \u00a71.7",
+       "type": "object"
       },
       "products": {
        "description": "outputs of a product claim",
@@ -1599,7 +1620,6 @@ CONTRACTS = json.loads(r'''{
           "duplicate_fingerprint",
           "extension_model",
           "local_h0_information",
-          "not_raw_anchored",
           "not_raw_rooted",
           "personal_host",
           "post_hoc",
@@ -1611,6 +1631,29 @@ CONTRACTS = json.loads(r'''{
        },
        "headline_eligible": {
         "type": "boolean"
+       },
+       "mirror": {
+        "description": "rules.md \u00a710: hub copy of a product",
+        "properties": {
+         "error": {
+          "type": "string"
+         },
+         "locations": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "state": {
+          "enum": [
+           "not_applicable",
+           "pending",
+           "mirrored",
+           "failed"
+          ]
+         }
+        },
+        "type": "object"
        },
        "reasons": {
         "items": {
@@ -1653,14 +1696,6 @@ CONTRACTS = json.loads(r'''{
     "classes": {
      "additionalProperties": {
       "properties": {
-       "anchor_status": {
-        "enum": [
-         "none_defined",
-         "missing",
-         "pending",
-         "replicated"
-        ]
-       },
        "blocked_by": {
         "items": {
          "$ref": "common.schema.json#/$defs/object_id"
@@ -1780,8 +1815,7 @@ CONTRACTS = json.loads(r'''{
       },
       "required": [
        "n_replicated",
-       "claims",
-       "anchor_status"
+       "claims"
       ],
       "type": "object"
      },
@@ -1990,20 +2024,6 @@ CONTRACTS = json.loads(r'''{
   }
  },
  "vocab": {
-  "anchors": {
-   "bbn-dpg-rate": {
-    "class": "bao-early-rd",
-    "level": "nuclear"
-   },
-   "desi-dr1-lrg-xi": {
-    "class": "bao-early-rd",
-    "level": "catalogue"
-   },
-   "planck-bandpowers": {
-    "class": "planck",
-    "level": "maps"
-   }
-  },
   "availability_effect": [
    "blocks_class",
    "limits_replication",
@@ -2173,8 +2193,7 @@ CONTRACTS = json.loads(r'''{
   "h0_prior": {
    "allowed_shapes": [
     "flat"
-   ],
-   "min_width_km_s_mpc": "40"
+   ]
   },
   "headline_models": [
    "LCDM"
@@ -2185,28 +2204,22 @@ CONTRACTS = json.loads(r'''{
   ],
   "heavy_stages": {
    "bao-redshifts": {
-    "sample_fraction": "0.10",
     "shard_kinds": [
      "exposure",
      "tile"
-    ],
-    "slots": "3"
+    ]
    },
    "cmb-lensing-reconstruction": {
-    "sample_fraction": "0.20",
     "shard_kinds": [
      "sky_tile"
-    ],
-    "slots": "3"
+    ]
    },
    "cmb-maps": {
-    "sample_fraction": "0.15",
     "shard_kinds": [
      "detector_set",
      "frequency",
      "time_chunk"
-    ],
-    "slots": "3"
+    ]
    }
   },
   "implementation_knobs": [
@@ -2294,7 +2307,7 @@ CONTRACTS = json.loads(r'''{
      "TT",
      "lensing"
     ],
-    "tau": "lowl_EE_official | gaussian:<mean>,<sigma>"
+    "tau": "own_lowl | gaussian:<mean>,<sigma> | lowl_EE_official (calibration:* only)"
    },
    "rd_source": [
     "bbn",
@@ -2363,8 +2376,6 @@ CONTRACTS = json.loads(r'''{
     ]
    }
   },
-  "lease_heartbeat_hours": "72",
-  "lease_max_days": "30",
   "levels": [
    "tod",
    "images",
@@ -2414,6 +2425,11 @@ CONTRACTS = json.loads(r'''{
    "cmb-bandpowers": {
     "from": [
      "cmb-maps"
+    ]
+   },
+   "cmb-lensing-likelihood": {
+    "from": [
+     "cmb-lensing-spectrum"
     ]
    },
    "cmb-lensing-reconstruction": {
@@ -2500,7 +2516,7 @@ CONTRACTS = json.loads(r'''{
     ],
     "level": "tod",
     "note": "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims.",
-    "status": "FIXED"
+    "status": "FIXED (whether it can be obtained is tracked by availability findings)"
    },
    "sn": {
     "datasets": [
@@ -2527,6 +2543,7 @@ CONTRACTS = json.loads(r'''{
     "lens-random-field-null",
     "lens-reconstruction-vs-peak-smoothing"
    ],
+   "ground-cmb": [],
    "planck": [
     "cmb-AL-free",
     "cmb-frequency-channels",
@@ -2560,7 +2577,6 @@ CONTRACTS = json.loads(r'''{
    "delta_alpha_over_sigma",
    "difference_over_combined_sigma",
    "parameter_shift_shared_data"
-  ],
-  "tension_warning_sigma": "3"
+  ]
  }
 }''')

@@ -1,4 +1,5 @@
-# Closed vocabularies, v1. Lists are alphabetical (anonymity: no editorial weighting).
+# Closed vocabularies, rules v1.2.0. Lists are alphabetical (anonymity: no editorial weighting).
+# Vocabularies only: every NUMBER lives in core/rules_v1.yaml. Semantics: rules.md.
 # The validator rejects values outside these lists unless the field says `other` is allowed.
 
 classes:            # independence classes; the headline table has one row per class
@@ -30,7 +31,7 @@ headline_models: [LCDM]
 
 summary_statistic: [map, mean, median, profile]
 
-quantities:         # pattern also allowed: "anchor:<anchor-id>"
+quantities:         # also allowed: product:<type>, calibration:<id>, tension:<id> (rules.md §5, §1.8, §8)
   H0: km/s/Mpc
   omega_b: dimensionless
   omega_c: dimensionless
@@ -39,10 +40,6 @@ quantities:         # pattern also allowed: "anchor:<anchor-id>"
   theta_star: "100*theta_star"
   Omega_m: dimensionless
 
-anchors:
-  bbn-dpg-rate:          {class: bao-early-rd, level: nuclear}
-  desi-dr1-lrg-xi:       {class: bao-early-rd, level: catalogue}
-  planck-bandpowers:     {class: planck, level: maps}
 
 datasets:           # dataset_id values for inputs[]; extend via a contracts change only
   act-dr6-lensing: {}
@@ -77,7 +74,7 @@ knobs:              # structured fields; validator requires the block(s) relevan
              nonlinear: [HMcode, halofit, none, other], yhe: [bbn_table, fixed, free], n_eff: num, neutrinos: [massless, one_massive, three_degenerate, other], sum_mnu: num}
   sampler:  {code: [cobaya, emcee, montepython, nautilus, numpyro, other], kind: [mcmc, minimizer, nested, profile]}
   cmb:      {spectra: [EE, TE, TT, lensing], ell_ranges: "map spectrum->[lmin,lmax]", likelihood: str,
-             tau: "lowl_EE_official | gaussian:<mean>,<sigma>", lowl_tt: [commander, none, other], foreground_model: str,
+             tau: "own_lowl | gaussian:<mean>,<sigma> | lowl_EE_official (calibration:* only)", lowl_tt: [commander, none, other], foreground_model: str,
              A_L: [fixed1, free], lensing_reconstruction: bool, calibration_priors: str, overlap_cut: "str (combos only)"}
   bao:      {release: [desi-dr1, desi-dr2, eboss-dr16, sdss-dr12, other], tracers: [str], reconstruction: bool,
              template: str, covariance: [analytic, mocks-published, mocks-own, published]}
@@ -114,7 +111,7 @@ cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fie
 # must trace, through product claims, to raw roots only. Published reduced products may
 # appear only with role `reference` (comparison) or as declared support inputs below.
 raw_roots:
-  cmb:  {level: tod, status: FIXED, datasets: [planck-pr3-tod-lfi, planck-pr3-tod-hfi, planck-pr4-npipe-tod],
+  cmb:  {level: tod, status: "FIXED (whether it can be obtained is tracked by availability findings)", datasets: [planck-pr3-tod-lfi, planck-pr3-tod-hfi, planck-pr4-npipe-tod],
          note: "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims."}
   bao:  {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [desi-dr1-spectra],
          note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
@@ -136,6 +133,7 @@ product_types:      # stages of a chain; each is its own claim and must be repli
   cmb-likelihood:    {from: [cmb-bandpowers]}
   cmb-lensing-reconstruction: {from: [cmb-maps]}                 # v1.2
   cmb-lensing-spectrum:       {from: [cmb-lensing-reconstruction]}  # v1.2
+  cmb-lensing-likelihood:     {from: [cmb-lensing-spectrum]}        # v1.2
   bao-redshifts:     {from: [spectra_raw]}
   bao-clustering:    {from: [bao-redshifts]}
   bao-distances:     {from: [bao-clustering]}
@@ -151,11 +149,10 @@ datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr3-tod-hfi, planc
 forbidden_inputs:   # any input whose dataset_id or note matches is rejected (local_h0_information)
   dataset_patterns: [sh0es, cepheid, trgb, jagb, maser, megamaser, h0licow, tdcosmo, time-delay, siren, gw170817, ccHP, local-h0, distance-ladder]
   sn_absolute_magnitude: forbidden   # SN samples allowed only with M_B free/marginalised (knobs.sn.calibration == uncalibrated)
-h0_prior:
-  min_width_km_s_mpc: "40"            # flat prior on H0 (or the equivalent range implied by a theta_star prior) must span >= 40 km/s/Mpc
+h0_prior:           # number (minimum width) lives in core/rules_v1.yaml#h0_prior
   allowed_shapes: [flat]
 
-# ---- v1.2 ---------------------------------------------------------------------------
+# ---- added in v1.2 ---------------------------------------------------------------------------
 class_overlaps:     # shown next to every class value; classes that overlap are never treated as independent
   bao-early-rd: [cmb-lensing, rd-free]
   cmb-lensing:  [bao-early-rd, planck]
@@ -171,19 +168,17 @@ required_splits:
   bao-early-rd: [bbn-dh-system-scatter, bbn-dpg-rate-experiment-vs-theory, bao-galactic-cap, bao-pre-vs-post-reconstruction, bao-tracer-and-redshift]
   cmb-lensing:  [lens-curl-null, lens-estimator-temperature-vs-polarisation, lens-foreground-hardening, lens-multipole-range, lens-random-field-null, lens-reconstruction-vs-peak-smoothing]
   planck:       [cmb-AL-free, cmb-frequency-channels, cmb-half-mission-null, cmb-low-vs-high-ell, cmb-sky-fraction, cmb-spectrum-type]
+  ground-cmb:   []     # blocked: no public raw data
   rd-free:      [bao-tracer-and-redshift]
-tension_warning_sigma: "3"
 
 # Data availability findings (rules.md §9.3)
 availability_status: [missing_support_inputs, not_public, partial, published_without_inputs, restricted_access, undocumented_processing, version_mismatch]
 availability_effect: [blocks_class, limits_replication, substitute_used]
 
 # Heavy steps (rules.md §9.4): fixed slots, leases with declared method, hub-drawn shard samples
-heavy_stages:
-  bao-redshifts:              {slots: "3", shard_kinds: [exposure, tile], sample_fraction: "0.10"}
-  cmb-lensing-reconstruction: {slots: "3", shard_kinds: [sky_tile], sample_fraction: "0.20"}
-  cmb-maps:                   {slots: "3", shard_kinds: [detector_set, frequency, time_chunk], sample_fraction: "0.15"}
-lease_heartbeat_hours: "72"     # a heavy lease expires if no heartbeat arrives within this window
-lease_max_days: "30"
+heavy_stages:       # names and shard kinds; slots, sample fractions and liveness are in core/rules_v1.yaml#heavy
+  bao-redshifts:              {shard_kinds: [exposure, tile]}
+  cmb-lensing-reconstruction: {shard_kinds: [sky_tile]}
+  cmb-maps:                   {shard_kinds: [detector_set, frequency, time_chunk]}
 facilities: [ci_runner, cluster, hpc, laptop, workstation]
 heavy_facilities: [cluster, hpc]

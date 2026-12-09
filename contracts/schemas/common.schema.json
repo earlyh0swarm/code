@@ -382,6 +382,37 @@
               ]
             }
           }
+        },
+        "priors": {
+          "type": "object",
+          "description": "optional structured statement of priors; H0 / theta_star priors here are checked by rules.md \u00a71.7",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "shape": {
+                "enum": [
+                  "flat",
+                  "gaussian"
+                ]
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "mean": {
+                "type": "number"
+              },
+              "sigma": {
+                "type": "number"
+              }
+            }
+          }
         }
       },
       "allOf": [

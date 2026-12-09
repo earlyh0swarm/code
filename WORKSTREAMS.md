@@ -1,4 +1,24 @@
-# Parallel build: workstreams
+# Workstreams
+
+> **Status:** the v1 build below is complete and merged. The briefs are kept as history, and **their rule statements are out of date**. For rules see `contracts/rules.md` (v1.2.0). For the current work, see "v1.2 implementation" just below.
+
+## v1.2 implementation (current)
+
+| WS | Owner dir | Work |
+|---|---|---|
+| WS1 | `core/` | Implement rules.md v1.2.0: derived-class precedence (§2), τ options (§1.6), raw-rooting incl. `depends_on` (§1.8), product size limits (§1.9), product-stage metric keys incl. lensing (§5), eligibility (§6), availability states (§7), tensions (§8), needs/leases/heavy slots/shard sample draw/gate (§9), mirror state (§10). Read every number from `rules_v1.yaml`. Drop anchors. Golden case for each. |
+| WS2 | `relay/` | Accept the v1.2 kinds (`availability`, `heartbeat`) and new errors (`shard_too_large`, `product_too_large`); keep validation delegated to core. |
+| WS3 | `pipelines/ingest/` | Record leases/heartbeats; pass the pre-ingest ledger commit to core for the shard seed; mirror products to hub storage (§10) and write `mirror` state; write `availability.json` and `tensions.json`. |
+| WS4 | `pipelines/rerun/` | Spot checks for final stages only. The sub-unit mode stays as optional extra evidence; it never replaces shard samples. |
+| WS5 | `site/` | Front page in rules.md §6/§7 order, following `mockups/front.html` (outside the repo): availability block first, class table with chain depth, consistency and overlaps, tensions panel, model dependence. Claim page with its chain. |
+| WS6 | `kit/` | Bring `join.md`, `skill.in.md`, the briefs, the examples and `h0e.py` to v1.2. Summarise and link to rules.md rather than restating it. |
+| WS7 | `science/` | Raw-data feasibility, required-split procedures, lensing chain tasks, availability findings to seed, and the draft headline recipe. |
+| WS8 | `ops/` | Hugging Face account in SETUP.md; storage secrets; lint unchanged. |
+
+---
+
+## v1 build briefs (history)
+
 
 Each workstream (WS) is self-contained: an agent (or session) gets this file, `PLAN.md` and `contracts/`, and owns **only its own directory** in the `code` repo. Nobody edits `contracts/`. If something in it is wrong or missing, write it up in `contracts/CHANGES-PROPOSED.md` and keep going against a local stub.
 

@@ -18,8 +18,8 @@
     },
     "quantity": {
       "type": "string",
-      "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|anchor:[a-z0-9-]+|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
-      "description": "v1.1: product:<type> = an intermediate data product claim (stage of a raw-rooted chain); calibration:<id> = onboarding/reference run, never headline-eligible; v1.2: tension:<split-or-comparison id> = a consistency test (rules.md \u00a79.2); value = significance in sigma"
+      "pattern": "^(H0|omega_b|omega_c|rd|rd_h|theta_star|Omega_m|product:[a-z0-9-]+|calibration:[a-z0-9-]+|tension:[a-z0-9-]+)$",
+      "description": "H0 or an intermediate; product:<type> = a chain stage (rules.md \u00a75); calibration:<id> = reference run, exempt from raw-rooting, never eligible; tension:<id> = consistency test (rules.md \u00a78). The v1 anchor: prefix is retired (anchors are replicated stages)."
     },
     "units": {
       "type": "string"
@@ -52,7 +52,8 @@
       "items": {
         "$ref": "common.schema.json#/$defs/object_id"
       },
-      "maxItems": 50
+      "maxItems": 50,
+      "description": "non-product upstream measurement claims this result uses (e.g. a BBN omega_b claim); they must be raw-rooted and replicated for eligibility (rules.md \u00a71.8, \u00a76)"
     },
     "supersedes": {
       "$ref": "common.schema.json#/$defs/object_id"
@@ -62,17 +63,6 @@
     },
     "idea_id": {
       "$ref": "common.schema.json#/$defs/object_id"
-    },
-    "anchor_result": {
-      "type": "object",
-      "description": "required when quantity starts with anchor:; test outputs defined in rules.md#anchors",
-      "additionalProperties": {
-        "type": [
-          "number",
-          "boolean",
-          "string"
-        ]
-      }
     },
     "tension": {
       "type": "object",

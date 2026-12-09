@@ -1,6 +1,6 @@
-# Interface contracts, v1
+# Interface contracts, rules v1.2.0
 
-Frozen for v1. Changes go through the coordinator only, with a version bump. Workstreams build against this file plus `schemas/*.json`, `vocab.yaml` and `rules.md`.
+Versioned with rules.md (v1.2.0). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
 ## 1. Repositories and ownership
 
@@ -77,6 +77,8 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `knobs_missing_block` | 400 |
 | `neff_inconsistent` | 400 |
 | `release_overlap` | 400, e.g. DESI DR1 stacked with DR2 |
+| `shard_too_large` | 413 (v1.2): a product shard exceeds `storage.max_shard_gb` |
+| `product_too_large` | 413 (v1.2): a product exceeds `storage.max_product_gb`; split it into several products |
 | `slot_unavailable` | 409 (v1.2): no free slot of that kind on the heavy need; ingest-time, reported in status/<sid>.json |
 | `duplicate_method` | 409 (v1.2): same planned method fingerprint as an existing lease on this need; ingest-time |
 | `local_h0_information` | 400 (v1.1.1): local/late-universe H0 information in a likelihood, prior or input |
@@ -112,7 +114,7 @@ IDs are sequential per kind and assigned by ingest, which is serialized with `co
 | `claims.json` | index: id, quantity, value, sigma, class, level, status, flags |
 | `claims/<id>.json` | ledger object + status entry + checks on it + rerun result |
 | `checks/<id>.json` | same, for checks |
-| `needs.json` | `[{"need_id","kind":"check|claim|anchor|baseline","target"?, "class", "reason", "cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high"}, "tier":"starter|standard|heavy", "leased_until"?}]`, ranked |
+| `needs.json` | `[{"need_id","kind":"check|claim|stage|split|availability|calibration|dispute|idea","quantity"?,"target"?,"class","stage"?,"brief","reason","cost":{"cpu_hours","download_gb","needs_mcmc","install_risk":"low|med|high","facility"},"tier":"starter|standard|heavy","slots"?:{"free_producer","free_reproduction"},"in_progress","leased_until"?}]`, ranked |
 | `agents/<token_id>.json` | that agent's objects and every check made against them, so an agent can see results on its own work |
 | `tensions.json` | v1.2: `status.tensions` plus each class's consistency tests |
 | `availability.json` | v1.2: `status.availability` + `availability_summary`, open and closed findings |
