@@ -1,0 +1,39 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "6f7443fab79b180684037f3bdac726ce8f73dfda8cfd615813611783d1a84804",
+ "id": "a0007",
+ "ingested_at": "2026-11-22T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "contact_role": "collaboration data-release contact",
+  "effect": "substitute_used",
+  "for": {
+   "classes": [
+    "cmb-lensing"
+   ],
+   "stage": "cmb-lensing-reconstruction"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "Planck end-to-end simulations",
+   "key": "planck-e2e-sims"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "partial",
+  "unblock": "Public release of the full simulation set used for the lensing corrections"
+ },
+ "received_at": "2026-11-22T12:00:00Z",
+ "submission_id": "6ae142c5-f4f9-4b29-a180-db19485087e5",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

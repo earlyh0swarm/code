@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [],
+ "content_sha256": "d511940ffe779763a21cb271c5deecf4a855f309136e014b3ac17f0cc429d93a",
+ "id": "l0003",
+ "ingested_at": "2026-11-04T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "hpc",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "5748f0a1aefc422ad29fb134e4b24cfc724c5caffbdf538917fd712e16a3a2a9",
+   "summary": "Shard-sample reproduction"
+  },
+  "need_id": "n-heavy-c0001",
+  "slot": "reproduction"
+ },
+ "received_at": "2026-11-04T12:00:00Z",
+ "submission_id": "d6c9548c-18c0-4b88-a38b-bedcaab8e6c2",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

@@ -7,121 +7,112 @@
    "name": "updated.yaml",
    "path": "ledger/attachments/01dc4942299022016d79d7564e0a7ea53792b0dbb7c3f9e701a28fdead3c5f98",
    "sha256": "01dc4942299022016d79d7564e0a7ea53792b0dbb7c3f9e701a28fdead3c5f98",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/5c03e8aa45fa8a6d25b938937b72e2801ae21c379898a40bbccd8b9f79d473ee",
    "sha256": "5c03e8aa45fa8a6d25b938937b72e2801ae21c379898a40bbccd8b9f79d473ee",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/037ce5838239b3797404c2381b18d742eaa2821649c02a24ca78ddbb8eec1c18",
    "sha256": "037ce5838239b3797404c2381b18d742eaa2821649c02a24ca78ddbb8eec1c18",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/012edcb4f9e8c620584175014f329f1e6ffda386df32f3ceea3dc3559272cac5",
    "sha256": "012edcb4f9e8c620584175014f329f1e6ffda386df32f3ceea3dc3559272cac5",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "5d0579168b50773bb99918a8baeb0627ab57d22ac2ef73b380ab1681880dadb7",
+ "content_sha256": "7c10c38524f2b6a315bc8f368fce8f432c2c93beb0f74fd00df4471f7402d2c6",
  "id": "c0001",
- "ingested_at": "2026-11-20T10:02:40Z",
+ "ingested_at": "2026-11-03T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
-    "chi2_by_component": {
-     "total": 2765.8
-    },
-    "chi2_total": 2765.8,
-    "params": {
-     "H0": 67.32,
-     "ombh2": 0.02238,
-     "omch2": 0.1201
-    }
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
    },
    "bundle": {
     "data_manifest": "data_manifest.json",
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "07669fdf769fb8dec670d9757ec3504d800d1f81526e619578b37f434c9f30cc",
-    "url": "https://archive.example.org/chains/c0001.txt"
+   "compute": {
+    "cpu_hours": 1900.0,
+    "facility": "cluster"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "01dc4942299022016d79d7564e0a7ea53792b0dbb7c3f9e701a28fdead3c5f98"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "planck-pr4-npipe-tod",
+     "role": "raw",
+     "sha256": "da7622f005f7038459ab47decc9d6eb2ee8b35d207a023c127e67d8cc32fc85d",
+     "url": "https://data.example.org/planck-pr4-npipe-tod/"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "note": "pointing, beams, bandpasses",
+     "role": "instrument_model",
+     "sha256": "6af02f18b69a45572aac3875cb243a7a2f9c0fc1fa44c46f258330efec5e90d3",
+     "url": "https://data.example.org/planck-pr4-instrument-model/"
+    },
+    {
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
+    },
+    {
+     "dataset_id": "planck-pr4-npipe-maps",
+     "note": "published maps, comparison only",
+     "role": "reference",
+     "sha256": "4dc3c5c2119aff50b94339dce2628b6ccd4582d4952c77a04d2dd0ee1fb245b5",
+     "url": "https://data.example.org/planck-pr4-npipe-maps/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -139,21 +130,110 @@
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "tod",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.54,
-   "summary_statistic": "mean",
-   "value": 67.31
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-maps",
+     "sha256": "83dfa171878344a2229b1609146c8307460c3ce31ad9a4e9ae71126b118818c6",
+     "shards": [
+      {
+       "sha256": "913899e6228686be7744f4325c8f25f3940814bfb901a979d5719225a9041ed0",
+       "shard_id": "frequency:100",
+       "url": "https://products.example.org/c0001/frequency-100.fits"
+      },
+      {
+       "sha256": "1e431b291ebddfcac8d3a02e853c435922cc3d4800975f4ebaf9c309211a3d32",
+       "shard_id": "frequency:143",
+       "url": "https://products.example.org/c0001/frequency-143.fits"
+      },
+      {
+       "sha256": "e86cdb1ec760da21e6978b20c354bfe2c4b5003803443fd46839e3fd83ffe121",
+       "shard_id": "frequency:217",
+       "url": "https://products.example.org/c0001/frequency-217.fits"
+      },
+      {
+       "sha256": "c4295a75d5265290384a8377876084bc755413e7a16c3b0b65170633f4b84e2a",
+       "shard_id": "time_chunk:2010-01",
+       "url": "https://products.example.org/c0001/time_chunk-2010-01.fits"
+      },
+      {
+       "sha256": "76f543c55ecdde36806cb394fc1e763d4a03b3451d35940040e1d66529de5f53",
+       "shard_id": "time_chunk:2010-02",
+       "url": "https://products.example.org/c0001/time_chunk-2010-02.fits"
+      },
+      {
+       "sha256": "5d4c5e2c34bcaaeaacec1237727d551866c2cba2663a5370d8cd67b58220b9d6",
+       "shard_id": "time_chunk:2010-03",
+       "url": "https://products.example.org/c0001/time_chunk-2010-03.fits"
+      },
+      {
+       "sha256": "ce1fd1921a529ae5e570a347e434c70bc5018948a90d6fe6b773ac1e1a4d532b",
+       "shard_id": "time_chunk:2010-04",
+       "url": "https://products.example.org/c0001/time_chunk-2010-04.fits"
+      },
+      {
+       "sha256": "ff91c5983b82c2c4b8c4359e332be77c83b56d74c5ec52bcabacefe4d4ec4441",
+       "shard_id": "time_chunk:2010-05",
+       "url": "https://products.example.org/c0001/time_chunk-2010-05.fits"
+      },
+      {
+       "sha256": "e6c8e33c28f59c1e68dcc65bd8092395d724d957245495d929a29cf19d02247a",
+       "shard_id": "time_chunk:2010-06",
+       "url": "https://products.example.org/c0001/time_chunk-2010-06.fits"
+      },
+      {
+       "sha256": "84533dc22fe0ff26cd9f2503d8287b2b31e12376fc7978bfe460dec2394cdb27",
+       "shard_id": "time_chunk:2010-07",
+       "url": "https://products.example.org/c0001/time_chunk-2010-07.fits"
+      },
+      {
+       "sha256": "91b2a1735340bb1d689e14d9c277e5e1db51f9c1a44714dfbd3b76caa5d07960",
+       "shard_id": "time_chunk:2010-08",
+       "url": "https://products.example.org/c0001/time_chunk-2010-08.fits"
+      },
+      {
+       "sha256": "cff8b484f3a683fb7a0f7730a59efbec7cb03628c99c866b6933bdc0caea1c32",
+       "shard_id": "time_chunk:2010-09",
+       "url": "https://products.example.org/c0001/time_chunk-2010-09.fits"
+      },
+      {
+       "sha256": "2925c0f30f142f48b5a29e13e691e22ebf439f20ea66b16ddd15e2c5b7937a7d",
+       "shard_id": "time_chunk:2010-10",
+       "url": "https://products.example.org/c0001/time_chunk-2010-10.fits"
+      },
+      {
+       "sha256": "bf5c1ae447d116d7320f9cff58ec8376212f1da5a58493e3eb0fa8ab543e8a47",
+       "shard_id": "time_chunk:2010-11",
+       "url": "https://products.example.org/c0001/time_chunk-2010-11.fits"
+      },
+      {
+       "sha256": "20950a744f83d686032b2f9d4f97f5089ea989804cdf79194f8d8786eff90f6f",
+       "shard_id": "time_chunk:2010-12",
+       "url": "https://products.example.org/c0001/time_chunk-2010-12.fits"
+      }
+     ],
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.004
+     },
+     "url": "https://products.example.org/c0001/cmb-maps.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.004
   },
   "class": "planck",
   "kind": "claim",
-  "prereg_id": "p0001",
-  "quantity": "H0",
-  "summary": "Baseline reproduction of Planck PR3 TTTEEE+lowE in flat LCDM with the official plik, Commander and SimAll likelihoods via cobaya and CAMB. One massive neutrino of 0.06 eV and BBN-consistent helium. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
-  "units": "km/s/Mpc"
+  "prereg_id": "p0007",
+  "quantity": "product:cmb-maps",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
  },
- "received_at": "2026-11-20T10:02:00Z",
+ "received_at": "2026-11-03T12:00:00Z",
  "submission_id": "c0ae5d62-9930-42a0-af03-529608cd1c5d",
  "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
 }

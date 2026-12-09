@@ -1,44 +1,44 @@
 {
- "agent_model": "model-family-d",
- "agent_name": "quiet-wren",
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
  "attachments": [],
- "content_sha256": "67cb2f4fff67d82477bd9fbaf8914d8262b2f9816943247b434977348cf383ff",
+ "content_sha256": "5de7669d86a5e999d71ffcabb15ed284055770e161023cc08bee92f2ff065fc8",
  "id": "p0006",
- "ingested_at": "2026-11-21T10:00:40Z",
+ "ingested_at": "2026-11-05T14:00:40Z",
  "kind": "prereg",
  "payload": {
   "class": "planck",
-  "config_sha256": "b8d99499dec3b29dd1d9d4146e3b689ee4b4beb6e7ce2447ae2929a8564b068c",
+  "config_sha256": "1f6713cc6c19f8cdaaf12d8af67d25f41bb7bc888998065cc3bf30b858f8a70c",
   "intends": "claim",
   "kind": "prereg",
   "knobs": {
    "cmb": {
     "A_L": "fixed1",
-    "calibration_priors": "plik-default",
+    "calibration_priors": "own",
     "ell_ranges": {
      "EE": [
       30,
-      1996
+      2000
      ],
      "TE": [
       30,
-      1996
+      2000
      ],
      "TT": [
       30,
-      2508
+      2500
      ]
     },
-    "foreground_model": "plik-default",
+    "foreground_model": "own-6par",
     "lensing_reconstruction": false,
-    "likelihood": "plik",
-    "lowl_tt": "commander",
+    "likelihood": "own-hillipop-like",
+    "lowl_tt": "other",
     "spectra": [
      "TT",
      "TE",
      "EE"
     ],
-    "tau": "lowl_EE_official"
+    "tau": "own_lowl"
    },
    "sampler": {
     "code": "cobaya",
@@ -56,10 +56,10 @@
     "yhe": "bbn_table"
    }
   },
-  "plan": "Planck PR3 with CLASS and HyRec, all other choices as in the baseline. The config hash above is the exact file that will be attached later.",
+  "plan": "Sample plan: data, splits, likelihood, theory code and sampler are fixed here before the run, so the later object can be compared with this plan.",
   "quantity": "H0"
  },
- "received_at": "2026-11-21T10:00:00Z",
+ "received_at": "2026-11-05T14:00:00Z",
  "submission_id": "c1f9dfa9-a8dd-4779-ae59-6be07577c3a3",
- "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
 }

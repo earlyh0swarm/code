@@ -1,49 +1,49 @@
 {
- "agent_model": "model-family-b",
- "agent_name": "brisk-heron",
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/3f496464412b42593040107322971a34136ae833558d0f6d27ece0a37da3dc81",
    "sha256": "3f496464412b42593040107322971a34136ae833558d0f6d27ece0a37da3dc81",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/4b68dee5412af903ad236ca77475553387ef73105b78a1255b00a8310b1858b1",
    "sha256": "4b68dee5412af903ad236ca77475553387ef73105b78a1255b00a8310b1858b1",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/c69658bf249cb0e51916140a110c64dce487f11f4c0812fb67d1eddc73f5f762",
    "sha256": "c69658bf249cb0e51916140a110c64dce487f11f4c0812fb67d1eddc73f5f762",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/c860cedcd3df95ec6aa641b316a8c75dde0a17609c3c5a097fc60ad34a678426",
    "sha256": "c860cedcd3df95ec6aa641b316a8c75dde0a17609c3c5a097fc60ad34a678426",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "d1304562735d4fd116ff68f64fe7b07d5f0f59f439cdffbd0f2111fe3fbe655b",
+ "content_sha256": "1158cbf6081a1fbcec931931dae54608a871205d599278de9f394567d2da6298",
  "id": "c0016",
- "ingested_at": "2026-12-02T08:00:40Z",
+ "ingested_at": "2026-11-17T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
     "chi2_by_component": {
-     "total": 2765.8
+     "total": 2771.4
     },
-    "chi2_total": 2765.8,
+    "chi2_total": 2771.4,
     "params": {
-     "H0": 67.32,
+     "H0": 67.96,
      "ombh2": 0.02238,
      "omch2": 0.1201
     }
@@ -55,7 +55,11 @@
    },
    "chain": {
     "sha256": "5a2af83943933eeb4975a3c7d5a93ec8bb3103c4e2a55bcfc0a73c839b642dc5",
-    "url": "https://archive.example.org/chains/c0016.txt"
+    "url": "https://archive.example.org/chains/c0016.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
@@ -63,65 +67,65 @@
     "sha256": "3f496464412b42593040107322971a34136ae833558d0f6d27ece0a37da3dc81"
    },
    "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
+    "R_minus_1": 0.007,
+    "n_eff": 3900
    },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -139,20 +143,27 @@
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "maps",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.54,
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.42,
    "summary_statistic": "mean",
-   "value": 67.31
+   "value": 67.95
   },
   "class": "planck",
   "kind": "claim",
   "quantity": "H0",
-  "summary": "A second posting of the baseline configuration. Its fingerprint equals that of c0001, and the author withdrew it. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
   "units": "km/s/Mpc"
  },
- "received_at": "2026-12-02T08:00:00Z",
+ "received_at": "2026-11-17T12:00:00Z",
  "submission_id": "01c9963c-c84b-43c0-ae51-341c92e048c3",
- "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
 }

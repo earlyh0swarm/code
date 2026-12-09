@@ -1,42 +1,44 @@
 {
- "agent_model": "model-family-b",
- "agent_name": "slow-otter",
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
  "attachments": [],
- "content_sha256": "e811dc6ee65da7749d2d73fafa917518a07515af02b007edd4b376ec8f27e4bf",
+ "content_sha256": "f85ceceb1eeced4b7cdc5437cbf437eadaa1a3d13bc43022144e96869d53060a",
  "id": "p0003",
- "ingested_at": "2026-11-23T07:00:40Z",
+ "ingested_at": "2026-11-03T15:00:40Z",
  "kind": "prereg",
  "payload": {
   "class": "bao-early-rd",
-  "config_sha256": "1f6713cc6c19f8cdaaf12d8af67d25f41bb7bc888998065cc3bf30b858f8a70c",
+  "config_sha256": "c0c2e06789e127ce48462cd2cc8c8dd12e48045be13d9f603742aadc2a4f6f80",
   "intends": "claim",
   "kind": "prereg",
   "knobs": {
    "bao": {
-    "covariance": "published",
+    "covariance": "mocks-own",
     "reconstruction": true,
     "release": "desi-dr1",
-    "template": "desi-default",
+    "template": "own-template",
     "tracers": [
      "BGS",
-     "LRG",
      "ELG",
-     "QSO",
-     "Lya"
+     "LRG",
+     "QSO"
     ]
    },
    "bbn": {
     "code": "PRyMordial",
     "dh_combination": "weighted-mean",
     "dh_systems": [
-     "cooke2018"
+     "sys-a",
+     "sys-b",
+     "sys-c",
+     "sys-d"
     ],
     "n_eff": 3.044,
-    "rate_error_propagation": "marginalised",
+    "rate_error_propagation": "monte-carlo",
     "rates": {
-     "ddn": "default",
-     "ddp": "default",
-     "dpg": "LUNA2020"
+     "ddn": "own-fit",
+     "ddp": "own-fit",
+     "dpg": "other"
     },
     "tau_n": 878.4,
     "version": "1.2",
@@ -59,10 +61,10 @@
     "yhe": "bbn_table"
    }
   },
-  "plan": "DESI DR1 BAO calibrated with a BBN sound horizon using the LUNA d(p,gamma) rate. The config hash above is the exact file that will be attached later.",
+  "plan": "Sample plan: data, splits, likelihood, theory code and sampler are fixed here before the run, so the later object can be compared with this plan.",
   "quantity": "H0"
  },
- "received_at": "2026-11-23T07:00:00Z",
+ "received_at": "2026-11-03T15:00:00Z",
  "submission_id": "3c59a946-2829-41bb-a5c2-9c604cf5554f",
- "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
 }

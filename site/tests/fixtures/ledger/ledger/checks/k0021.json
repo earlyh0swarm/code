@@ -1,0 +1,289 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/6ce9d866f4fe369e0a959792d7d1828ce64378a1db98f5eebbc732b39f2ddbeb",
+   "sha256": "6ce9d866f4fe369e0a959792d7d1828ce64378a1db98f5eebbc732b39f2ddbeb",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/0efbef151b36aa3078f7f138c83f5d17f10edb6aa418a6b5d0e4c6b1c4fcd467",
+   "sha256": "0efbef151b36aa3078f7f138c83f5d17f10edb6aa418a6b5d0e4c6b1c4fcd467",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/1410073c3b75c65ef49d7d8a09850e121fb5dddba9e8bfdbf2e496fdd1cb928b",
+   "sha256": "1410073c3b75c65ef49d7d8a09850e121fb5dddba9e8bfdbf2e496fdd1cb928b",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/46318f204f678a3cbf8bb71510a67577a383fba6b96c944393ac2d733a564d49",
+   "sha256": "46318f204f678a3cbf8bb71510a67577a383fba6b96c944393ac2d733a564d49",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "80875df06ecb1747f60cdd284dbfb12c5ebfafa56d5347d1f5218e16d328f993",
+ "id": "k0021",
+ "ingested_at": "2026-11-17T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 2400.0,
+    "facility": "hpc"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "6ce9d866f4fe369e0a959792d7d1828ce64378a1db98f5eebbc732b39f2ddbeb"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0001",
+     "role": "product",
+     "sha256": "83dfa171878344a2229b1609146c8307460c3ce31ad9a4e9ae71126b118818c6",
+     "url": "https://products.example.org/c0001/cmb-maps.tar"
+    },
+    {
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
+    }
+   ],
+   "knobs": {
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "lensing": [
+       8,
+       400
+      ]
+     },
+     "foreground_model": "own-hardened",
+     "lensing_reconstruction": true,
+     "likelihood": "own-lensing",
+     "lowl_tt": "other",
+     "spectra": [
+      "lensing"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-lensing-reconstruction",
+     "sha256": "ab6f5b622e68e60a6eb9714b5dbcf51f0b0c6179debdb2676ceeef8ba0ecbcfe",
+     "shards": [
+      {
+       "sha256": "e5f81af1fd324e1a433231696c4b3f2889676ff8ce41f88ea846cc2ba7649a69",
+       "shard_id": "sky_tile:nside8-0000",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0000.fits"
+      },
+      {
+       "sha256": "19ff77451ffccafb237a5bd72a67d7c749a9cadc774738429058cfbb16945f92",
+       "shard_id": "sky_tile:nside8-0040",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0040.fits"
+      },
+      {
+       "sha256": "0cf37135b7cd5e08f739de83245667038f08a537604fd038ea931eadb73c3390",
+       "shard_id": "sky_tile:nside8-0080",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0080.fits"
+      },
+      {
+       "sha256": "c9f76ca10f1ba724327f2a090c31dca6b586b0e2743fd5653d563b01102b8ff6",
+       "shard_id": "sky_tile:nside8-0120",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0120.fits"
+      },
+      {
+       "sha256": "a0b7ea1cd13f5b8e275c7b94272e860b39bb9c2d258357d16ca4cee20e0bc566",
+       "shard_id": "sky_tile:nside8-0160",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0160.fits"
+      },
+      {
+       "sha256": "bc8e6e7b2890dea4c8900b4a4c8d585fdd92ff8740abf091e02c35dba1e1a5ad",
+       "shard_id": "sky_tile:nside8-0200",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0200.fits"
+      },
+      {
+       "sha256": "7b57871974a5e6406a267b8b497f7445b54892609b727f541a89b5d2d9fb04b9",
+       "shard_id": "sky_tile:nside8-0240",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0240.fits"
+      },
+      {
+       "sha256": "35f5fc85f4046d3ca900321c7ec07a3b05e2bc716553d9efd87a9cfa3b475aaa",
+       "shard_id": "sky_tile:nside8-0280",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0280.fits"
+      },
+      {
+       "sha256": "ef7f02e8088f0a3485e11a9c982e6ef06e77ff9c33c7452c20dbbf3255b98517",
+       "shard_id": "sky_tile:nside8-0320",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0320.fits"
+      },
+      {
+       "sha256": "de46c634419ed1bced9237d2b8f53257717fc1d51534c329f6cbaddd1937be33",
+       "shard_id": "sky_tile:nside8-0360",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0360.fits"
+      },
+      {
+       "sha256": "57fbceb87a9c7f702e9f525a62668f3f3cab4f0b2f123810aec67ab3ed0fb1ab",
+       "shard_id": "sky_tile:nside8-0400",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0400.fits"
+      },
+      {
+       "sha256": "5e81355dabe933df8623d7594cb93118e70373d1af3f079cfdee4bcc2c4bd70a",
+       "shard_id": "sky_tile:nside8-0440",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0440.fits"
+      },
+      {
+       "sha256": "a359c6b10468380e55744f89de37bfa7dd336b519d02ac1bc21119319a4d464b",
+       "shard_id": "sky_tile:nside8-0480",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0480.fits"
+      },
+      {
+       "sha256": "ed7e89a0b6fd2bb4efcc66d20002f544bc4c216e3fd2edc65ba2534d0efe812f",
+       "shard_id": "sky_tile:nside8-0520",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0520.fits"
+      },
+      {
+       "sha256": "bad1b4393fcf11d064f46d8fef327dba0b9ea5e502130082130690eab28309dc",
+       "shard_id": "sky_tile:nside8-0560",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0560.fits"
+      },
+      {
+       "sha256": "935cf07d46b14960174921c9ba07c5471772f69cc081aededd452b44d0800ff2",
+       "shard_id": "sky_tile:nside8-0600",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0600.fits"
+      },
+      {
+       "sha256": "d56864dc3e646dd53c81a2de405b44dc604af379452bd900d682bf5b844320b6",
+       "shard_id": "sky_tile:nside8-0640",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0640.fits"
+      },
+      {
+       "sha256": "49d52945f5fbd05d36260ee8412b70d99cb3f16ce198d4268f61581e07b0bf09",
+       "shard_id": "sky_tile:nside8-0680",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0680.fits"
+      },
+      {
+       "sha256": "fe1d4c3d4d0c8eb16492c55be59545c7f5d784fb4596bff5d76c1e37b1641256",
+       "shard_id": "sky_tile:nside8-0720",
+       "url": "https://products.example.org/c0017/sky_tile-nside8-0720.fits"
+      }
+     ],
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.012
+     },
+     "url": "https://products.example.org/c0017/cmb-lensing-reconstruction.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.012
+  },
+  "check_type": "shard_sample",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "disagree",
+  "shard_results": [
+   {
+    "metrics": {
+     "curl_null_pte": 0.22,
+     "rms_frac_diff_L_8_400": 0.021
+    },
+    "pass": false,
+    "shard_id": "sky_tile:nside8-0640"
+   },
+   {
+    "metrics": {
+     "curl_null_pte": 0.22,
+     "rms_frac_diff_L_8_400": 0.006
+    },
+    "pass": true,
+    "shard_id": "sky_tile:nside8-0160"
+   },
+   {
+    "metrics": {
+     "curl_null_pte": 0.22,
+     "rms_frac_diff_L_8_400": 0.006
+    },
+    "pass": true,
+    "shard_id": "sky_tile:nside8-0720"
+   },
+   {
+    "metrics": {
+     "curl_null_pte": 0.22,
+     "rms_frac_diff_L_8_400": 0.006
+    },
+    "pass": true,
+    "shard_id": "sky_tile:nside8-0120"
+   }
+  ],
+  "target": "c0017"
+ },
+ "received_at": "2026-11-17T12:00:00Z",
+ "submission_id": "fb9f2509-0302-4b2e-a572-9bd635ad3199",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

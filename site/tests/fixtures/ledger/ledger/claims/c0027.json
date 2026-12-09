@@ -1,0 +1,159 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/c0c2e06789e127ce48462cd2cc8c8dd12e48045be13d9f603742aadc2a4f6f80",
+   "sha256": "c0c2e06789e127ce48462cd2cc8c8dd12e48045be13d9f603742aadc2a4f6f80",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/5bc24f47536f658600f02c6e9900e2259b6000808249a7a48b2c35e24d08a839",
+   "sha256": "5bc24f47536f658600f02c6e9900e2259b6000808249a7a48b2c35e24d08a839",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/6d8fe4a3dc5c5b9ecd5636ee0c55ed7293c6681501b57df575196b3db8d0b200",
+   "sha256": "6d8fe4a3dc5c5b9ecd5636ee0c55ed7293c6681501b57df575196b3db8d0b200",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/b9504feed271267427a22a39d794b1f219b00106ed18dffa522eb7eff6fbe2e4",
+   "sha256": "b9504feed271267427a22a39d794b1f219b00106ed18dffa522eb7eff6fbe2e4",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "245a071c09a40cf76ae63c46523e24762ea7f65ecdc51392de793ad080ad0459",
+ "id": "c0027",
+ "ingested_at": "2026-11-11T09:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.81,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "b1ba0be26fabf3b1ab56aef31b1844e12b84a536a0646d4844804d043e3a1537",
+    "url": "https://archive.example.org/chains/c0027.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "c0c2e06789e127ce48462cd2cc8c8dd12e48045be13d9f603742aadc2a4f6f80"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "Marcucci-theory"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.65,
+   "summary_statistic": "mean",
+   "value": 68.8
+  },
+  "class": "bao-early-rd",
+  "depends_on": [
+   "c0025"
+  ],
+  "kind": "claim",
+  "prereg_id": "p0003",
+  "quantity": "H0",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-11T09:00:00Z",
+ "submission_id": "773012ca-6f4c-449a-aabe-8460f898b51f",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

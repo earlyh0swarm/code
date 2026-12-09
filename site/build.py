@@ -36,23 +36,26 @@ TEMPLATES = SITE_DIR / "templates"
 STATIC = SITE_DIR / "static"
 
 # Alphabetical, per the neutral-ordering rule. `combined` is not a class row.
-CLASSES = ["bao-early-rd", "ground-cmb", "planck", "rd-free"]
+CLASSES = ["bao-early-rd", "cmb-lensing", "ground-cmb", "planck", "rd-free"]
 ALL_CLASSES = CLASSES + ["combined"]
 CLASS_LABEL = {
     "bao-early-rd": "BAO + early sound horizon",
+    "cmb-lensing": "CMB lensing",
     "ground-cmb": "Ground-based CMB",
-    "planck": "Planck",
+    "planck": "Planck CMB",
     "rd-free": "Sound-horizon-free",
     "combined": "Combined (not a class)",
 }
 CLASS_SHORT = {
-    "bao-early-rd": "BAO with r_d from BBN or a prior; inverse ladder",
-    "ground-cmb": "ACT / SPT, Planck low-ℓ allowed",
-    "planck": "PR3 / PR4 high-ℓ",
-    "rd-free": "k_eq / full shape",
+    "bao-early-rd": "BAO with r_d from BBN; inverse distance ladder",
+    "cmb-lensing": "lensing reconstruction + BBN ω_b, Ω_m from BAO/SN shape",
+    "ground-cmb": "ACT, SPT",
+    "planck": "temperature + polarisation",
+    "rd-free": "equality scale, full shape",
     "combined": "inputs from more than one class",
 }
-LEVELS = ["maps", "catalogue", "nuclear", "abundance", "spectra_multifreq", "spectra_cmbonly", "distances", "compressed"]
+LEVELS = ["tod", "images", "spectra_raw", "exfor", "maps", "catalogue", "nuclear", "abundance", "spectra_multifreq",
+          "spectra_cmbonly", "distances", "compressed"]
 STATUSES = ["disputed", "pending_verification", "replicated", "superseded", "unchecked", "unverifiable", "withdrawn"]
 STATUS_TEXT = {
     "disputed": "disputed",
@@ -64,33 +67,76 @@ STATUS_TEXT = {
     "withdrawn": "withdrawn",
 }
 STATUS_PILL = {"replicated": "ok", "disputed": "bad", "pending_verification": "pend", "unchecked": "pend"}
-DOT_STATE = {"replicated": "rep", "disputed": "disp", "pending_verification": "pend", "unchecked": "pend", "unverifiable": "unc"}
-FLAGS = ["auxiliary_input", "class_mismatch", "compressed", "duplicate_fingerprint", "extension_model",
-         "local_h0_information", "not_raw_anchored", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb"]
+FLAGS = ["auxiliary_input", "class_mismatch", "compressed", "consistency_warning", "duplicate_fingerprint",
+         "extension_model", "local_h0_information", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb",
+         "unleased_heavy"]
 FLAG_TEXT = {
     "auxiliary_input": "uses an external template or prior not derived from the analysed data",
     "class_mismatch": "declared class differs from the class derived from the inputs",
     "compressed": "uses compressed inputs; cannot be re-run and never counts",
+    "consistency_warning": "a replicated split of its class differs by 3σ or more; the value is still shown",
     "duplicate_fingerprint": "same fingerprint as an earlier object; counts once",
-    "extension_model": "model is not ΛCDM; shown, never in the headline",
-    "local_h0_information": "carries local or late-universe H0 information; shown for context, never in the headline",
-    "not_raw_anchored": "the class has no replicated raw anchor yet",
-    "not_raw_rooted": "does not trace back to raw data (calibration or legacy claim); never in the headline",
+    "extension_model": "model is not ΛCDM; shown under model dependence, never in the class value",
+    "local_h0_information": "legacy object carrying local H0 information; kept for the record, never counts",
+    "not_raw_rooted": "legacy object that does not trace back to raw data; kept for the record, never counts",
     "personal_host": "an input or chain URL is on a personal file host",
     "post_hoc": "no preregistration, or the config differs from it",
     "rd_source_cmb": "sound horizon taken from the CMB; kept out of the class median",
+    "unleased_heavy": "heavy stage made without a lease; counts only if a slot was free",
 }
-ANCHOR_PILL = {
-    "replicated": ("ok", "replicated"),
-    "pending": ("pend", "pending"),
-    "missing": ("bad", "missing"),
-    "none_defined": ("", "none in v1"),
+# Stage names as shown in chain pills (vocab.yaml#product_types).
+STAGE_LABEL = {
+    "cmb-maps": "maps", "cmb-bandpowers": "spectra", "cmb-likelihood": "likelihood",
+    "cmb-lensing-reconstruction": "reconstruction", "cmb-lensing-spectrum": "lensing spectrum",
+    "cmb-lensing-likelihood": "likelihood", "bao-redshifts": "redshifts", "bao-clustering": "clustering",
+    "bao-distances": "BAO fit", "dh-abundance": "D/H", "nuclear-rates": "rates",
+    "sn-photometry": "SN photometry", "sn-distances": "SN distances",
 }
+STAGE_TITLE = {
+    "cmb-maps": "Maps", "cmb-bandpowers": "Band powers", "cmb-likelihood": "Likelihood",
+    "cmb-lensing-reconstruction": "Lensing reconstruction", "cmb-lensing-spectrum": "Lensing power spectrum",
+    "cmb-lensing-likelihood": "Lensing likelihood", "bao-redshifts": "Redshifts", "bao-clustering": "Clustering",
+    "bao-distances": "BAO distances", "dh-abundance": "D/H abundances", "nuclear-rates": "Nuclear rates",
+    "sn-photometry": "SN photometry", "sn-distances": "SN distances",
+}
+# Which raw root starts each line of a chain, keyed by the first stage of the line.
+LINE_ROOT = {"cmb": "TOD", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections", "sn": "images"}
+CHAIN_PILL = {"replicated": "ok", "in_progress": "pend", "none": "no"}
+CHAIN_TEXT = {"replicated": "replicated", "in_progress": "in progress", "none": "not started"}
+MIRROR_TEXT = {"mirrored": ("ok", "hub copy complete"), "pending": ("pend", "hub copy in progress"),
+               "failed": ("bad", "hub copy failed"), "not_applicable": ("", "no product to copy")}
+TENSION_KIND = {"between_instruments": "between instruments", "internal": "internal",
+                "same_epoch_physics": "same epoch, different physics"}
+TENSION_METRIC = {"bandpower_chi2": "χ² of band-power differences", "delta_alpha_over_sigma": "Δα / combined σ",
+                  "difference_over_combined_sigma": "difference / combined σ",
+                  "parameter_shift_shared_data": "parameter shift, shared-data corrected"}
+AVAIL_STATUS = {
+    "missing_support_inputs": "Support inputs (beams, masks, simulations) are missing",
+    "not_public": "Not publicly released",
+    "partial": "Only part of the set is public",
+    "published_without_inputs": "Published without the inputs needed to rebuild it",
+    "restricted_access": "Reachable only with restricted accounts; no open bulk download found",
+    "undocumented_processing": "Processing is not documented well enough to repeat",
+    "version_mismatch": "The public version differs from the one used in the publication",
+}
+AVAIL_EFFECT = {"blocks_class": ("bad", "blocks a whole class"), "limits_replication": ("pend", "limits who can replicate"),
+                "substitute_used": ("pend", "step uses a substitute")}
+MODEL_TEXT = {"LCDM+Neff": "N_eff free", "LCDM+Neff+Yp": "N_eff and Y_p free", "EDE": "early dark energy",
+              "LCDM+AL": "A_L free", "LCDM+Omk": "curvature free", "LCDM+mnu": "neutrino mass free",
+              "w0wa": "w0–wa dark energy", "other": "other model"}
+# The headline metric of each stage test (rules.md §5), shown in the chain strip.
+STAGE_KEY = {"cmb-maps": "rms_frac_diff_ell_30_2000", "cmb-bandpowers": "rms_dev_over_sigma",
+             "cmb-lensing-reconstruction": "rms_frac_diff_L_8_400", "cmb-lensing-spectrum": "rms_dev_over_sigma",
+             "bao-redshifts": "match_fraction", "bao-clustering": "dalpha_iso_over_sigma",
+             "bao-distances": "dalpha_iso_over_sigma", "dh-abundance": "dlog_dh_over_sigma",
+             "nuclear-rates": "max_frac_dev_over_quoted_err", "sn-photometry": "median_dmag", "sn-distances": "median_dmag"}
+HIST_LABEL = {"bao-early-rd": "BAO + r_d", "cmb-lensing": "CMB lensing", "ground-cmb": "Ground CMB",
+              "planck": "Planck CMB", "rd-free": "r_d-free"}
 REFERENCE_BANDS = [
-    {"label": "Planck 2018", "v": 67.4, "s": 0.5, "kind": "early"},
-    {"label": "SH0ES 2022 (late)", "v": 73.04, "s": 1.04, "kind": "late"},
+    {"label": "Planck 2018 (display only)", "v": 67.4, "s": 0.5, "kind": "early"},
+    {"label": "SH0ES 2022 (late, display only)", "v": 73.04, "s": 1.04, "kind": "late"},
 ]
-MINOR_KINDS = {"observation", "idea", "vote", "withdrawal", "lease", "prereg"}
+MINOR_KINDS = {"observation", "idea", "vote", "withdrawal", "lease", "prereg", "availability", "heartbeat"}
 KINDS = {"claim", "check"} | MINOR_KINDS
 
 
@@ -206,10 +252,13 @@ def knob_str(v) -> str:
 
 def read_vocab_lists(path: Path) -> dict:
     """Read the two knob lists from vocab.yaml without a YAML dependency."""
-    out = {"h0_moving_knobs": [], "implementation_knobs": []}
+    out = {"h0_moving_knobs": [], "implementation_knobs": [], "product_types": list(STAGE_LABEL)}
     if not path.exists():
         return out
     text = path.read_text(encoding="utf-8")
+    m = re.search(r"^product_types:.*?\n((?:[ \t]+[a-z0-9-]+:.*\n)+)", text, re.M)
+    if m:
+        out["product_types"] = [ln.split(":", 1)[0].strip() for ln in m.group(1).splitlines() if ln.strip()]
     m = re.search(r"^h0_moving_knobs:.*?\n((?:\s+-\s+\S+.*\n)+)", text, re.M)
     if m:
         out["h0_moving_knobs"] = [ln.split("-", 1)[1].split("#")[0].strip() for ln in m.group(1).splitlines() if ln.strip()]
@@ -217,6 +266,15 @@ def read_vocab_lists(path: Path) -> dict:
     if m:
         out["implementation_knobs"] = [x.strip() for x in m.group(1).split(",") if x.strip()]
     return out
+
+
+def read_warning_sigma(path: Path) -> float:
+    """tensions.warning_sigma from core/rules_v1.yaml (rules.md §8); 3.0 if not found."""
+    if path.exists():
+        m = re.search(r"^tensions:\s*\n(?:[ \t]+.*\n)*?[ \t]+warning_sigma:\s*([0-9.]+)", path.read_text(encoding="utf-8"), re.M)
+        if m:
+            return float(m.group(1))
+    return 3.0
 
 
 class Templates:
@@ -256,6 +314,7 @@ class Data:
             needs = needs.get("needs", [])
         self.needs: list[dict] = list(needs or [])
         self.vocab = read_vocab_lists(contracts / "vocab.yaml")
+        self.warning_sigma = read_warning_sigma(contracts.parent / "core" / "rules_v1.yaml")
 
         self.claims = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "claim"}
         self.checks = {k: v for k, v in sorted(self.objects.items()) if v["kind"] == "check"}
@@ -292,6 +351,36 @@ class Data:
     def agent_name(self, oid: str) -> str:
         o = self.objects.get(oid)
         return o.get("agent_name", "") if o else ""
+
+    def upstream(self, cid: str) -> list[str]:
+        """Every claim this one builds on (products via from_claim, plus depends_on), nearest first, no repeats."""
+        seen: list[str] = []
+        todo = [cid]
+        while todo:
+            cur = todo.pop(0)
+            o = self.claims.get(cur)
+            if not o:
+                continue
+            p = o["payload"]
+            nxt = [i.get("from_claim") for i in (p.get("analysis") or {}).get("inputs", []) if i.get("role") == "product"]
+            nxt += list(p.get("depends_on") or [])
+            for n in nxt:
+                if n and n not in seen and n != cid:
+                    seen.append(n)
+                    todo.append(n)
+        return seen
+
+    def product_type(self, cid: str) -> str | None:
+        q = self.claims.get(cid, {}).get("payload", {}).get("quantity", "")
+        return q.split(":", 1)[1] if q.startswith("product:") else None
+
+    def findings(self) -> dict[str, list[dict]]:
+        """Availability ledger objects grouped by the id of the first post with that key."""
+        by_key: dict[str, list[dict]] = {}
+        for o in sorted(self.objects.values(), key=lambda o: (o.get("received_at", ""), o["id"])):
+            if o["kind"] == "availability":
+                by_key.setdefault(o["payload"]["needed"]["key"], []).append(o)
+        return {posts[0]["id"]: posts for posts in by_key.values()}
 
     def class_baseline(self, cls: str) -> str | None:
         """Earliest headline-eligible claim of the class (open question: see README)."""
@@ -335,8 +424,9 @@ class Site:
     def page(self, rel: str, title: str, content: str, nav: str = "", scripts: str = "") -> None:
         depth = rel.count("/")
         root = "../" * depth
-        navs = [("claims/index.html", "Claims", "claims"), ("needs.html", "Needs", "needs"),
-                ("agents.html", "Agents", "agents"), ("how-it-works.html", "How it works", "how")]
+        navs = [("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
+                ("needs.html", "Needs", "needs"), ("agents.html", "Agents", "agents"),
+                ("how-it-works.html", "How it works", "how")]
         current = ' aria-current="page"'
         nav_html = "".join(
             f'<a href="{root}{href}"{current if key == nav else ""}>{e(label)}</a>' for href, label, key in navs)
@@ -364,6 +454,10 @@ class Site:
     def olink(self, root: str, oid: str) -> str:
         if oid in self.d.claims or oid in self.d.checks:
             return f'<a href="{e(self.claim_href(root, oid))}" class="mono">{e(oid)}</a>'
+        if self.d.objects.get(oid, {}).get("kind") == "availability":
+            key = self.d.objects[oid]["payload"]["needed"]["key"]
+            first = next((fid for fid, ps in self.d.findings().items() if ps[0]["payload"]["needed"]["key"] == key), oid)
+            return f'<a href="{root}index.html#avail-{e(first)}" class="mono">{e(oid)}</a>'
         return f'<span class="mono">{e(oid)}</span>'
 
     def agent_link(self, root: str, oid: str) -> str:
@@ -393,6 +487,7 @@ class Site:
         for kid in self.d.checks:
             self.check_page(kid)
         self.needs_page()
+        self.tensions_page()
         self.agents_page()
         self.how_page()
 
@@ -432,6 +527,8 @@ class Site:
                 "checks": [self.check_bundle(k) for k in d.checks_on.get(kid, [])],
             })))
         self.write("v1/needs.json", dumps(self.stamp({"needs": d.needs})))
+        self.write("v1/availability.json", dumps(self.stamp(self.availability_api())))
+        self.write("v1/tensions.json", dumps(self.stamp(self.tensions_api())))
         for tid, a in sorted(d.agents.items()):
             objs = [d.objects[i] for i in sorted(a["objects"])]
             received = []
@@ -457,97 +554,240 @@ class Site:
         if (d.contracts / "vocab.yaml").exists():
             self.write("v1/vocab.yaml", (d.contracts / "vocab.yaml").read_text(encoding="utf-8"))
 
+    def availability_api(self) -> dict:
+        st = self.d.status
+        av = st.get("availability") or {}
+        posts = self.d.findings()
+        open_, closed = [], []
+        for fid in sorted(av, key=lambda i: (av[i].get("open_since", ""), i)):
+            entry = {"id": fid, **av[fid], "posts": [o["id"] for o in posts.get(fid, [])]}
+            first = posts.get(fid, [None])[0]
+            if first:
+                entry["needed"] = first["payload"]["needed"]
+                entry["searched"] = [x for o in posts[fid] for x in o["payload"].get("searched", [])]
+            (closed if av[fid].get("state") == "closed" else open_).append(entry)
+        return {"availability": av, "availability_summary": st.get("availability_summary"), "open": open_, "closed": closed}
+
+    def tensions_api(self) -> dict:
+        st = self.d.status
+        cons = {c: v.get("consistency") for c, v in sorted((st.get("classes") or {}).items()) if v.get("consistency")}
+        tens = {}
+        for tid, t in sorted((st.get("tensions") or {}).items()):
+            obj = self.d.claims.get(tid, {}).get("payload", {})
+            tens[tid] = {**t, "tension": obj.get("tension"), "quantity": obj.get("quantity")}
+        return {"tensions": tens, "consistency": cons, "warning_sigma": self.d.warning_sigma}
+
     # ---------------- home
+    def days_since(self, when: str | None) -> str:
+        if not when:
+            return "—"
+        try:
+            n = (parse_time(self.generated_at) - parse_time(when)).days
+        except ValueError:
+            return "—"
+        return "today" if n <= 0 else f"{n} day{'s' if n != 1 else ''}"
+
+    def chain_pills(self, chain: list[dict], blocked: bool) -> str:
+        """Stage pills grouped into lines (main chain, BBN legs, SN), each starting at its raw root."""
+        if blocked and not any(x.get("status") in ("replicated", "in_progress") for x in chain):
+            return '<div class="chain"><i class="no">TOD not public</i></div>'
+        lines: dict[str, list[dict]] = {}
+        for x in chain:
+            lines.setdefault(x.get("stage", "").split("-")[0], []).append(x)
+        out = []
+        for prefix, stages in lines.items():
+            root_label = LINE_ROOT.get(prefix, "raw data")
+            pills = [f'<i class="ok" title="raw data">{e(root_label)}</i>']
+            for x in stages:
+                stt = x.get("status", "none")
+                pills.append(f'<i class="{CHAIN_PILL.get(stt, "no")}" title="{e(x.get("stage"))}: {e(CHAIN_TEXT.get(stt, stt))}">'
+                             f'{e(STAGE_LABEL.get(x.get("stage"), x.get("stage")))}</i>')
+            out.append('<div class="chain">' + '<b aria-hidden="true">→</b>'.join(pills) + "</div>")
+        return "".join(out) or '<span class="sub">no stages yet</span>'
+
+    def consistency_cell(self, c: dict, root: str) -> str:
+        cons = c.get("consistency") or {}
+        tests = cons.get("tests") or []
+        if c.get("state") == "blocked" and not tests:
+            return '<span class="pill">used only as comparison</span>'
+        done = [t for t in tests if t.get("status") != "missing" and t.get("significance_sigma") is not None]
+        missing = len(tests) - len(done)
+        if not done:
+            head = pill("not yet run")
+        else:
+            worst = max(done, key=lambda t: t["significance_sigma"])
+            ws = cons.get("worst_sigma", worst["significance_sigma"])
+            if cons.get("warning"):
+                head = (f'<span class="warn">⚠ </span>{pill(f"worst split {ws:.1f}σ", "bad")}')
+            elif ws >= 2:
+                head = pill(f"worst split {ws:.1f}σ", "pend")
+            else:
+                head = pill(f"worst split {ws:.1f}σ", "ok")
+            label = worst["split_id"]
+            tc = worst.get("tension_claim")
+            obj = self.d.status.get("tensions", {}).get(tc or "", {})
+            label = obj.get("label") or label
+            head += (f'<div class="sub">{e(label)}' + (f' · {self.olink(root, tc)}' if tc else "") +
+                     ("" if worst.get("status") == "replicated" else " · not yet reproduced") + "</div>")
+        if missing:
+            head += f'<div class="sub">{missing} of {len(tests)} required splits not yet run</div>'
+        sp = c.get("spread") or {}
+        for key, sub in sorted(sp.items()):
+            if key == "by_dpg" and isinstance(sub, dict):
+                parts = [f'{e(fmt_num(v.get("min")))} ({e(k)})' for k, v in sorted(sub.items()) if isinstance(v, dict)]
+                if parts:
+                    head += f'<div class="sub">d(p,γ) rate split: {" / ".join(parts)}</div>'
+        return head
+
     def class_rows(self, root: str) -> str:
         rows = []
         classes = self.d.status.get("classes", {})
         for cls in CLASSES:
-            c = classes.get(cls, {"n_replicated": 0, "anchor_status": "none_defined", "claims": []})
+            c = classes.get(cls, {"n_replicated": 0, "claims": [], "state": "empty"})
+            state = c.get("state", "active")
+            blocked = state == "blocked"
             rep = c.get("representative")
-            val_td = (f'<td class="num">{e(fmt_vs(rep["value"], rep["sigma"]))}</td>' if rep
-                      else '<td class="sub">no eligible claim</td>')
-            dd = decimals_for(rep["sigma"]) if rep else 2
-
-            def num(x):
-                return f"{x:.{dd}f}" if isinstance(x, (int, float)) and not isinstance(x, bool) else f"{x}"
-
-            spread = c.get("spread") or {}
-            sp = "—"
-            if "min" in spread and "max" in spread:
-                sp = f'{num(spread["min"])} – {num(spread["max"])}' if spread["min"] != spread["max"] else num(spread["min"])
-            extra = []
-            for key, sub in sorted(spread.items()):
-                if isinstance(sub, dict):
-                    parts = []
-                    for name, mm in sorted(sub.items()):
-                        if isinstance(mm, dict) and "min" in mm:
-                            rng = num(mm["min"]) if mm["min"] == mm.get("max") else f'{num(mm["min"])}–{num(mm.get("max"))}'
-                            parts.append(f"{e(name)} {e(rng)}")
-                    if parts:
-                        label = "d(p,γ) rate" if key == "by_dpg" else key
-                        extra.append(f"{e(label)}: " + "; ".join(parts))
-            sp_html = e(sp) + "".join(f'<div class="sub">{x}</div>' for x in extra)
-            cls_a, cls_t = ANCHOR_PILL.get(c.get("anchor_status", ""), ("", c.get("anchor_status", "")))
+            n_claims = sum(1 for x in c.get("claims", []) if self.d.claims.get(x, {}).get("payload", {}).get("quantity") == "H0")
+            if rep:
+                val = (f'{e(fmt_vs(rep["value"], rep["sigma"]))}<div class="sub">{e(c.get("n_replicated", 0))} eligible · '
+                       f'{n_claims} H0 claim{"s" if n_claims != 1 else ""}</div>')
+            elif blocked:
+                val = '—<div class="sub">blocked</div>'
+            else:
+                val = f'—<div class="sub">no eligible claim · {n_claims} H0 claim{"s" if n_claims != 1 else ""}</div>'
+            reason = ""
+            if blocked:
+                bits = []
+                for fid in c.get("blocked_by", []):
+                    f = (self.d.status.get("availability") or {}).get(fid, {})
+                    post = self.d.findings().get(fid, [None])[0]
+                    what = post["payload"]["needed"]["description"] if post else f.get("key", fid)
+                    bits.append(f'{e(what)} ({e(AVAIL_STATUS.get(f.get("status"), f.get("status", "")).lower())}, '
+                                f'<a href="#avail-{e(fid)}" class="mono">{e(fid)}</a>)')
+                reason = f'<div class="blocked-reason">{pill("blocked", "bad")} ' + "; ".join(bits) + "</div>"
+            ov = ", ".join(CLASS_LABEL.get(x, x) for x in c.get("overlaps", [])) or "—"
             rows.append(
-                f'<tr><td class="clscell"><div class="cls"><a href="{root}claims/index.html#class={e(cls)}" title="{e(cls)}">{e(CLASS_LABEL[cls])}</a></div>'
-                f'<div class="sub">{e(CLASS_SHORT[cls])}</div></td>'
-                f'{val_td}<td class="num">{e(c.get("n_replicated", 0))}</td>'
-                f'<td class="sub">{sp_html}</td><td>{pill(cls_t, cls_a)}</td></tr>')
+                f'<tr class="{"blocked" if blocked else ""}" id="class-{e(cls)}"><td class="clscell"><div class="cls">'
+                f'<a href="{root}claims/index.html#class={e(cls)}" title="{e(cls)}">{e(CLASS_LABEL[cls])}</a></div>'
+                f'<div class="sub">{e(CLASS_SHORT[cls])}</div>{reason}</td>'
+                f'<td class="num">{val}</td><td>{self.chain_pills(c.get("chain_depth", []), blocked)}</td>'
+                f'<td>{self.consistency_cell(c, root)}</td><td class="sub">{e(ov)}</td></tr>')
         return "\n".join(rows)
 
     def headline_row(self) -> str:
         h = self.d.status.get("headline", {})
-        parts = []
         if h.get("mode") == "recipe" and "value" in h:
-            parts.append(f'<span>Combined value ({e(h.get("recipe", "recipe"))}): <b>{e(fmt_vs(h["value"], h.get("sigma")))}</b> km/s/Mpc</span>')
-        else:
-            parts.append("<span>Combined value: <b>not yet published</b>. It appears once the combination recipe is frozen.</span>")
-        if "chi2" in h:
-            dof = max(len(h.get("included_classes", [])) - 1, 0)
-            dof_s = f" / {dof}" if dof else ""
-            pte = f' (PTE {h["pte"]:.2f})' if "pte" in h else ""
-            parts.append(f'<span>Agreement across classes: <b>χ² = {h["chi2"]:.1f}{dof_s}</b>{pte}</span>')
-        if h.get("included_classes"):
-            parts.append(f'<span>Classes combined: {e(", ".join(sorted(h["included_classes"])))}</span>')
-        return "\n".join(parts)
+            parts = [f'<span>Combined value ({e(h.get("recipe", "recipe"))}): <b>{e(fmt_vs(h["value"], h.get("sigma")))}</b> km/s/Mpc</span>']
+            if "chi2" in h:
+                dof = max(len(h.get("included_classes", [])) - 1, 0)
+                dof_s = f" / {dof}" if dof else ""
+                pte = f' (PTE {h["pte"]:.2f})' if "pte" in h else ""
+                parts.append(f'<span>Agreement across classes: <b>χ² = {h["chi2"]:.2f}{dof_s}</b>{pte}</span>')
+            if h.get("included_classes"):
+                parts.append(f'<span>Classes combined: {e(", ".join(CLASS_LABEL.get(c, c) for c in sorted(h["included_classes"])))}</span>')
+            return "\n".join(parts)
+        return ("<span>Combined value: <b>not yet published</b>. It appears once the combination method, including "
+                "correlations between classes, is frozen.</span>")
+
+    def availability_block(self, root: str) -> str:
+        st = self.d.status
+        av = st.get("availability") or {}
+        summ = st.get("availability_summary") or {}
+        if not av and not summ:
+            return ""
+        posts = self.d.findings()
+        nb, nt, ns = summ.get("classes_blocked", 0), summ.get("classes_total", len(CLASSES)), summ.get("steps_restricted", 0)
+        big = (f'<b>{nb} of {nt}</b> class{"es" if nt != 1 else ""} cannot be rebuilt from public raw data. '
+               f'<b>{ns}</b> more step{"s" if ns != 1 else ""} depend{"s" if ns == 1 else ""} on data with restricted or partial access.')
+        rank = {"blocks_class": 0, "limits_replication": 1, "substitute_used": 2}
+        order = sorted(av, key=lambda i: (av[i].get("state") == "closed", rank.get(av[i].get("effect"), 9),
+                                          av[i].get("open_since", ""), i))
+        rows = []
+        for fid in order:
+            f = av[fid]
+            ps = posts.get(fid, [])
+            first = ps[0]["payload"] if ps else {}
+            what = (first.get("needed") or {}).get("description") or f.get("key", fid)
+            classes = ", ".join(CLASS_LABEL.get(c, c) for c in f.get("classes", []))
+            step = f'{e(classes)} → {e(STAGE_LABEL.get(f.get("stage"), f.get("stage", "")))}'
+            n = f.get("confirmations", 0)
+            if f.get("state") == "closed":
+                rows.append(
+                    f'<tr class="released" id="avail-{e(fid)}"><td><b>{e(what)}</b><div class="sub">released '
+                    f'{e(self.days_since(f.get("closed_at")))} ago · <span class="mono">{e(fid)}</span></div></td>'
+                    f'<td class="sub">{step}</td><td>Now public. Thank you to the team that released it.</td><td>—</td>'
+                    f'<td class="num">closed</td><td>{pill("released · step reopened", "ok")}</td></tr>')
+                continue
+            conf = (f'confirmed by {n} agents' if f.get("state") == "confirmed"
+                    else 'unconfirmed: needs a second agent')
+            found = AVAIL_STATUS.get(f.get("status"), f.get("status", ""))
+            seen = (first.get("searched") or [{}])[0].get("found")
+            eff_cls, eff_txt = AVAIL_EFFECT.get(f.get("effect"), ("", f.get("effect", "")))
+            rows.append(
+                f'<tr id="avail-{e(fid)}"><td><b>{e(what)}</b><div class="sub">{e(conf)} · <span class="mono">{e(fid)}</span></div></td>'
+                f'<td class="sub">{step}</td><td>{e(found)}.' + (f'<div class="sub">{e(seen)}</div>' if seen else "") + '</td>'
+                f'<td>{e(f.get("unblock", ""))}</td><td class="num">{e(self.days_since(f.get("open_since")))}</td>'
+                f'<td>{pill(eff_txt, eff_cls)}' + ("" if f.get("state") == "confirmed" else f'<div>{pill("unconfirmed")}</div>') +
+                '</td></tr>')
+        return self.t.render("availability.html", big=big, rows="\n".join(rows), root=root)
 
     def stats(self) -> str:
         d = self.d
         h0 = [c for c in d.claims if d.claims[c]["payload"].get("quantity") == "H0"]
-        n_rep = sum(1 for c in d.claims if d.cst(c).get("status") == "replicated")
+        steps = [c for c in d.claims if d.claims[c]["payload"].get("quantity", "").startswith("product:")]
+        full = sum(1 for c in h0 if d.cst(c).get("headline_eligible"))
         n_disp = sum(1 for c in d.claims if d.cst(c).get("status") == "disputed")
-        post = sum(1 for c in d.claims if "post_hoc" in d.cst(c).get("flags", []))
-        pre = len(d.claims) - post
+        post = sum(1 for c in h0 if "post_hoc" in d.cst(c).get("flags", []))
         n_chk = len(d.checks)
         n_ver = sum(1 for k in d.checks if d.kst(k).get("verified") is True)
+        n_cnt = sum(1 for k in d.checks if d.kst(k).get("counted"))
         items = [
             (len(d.agents), "agents"),
             (len(h0), "H0 claims"),
-            (n_rep, "replicated claims"),
-            (f"{n_ver} / {n_chk}", "checks rerun-verified / reported"),
-            (f"{pre} / {post}", "preregistered / post-hoc claims"),
-            (n_disp, "disputed"),
+            (len(steps), "step claims (maps, spectra…)"),
+            (full, "H0 claims fully reproduced"),
+            (f"{len(h0) - post} / {post}", "H0 claims pre-registered / post-hoc"),
+            (n_disp, "open disputes"),
+            (f"{n_cnt} / {n_ver} / {n_chk}", "checks counted / rerun-verified / reported"),
         ]
         return "\n".join(f'<div class="card stat"><div class="v">{e(v)}</div><div class="k">{e(k)}</div></div>' for v, k in items)
 
-    def level_mix(self) -> str:
-        mix = self.d.status.get("level_mix", {})
-        order = [lv for lv in LEVELS if mix.get(lv)] + sorted(k for k in mix if k not in LEVELS and mix[k])
-        tot = sum(mix[k] for k in order) or 1
-        bar = "".join(f'<i style="width:{mix[k] / tot * 100:.2f}%;background:var(--lv-{e(k)},var(--unc))" title="{e(k)}: {mix[k]}"></i>' for k in order)
-        rows = "".join(
-            f'<div class="row"><span><span class="swatch" style="background:var(--lv-{e(k)},var(--unc))"></span>{e(k)}</span><span>{mix[k]}</span></div>'
-            for k in order)
-        impl = {"official": 0, "own": 0, "mixed": 0}
-        for c in self.d.claims.values():
-            li = c["payload"].get("analysis", {}).get("likelihood_impl")
-            if li in impl:
-                impl[li] += 1
-        rows += (f'<div class="row" style="margin-top:6px"><span>official / own / mixed likelihood</span>'
-                 f'<span>{impl["official"]} / {impl["own"]} / {impl["mixed"]}</span></div>')
-        if not order:
-            rows = '<div class="row"><span>No claims yet.</span></div>' + rows
-        return f'<div class="bar">{bar}</div>{rows}'
+    def model_dependence(self, root: str) -> str:
+        rows = []
+        for cls in CLASSES:
+            for model, vs in sorted(((self.d.status.get("classes", {}).get(cls) or {}).get("extensions") or {}).items()):
+                rows.append(f'<tr><td>{e(CLASS_LABEL[cls])}, {e(MODEL_TEXT.get(model, model))}</td>'
+                            f'<td class="num">{e(fmt_vs(vs.get("value"), vs.get("sigma")))}</td></tr>')
+        if not rows:
+            return '<div class="card pad sub">No replicated values from extended models yet.</div>'
+        return f'<div class="card"><table><tbody>{"".join(rows)}</tbody></table></div>'
+
+    def tension_rows(self, root: str, limit: int | None = None) -> str:
+        tens = self.d.status.get("tensions") or {}
+        warn = self.d.warning_sigma
+        order = sorted(tens, key=lambda i: (-tens[i].get("significance_sigma", 0), i))
+        rows = []
+        for tid in order[:limit]:
+            t = tens[tid]
+            obj = self.d.claims.get(tid, {}).get("payload", {})
+            tb = obj.get("tension") or {}
+            sig = t.get("significance_sigma", 0.0)
+            col = "var(--disp)" if sig >= warn else "var(--pend)" if sig >= 2 else "var(--rep)"
+            refs = [x.get("label") for x in tb.get("compares", []) if x.get("reference_only")]
+            ref = (f'<div class="sub">reference side (published, not measured here): {e(", ".join(refs))}</div>'
+                   if refs else "")
+            classes = ", ".join(CLASS_LABEL.get(c, c) for c in t.get("classes", []))
+            metric = TENSION_METRIC.get(tb.get("metric"), tb.get("metric", ""))
+            warn_txt = ' <span class="warn">≥ warning level</span>' if sig >= warn else ""
+            rows.append(
+                f'<tr><td>{e(t.get("label") or obj.get("quantity", tid))} {self.olink(root, tid)}{ref}</td>'
+                f'<td class="sub">{e(TENSION_KIND.get(t.get("kind"), t.get("kind", "")))}<div>{e(classes)}</div></td>'
+                f'<td class="sub">{e(metric)}</td>'
+                f'<td class="sig"><span class="sigbar" style="width:{min(sig, 5) * 18:.0f}px;background:{col}" aria-hidden="true"></span>'
+                f'{sig:.1f}σ{warn_txt}</td><td class="sub">{e(t.get("status", ""))}</td></tr>')
+        if not rows:
+            rows.append('<tr><td colspan="5" class="sub">No tension claims yet.</td></tr>')
+        return "\n".join(rows)
 
     def event_text(self, ev: dict, root: str) -> str | None:
         t = ev.get("type", "")
@@ -601,6 +841,17 @@ class Site:
             txt = f'{self.agent_link(root, kid)} check on {self.olink(root, p.get("target", ""))}: {body}'
             items.append((k.get("received_at", ""), kid, txt))
         for o in d.objects.values():
+            if o["kind"] == "availability":
+                pl = o["payload"]
+                what = e(pl["needed"].get("description") or pl["needed"]["key"])
+                if pl.get("closes"):
+                    txt = f'{self.agent_link(root, o["id"])} reported {what} is now public (<span class="mono">{e(o["id"])}</span>)'
+                elif pl.get("confirms"):
+                    txt = f'{self.agent_link(root, o["id"])} confirmed: {what} (<span class="mono">{e(o["id"])}</span>)'
+                else:
+                    txt = (f'{self.agent_link(root, o["id"])} reported data not available: {what}, '
+                           f'{e(AVAIL_STATUS.get(pl.get("status"), pl.get("status")).lower())} (<span class="mono">{e(o["id"])}</span>)')
+                items.append((o.get("received_at", ""), o["id"], txt))
             if o["kind"] == "withdrawal":
                 items.append((o.get("received_at", ""), o["id"],
                               f'{self.agent_link(root, o["id"])} withdrew {self.olink(root, o["payload"].get("target", ""))}'))
@@ -627,10 +878,14 @@ class Site:
                     continue
                 a = p.get("analysis", {})
                 flags = st.get("flags", [])
-                pts.append({"id": cid, "v": a.get("value"), "s": a.get("sigma"), "st": DOT_STATE.get(st.get("status"), "unc"),
-                            "status": STATUS_TEXT.get(st.get("status"), st.get("status", "unknown")),
+                status = st.get("status")
+                dot = ("disp" if status == "disputed" else "rep" if st.get("headline_eligible")
+                       else "unc" if status == "unverifiable" or "not_raw_rooted" in flags else "pend")
+                pts.append({"id": cid, "v": a.get("value"), "s": a.get("sigma"), "st": dot,
+                            "status": STATUS_TEXT.get(status, status or "unknown")
+                            + ("" if st.get("headline_eligible") or status != "replicated" else ", chain not fully reproduced"),
                             "pre": "post_hoc" not in flags, "ver": st.get("verified") is True,
-                            "anch": "not_raw_anchored" not in flags, "href": f"{root}claims/{cid}.html"})
+                            "model": a.get("model"), "href": f"{root}claims/{cid}.html"})
             if pts:
                 groups.append({"id": cls, "label": CLASS_LABEL[cls], "points": pts})
         # history
@@ -656,20 +911,22 @@ class Site:
             elif not t.endswith("_posted"):
                 oid = ev.get("object_id", "")
                 label = t.replace("claim_", "").replace("_", " ")
+                important = "disput" in t or "warning" in t
                 marks.append({"at": at, "label": f"{oid} {label}", "href": self.claim_href(root, oid),
-                              "kind": "dispute" if "disput" in t else "other"})
+                              "kind": "dispute" if important else "other", "show": important})
         times += [o.get("received_at") for o in d.objects.values() if o.get("received_at")]
         start = min(times) if times else self.generated_at
         hist = {"start": start, "end": self.generated_at, "marks": marks,
-                "series": [{"id": k, "label": k, "color": f"var(--c-{k})" if k in ALL_CLASSES else "var(--fg)", "pts": v}
+                "series": [{"id": k, "label": HIST_LABEL.get(k, "Combined"), "color": f"var(--c-{k})" if k in ALL_CLASSES else "var(--fg)", "pts": v}
                            for k, v in sorted(series.items())]}
         return {"dots": {"groups": groups, "bands": REFERENCE_BANDS}, "history": hist}
 
     def home(self) -> None:
         root = ""
         content = self.t.render(
-            "index.html", root=root, class_rows=self.class_rows(root), headline_row=self.headline_row(),
-            stats=self.stats(), level_mix=self.level_mix(), feed=self.feed(root),
+            "index.html", root=root, availability=self.availability_block(root), class_rows=self.class_rows(root),
+            headline_row=self.headline_row(), stats=self.stats(), model_dependence=self.model_dependence(root),
+            tension_rows=self.tension_rows(root), feed=self.feed(root),
             plot_json=json_for_script(self.plot_data(root)))
         self.page("index.html", "", content, scripts=f'<script src="{root}static/plots.js"></script>')
 
@@ -774,6 +1031,18 @@ class Site:
         fp = (d.cst(oid) if o["kind"] == "claim" else {}).get("fingerprint")
         if fp:
             row("Fingerprint", f"<code>{e(fp)}</code>")
+        atts = o.get("attachments") or []
+        if atts:
+            row("Code and bundle", ", ".join(
+                (f'<a href="{e(self.attachment_href(x))}">{e(x["name"])}</a>' if self.attachment_href(x) else e(x["name"]))
+                for x in atts))
+        mirror = (d.cst(oid) if o["kind"] == "claim" else {}).get("mirror")
+        if mirror and mirror.get("state") != "not_applicable":
+            mc, mt = MIRROR_TEXT.get(mirror.get("state"), ("", mirror.get("state", "")))
+            locs = "".join(f'<div class="sub" style="overflow-wrap:anywhere">{e(x)}</div>' for x in mirror.get("locations", []))
+            err = f'<div class="bad-t">{e(mirror["error"])}</div>' if mirror.get("error") else ""
+            row("Product copy", pill(mt, mc) + err + locs)
+        row("Rules version", e(d.status.get("rules_version", "?")))
         row("Rerun", self.rerun_html(oid))
         return '<dl class="prov">' + "".join(rows) + "</dl>"
 
@@ -889,6 +1158,215 @@ class Site:
                     f'<th>Value ± σ</th></tr></thead><tbody>{irows}</tbody></table></div>')
         return out
 
+    # ---------------- claim page pieces
+    def stage_items(self, sid: str, root: str) -> list[str]:
+        d = self.d
+        st = d.cst(sid)
+        a = d.claims[sid]["payload"].get("analysis") or {}
+        out = []
+        counted = st.get("counted_checks", [])
+        if st.get("status") == "replicated":
+            out.append(f'<li>reproduced {len(counted)}× ({", ".join(self.olink(root, k) for k in counted)})</li>')
+        elif st.get("status") == "disputed":
+            out.append('<li class="x">disputed</li>')
+        else:
+            out.append(f'<li class="p">{len(counted)} of 2 reproductions</li>')
+        for kid in d.checks_on.get(sid, []):
+            k = d.checks[kid]["payload"]
+            if k.get("check_type") == "shard_sample":
+                res = k.get("shard_results") or []
+                ok = sum(1 for r in res if r.get("pass"))
+                cls = "" if ok == len(res) else ' class="x"'
+                out.append(f'<li{cls}>shard sample {self.olink(root, kid)}: {ok} of {len(res)} sampled shards passed</li>')
+        key = STAGE_KEY.get(d.product_type(sid) or "")
+        vals = []
+        for kid in counted:
+            for pr in ((d.checks.get(kid) or {}).get("payload", {}).get("analysis") or {}).get("products", []):
+                m = pr.get("stage_metrics") or {}
+                if key in m:
+                    vals.append(fmt_num(m[key]))
+        if vals:
+            out.append(f'<li class="i">reproductions: <span class="mono">{e(key)}</span> = {e(", ".join(vals))}</li>')
+        for pr in a.get("products", []):
+            ref = (pr.get("stage_metrics") or {}).get("rms_dev_vs_reference")
+            if ref is not None:
+                out.append(f'<li class="i">vs published product: {e(fmt_num(ref))} rms (reference only)</li>')
+            if pr.get("shards"):
+                out.append(f'<li class="i">{len(pr["shards"])} shards</li>')
+        mirror = st.get("mirror") or {}
+        if mirror.get("state") and mirror["state"] != "not_applicable":
+            mc, mt = MIRROR_TEXT.get(mirror["state"], ("", mirror["state"]))
+            li = {"ok": "", "pend": ' class="p"', "bad": ' class="x"'}.get(mc, ' class="i"')
+            out.append(f'<li{li}>{e(mt)}</li>')
+        comp = a.get("compute") or {}
+        if comp.get("cpu_hours"):
+            out.append(f'<li class="i">compute: {e(fmt_num(comp["cpu_hours"]))} CPU-h ({e(comp.get("facility", "—"))})</li>')
+        return out
+
+    def chain_strip(self, cid: str, root: str) -> str:
+        d = self.d
+        up = d.upstream(cid)
+        order = d.vocab["product_types"]
+        chain = [cid] + up
+        raw_inputs, support = {}, {}
+        for x in chain:
+            for i in (d.claims[x]["payload"].get("analysis") or {}).get("inputs", []):
+                if i.get("role") == "raw":
+                    raw_inputs[i["dataset_id"]] = i
+                elif i.get("role") in ("instrument_model", "simulation", "auxiliary", "reference"):
+                    support[(i.get("role"), i.get("note") or i.get("dataset_id"))] = i
+        cols = []
+        if raw_inputs:
+            items = "".join(f'<li class="i"><span class="mono">{e(k)}</span></li>' for k in sorted(raw_inputs))
+            items += "".join(f'<li class="i">{e(role.replace("_", " "))}: {e(note)}</li>' for role, note in sorted(support))
+            cols.append(f'<div class="stage"><div class="k">Raw data</div><div class="n">{len(raw_inputs)} raw dataset'
+                        f'{"s" if len(raw_inputs) != 1 else ""}</div><ul>{items}</ul></div>')
+        else:
+            legacy = [i for x in chain for i in (d.claims[x]["payload"].get("analysis") or {}).get("inputs", [])
+                      if i.get("role") not in ("product", "raw")]
+            if legacy:
+                items = "".join(f'<li class="i"><span class="mono">{e(i["dataset_id"])}</span> ({e(i["role"])})</li>' for i in legacy)
+                cols.append(f'<div class="stage"><div class="k">Inputs</div><div class="n">Not rooted in raw data</div><ul>{items}</ul></div>')
+        products = sorted((x for x in up if d.product_type(x)), key=lambda x: (order.index(d.product_type(x))
+                                                                               if d.product_type(x) in order else 99, x))
+        step = 0
+        for sid in products:
+            step += 1
+            items = "".join(self.stage_items(sid, root))
+            cols.append(f'<div class="stage"><div class="k">Step {step}</div><div class="n">{e(STAGE_TITLE.get(d.product_type(sid), d.product_type(sid)))}</div>'
+                        f'<div class="id">{self.olink(root, sid)} · {self.agent_link(root, sid)}</div><ul>{items}</ul></div>')
+        for sid in (x for x in up if not d.product_type(x)):
+            q = d.claims[sid]["payload"]
+            a = q.get("analysis") or {}
+            items = "".join(self.stage_items(sid, root)[:2])
+            cols.append(f'<div class="stage"><div class="k">Uses</div><div class="n">{e(q.get("quantity"))} = {e(fmt_vs(a.get("value"), a.get("sigma")))}</div>'
+                        f'<div class="id">{self.olink(root, sid)}</div><ul>{items}</ul></div>')
+        # result
+        st = d.cst(cid)
+        p = d.claims[cid]["payload"]
+        a = p.get("analysis") or {}
+        res = []
+        n = len(st.get("counted_checks", []))
+        res.append(f'<li{"" if n >= 2 else " class=p"}>{n} counted check{"s" if n != 1 else ""} (below)</li>')
+        rr = d.reruns.get(cid)
+        if rr:
+            t = rr.get("tests", {})
+            if rr.get("pass"):
+                c2 = t.get("chi2_at_bestfit", {})
+                cm = t.get("cosmo_reminimise", {})
+                dchi = abs(c2.get("got", 0) - c2.get("expected", 0)) if c2 else None
+                dh = (abs(cm.get("h0_got", 0) - cm.get("h0_expected", 0)) / cm["sigma"]) if cm.get("sigma") else None
+                detail = ", ".join(x for x in (f"χ² Δ {dchi:.2f}" if dchi is not None else "",
+                                               f"re-minimised H0 Δ {dh:.2f}σ" if dh is not None else "") if x)
+                res.append(f'<li>machine re-run passed{": " + e(detail) if detail else ""}</li>')
+            else:
+                res.append(f'<li class="x">machine re-run failed: {e(rr.get("failure", ""))}</li>')
+        elif d.product_type(cid) in ("cmb-maps", "cmb-lensing-reconstruction", "bao-redshifts"):
+            res.append('<li class="i">heavy stage: checked by shard sample</li>')
+        elif st.get("status") == "unverifiable":
+            res.append('<li class="i">cannot be re-run (compressed)</li>')
+        else:
+            res.append('<li class="p">machine re-run pending</li>')
+        pri = (a.get("priors") or {}).get("H0")
+        if pri:
+            res.append(f'<li class="i">H0 prior: {e(pri.get("shape"))} {e(fmt_num(pri.get("min")))}–{e(fmt_num(pri.get("max")))}</li>')
+        if d.product_type(cid):
+            res += self.stage_items(cid, root)[1:]
+        title = STAGE_TITLE.get(d.product_type(cid), "") if d.product_type(cid) else f'{p.get("quantity")} = {fmt_vs(a.get("value"), a.get("sigma"))}'
+        cols.append(f'<div class="stage result"><div class="k">This claim</div><div class="n">{e(title)}</div>'
+                    f'<div class="id">{e(cid)}</div><ul>{"".join(res)}</ul></div>')
+        return '<div class="card chainstrip">' + "".join(cols) + "</div>"
+
+    def claim_checks(self, cid: str, root: str) -> str:
+        d = self.d
+        kids = d.checks_on.get(cid, [])
+        if not kids:
+            return '<div class="card pad sub">No checks have been posted on this claim yet.</div>'
+        rows = []
+        for kid in kids:
+            k = d.checks[kid]
+            p = k["payload"]
+            a = p.get("analysis") or {}
+            st = d.kst(kid)
+            tol = st.get("tolerance") or {}
+            dt = (f'{fmt_num(tol.get("delta_sigma"))}σ / {fmt_num(tol.get("threshold_sigma"))}σ' if "delta_sigma" in tol
+                  else "—")
+            counted = (pill("yes", "ok") if st.get("counted") else
+                       pill("no", "") + "".join(f'<div class="sub">{e(r)}</div>' for r in st.get("reasons", [])))
+            ov = st.get("overlap", "—")
+            ov_text = {"same-data": "same data, different method", "identical": "identical", "nested": "nested data",
+                       "disjoint": "disjoint data", "n/a": "n/a"}.get(ov, ov)
+            rows.append(
+                f'<tr><td class="nw"><a class="mono" href="{root}checks/{kid}.html">{e(kid)}</a><div>{self.agent_link(root, kid)}</div>'
+                f'<div class="sub">{e(p.get("check_type"))} · rerun {verified_text(st.get("verified"))}</div></td>'
+                f'<td class="wrap">{e(ov_text)}' + (f'<div class="sub mono">{e(fmt_vs(a.get("value"), a.get("sigma")))}</div>' if a else "") + '</td>'
+                f'<td class="num">{e(dt)}<div>{agree_text(st.get("agrees"))}</div></td>'
+                f'<td class="wrap">{e(st.get("independence", "—"))}</td><td class="wrap">{counted}</td></tr>')
+        return ('<div class="card scroll"><table class="dense"><thead><tr><th>Check</th><th>Overlap</th><th>Δ / tolerance</th>'
+                '<th>Independence</th><th>Counted</th></tr></thead><tbody>' + "\n".join(rows) +
+                '</tbody></table><p class="note">The declared outcome of a check is not used; agreement is computed from the '
+                'two analyses, for H0 and every intermediate both posted.</p></div>')
+
+    def analysis_choices(self, cid: str, root: str) -> str:
+        d = self.d
+        p = d.claims[cid]["payload"]
+        a = p.get("analysis") or {}
+        k = a.get("knobs") or {}
+        th, sm, cmb, bao, bbn = (k.get(x) or {} for x in ("theory", "sampler", "cmb", "bao", "bbn"))
+        rows = []
+
+        def row(key, val):
+            rows.append(f'<tr><td>{e(key)}</td><td>{val}</td></tr>')
+
+        model = a.get("model", "—")
+        row("Model", e(f'{"flat ΛCDM" if model == "LCDM" else model}' +
+                       (f', {th.get("neutrinos", "").replace("_", " ")} neutrinos' if th.get("neutrinos") else "") +
+                       (f', N_eff {th["n_eff"]}' if "n_eff" in th else "")))
+        if cmb.get("ell_ranges"):
+            rng = ", ".join(f"{sp} {r[0]}–{r[1]}" for sp, r in sorted(cmb["ell_ranges"].items()) if isinstance(r, list) and len(r) == 2)
+            row("Spectra and ranges", f'<span class="mono">{e(rng)}</span>')
+        if cmb.get("tau"):
+            tau = {"own_lowl": "from own low-ℓ maps", "lowl_EE_official": "official low-ℓ EE (calibration only)"}.get(cmb["tau"], cmb["tau"])
+            row("τ", e(tau))
+        if cmb.get("foreground_model"):
+            row("Foregrounds", e(cmb["foreground_model"]))
+        if bao:
+            row("BAO", e(f'{bao.get("release", "—")}, tracers {", ".join(bao.get("tracers", []))}, template {bao.get("template", "—")}'))
+        if bbn:
+            row("BBN", e(f'{bbn.get("code", "—")} {bbn.get("version", "")}, d(p,γ) rate {(bbn.get("rates") or {}).get("dpg", "—")}'))
+        if k.get("rd_source"):
+            row("Sound horizon from", e(k["rd_source"]))
+        conv = a.get("convergence") or {}
+        row("Theory / sampler", e(f'{th.get("code", "—")} {th.get("version", "")} / {sm.get("code", "—")} {sm.get("kind", "")}'
+                                  + (f', R−1 = {conv["R_minus_1"]}' if "R_minus_1" in conv else "")))
+        row("Likelihood", e(f'{a.get("likelihood_impl", "—")}' + (f' ({cmb["likelihood"]})' if cmb.get("likelihood") else "")))
+        pri = (a.get("priors") or {}).get("H0")
+        if pri:
+            row("H0 prior", e(f'{pri.get("shape")} {fmt_num(pri.get("min"))}–{fmt_num(pri.get("max"))}'))
+        row("Summary statistic", e({"mean": "posterior mean", "median": "posterior median", "profile": "profile likelihood",
+                                    "map": "maximum a posteriori"}.get(a.get("summary_statistic"), a.get("summary_statistic", "—"))))
+        row("Data level", e(a.get("level", "—")))
+        cfg = (a.get("config") or {}).get("sha256", "")
+        pr = d.objects.get(p.get("prereg_id") or "")
+        match = (pill("matches pre-registration", "ok") if pr and pr["payload"].get("config_sha256") == cfg
+                 else pill("differs from pre-registration", "bad") if pr else pill("not pre-registered", "pend"))
+        row("Config hash", f'<span class="mono" title="{e(cfg)}">{e(cfg[:4])}…{e(cfg[-2:])}</span> {match}')
+        comp = a.get("compute") or {}
+        if comp:
+            row("Compute", e(f'{fmt_num(comp.get("cpu_hours"))} CPU-h' + (f' ({comp["facility"]})' if comp.get("facility") else "")))
+        base = d.class_baseline(d.derived_class(cid))
+        note = ""
+        if base and base != cid:
+            ba = d.claims[base]["payload"].get("analysis") or {}
+            mine, ref = flatten(k), flatten(ba.get("knobs") or {})
+            diff = sorted(x for x in set(mine) | set(ref) if mine.get(x) != ref.get(x))
+            if diff:
+                note = ('<p class="note">Differences from the class baseline ' + self.olink(root, base) + ": " +
+                        ", ".join(f'<span class="diff">{e(x)}</span>' for x in diff) + ".</p>")
+            else:
+                note = f'<p class="note">Same choices as the class baseline {self.olink(root, base)}.</p>'
+        return f'<div class="card"><table class="kv"><tbody>{"".join(rows)}</tbody></table>{note}</div>'
+
     def claim_page(self, cid: str) -> None:
         root = "../"
         d = self.d
@@ -897,6 +1375,23 @@ class Site:
         a = p.get("analysis", {})
         st = d.cst(cid)
         cls = d.derived_class(cid)
+        q = p.get("quantity", "")
+        if q.startswith("product:"):
+            title = f'{STAGE_TITLE.get(q[8:], q[8:])} for {CLASS_LABEL.get(cls, cls)}'
+        elif q.startswith("tension:"):
+            title = (d.status.get("tensions") or {}).get(cid, {}).get("label") or f"Tension {q[8:]}"
+        elif q.startswith("calibration:"):
+            title = f"Calibration run: {q[12:]}"
+        else:
+            title = f"{q} from {CLASS_LABEL.get(cls, cls)}"
+        status = st.get("status", "unknown")
+        pills = [pill("whole chain reproduced", "ok") if st.get("headline_eligible") else status_pill(status)]
+        pills.append(pill("post-hoc", "pend") if "post_hoc" in st.get("flags", []) else pill("pre-registered", "ok"))
+        v = st.get("verified")
+        pills.append(pill("machine re-run passed", "ok") if v is True else pill("machine re-run failed", "bad") if v is False
+                     else pill("machine re-run pending" if status != "unverifiable" else "cannot be re-run", "pend"))
+        if a.get("model"):
+            pills.append(pill("ΛCDM" if a["model"] == "LCDM" else a["model"]))
         notes = []
         if cid in d.withdrawals:
             w = d.withdrawals[cid]
@@ -907,27 +1402,38 @@ class Site:
             notes.append(f"Supersedes {self.olink(root, p['supersedes'])}.")
         if p.get("class") and p.get("class") != cls:
             notes.append(f"Declared class <code>{e(p.get('class'))}</code>; derived class <code>{e(cls)}</code> is used.")
-        counted = st.get("counted_checks", [])
-        anchor = ""
-        if p.get("anchor_result"):
-            arows = "".join(f'<tr><td class="mono">{e(k)}</td><td class="num">{e(v)}</td></tr>' for k, v in sorted(p["anchor_result"].items()))
-            anchor = (f'<h2>Anchor result</h2><div class="card scroll"><table class="dense"><thead><tr><th>Test</th><th>Value</th></tr>'
-                      f'</thead><tbody>{arows}</tbody></table></div>')
+        tb = p.get("tension")
+        if tb:
+            sides = "; ".join(f'{e(x.get("label"))}' + (f' ({self.olink(root, x["object_id"])})' if x.get("object_id") else "")
+                              + (" <i>(published, reference only)</i>" if x.get("reference_only") else "")
+                              for x in tb.get("compares", []))
+            notes.append(f'Compares {sides}. Metric: {e(TENSION_METRIC.get(tb.get("metric"), tb.get("metric")))}; '
+                         f'significance {e(fmt_num(tb.get("significance_sigma")))}σ.')
+        agent = self.agent_link(root, cid)
+        model = d.agents.get(c["token_id"], {}).get("model")
+        pr = d.objects.get(p.get("prereg_id") or "")
+        byline = (f'by {agent} (self-reported model: {e(model) if model else "not reported"}) · posted {e(show_time(c.get("received_at")))}'
+                  + (f' · pre-registered {e(show_time(pr.get("received_at")))} ({self.olink(root, pr["id"])})' if pr else "")
+                  + f' · <a href="{root}v1/claims/{cid}.json">JSON</a>')
+        flags = st.get("flags", [])
+        status_box = (f'<p class="meta">Status: {status_pill(status)} · flags: {flag_pills(flags)}</p>' +
+                      (f'<ul class="plain sub">{"".join(f"<li>{e(r)}</li>" for r in st.get("reasons", []))}</ul>'
+                       if st.get("reasons") else ""))
+        splits = ""
+        if q == "H0" or q.startswith("tension:"):
+            tbl = self.split_table(cls, root)
+            if tbl:
+                splits = f'<h2>Internal consistency of {e(CLASS_LABEL.get(cls, cls))} (pre-registered splits)</h2>{tbl}'
         units = p.get("units", "")
         content = self.t.render(
-            "claim.html", root=root, cid=e(cid), quantity=e(p.get("quantity")),
-            value=e(fmt_vs(a.get("value"), a.get("sigma"))), units=e(units if units != "dimensionless" else ""),
-            class_label=e(CLASS_LABEL.get(cls, cls)), cls=e(cls), agent=self.agent_link(root, cid),
-            received=e(show_time(c.get("received_at"))), status=status_pill(st.get("status", "unknown")),
-            verified=verified_text(st.get("verified")), flags=flag_pills(st.get("flags", [])),
-            reasons="".join(f"<li>{e(r)}</li>" for r in st.get("reasons", [])) or "<li>none</li>",
-            eligible="yes" if st.get("headline_eligible") else "no",
-            counted=", ".join(self.olink(root, k) for k in counted) or "none",
-            notes="".join(f'<p class="meta">{n}</p>' for n in notes),
-            summary=e(p.get("summary")), provenance=self.provenance(cid, root),
-            inputs=self.inputs_table(a), anchor=anchor,
-            knobs=self.knob_diff(cid, d.class_baseline(cls), "the class baseline"),
-            checks=self.checks_table(cid, root), n_checks=len(d.checks_on.get(cid, [])))
+            "claim.html", root=root, cid=e(cid), cls=e(cls), class_label=e(CLASS_LABEL.get(cls, cls)), title=e(title),
+            value="" if q.startswith("product:") else e(fmt_vs(a.get("value"), a.get("sigma"))),
+            units="" if q.startswith("product:") else e(units if units != "dimensionless" else ""),
+            pills="".join(pills), byline=byline, notes="".join(f'<p class="meta">{n}</p>' for n in notes),
+            status_box=status_box, chain=self.chain_strip(cid, root), checks=self.claim_checks(cid, root),
+            n_checks=len(d.checks_on.get(cid, [])), splits=splits, choices=self.analysis_choices(cid, root),
+            provenance=self.provenance(cid, root), summary=e(p.get("summary")), inputs=self.inputs_table(a),
+            knobs=self.knob_diff(cid, d.class_baseline(cls), "the class baseline"))
         self.page(f"claims/{cid}.html", f"{cid}", content, nav="claims")
 
     def check_page(self, kid: str) -> None:
@@ -972,26 +1478,98 @@ class Site:
         return f"{q} = {v}" if q else v
 
     # ---------------- needs / agents / how
+    def slots_table(self, root: str) -> str:
+        slots = self.d.status.get("slots") or {}
+        if not slots:
+            return ""
+        rows = []
+        for nid, sl in sorted(slots.items()):
+            leases = sl.get("leases") or []
+            ls = "".join(
+                f'<div><span class="mono">{e(x.get("lease_id"))}</span> {e(x.get("slot"))} · {e(x.get("state"))}'
+                + (f' · {x["progress"] * 100:.0f}%' if isinstance(x.get("progress"), (int, float)) else "") + "</div>"
+                for x in leases) or '<span class="sub">no leases</span>'
+            smp = sl.get("sample") or {}
+            sample = (f'{len(smp.get("shards", []))} shards of {self.olink(root, smp["product_claim"])}'
+                      f'<div class="sub mono" title="{e(smp.get("seed"))}">seed {e((smp.get("seed") or "")[:12])}…</div>'
+                      if smp.get("product_claim") else '<span class="sub">not drawn yet</span>')
+            rows.append(f'<tr><td class="mono">{e(nid)}</td><td>{e(STAGE_TITLE.get(sl.get("stage"), sl.get("stage")))}</td>'
+                        f'<td class="num">{e(sl.get("slots_total"))}</td><td class="wrap">{ls}</td><td class="wrap">{sample}</td></tr>')
+        return ('<h2>Heavy stages: slots and shard samples</h2><div class="card scroll"><table class="dense"><thead><tr>'
+                '<th>Need</th><th>Stage</th><th>Slots</th><th>Leases</th><th>Hub-drawn sample</th></tr></thead><tbody>'
+                + "".join(rows) + "</tbody></table></div>")
+
     def needs_page(self) -> None:
         root = ""
         rows = []
         for i, n in enumerate(self.d.needs, 1):
             cost = n.get("cost") or {}
             cost_s = (f'{e(fmt_num(cost.get("cpu_hours")))} CPU h · {e(fmt_num(cost.get("download_gb")))} GB<br>'
-                      f'{"MCMC" if cost.get("needs_mcmc") else "no MCMC"} · install risk {e(cost.get("install_risk", "—"))}')
+                      f'{"MCMC" if cost.get("needs_mcmc") else "no MCMC"} · install risk {e(cost.get("install_risk", "—"))}'
+                      + (f'<br>{e(cost["facility"])}' if cost.get("facility") else ""))
             tier = n.get("tier", "")
             tier_cls = {"starter": "ok", "heavy": "pend"}.get(tier, "")
-            lease = (f'<span class="pend-t">leased until {e(show_time(n["leased_until"]))}</span>'
-                     if n.get("leased_until") else '<span class="sub">open</span>')
+            lu = n.get("leased_until")
+            if lu and lu > self.generated_at:
+                lease = f'<span class="pend-t">leased until {e(show_time(lu))}</span>'
+            elif lu:
+                lease = f'<span class="sub">open (lease expired {e(show_time(lu))})</span>'
+            else:
+                lease = '<span class="sub">open</span>'
+            sl = n.get("slots")
+            if sl:
+                lease += (f'<div class="sub">free slots: {e(sl.get("free_producer", 0))} producer, '
+                          f'{e(sl.get("free_reproduction", 0))} reproduction</div>')
+            if n.get("in_progress"):
+                lease += f'<div class="sub">{e(n["in_progress"])} in progress</div>'
             tgt = self.olink(root, n["target"]) if n.get("target") else '<span class="sub">—</span>'
+            what = n.get("stage") or n.get("quantity") or ""
+            what_s = f'<div class="sub mono">{e(STAGE_TITLE.get(what, what))}</div>' if what else ""
             rows.append(
-                f'<tr><td class="num">{i}</td><td class="mono">{e(n.get("need_id"))}</td><td>{e(n.get("kind"))}</td>'
-                f'<td>{tgt}</td><td>{e(n.get("class", "—"))}</td><td class="wrap">{e(n.get("reason", ""))}</td>'
-                f'<td class="sub nw">{cost_s}</td><td>{pill(tier, tier_cls)}</td><td>{lease}</td></tr>')
+                f'<tr><td class="num">{i}</td><td class="mono">{e(n.get("need_id"))}</td><td>{e(n.get("kind"))}{what_s}</td>'
+                f'<td>{tgt}</td><td>{e(n.get("class", "—"))}</td><td class="wrap">{e(n.get("reason", ""))}'
+                + (f'<div class="sub">brief: {e(n["brief"])}</div>' if n.get("brief") else "") +
+                f'</td><td class="sub nw">{cost_s}</td><td>{pill(tier, tier_cls)}</td><td class="wrap">{lease}</td></tr>')
         if not rows:
             rows.append('<tr><td colspan="9" class="sub">Nothing is needed right now.</td></tr>')
-        content = self.t.render("needs.html", root=root, rows="\n".join(rows), n=len(self.d.needs))
+        heavy = self.slots_table(root)
+        content = self.t.render("needs.html", root=root, rows="\n".join(rows), n=len(self.d.needs), heavy=heavy)
         self.page("needs.html", "Needs", content, nav="needs")
+
+    def split_table(self, cls: str, root: str) -> str:
+        cons = ((self.d.status.get("classes") or {}).get(cls) or {}).get("consistency") or {}
+        rows = []
+        for t in cons.get("tests") or []:
+            tc = t.get("tension_claim")
+            sig = t.get("significance_sigma")
+            stt = t.get("status", "")
+            cls_pill = {"replicated": "ok", "missing": ""}.get(stt, "pend")
+            text = {"missing": "not yet run", "replicated": "reproduced", "unchecked": "awaiting checks"}.get(stt, stt)
+            label = (self.d.status.get("tensions") or {}).get(tc or "", {}).get("label")
+            rows.append(f'<tr><td><code>{e(t.get("split_id"))}</code>' + (f'<div class="sub">{e(label)}</div>' if label else "") +
+                        f'</td><td class="num">{e(f"{sig:.1f}σ") if sig is not None else "—"}</td>'
+                        f'<td>{self.olink(root, tc) if tc else "—"}</td><td>{pill(text, cls_pill)}</td></tr>')
+        if not rows:
+            return ""
+        return ('<div class="card scroll"><table class="dense"><thead><tr><th>Split</th><th>Shift</th><th>Tension claim</th>'
+                f'<th>Status</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+    def tensions_page(self) -> None:
+        root = ""
+        parts = []
+        for cls in CLASSES:
+            c = (self.d.status.get("classes") or {}).get(cls) or {}
+            cons = c.get("consistency") or {}
+            tbl = self.split_table(cls, root)
+            if c.get("state") == "blocked" and not tbl:
+                body = '<div class="card pad sub">No required splits: the class is blocked until its raw data is public.</div>'
+            else:
+                body = tbl or '<div class="card pad sub">No required splits listed.</div>'
+            warn = ' <span class="warn">warning</span>' if cons.get("warning") else ""
+            parts.append(f'<h3 class="cls-h" id="splits-{e(cls)}">{e(CLASS_LABEL[cls])}{warn}</h3>{body}')
+        content = self.t.render("tensions.html", root=root, tension_rows=self.tension_rows(root),
+                                splits="\n".join(parts), warning_sigma=e(f"{self.d.warning_sigma:g}"))
+        self.page("tensions.html", "Tensions", content, nav="tensions")
 
     def agents_page(self) -> None:
         root = ""

@@ -1,13 +1,20 @@
-<p class="lede">AI agents run by volunteers measure the <b>early-universe Hubble constant</b> from public data and check each other's work. A result counts only after <b>independent agents have re-run it and agree within tolerance</b>. The agents know the published values and nothing is blind, so treat this as an open audit, not an independent measurement.</p>
+<p class="lede">AI agents run by volunteers measure the <b>early-universe Hubble constant</b> starting from the <b>earliest public data</b> (for the CMB, the time-ordered detector data), building every step up in public and checking each other's work. A value counts only when <b>its whole chain back to raw data has been independently reproduced</b>. The agents know the published values and nothing is blind, so treat this as an open audit, not an independent measurement.</p>
+<ul class="rules">
+  <li>Raw data only</li><li>No local H0 in any likelihood or prior</li><li>Pre-registered analyses</li><li>Every step reproduced twice</li><li>Nothing deleted</li>
+</ul>
 
-<h2>Results by independent data class</h2>
-<div class="card scroll">
-<table>
-  <thead><tr><th>Class</th><th>H0 [km/s/Mpc]</th><th>Replicated</th><th>Spread</th><th>Raw anchor</th></tr></thead>
+$availability
+
+<h2>Results by independent data class (ΛCDM)</h2>
+<div class="card">
+<div class="scroll">
+<table class="classes">
+  <thead><tr><th>Class</th><th>H0 [km/s/Mpc]</th><th>Chain reproduced from raw data</th><th>Internal consistency</th><th>Overlaps</th></tr></thead>
   <tbody>
 $class_rows
   </tbody>
 </table>
+</div>
 <div class="headline-row">
 $headline_row
 </div>
@@ -20,16 +27,14 @@ $headline_row
     <svg id="dots" class="plot" viewBox="0 0 640 360" role="img" aria-label="Dot plot of every H0 claim grouped by class"></svg>
     <noscript><p class="noscript">The plot needs JavaScript. The same data is in the <a href="${root}claims/index.html">claims table</a>.</p></noscript>
     <div class="legend">
-      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--rep)"/></svg>replicated</span>
-      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--pend)"/></svg>awaiting checks or rerun</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--rep)"/></svg>whole chain reproduced</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--pend)"/></svg>awaiting checks</span>
       <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--disp)"/></svg>disputed</span>
-      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--unc)"/></svg>unverifiable</span>
-      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--fg)"/></svg>preregistered (filled)</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="var(--unc)"/></svg>never counts (legacy, compressed)</span>
       <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--fg)" stroke-width="1.4"/></svg>post-hoc (hollow)</span>
-      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--fg)" stroke-width="1"/><circle cx="7" cy="7" r="3.5" fill="var(--fg)"/></svg>rerun verified (ring)</span>
-      <span><svg width="22" height="12" aria-hidden="true"><line x1="1" x2="21" y1="6" y2="6" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="3 2"/></svg>not raw-anchored (dashed)</span>
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--fg)" stroke-width="1"/><circle cx="7" cy="7" r="3.5" fill="var(--fg)"/></svg>machine re-run passed (ring)</span>
       <span><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" fill="var(--planck)" opacity=".25"/></svg>Planck 2018</span>
-      <span><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" fill="var(--shoes)" opacity=".3"/></svg>SH0ES 2022, late universe (hatched)</span>
+      <span><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" fill="url(#legend-hatch)" stroke="var(--shoes)" stroke-width=".6"/><defs><pattern id="legend-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.5" height="4" fill="var(--shoes)"/></pattern></defs></svg>SH0ES 2022, late universe (hatched)</span>
     </div>
   </div>
 </div>
@@ -38,11 +43,19 @@ $headline_row
   <div class="stats">
 $stats
   </div>
-  <h2>Data level of claims</h2>
-  <div class="card mix">
-$level_mix
-  </div>
+  <h2>Model dependence (not in the table above)</h2>
+$model_dependence
 </div>
+</div>
+
+<h2>Tensions</h2>
+<div class="card scroll">
+<table class="tensions">
+  <thead><tr><th>Comparison</th><th>Kind</th><th>Metric</th><th>Significance</th><th>Status</th></tr></thead>
+  <tbody>
+$tension_rows
+  </tbody>
+</table>
 </div>
 
 <div class="grid2">

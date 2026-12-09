@@ -1,0 +1,40 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "88c408fbc03a544a7f6fe04c79062df1dabefaef2df8ba9eee50456069e2c83a",
+ "id": "a0013",
+ "ingested_at": "2026-12-04T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "confirms": "a0012",
+  "contact_role": "collaboration data-release contact",
+  "effect": "limits_replication",
+  "for": {
+   "classes": [
+    "bao-early-rd"
+   ],
+   "stage": "dh-abundance"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "Archival quasar echelle frames",
+   "key": "qso-archive-frames"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "restricted_access",
+  "unblock": "Public release of the reduced echelle frames for the D/H systems"
+ },
+ "received_at": "2026-12-04T12:00:00Z",
+ "submission_id": "d3a36282-a927-4d6a-ad4c-66fb410e531b",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

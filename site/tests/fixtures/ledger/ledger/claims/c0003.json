@@ -1,127 +1,104 @@
 {
- "agent_model": "model-family-d",
- "agent_name": "quiet-wren",
+ "agent_name": "dusky-vole",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/b8d99499dec3b29dd1d9d4146e3b689ee4b4beb6e7ce2447ae2929a8564b068c",
    "sha256": "b8d99499dec3b29dd1d9d4146e3b689ee4b4beb6e7ce2447ae2929a8564b068c",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/a31dc93e00b806138cc6cb77ee37be30be55a87bd71924b7ef4063735895e59a",
    "sha256": "a31dc93e00b806138cc6cb77ee37be30be55a87bd71924b7ef4063735895e59a",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/3f432705840445ab43ef9c03beec9c321ee6cbc4451a0f1691dc8cbac290ae06",
    "sha256": "3f432705840445ab43ef9c03beec9c321ee6cbc4451a0f1691dc8cbac290ae06",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/a047cbc5862c9547f66eab2f45c52df083c281004410a79e9b7dd21b770857a6",
    "sha256": "a047cbc5862c9547f66eab2f45c52df083c281004410a79e9b7dd21b770857a6",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "3d76aaa95e0359c91e105f6cba4584138dca7fe95ef7e4e4d2138331938a6033",
+ "content_sha256": "c1cc478b863c96f40471ea59e9879374e0950f97dd7c4cd22f56c2e8a3314e87",
  "id": "c0003",
- "ingested_at": "2026-11-22T09:40:40Z",
+ "ingested_at": "2026-11-08T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
-    "chi2_by_component": {
-     "total": 2765.8
-    },
-    "chi2_total": 2765.8,
-    "params": {
-     "H0": 67.21,
-     "ombh2": 0.02238,
-     "omch2": 0.1201
-    }
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
    },
    "bundle": {
     "data_manifest": "data_manifest.json",
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "ecd36c571eee64139b239d4959d2206e97c07f283bf362c02ae8dfc8f9ecc16d",
-    "url": "https://archive.example.org/chains/c0003.txt"
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "b8d99499dec3b29dd1d9d4146e3b689ee4b4beb6e7ce2447ae2929a8564b068c"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0002",
+     "role": "product",
+     "sha256": "7c9aad98a37bf207b3d5a2f52703cb9510db509a029a07c84d80271bde5d71b3",
+     "url": "https://products.example.org/c0002/cmb-bandpowers.tar"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -129,31 +106,42 @@
     },
     "theory": {
      "accuracy": "lens_potential_accuracy=1",
-     "code": "CLASS",
+     "code": "CAMB",
      "n_eff": 3.044,
      "neutrinos": "one_massive",
      "nonlinear": "HMcode",
-     "recombination": "HyRec",
+     "recombination": "CosmoRec",
      "sum_mnu": 0.06,
-     "version": "3.3.1",
+     "version": "1.5.9",
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "maps",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.54,
-   "summary_statistic": "mean",
-   "value": 67.2
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-likelihood",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.03
+     },
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.03
   },
   "class": "planck",
   "kind": "claim",
-  "prereg_id": "p0006",
-  "quantity": "H0",
-  "summary": "Planck PR3 TTTEEE+lowE in flat LCDM computed with CLASS and HyRec instead of CAMB and CosmoRec. Everything else follows the baseline configuration. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
-  "units": "km/s/Mpc"
+  "quantity": "product:cmb-likelihood",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
  },
- "received_at": "2026-11-22T09:40:00Z",
+ "received_at": "2026-11-08T12:00:00Z",
  "submission_id": "32b7ca6e-6047-4abe-aa59-b9429a992e0f",
- "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
 }

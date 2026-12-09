@@ -1,0 +1,163 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/e76414e36112f770bd14bed970cfbc7ed5910c1141dd264c1c1310f902cb18a4",
+   "sha256": "e76414e36112f770bd14bed970cfbc7ed5910c1141dd264c1c1310f902cb18a4",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/d07c05e8fe4bd2aae753925ddbbb938f1601c988c173eb8c050e72acb4e7c479",
+   "sha256": "d07c05e8fe4bd2aae753925ddbbb938f1601c988c173eb8c050e72acb4e7c479",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/a4851733ff2ff6a6929fa3d7aa4e4388b6073e64a580f252e28c18aef180e88a",
+   "sha256": "a4851733ff2ff6a6929fa3d7aa4e4388b6073e64a580f252e28c18aef180e88a",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/1215a45c49f95b5d2dfb84642e05d3edaaebe36c6d74780b06548bb6ba4e57e3",
+   "sha256": "1215a45c49f95b5d2dfb84642e05d3edaaebe36c6d74780b06548bb6ba4e57e3",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "4dd65c8cc8fb8579075fedf4c40c8b3ad8a03072a2c84754bb4354e8614ad69e",
+ "id": "k0022",
+ "ingested_at": "2026-11-20T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.26,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "e76414e36112f770bd14bed970cfbc7ed5910c1141dd264c1c1310f902cb18a4"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0017",
+     "role": "product",
+     "sha256": "ab6f5b622e68e60a6eb9714b5dbcf51f0b0c6179debdb2676ceeef8ba0ecbcfe",
+     "url": "https://products.example.org/c0017/cmb-lensing-reconstruction.tar"
+    },
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "knobs": {
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "lensing": [
+       8,
+       400
+      ]
+     },
+     "foreground_model": "own-hardened",
+     "lensing_reconstruction": true,
+     "likelihood": "own-lensing",
+     "lowl_tt": "other",
+     "spectra": [
+      "lensing"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CLASS",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "HyRec",
+     "sum_mnu": 0.06,
+     "version": "3.3.1",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 1.15,
+   "summary_statistic": "mean",
+   "value": 68.25
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0018"
+ },
+ "received_at": "2026-11-20T12:00:00Z",
+ "submission_id": "5826fa92-3cda-4ad3-a799-0f974e169f82",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

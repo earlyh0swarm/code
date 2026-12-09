@@ -1,0 +1,39 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [],
+ "content_sha256": "2bdb67a014bc3deb0e854c75f16f60b2e18a685865c31c928328026c981d808c",
+ "id": "a0010",
+ "ingested_at": "2026-11-02T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "contact_role": "collaboration data-release contact",
+  "effect": "limits_replication",
+  "for": {
+   "classes": [
+    "bao-early-rd"
+   ],
+   "stage": "dh-abundance"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "Archival quasar echelle frames",
+   "key": "qso-archive-frames"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "restricted_access",
+  "unblock": "Public release of the reduced echelle frames for the D/H systems"
+ },
+ "received_at": "2026-11-02T12:00:00Z",
+ "submission_id": "9fd46a7e-0e6f-4d10-af4c-b0c6b4913936",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

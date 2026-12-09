@@ -1,0 +1,134 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/121a5e671af10c402a1947206c5aeb617b7d4ac0010167418039cdb0684362a2",
+   "sha256": "121a5e671af10c402a1947206c5aeb617b7d4ac0010167418039cdb0684362a2",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/b981f27d695c7947118cc1ad01e7847442f954bd910ff201b478cd59ee46a74a",
+   "sha256": "b981f27d695c7947118cc1ad01e7847442f954bd910ff201b478cd59ee46a74a",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/eb2f2bd0c668fa00b9054c7f0509183653753ddbbc238f88f7c604256c047ae0",
+   "sha256": "eb2f2bd0c668fa00b9054c7f0509183653753ddbbc238f88f7c604256c047ae0",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/fb576ea758e0b62a1137b527bf240111fb747b22458551e01607aae384162db8",
+   "sha256": "fb576ea758e0b62a1137b527bf240111fb747b22458551e01607aae384162db8",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "22be456a22c06012bc03eb48c1dbc6975b9d46109e2d27657d914ff06993161b",
+ "id": "k0046",
+ "ingested_at": "2026-11-21T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "121a5e671af10c402a1947206c5aeb617b7d4ac0010167418039cdb0684362a2"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "sigma": 0.2,
+   "summary_statistic": "profile",
+   "value": 0.7
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0034"
+ },
+ "received_at": "2026-11-21T12:00:00Z",
+ "submission_id": "3dd7657b-647f-412c-a044-b9893b5df2f8",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

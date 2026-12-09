@@ -146,10 +146,21 @@ class BuildTest(unittest.TestCase):
         self.assertEqual({k["agrees"] for k in checks}, {True, False, None})
         self.assertEqual({k["verified"] for k in checks}, {True, False, None})
         self.assertEqual({k["counted"] for k in checks}, {True, False})
-        anchors = {c["anchor_status"] for s in (self.status, recipe) for c in s["classes"].values()}
-        self.assertEqual(anchors, set(clprops["anchor_status"]["enum"]))
+        self.assertEqual({c["state"] for c in self.status["classes"].values()}, set(clprops["state"]["enum"]))
+        self.assertEqual({x["status"] for c in self.status["classes"].values() for x in c.get("chain_depth", [])},
+                         set(clprops["chain_depth"]["items"]["properties"]["status"]["enum"]))
         self.assertEqual({self.status["headline"]["mode"], recipe["headline"]["mode"]}, {"class_table_only", "recipe"})
         self.assertEqual({c["derived_class"] for c in claims}, set(cprops["derived_class"]["enum"]))
+        self.assertEqual({c["mirror"]["state"] for c in claims if "mirror" in c},
+                         set(cprops["mirror"]["properties"]["state"]["enum"]))
+        aprops = schema["properties"]["availability"]["additionalProperties"]["properties"]
+        self.assertEqual({a["state"] for a in self.status["availability"].values()}, set(aprops["state"]["enum"]))
+        vocab = (REPO / "contracts/vocab.yaml").read_text()
+        effects = set(re.search(r"^availability_effect: \[(.*)\]", vocab, re.M).group(1).replace(" ", "").split(","))
+        kinds = set(re.search(r"^tension_kinds: \[(.*)\]", vocab, re.M).group(1).replace(" ", "").split(","))
+        self.assertEqual({a["effect"] for a in self.status["availability"].values()}, effects)
+        self.assertEqual({t["kind"] for t in self.status["tensions"].values()}, kinds)
+        self.assertTrue(any(c["consistency"].get("warning") for c in self.status["classes"].values()))
 
     def test_validator_rejects_bad_input(self):
         bad = json.loads(json.dumps(self.status))
@@ -166,7 +177,7 @@ class BuildTest(unittest.TestCase):
         for p in sorted((FIX / "ledger" / "ledger").glob("*s/*.json")):
             o = json.loads(p.read_text())
             kind = o["kind"]
-            schema = f"{kind}.schema.json" if kind in ("claim", "check", "prereg") else "minor.schema.json"
+            schema = f"{kind}.schema.json" if kind in ("claim", "check", "prereg", "availability") else "minor.schema.json"
             self.assert_valid(schema, o["payload"], p.name)
         for p in sorted((FIX / "ledger" / "reruns").glob("*.json")):
             self.assert_valid("rerun_result.schema.json", json.loads(p.read_text()), p.name)
@@ -186,7 +197,8 @@ class BuildTest(unittest.TestCase):
     # ------------------------------------------------------------------ outputs
     def test_outputs_exist(self):
         o = self.out
-        must = ["index.html", "claims/index.html", "needs.html", "agents.html", "how-it-works.html",
+        must = ["index.html", "claims/index.html", "needs.html", "agents.html", "how-it-works.html", "tensions.html",
+                "v1/availability.json", "v1/tensions.json",
                 "static/plots.js", "static/style.css", ".nojekyll", "contracts/rules.md",
                 "v1/status.json", "v1/claims.json", "v1/needs.json", "v1/export.jsonl", "v1/vocab.yaml"]
         must += [f"claims/{c}.html" for c in self.claim_ids] + [f"v1/claims/{c}.json" for c in self.claim_ids]
@@ -241,9 +253,9 @@ class BuildTest(unittest.TestCase):
         src = json.loads((FIX / "needs.json").read_text())
         self.assertEqual(d["needs"], src)
         for n in d["needs"]:
-            self.assertIn(n["kind"], {"check", "claim", "anchor", "baseline"})
+            self.assertIn(n["kind"], {"check", "claim", "stage", "split", "availability", "calibration", "dispute", "idea"})
             self.assertIn(n["tier"], {"starter", "standard", "heavy"})
-            self.assertEqual(set(n["cost"]), {"cpu_hours", "download_gb", "needs_mcmc", "install_risk"})
+            self.assertEqual(set(n["cost"]), {"cpu_hours", "download_gb", "needs_mcmc", "install_risk", "facility"})
             self.assertIn(n["cost"]["install_risk"], {"low", "med", "high"})
             for k in ("need_id", "class", "reason"):
                 self.assertIn(k, n)
@@ -293,14 +305,17 @@ class BuildTest(unittest.TestCase):
     def test_tables_work_without_js(self):
         """The class table, claims table and claim pages are server-rendered."""
         home = (self.out / "index.html").read_text()
-        for cls in ("bao-early-rd", "ground-cmb", "planck", "rd-free"):
+        for cls in ("bao-early-rd", "cmb-lensing", "ground-cmb", "planck", "rd-free"):
             self.assertIn(f"#class={cls}", home)
-        self.assertIn("68.31 ± 0.62", home)
+        self.assertIn("68.60 ± 0.64", home)
+        self.assertIn("67.36 ± 0.55", home)
         claims = (self.out / "claims/index.html").read_text()
         for cid in self.claim_ids:
             self.assertIn(f'href="{cid}.html"', claims)
         page = (self.out / "claims/c0004.html").read_text()
-        for word in ("k0005", "same-data", "≤ 0.5σ", "1.47σ", "disagrees", "Provenance", "Fingerprint"):
+        for word in ("Chain from raw data", "planck-pr4-npipe-tod", "c0001", "c0002", "c0003", "k0007",
+                     "same data, different method", "0.21σ / 0.5σ", "matches pre-registration", "H0 prior",
+                     "flat 20–100", "Provenance", "Fingerprint", "cmb-low-vs-high-ell"):
             self.assertIn(word, page)
 
     def test_embedded_json_is_safe(self):
@@ -309,11 +324,16 @@ class BuildTest(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertNotIn("<", m.group(1))
         data = json.loads(m.group(1))
-        ids = {p["id"] for g in data["dots"]["groups"] for p in g["points"]}
-        self.assertNotIn("c0014", ids)  # superseded
-        self.assertNotIn("c0016", ids)  # withdrawn
-        self.assertNotIn("c0017", ids)  # omega_b, not H0
-        self.assertIn("c0001", ids)
+        pts = {p["id"]: p for g in data["dots"]["groups"] for p in g["points"]}
+        ids = set(pts)
+        self.assertNotIn("c0013", ids)  # superseded
+        self.assertNotIn("c0012", ids)  # withdrawn
+        self.assertNotIn("c0025", ids)  # omega_b, not H0
+        self.assertNotIn("c0001", ids)  # a product stage, not H0
+        self.assertEqual(pts["c0004"]["st"], "rep")   # whole chain reproduced
+        self.assertEqual(pts["c0006"]["st"], "disp")
+        self.assertEqual(pts["c0018"]["st"], "pend")  # replicated chain incomplete
+        self.assertEqual(pts["c0011"]["st"], "unc")   # legacy, never counts
         self.assertEqual({b["v"] for b in data["dots"]["bands"]}, {67.4, 73.04})
 
     def test_no_local_paths_in_output(self):
@@ -341,13 +361,91 @@ class BuildTest(unittest.TestCase):
                       "--code-url", "https://code.example.org/repo", "--code-commit", "0123456789abcdef")
             self.assertEqual(r.returncode, 0, r.stderr)
             home = (out / "index.html").read_text()
-            self.assertIn("67.71 ± 0.38", home)
-            self.assertIn("χ² = 2.9 / 2", home)
-            self.assertIn("missing", home)
+            self.assertIn("67.83 ± 0.41", home)
+            self.assertIn("χ² = 2.66 / 1", home)
+            self.assertIn("PTE 0.10", home)
             self.assertIn("https://code.example.org/repo/blob/0123456789abcdef/contracts/rules.md", home)
             self.assertFalse((out / "contracts/rules.md").exists())
             st = json.loads((out / "v1/status.json").read_text())
             self.assertEqual((st["generated_at"], st["ledger_commit"]), ("2026-12-09T00:00:00Z", "abc1234"))
+
+    def test_chi2_only_in_recipe_mode(self):
+        home = (self.out / "index.html").read_text()
+        self.assertIn("not yet published", home)
+        self.assertNotIn("χ²", home.split("Every H0 claim")[0])
+        self.assertNotIn("PTE", home)
+
+    def test_front_page_order(self):
+        home = (self.out / "index.html").read_text()
+        marks = ["Data needed to replicate, but not public", "Results by independent data class", "Every H0 claim",
+                 "Model dependence", "<h2>Tensions</h2>", "Class values over time", "Latest"]
+        pos = [home.index(m) for m in marks]
+        self.assertEqual(pos, sorted(pos))
+
+    def test_availability_block(self):
+        home = (self.out / "index.html").read_text()
+        self.assertIn("<b>1 of 5</b> classes cannot be rebuilt from public raw data", home)
+        self.assertIn("<b>2</b> more steps", home)
+        for word in ("ACT time-ordered data", "confirmed by 2 agents", "unconfirmed: needs a second agent",
+                     "blocks a whole class", "limits who can replicate", "step uses a substitute",
+                     "released · step reopened", "Thank you", "The scheduled DR2 spectra release", "34 days"):
+            self.assertIn(word, home)
+        # the blocked class keeps its row and its reason, linked to the finding
+        row = home[home.index('id="class-ground-cmb"'):]
+        row = row[:row.index("</tr>")]
+        self.assertIn("blocked", row)
+        self.assertIn('href="#avail-a0001"', row)
+        self.assertIn('id="avail-a0001"', home)
+        d = json.loads((self.out / "v1/availability.json").read_text())
+        self.assertEqual(d["availability"], self.status["availability"])
+        self.assertEqual(d["availability_summary"], self.status["availability_summary"])
+        self.assertEqual([x["id"] for x in d["closed"]], ["a0010"])
+        self.assertEqual(len(d["open"]) + len(d["closed"]), len(self.status["availability"]))
+        self.assertIn("a0013", d["closed"][0]["posts"])
+
+    def test_class_table_chain_and_consistency(self):
+        home = (self.out / "index.html").read_text()
+        row = home[home.index('id="class-bao-early-rd"'):]
+        row = row[:row.index("</tr>")]
+        for word in ("redshifts", "clustering", "BAO fit", "D/H", "rates", "worst split 3.1σ", "c0033",
+                     "4 of 5 required splits not yet run", "CMB lensing, Sound-horizon-free"):
+            self.assertIn(word, row)
+        lens = home[home.index('id="class-cmb-lensing"'):]
+        lens = lens[:lens.index("</tr>")]
+        self.assertIn('class="pend"', lens)  # reconstruction in progress
+        self.assertIn('class="no"', lens)    # spectrum not started
+        self.assertIn("early dark energy", home)  # model dependence box
+
+    def test_tensions(self):
+        d = json.loads((self.out / "v1/tensions.json").read_text())
+        self.assertEqual(set(d["tensions"]), set(self.status["tensions"]))
+        self.assertEqual(d["tensions"]["c0032"]["tension"]["compares"][1]["reference_only"], True)
+        self.assertEqual(set(d["consistency"]), set(self.status["classes"]))
+        page = (self.out / "tensions.html").read_text()
+        for word in ("between instruments", "same epoch, different physics", "reference side", "3.1σ",
+                     "≥ warning level", "cmb-AL-free", "not yet run", "blocked until its raw data is public"):
+            self.assertIn(word, page)
+
+    def test_claim_page_chain_strip(self):
+        page = (self.out / "claims/c0026.html").read_text()
+        strip = page[page.index("chainstrip"):page.index("Checks on this claim")]
+        for cid in ("c0020", "c0021", "c0022", "c0023", "c0024", "c0025"):
+            self.assertIn(cid, strip)
+        for word in ("desi-dr1-spectra", "qso-echelle-archive", "exfor-dpg", "shard sample", "4 of 4 sampled shards passed",
+                     "hub copy complete", "reproduced 2×", "match_fraction"):
+            self.assertIn(word, strip)
+        lens = (self.out / "claims/c0017.html").read_text()
+        self.assertIn("3 of 4 sampled shards passed", lens)
+        self.assertIn("hub copy failed", lens)
+        self.assertIn("hash mismatch", lens)
+        self.assertIn("hub copy in progress", (self.out / "claims/c0003.html").read_text())
+        self.assertIn("Not rooted in raw data", (self.out / "claims/c0011.html").read_text())
+
+    def test_needs_page_slots(self):
+        page = (self.out / "needs.html").read_text()
+        for word in ("free slots: 0 producer, 1 reproduction", "1 in progress", "Hub-drawn sample", "lease expired",
+                     "leased until", "Lensing reconstruction"):
+            self.assertIn(word, page)
 
     def test_refuses_to_replace_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,0 +1,15 @@
+<h1 class="page">Tensions</h1>
+<p class="lede">A tension is a claim like any other: pre-registered, re-run and reproduced. Two reproductions agree when their significances differ by at most 0.5σ. A reproduced internal split at or above <b>$warning_sigma σ</b> puts a warning on its class; the class value is still shown. Sides marked as reference are published products used only for comparison, because their raw data is not public. The same data is in <a href="${root}v1/tensions.json">v1/tensions.json</a>.</p>
+
+<h2>All tension claims</h2>
+<div class="card scroll">
+<table class="tensions">
+  <thead><tr><th>Comparison</th><th>Kind</th><th>Metric</th><th>Significance</th><th>Status</th></tr></thead>
+  <tbody>
+$tension_rows
+  </tbody>
+</table>
+</div>
+
+<h2>Required internal splits, by class</h2>
+$splits

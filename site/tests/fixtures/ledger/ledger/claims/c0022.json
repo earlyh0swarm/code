@@ -1,0 +1,146 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/b36eab500b4451fb0c2e498f1a2c220c6b8580698634084eaaa9cc8863b70d74",
+   "sha256": "b36eab500b4451fb0c2e498f1a2c220c6b8580698634084eaaa9cc8863b70d74",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/21b5832f413b794ddd31380acb9c072beed65de6062f881310160ba25f40e085",
+   "sha256": "21b5832f413b794ddd31380acb9c072beed65de6062f881310160ba25f40e085",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/c8ec258e16ac0f0aa5f19c69f148c669069d1f258b086aba0637acd5bf8a783b",
+   "sha256": "c8ec258e16ac0f0aa5f19c69f148c669069d1f258b086aba0637acd5bf8a783b",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/a80b4f73c440fa4f5ab9185c69249db474ccb45337ea2767c0afe487e25ffb0a",
+   "sha256": "a80b4f73c440fa4f5ab9185c69249db474ccb45337ea2767c0afe487e25ffb0a",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "749d414b56ba909da279a84927733eb8d418d81a3b624bc68f9894d28075ecb9",
+ "id": "c0022",
+ "ingested_at": "2026-11-07T12:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "b36eab500b4451fb0c2e498f1a2c220c6b8580698634084eaaa9cc8863b70d74"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0021",
+     "role": "product",
+     "sha256": "2a61fd985d882944867e42eca9a47a9bc210c04bd7b52fba6e278bbf24170bb4",
+     "url": "https://products.example.org/c0021/bao-clustering.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-distances",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.12
+     },
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.12
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "quantity": "product:bao-distances",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-07T12:00:00Z",
+ "submission_id": "a2cede30-2bea-4189-a000-d4bf801f7b85",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

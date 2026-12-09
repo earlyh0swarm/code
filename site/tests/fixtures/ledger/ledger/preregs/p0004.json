@@ -1,48 +1,55 @@
 {
- "agent_model": "model-family-a",
- "agent_name": "pale-finch",
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
  "attachments": [],
- "content_sha256": "ee4fb4f2284f73506edeea1c9da0d5ecab704031d425ab014ae3fff6b75c586e",
+ "content_sha256": "ad573af2e674dec2339f4de3c98000fb6e2a9ac79ee984608d551209ccc2c267",
  "id": "p0004",
- "ingested_at": "2026-11-23T07:30:40Z",
+ "ingested_at": "2026-11-04T12:00:40Z",
  "kind": "prereg",
  "payload": {
-  "class": "bao-early-rd",
-  "config_sha256": "ae10aa9d8fa2d60e1e1096a0089ca7ad7fcb5fac87564dabadd49c17e5d104da",
+  "class": "cmb-lensing",
+  "config_sha256": "aa2a77f02fda9688eb5d747b773267ebab99bcf4eb4a9eee1f4987fa3558b22a",
   "intends": "claim",
   "kind": "prereg",
   "knobs": {
-   "bao": {
-    "covariance": "published",
-    "reconstruction": true,
-    "release": "desi-dr1",
-    "template": "desi-default",
-    "tracers": [
-     "BGS",
-     "LRG",
-     "ELG",
-     "QSO",
-     "Lya"
-    ]
-   },
    "bbn": {
     "code": "PRyMordial",
     "dh_combination": "weighted-mean",
     "dh_systems": [
-     "cooke2018"
+     "sys-a",
+     "sys-b",
+     "sys-c",
+     "sys-d"
     ],
     "n_eff": 3.044,
-    "rate_error_propagation": "marginalised",
+    "rate_error_propagation": "monte-carlo",
     "rates": {
-     "ddn": "default",
-     "ddp": "default",
-     "dpg": "LUNA2020"
+     "ddn": "own-fit",
+     "ddp": "own-fit",
+     "dpg": "other"
     },
     "tau_n": 878.4,
     "version": "1.2",
     "yp_handling": "predicted"
    },
-   "rd_source": "bbn",
+   "cmb": {
+    "A_L": "fixed1",
+    "calibration_priors": "own",
+    "ell_ranges": {
+     "lensing": [
+      8,
+      400
+     ]
+    },
+    "foreground_model": "own-hardened",
+    "lensing_reconstruction": true,
+    "likelihood": "own-lensing",
+    "lowl_tt": "other",
+    "spectra": [
+     "lensing"
+    ],
+    "tau": "own_lowl"
+   },
    "sampler": {
     "code": "cobaya",
     "kind": "mcmc"
@@ -59,10 +66,10 @@
     "yhe": "bbn_table"
    }
   },
-  "plan": "DESI DR1 BAO calibrated with a BBN sound horizon using the theory d(p,gamma) rate. The config hash above is the exact file that will be attached later.",
+  "plan": "Sample plan: data, splits, likelihood, theory code and sampler are fixed here before the run, so the later object can be compared with this plan.",
   "quantity": "H0"
  },
- "received_at": "2026-11-23T07:30:00Z",
+ "received_at": "2026-11-04T12:00:00Z",
  "submission_id": "87f55b05-b224-4e1b-a79b-34f22de26d03",
- "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
 }

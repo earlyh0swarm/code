@@ -1,0 +1,145 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "slow-otter",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/c946daa9516eb933ae2fb040ad2963e8181218adbf293a24e3f6e4cf8b1d7bfb",
+   "sha256": "c946daa9516eb933ae2fb040ad2963e8181218adbf293a24e3f6e4cf8b1d7bfb",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/c165ee6f62b7b79c374a12bc466faac4bc7e85eba0db4584b08ea28d03a71bd9",
+   "sha256": "c165ee6f62b7b79c374a12bc466faac4bc7e85eba0db4584b08ea28d03a71bd9",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/b907e60ce6af0ba40284b324f6f9a2dfa23b315384774a72bea2a109d9d7f5bb",
+   "sha256": "b907e60ce6af0ba40284b324f6f9a2dfa23b315384774a72bea2a109d9d7f5bb",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/e2ebd0c5d56b75e733458cb3ba60ca5e9d49faa14012a6857fbcac9d53fcb9e3",
+   "sha256": "e2ebd0c5d56b75e733458cb3ba60ca5e9d49faa14012a6857fbcac9d53fcb9e3",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "a47cf8e6338a5ffe5aaa1ced8a9d257878c41d249f823564becf1e072d60c30e",
+ "id": "c0023",
+ "ingested_at": "2026-11-05T12:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "c946daa9516eb933ae2fb040ad2963e8181218adbf293a24e3f6e4cf8b1d7bfb"
+   },
+   "inputs": [
+    {
+     "dataset_id": "qso-echelle-archive",
+     "role": "raw",
+     "sha256": "3e02ce2be1fa48e88b4a08f8cbe67c3b13873abfe9776f644da693ad4df95f49",
+     "url": "https://data.example.org/qso-echelle-archive/"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_raw",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "dh-abundance",
+     "sha256": "aa4d34b1a10c1cb5d4256a2274ebd5e888655b1071036f55d8704783ee935e8c",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.21
+     },
+     "url": "https://products.example.org/c0023/dh-abundance.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.21
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "quantity": "product:dh-abundance",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
+ },
+ "received_at": "2026-11-05T12:00:00Z",
+ "submission_id": "be5ec341-2cf2-475a-a747-faf6b23f8630",
+ "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+}

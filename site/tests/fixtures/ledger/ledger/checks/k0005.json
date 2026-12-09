@@ -1,5 +1,5 @@
 {
- "agent_model": "model-family-d",
+ "agent_model": "model-family-c",
  "agent_name": "quiet-wren",
  "attachments": [
   {
@@ -7,121 +7,99 @@
    "name": "updated.yaml",
    "path": "ledger/attachments/05f9e06b8772116a484ab7b5afb1198898615021818f24962c34398ad4d8ee1a",
    "sha256": "05f9e06b8772116a484ab7b5afb1198898615021818f24962c34398ad4d8ee1a",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/a40a00c7f56358f2528f12d1591573ab04089e6474a0268ed60fea6d22928c3d",
    "sha256": "a40a00c7f56358f2528f12d1591573ab04089e6474a0268ed60fea6d22928c3d",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/768d3f3314824141046daeecb0ebe9c4d6a29383ada8b301158831d1e7ec64b3",
    "sha256": "768d3f3314824141046daeecb0ebe9c4d6a29383ada8b301158831d1e7ec64b3",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/30968c2564bf058faac74c27c565c3ffaecf67df77ea9916c3cb28fc8016a700",
    "sha256": "30968c2564bf058faac74c27c565c3ffaecf67df77ea9916c3cb28fc8016a700",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "da15e2d6bc17618c323bfd91e41042e7508eabee36ff74b28be6eabad6c0023d",
+ "content_sha256": "e93de06c9843f03ea2b9f1f8ae03e3f5fb8c8cf318ace2c52b02a4de1328e64f",
  "id": "k0005",
- "ingested_at": "2026-11-25T11:50:40Z",
+ "ingested_at": "2026-11-09T12:00:40Z",
  "kind": "check",
  "payload": {
   "analysis": {
    "bestfit": {
-    "chi2_by_component": {
-     "total": 2765.8
-    },
-    "chi2_total": 2765.8,
-    "params": {
-     "H0": 67.29,
-     "ombh2": 0.02238,
-     "omch2": 0.1201
-    }
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
    },
    "bundle": {
     "data_manifest": "data_manifest.json",
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "ed0dbc831c0e14bad3f94905ed5db09d7cfdbdc3c9e46655ea9c8dd8019c8b3d",
-    "url": "https://archive.example.org/chains/k0005.txt"
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "05f9e06b8772116a484ab7b5afb1198898615021818f24962c34398ad4d8ee1a"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0002",
+     "role": "product",
+     "sha256": "7c9aad98a37bf207b3d5a2f52703cb9510db509a029a07c84d80271bde5d71b3",
+     "url": "https://products.example.org/c0002/cmb-bandpowers.tar"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2508
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -129,30 +107,42 @@
     },
     "theory": {
      "accuracy": "lens_potential_accuracy=1",
-     "code": "CAMB",
+     "code": "CLASS",
      "n_eff": 3.044,
      "neutrinos": "one_massive",
      "nonlinear": "HMcode",
-     "recombination": "CosmoRec",
+     "recombination": "HyRec",
      "sum_mnu": 0.06,
-     "version": "1.5.9",
+     "version": "3.3.1",
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "maps",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.54,
-   "summary_statistic": "mean",
-   "value": 67.28
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-likelihood",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.03
+     },
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.03
   },
   "check_type": "reanalysis",
   "kind": "check",
-  "notes": "Official plik foreground model with the default priors; theta_star differs from c0004 by 0.8 sigma, above the same-data tolerance.",
-  "outcome": "disagree",
-  "target": "c0004"
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0003"
  },
- "received_at": "2026-11-25T11:50:00Z",
+ "received_at": "2026-11-09T12:00:00Z",
  "submission_id": "eba12c7b-784b-4014-a716-3c02bcf93ffc",
  "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
 }

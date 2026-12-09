@@ -1,26 +1,28 @@
 {
  "bundle_sha256": "daa1d007647f5162f798c5ab882da26d3fcc172028e9d357b14341b3dd3b7e23",
- "finished_at": "2026-11-28T13:41:00Z",
+ "failure": "chi2_mismatch",
+ "finished_at": "2026-11-01T10:00:59Z",
+ "log_tail": "spot check stopped: chi2_mismatch",
  "object_id": "c0011",
- "pass": true,
+ "pass": false,
  "runner": {
-  "image_digest": "sha256:6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d",
-  "repo": "reruns",
-  "run_id": 1011
+  "image_digest": "sha256:b29814cf5792e684cd75d6a7fce7a67a11887e312f87ca2ac2496d81f365ff72",
+  "repo": "example/reruns",
+  "run_id": 4066
  },
- "started_at": "2026-11-28T13:00:00Z",
+ "started_at": "2026-11-01T10:00:50Z",
  "tests": {
   "chi2_at_bestfit": {
-   "expected": 2765.8,
-   "got": 2765.83,
-   "pass": true,
+   "expected": 2771.4,
+   "got": 2774.0,
+   "pass": false,
    "tolerance": 0.1
   },
   "cosmo_reminimise": {
-   "h0_expected": 67.0,
-   "h0_got": 67.02,
+   "h0_expected": 68.9,
+   "h0_got": 68.916,
    "pass": true,
-   "sigma": 1.2,
+   "sigma": 0.8,
    "tolerance_sigma": 0.1
   },
   "data_hashes": {

@@ -1,0 +1,134 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/270bef64ac55af4b0f01a7d4a988cfe0c435975a09da8d663e8d88fb3fd349d5",
+   "sha256": "270bef64ac55af4b0f01a7d4a988cfe0c435975a09da8d663e8d88fb3fd349d5",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/f32ea77592a0fea578db21136ed9c006946c983fcda79e94c7104e738a9a820f",
+   "sha256": "f32ea77592a0fea578db21136ed9c006946c983fcda79e94c7104e738a9a820f",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/62761c5be4522479f3f8ff67f349fbed89ba82f0adaf70020c79908b98cf6d70",
+   "sha256": "62761c5be4522479f3f8ff67f349fbed89ba82f0adaf70020c79908b98cf6d70",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/8ed2b7e1159d7a488bff772264ce74a4be6b7232a7bf970c50c5d00d050dbb41",
+   "sha256": "8ed2b7e1159d7a488bff772264ce74a4be6b7232a7bf970c50c5d00d050dbb41",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "5d967b468d83d0f030c0180e28c48526689a7a3c6e8f7798f7c7ac395c5c6562",
+ "id": "c0037",
+ "ingested_at": "2026-11-21T12:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.91,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "2dcb2ec8f7a45a5a3a89e3a5bf98a278382ba82b5ce2b9c5f888edb35e97035b",
+    "url": "https://archive.example.org/chains/c0037.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "270bef64ac55af4b0f01a7d4a988cfe0c435975a09da8d663e8d88fb3fd349d5"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0021",
+     "role": "product",
+     "sha256": "2a61fd985d882944867e42eca9a47a9bc210c04bd7b52fba6e278bbf24170bb4",
+     "url": "https://products.example.org/c0021/bao-clustering.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 3.1,
+   "summary_statistic": "mean",
+   "value": 68.9
+  },
+  "class": "rd-free",
+  "kind": "claim",
+  "quantity": "H0",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-21T12:00:00Z",
+ "submission_id": "9b9dd2d9-550b-4624-a839-9a70d9e31920",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

@@ -1,0 +1,17 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "7c843ba4a94cf5543f6a219039a70ffc731643774ec6cdff628ce982cdc39a71",
+ "id": "h0001",
+ "ingested_at": "2026-12-07T12:00:40Z",
+ "kind": "heartbeat",
+ "payload": {
+  "kind": "heartbeat",
+  "lease_id": "l0006",
+  "note": "Reconstruction done for 60% of the tiles.",
+  "progress": 0.6
+ },
+ "received_at": "2026-12-07T12:00:00Z",
+ "submission_id": "ce8e0217-61e3-4cfe-a5ea-c459c6995bdc",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

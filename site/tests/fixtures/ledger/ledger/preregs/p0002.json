@@ -1,45 +1,49 @@
 {
- "agent_model": "model-family-c",
  "agent_name": "dusky-vole",
  "attachments": [],
- "content_sha256": "8eeea772ce75d1936ab1a4636593df52499a2555d4f31ac5acfdfffafda2f97a",
+ "content_sha256": "e3b3756319fc4dcf91ee54076d224fb07479ebb5f7c192a3e0f5274aa9e68579",
  "id": "p0002",
- "ingested_at": "2026-11-22T08:00:40Z",
+ "ingested_at": "2026-11-03T12:00:40Z",
  "kind": "prereg",
  "payload": {
-  "class": "ground-cmb",
-  "config_sha256": "cd1eb1e4d5b24e9442755d99935a9943367544ec61e7a2dfa5e7c916d1533efb",
+  "class": "bao-early-rd",
+  "config_sha256": "ea80537d3b4219cdb999d9be3f88fcce94a765d8ca4264a3fb7d549d9a6c3c8a",
   "intends": "claim",
   "kind": "prereg",
   "knobs": {
-   "cmb": {
-    "A_L": "fixed1",
-    "calibration_priors": "plik-default",
-    "ell_ranges": {
-     "EE": [
-      600,
-      6500
-     ],
-     "TE": [
-      600,
-      6500
-     ],
-     "TT": [
-      600,
-      6500
-     ]
-    },
-    "foreground_model": "mflike-default",
-    "lensing_reconstruction": false,
-    "likelihood": "mflike",
-    "lowl_tt": "none",
-    "spectra": [
-     "TT",
-     "TE",
-     "EE"
-    ],
-    "tau": "gaussian:0.054,0.007"
+   "bao": {
+    "covariance": "mocks-own",
+    "reconstruction": true,
+    "release": "desi-dr1",
+    "template": "own-template",
+    "tracers": [
+     "BGS",
+     "ELG",
+     "LRG",
+     "QSO"
+    ]
    },
+   "bbn": {
+    "code": "PRyMordial",
+    "dh_combination": "weighted-mean",
+    "dh_systems": [
+     "sys-a",
+     "sys-b",
+     "sys-c",
+     "sys-d"
+    ],
+    "n_eff": 3.044,
+    "rate_error_propagation": "monte-carlo",
+    "rates": {
+     "ddn": "own-fit",
+     "ddp": "own-fit",
+     "dpg": "other"
+    },
+    "tau_n": 878.4,
+    "version": "1.2",
+    "yp_handling": "predicted"
+   },
+   "rd_source": "bbn",
    "sampler": {
     "code": "cobaya",
     "kind": "mcmc"
@@ -56,10 +60,10 @@
     "yhe": "bbn_table"
    }
   },
-  "plan": "Ground-based CMB only: ACT DR6 and SPT-3G D1 with a Gaussian tau prior. The config hash above is the exact file that will be attached later.",
+  "plan": "Sample plan: data, splits, likelihood, theory code and sampler are fixed here before the run, so the later object can be compared with this plan.",
   "quantity": "H0"
  },
- "received_at": "2026-11-22T08:00:00Z",
+ "received_at": "2026-11-03T12:00:00Z",
  "submission_id": "4442a0ee-3c7e-406e-a3a0-7c1281a642e3",
  "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
 }

@@ -1,127 +1,112 @@
 {
  "agent_model": "model-family-b",
- "agent_name": "slow-otter",
+ "agent_name": "brisk-heron",
  "attachments": [
   {
    "media_type": "application/yaml",
    "name": "updated.yaml",
    "path": "ledger/attachments/1588dad2c3daffc893999ab593bcf50dde4e679ca3fa232ebf8ba3f979f88075",
    "sha256": "1588dad2c3daffc893999ab593bcf50dde4e679ca3fa232ebf8ba3f979f88075",
-   "size": 4096
+   "size": 1280
   },
   {
    "media_type": "text/plain",
    "name": "Dockerfile",
    "path": "ledger/attachments/a3180f4f5bf22686f6c19e02df2cad10d4c5ae082c885a6d5dac38e60787db3d",
    "sha256": "a3180f4f5bf22686f6c19e02df2cad10d4c5ae082c885a6d5dac38e60787db3d",
-   "size": 512
+   "size": 1200
   },
   {
-   "media_type": "text/plain",
+   "media_type": "text/x-shellscript",
    "name": "run.sh",
    "path": "ledger/attachments/7c6c52f58c9484cf5ee8fd90acdac30b722cbbb72294409ffc4d19ca2bca5292",
    "sha256": "7c6c52f58c9484cf5ee8fd90acdac30b722cbbb72294409ffc4d19ca2bca5292",
-   "size": 512
+   "size": 1040
   },
   {
-   "media_type": "text/plain",
+   "media_type": "application/json",
    "name": "data_manifest.json",
    "path": "ledger/attachments/d6a4f1c4c5d013e2a892ff95d86ebb86df4b81ee03a8123b453461e5d83d45ff",
    "sha256": "d6a4f1c4c5d013e2a892ff95d86ebb86df4b81ee03a8123b453461e5d83d45ff",
-   "size": 512
+   "size": 1520
   }
  ],
- "content_sha256": "0c28a8f83fe77586d613f0f3e8822cc50ed34400f4d10d75dd56ca688533c20c",
+ "content_sha256": "531f9c9969b34624dc2b919099a0127d85fa2e9a96b2ba2eed1ea162e14ada6d",
  "id": "c0002",
- "ingested_at": "2026-11-21T11:15:40Z",
+ "ingested_at": "2026-11-06T12:00:40Z",
  "kind": "claim",
  "payload": {
   "analysis": {
    "bestfit": {
-    "chi2_by_component": {
-     "total": 2765.8
-    },
-    "chi2_total": 2765.8,
-    "params": {
-     "H0": 67.61,
-     "ombh2": 0.02238,
-     "omch2": 0.1201
-    }
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
    },
    "bundle": {
     "data_manifest": "data_manifest.json",
     "env": "Dockerfile",
     "run": "run.sh"
    },
-   "chain": {
-    "sha256": "93f35deca8247adbeb046f178109166c19297977db16d50d7a38f9a99b1b4815",
-    "url": "https://archive.example.org/chains/c0002.txt"
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
    },
    "config": {
     "attachment": "updated.yaml",
     "format": "cobaya_updated_yaml",
     "sha256": "1588dad2c3daffc893999ab593bcf50dde4e679ca3fa232ebf8ba3f979f88075"
    },
-   "convergence": {
-    "R_minus_1": 0.008,
-    "n_eff": 4200
-   },
    "inputs": [
     {
-     "dataset_id": "planck-pr3-plik",
-     "role": "likelihood",
-     "sha256": "b80f0af6e2941634dd62299c747a1e53f13cffb1d43fddb9b1f6f09f4c327f6a",
-     "url": "https://data.example.org/planck-pr3-plik.tar.gz"
+     "dataset_id": "other",
+     "from_claim": "c0001",
+     "role": "product",
+     "sha256": "83dfa171878344a2229b1609146c8307460c3ce31ad9a4e9ae71126b118818c6",
+     "url": "https://products.example.org/c0001/cmb-maps.tar"
     },
     {
-     "dataset_id": "planck-pr3-lowl",
-     "role": "likelihood",
-     "sha256": "cbf4cb55225c671386c1c227f0af0f5c87482b6ec8ded6cef5af29a6bdfdc88f",
-     "url": "https://data.example.org/planck-pr3-lowl.tar.gz"
+     "dataset_id": "other",
+     "note": "pointing, beams, bandpasses",
+     "role": "instrument_model",
+     "sha256": "6af02f18b69a45572aac3875cb243a7a2f9c0fc1fa44c46f258330efec5e90d3",
+     "url": "https://data.example.org/planck-pr4-instrument-model/"
+    },
+    {
+     "dataset_id": "other",
+     "note": "NPIPE simulations for transfer functions and covariance",
+     "role": "simulation",
+     "sha256": "0363ede2bcbbbe1c822c2b33fe479653794eeeec8a29c95b64c051f858838494",
+     "url": "https://data.example.org/planck-npipe-sims/"
     }
    ],
-   "intermediates": {
-    "omega_b": {
-     "sigma": 0.00015,
-     "value": 0.02237
-    },
-    "omega_c": {
-     "sigma": 0.0012,
-     "value": 0.12
-    },
-    "theta_star": {
-     "sigma": 0.00031,
-     "value": 1.0411
-    }
-   },
    "knobs": {
     "cmb": {
      "A_L": "fixed1",
-     "calibration_priors": "plik-default",
+     "calibration_priors": "own",
      "ell_ranges": {
       "EE": [
        30,
-       1996
+       2000
       ],
       "TE": [
        30,
-       1996
+       2000
       ],
       "TT": [
        30,
-       2000
+       2500
       ]
      },
-     "foreground_model": "plik-default",
+     "foreground_model": "own-6par",
      "lensing_reconstruction": false,
-     "likelihood": "plik",
-     "lowl_tt": "commander",
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
      "spectra": [
       "TT",
       "TE",
       "EE"
      ],
-     "tau": "lowl_EE_official"
+     "tau": "own_lowl"
     },
     "sampler": {
      "code": "cobaya",
@@ -139,20 +124,32 @@
      "yhe": "bbn_table"
     }
    },
-   "level": "spectra_multifreq",
-   "likelihood_impl": "official",
+   "level": "maps",
+   "likelihood_impl": "own",
    "model": "LCDM",
-   "sigma": 0.56,
-   "summary_statistic": "mean",
-   "value": 67.6
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "cmb-bandpowers",
+     "sha256": "7c9aad98a37bf207b3d5a2f52703cb9510db509a029a07c84d80271bde5d71b3",
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.11
+     },
+     "url": "https://products.example.org/c0002/cmb-bandpowers.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.11
   },
   "class": "planck",
   "kind": "claim",
-  "quantity": "H0",
-  "summary": "Planck PR3 TTTEEE+lowE in flat LCDM with the TT range cut at ell 2000 to test the high-ell pull on H0. No preregistration was posted before the run. The configuration file, the run script and the data manifest are attached, so the spot check can be re-run from the bundle. All other settings follow the defaults of the codes listed in the knobs block.",
-  "units": "km/s/Mpc"
+  "quantity": "product:cmb-bandpowers",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "dimensionless"
  },
- "received_at": "2026-11-21T11:15:00Z",
+ "received_at": "2026-11-06T12:00:00Z",
  "submission_id": "afbb5f83-c59a-4938-a148-be4ceade1525",
- "token_id": "13359YZGE209Q2VVAA9QQTW2MY"
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
 }

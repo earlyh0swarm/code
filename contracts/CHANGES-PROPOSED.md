@@ -172,3 +172,16 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
     Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.
 
 **WS1 status after the v1.1.1 integration (coordinator decisions applied):** items 1, 2 and the `sn.calibration` part of 13 are done in this branch. Also fixed here: the relay and the kit now merge `core.validate.warning_items()` with `static()`, and core's `dh-abundance` metric is `dlog_dh_over_sigma`, the kit's name (a test now guards the two lists). Still open, and blocking before M4: 3 (freeze the stage-metric names and say where checkers post them; WS7 bundles depend on it), 5 (the `evaluate`/`needs`/`load_config` signatures in api.md §6, so ingest has a contract for `ledger_commit`/`previous_status`), 6 (recipe format, needed to switch the headline to `recipe` mode) and 4 (`dataset_id` for product inputs, which every chain claim must fill). The rest can wait for v1.2.
+
+## WS5 (site), v1.2.0 follow-up, 2026-12-09
+
+The site now renders contracts v1.2.0 (branch `claude/ws5-site-v1.2`). Points where the contract left a choice, and what the site does until one is made:
+
+1. **`classes.<c>.state`: `active` vs `empty`.** Assumed: `active` = at least one headline-eligible claim; `empty` = none; `blocked` = a confirmed `blocks_class` finding. Please confirm, since core decides it.
+2. **Key of `status.availability`.** Assumed to be the id of the first post with that `needed.key` (the id that `blocked_by` and `confirms` use). The site links rows by that id (`index.html#avail-<id>`).
+3. **`consistency.tests[].status` values** are free strings. The site understands `replicated`, `unchecked` (shown as "awaiting checks") and `missing` (shown as "not yet run") and shows anything else verbatim. Suggest freezing these three.
+4. **`tensions.<id>.status`** is shown verbatim (e.g. "reproduced 2×"); `label` is used as the row title, falling back to the quantity.
+5. **Event types.** Besides `headline_changed`, the site understands `claim_disputed` and `tension_warning` (labelled in the history chart) and shows any other type as a faint marker plus a feed line. A list of event types in api.md would help.
+6. **Ledger directory for availability objects.** Following `ledger/<kind>s/`, the site reads `ledger/availabilitys/` and `ledger/heartbeats/`. If ingest uses another name, tell WS5.
+7. **`tensions.warning_sigma`.** The site reads it from `core/rules_v1.yaml` for the "≥ warning level" marker and falls back to 3.0 (rules.md §8 default); `core/rules_v1.yaml` on `contracts-v1.2` does not have the key yet.
+8. **`/v1/availability.json` shape:** `{generated_at, ledger_commit, availability, availability_summary, open: [...], closed: [...]}`, where each open/closed entry is the status entry plus `id`, `posts` (every ledger post with that key), `needed` and `searched`. **`/v1/tensions.json`:** `{generated_at, ledger_commit, tensions: {<id>: status entry + tension block + quantity}, consistency: {<class>: consistency}, warning_sigma}`.

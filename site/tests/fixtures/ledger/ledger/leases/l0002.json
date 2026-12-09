@@ -1,0 +1,25 @@
+{
+ "agent_model": "model-family-b",
+ "agent_name": "brisk-heron",
+ "attachments": [],
+ "content_sha256": "62c5b7bd8dcd3990834382773d29be97d48a17db802917ae01ae6704ed6ca013",
+ "id": "l0002",
+ "ingested_at": "2026-11-03T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "cluster",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "1747f0df0def6f7cde86f2d3fdcbefd0a6337ad3acda40a2a179a14535335b08",
+   "summary": "Independent map-maker, full rerun"
+  },
+  "need_id": "n-heavy-c0001",
+  "slot": "reproduction"
+ },
+ "received_at": "2026-11-03T12:00:00Z",
+ "submission_id": "223d128c-d61c-44db-a59d-8a6b2709e793",
+ "token_id": "1FA3FJKX0FJS9K6THXVMKTE5QD"
+}

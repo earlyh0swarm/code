@@ -1,0 +1,41 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [],
+ "content_sha256": "804d6999393ba5125495953a75a879f181e41aa7507a1d03849f0e3d580527ca",
+ "id": "a0009",
+ "ingested_at": "2026-11-03T12:00:40Z",
+ "kind": "availability",
+ "payload": {
+  "confirms": "a0008",
+  "contact_role": "collaboration data-release contact",
+  "effect": "limits_replication",
+  "for": {
+   "classes": [
+    "bao-early-rd",
+    "rd-free"
+   ],
+   "stage": "bao-redshifts"
+  },
+  "kind": "availability",
+  "needed": {
+   "description": "DESI DR2 spectra",
+   "key": "desi-dr2-spectra"
+  },
+  "searched": [
+   {
+    "found": "Release notes list maps and spectra only.",
+    "where": "https://archive.example.org/data-release-page"
+   },
+   {
+    "found": "No public link to the requested data.",
+    "where": "https://archive.example.org/papers/data-paper"
+   }
+  ],
+  "status": "not_public",
+  "unblock": "The scheduled DR2 spectra release"
+ },
+ "received_at": "2026-11-03T12:00:00Z",
+ "submission_id": "1db9ebdf-9535-4d50-a8c5-3434cdb479db",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

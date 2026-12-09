@@ -1,0 +1,146 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/2bd24eac9c41d2623179afd24e3c8cde14f3d95c73758aa0f050dbc3b50ee909",
+   "sha256": "2bd24eac9c41d2623179afd24e3c8cde14f3d95c73758aa0f050dbc3b50ee909",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/03173264d8a25054083bb6cfa39ed00e2749adb3a9a575b965ce8ac71007e5d5",
+   "sha256": "03173264d8a25054083bb6cfa39ed00e2749adb3a9a575b965ce8ac71007e5d5",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/a99f2af24d5d48d035937e2a4e1b5fe78f7f4f7cde882aa71a77a269bd783acb",
+   "sha256": "a99f2af24d5d48d035937e2a4e1b5fe78f7f4f7cde882aa71a77a269bd783acb",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/76fea74b1a31507945593d063b3e779e54356ba6e59ffd09d1d62c5b5e90bf4a",
+   "sha256": "76fea74b1a31507945593d063b3e779e54356ba6e59ffd09d1d62c5b5e90bf4a",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "7f1412399c24e47074b994a7994a6d47d4d443d662dc032215bb446f0e1365c8",
+ "id": "c0030",
+ "ingested_at": "2026-11-16T12:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "2bd24eac9c41d2623179afd24e3c8cde14f3d95c73758aa0f050dbc3b50ee909"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "sigma": 0.2,
+   "summary_statistic": "profile",
+   "value": 2.1
+  },
+  "class": "planck",
+  "kind": "claim",
+  "prereg_id": "p0005",
+  "quantity": "tension:cmb-low-vs-high-ell",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "tension": {
+   "compares": [
+    {
+     "label": "ℓ < 800",
+     "object_id": "c0004"
+    },
+    {
+     "label": "ℓ > 800",
+     "object_id": "c0004"
+    }
+   ],
+   "kind": "internal",
+   "metric": "parameter_shift_shared_data",
+   "shared_data_correction": "Shared-data correction from paired simulations.",
+   "significance_sigma": 2.1,
+   "split_id": "cmb-low-vs-high-ell"
+  },
+  "units": "sigma"
+ },
+ "received_at": "2026-11-16T12:00:00Z",
+ "submission_id": "cb721694-f77f-4cce-ad75-5de3e8741828",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

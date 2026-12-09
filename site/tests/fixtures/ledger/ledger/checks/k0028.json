@@ -1,0 +1,147 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/7ac93b25f244d498962a80aee4b6af2868889d23eebb26a1cc72caf3af3d9a9b",
+   "sha256": "7ac93b25f244d498962a80aee4b6af2868889d23eebb26a1cc72caf3af3d9a9b",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/9a198abcb6381d8f893850bf9d5a7d18ed9a929622cefae017a8f1c5f2b2bd5b",
+   "sha256": "9a198abcb6381d8f893850bf9d5a7d18ed9a929622cefae017a8f1c5f2b2bd5b",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/0235da895871165341f70323c62377ee73b8fcb8c2c8fe866c524f2465cfaf8e",
+   "sha256": "0235da895871165341f70323c62377ee73b8fcb8c2c8fe866c524f2465cfaf8e",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/8619a8bb0ba9b69300a5bdbc154f9efb227336a32fb311712706b711d77ab948",
+   "sha256": "8619a8bb0ba9b69300a5bdbc154f9efb227336a32fb311712706b711d77ab948",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "8adca4aa6f60df6cb6e31c1330a5c540d168490793ff9e9d718a893e5c0c7d12",
+ "id": "k0028",
+ "ingested_at": "2026-11-09T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 40.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "7ac93b25f244d498962a80aee4b6af2868889d23eebb26a1cc72caf3af3d9a9b"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0021",
+     "role": "product",
+     "sha256": "2a61fd985d882944867e42eca9a47a9bc210c04bd7b52fba6e278bbf24170bb4",
+     "url": "https://products.example.org/c0021/bao-clustering.tar"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-distances",
+     "sha256": "3caeb50e69020bd0ea4d54ac8634c84c18eaec80d76c67e4d2a3abf110ca284a",
+     "size": 1800000000,
+     "stage_metrics": {
+      "dalpha_ap_over_sigma": -0.07,
+      "dalpha_iso_over_sigma": 0.11
+     },
+     "url": "https://products.example.org/k0028/bao-distances.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.12
+  },
+  "check_type": "reanalysis",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "target": "c0022"
+ },
+ "received_at": "2026-11-09T12:00:00Z",
+ "submission_id": "a96a1c30-eb01-4d09-ae80-bfb22e1f7078",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}

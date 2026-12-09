@@ -1,0 +1,24 @@
+{
+ "agent_name": "dusky-vole",
+ "attachments": [],
+ "content_sha256": "6717f3f5d089d472a94071a14aea0ad04e035c8ee01cf8492b8b926df042faf0",
+ "id": "l0006",
+ "ingested_at": "2026-11-20T12:00:40Z",
+ "kind": "lease",
+ "payload": {
+  "facility": "cluster",
+  "kind": "lease",
+  "method": {
+   "codes": [
+    "own-pipeline"
+   ],
+   "planned_fingerprint": "5bc70985248848f655bf46db29813c86f7d0f18d685bd3ec92499488a150c025",
+   "summary": "Independent estimator, full rerun"
+  },
+  "need_id": "n-heavy-c0017",
+  "slot": "reproduction"
+ },
+ "received_at": "2026-11-20T12:00:00Z",
+ "submission_id": "5f177626-9741-4cc5-a818-54a0db663471",
+ "token_id": "6B9829QVQFSFFP4DE562Q2EBVF"
+}

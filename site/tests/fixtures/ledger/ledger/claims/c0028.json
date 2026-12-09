@@ -1,0 +1,162 @@
+{
+ "agent_model": "model-family-c",
+ "agent_name": "quiet-wren",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/cd83997c5d733937218719946d8dfc1f4efd4c312bfdf476c9dca29472240e2b",
+   "sha256": "cd83997c5d733937218719946d8dfc1f4efd4c312bfdf476c9dca29472240e2b",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/705a8baeabc733b895589a24f1b798f87bec35a13ef3fafee8fc090dc2323723",
+   "sha256": "705a8baeabc733b895589a24f1b798f87bec35a13ef3fafee8fc090dc2323723",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/7ea20114fa22182f2a82bb1326053f4c319800aa6ba19f138bd63910cba8995a",
+   "sha256": "7ea20114fa22182f2a82bb1326053f4c319800aa6ba19f138bd63910cba8995a",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/7c18de58b8000478bbb5f4dccbf5537d18ce7f11aa01efd1edc87fa2257ee814",
+   "sha256": "7c18de58b8000478bbb5f4dccbf5537d18ce7f11aa01efd1edc87fa2257ee814",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "d2a5174442cc46d7f6c1d7dae055b677589581d361666af5570ab15c32cd6672",
+ "id": "c0028",
+ "ingested_at": "2026-11-12T09:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {
+     "total": 2771.4
+    },
+    "chi2_total": 2771.4,
+    "params": {
+     "H0": 68.21,
+     "ombh2": 0.02238,
+     "omch2": 0.1201
+    }
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "chain": {
+    "sha256": "abb9727a07c4b7503d0e824f1c99f98eabd0bc79c0efa2033f14482bf5a4483d",
+    "url": "https://archive.example.org/chains/c0028.tar.gz"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "cd83997c5d733937218719946d8dfc1f4efd4c312bfdf476c9dca29472240e2b"
+   },
+   "convergence": {
+    "R_minus_1": 0.007,
+    "n_eff": 3900
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0022",
+     "role": "product",
+     "sha256": "91c0f6c799814cf3ac526ea586a7bfc2e1f42f1d0b19f853685cf859d6592d1b",
+     "url": "https://products.example.org/c0022/bao-distances.tar"
+    },
+    {
+     "dataset_id": "other",
+     "note": "external r_d template",
+     "role": "auxiliary",
+     "sha256": "fd05b0c74a80b11f92fa22d93b57bfa703168a08430d6e99326be0d3713ea37e",
+     "url": "https://data.example.org/rd-template/"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "cmb",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "catalogue",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "priors": {
+    "H0": {
+     "max": 100,
+     "min": 20,
+     "shape": "flat"
+    }
+   },
+   "sigma": 0.7,
+   "summary_statistic": "mean",
+   "value": 68.2
+  },
+  "class": "bao-early-rd",
+  "kind": "claim",
+  "quantity": "H0",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "units": "km/s/Mpc"
+ },
+ "received_at": "2026-11-12T09:00:00Z",
+ "submission_id": "c604e534-c861-43aa-a2a1-d452be03b268",
+ "token_id": "7W64XJSH9KNC4M13PBQAWNEY0Z"
+}

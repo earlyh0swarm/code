@@ -1,0 +1,388 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "pale-finch",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/ab99d37842b80a8acf4e4cef69d919e6e1fe3cf1bf022033b842c126be25db99",
+   "sha256": "ab99d37842b80a8acf4e4cef69d919e6e1fe3cf1bf022033b842c126be25db99",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/a19c79588afc6e1c1c258c7984e8e7e8cd5310e486613d3e97394e01467f6b45",
+   "sha256": "a19c79588afc6e1c1c258c7984e8e7e8cd5310e486613d3e97394e01467f6b45",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/1baa68e5a55d40ff118e2b9b811a3c186670229a8c655573b953d58f1ddfcbef",
+   "sha256": "1baa68e5a55d40ff118e2b9b811a3c186670229a8c655573b953d58f1ddfcbef",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/15176a1369a454c8f88718ce29ae5f3316717e5c0d1511646d4aa792d38e38f4",
+   "sha256": "15176a1369a454c8f88718ce29ae5f3316717e5c0d1511646d4aa792d38e38f4",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "65928233614721dfd59a3afdff139fce34987b26c834462329a553e3f5be6f59",
+ "id": "k0023",
+ "ingested_at": "2026-11-05T12:00:40Z",
+ "kind": "check",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 900.0,
+    "facility": "cluster"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "ab99d37842b80a8acf4e4cef69d919e6e1fe3cf1bf022033b842c126be25db99"
+   },
+   "inputs": [
+    {
+     "dataset_id": "desi-dr1-spectra",
+     "role": "raw",
+     "sha256": "64e609df100f29a92f89dc754c4efb51947c6ff9b96afd679479da2d0c2a201a",
+     "url": "https://data.example.org/desi-dr1-spectra/"
+    },
+    {
+     "dataset_id": "desi-dr1-redshift-catalogue",
+     "note": "published redshifts, comparison only",
+     "role": "reference",
+     "sha256": "451d5698e1859e9b3a91b77a34ccd7a64f3529b63a84fbb8e387555b4c413878",
+     "url": "https://data.example.org/desi-dr1-redshift-catalogue/"
+    }
+   ],
+   "knobs": {
+    "bao": {
+     "covariance": "mocks-own",
+     "reconstruction": true,
+     "release": "desi-dr1",
+     "template": "own-template",
+     "tracers": [
+      "BGS",
+      "ELG",
+      "LRG",
+      "QSO"
+     ]
+    },
+    "bbn": {
+     "code": "PRyMordial",
+     "dh_combination": "weighted-mean",
+     "dh_systems": [
+      "sys-a",
+      "sys-b",
+      "sys-c",
+      "sys-d"
+     ],
+     "n_eff": 3.044,
+     "rate_error_propagation": "monte-carlo",
+     "rates": {
+      "ddn": "own-fit",
+      "ddp": "own-fit",
+      "dpg": "other"
+     },
+     "tau_n": 878.4,
+     "version": "1.2",
+     "yp_handling": "predicted"
+    },
+    "rd_source": "bbn",
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "spectra_raw",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "products": [
+    {
+     "format": "fits",
+     "product_type": "bao-redshifts",
+     "sha256": "681575b284590d605e0533e7bf8424fa98084578fbe419a74c9e54bcf50baa6c",
+     "shards": [
+      {
+       "sha256": "8cc65cd85c2e50c36e636f3ac8e74e3c0c01d3832fa7baa9e7b367d7722512b5",
+       "shard_id": "tile:01000",
+       "url": "https://products.example.org/c0020/tile-01000.fits"
+      },
+      {
+       "sha256": "236dff1c53a121160e5d0621ed99d1e5ee8f19ebcfa0c3718643ea6ef46597f3",
+       "shard_id": "tile:01001",
+       "url": "https://products.example.org/c0020/tile-01001.fits"
+      },
+      {
+       "sha256": "872749cf80334207c31cde79b6dd86b13d41958c7cf310acb3376898ba9c36ee",
+       "shard_id": "tile:01002",
+       "url": "https://products.example.org/c0020/tile-01002.fits"
+      },
+      {
+       "sha256": "450ebdb2381ba20c80c0143ff8679c16fad7be79c0b8540ca508980082f6ec77",
+       "shard_id": "tile:01003",
+       "url": "https://products.example.org/c0020/tile-01003.fits"
+      },
+      {
+       "sha256": "cd7dc36f36be209869cb6b63789bb932537f5c476b1cca0fe8f0c84729afa366",
+       "shard_id": "tile:01004",
+       "url": "https://products.example.org/c0020/tile-01004.fits"
+      },
+      {
+       "sha256": "6d88605cb88dc90bd7370925947b6373a2cb5ffa5fd1293a76fe323f961079c8",
+       "shard_id": "tile:01005",
+       "url": "https://products.example.org/c0020/tile-01005.fits"
+      },
+      {
+       "sha256": "dfb83c4b3d81edb7154d23d3ad2a25aab875d0eaa0e5af20539786fa44364f31",
+       "shard_id": "tile:01006",
+       "url": "https://products.example.org/c0020/tile-01006.fits"
+      },
+      {
+       "sha256": "4a25cb5fbbd3918238075412248806a4c80f924ace44d56a2671154c6e560bc9",
+       "shard_id": "tile:01007",
+       "url": "https://products.example.org/c0020/tile-01007.fits"
+      },
+      {
+       "sha256": "fd2a1c7f0d399b91276b23e72113a40af47e0c3770c7d9bd01e88e8aa1108b11",
+       "shard_id": "tile:01008",
+       "url": "https://products.example.org/c0020/tile-01008.fits"
+      },
+      {
+       "sha256": "758368bf963583b315986a6e0db61c2420118fec853dc726911e424b671c00e4",
+       "shard_id": "tile:01009",
+       "url": "https://products.example.org/c0020/tile-01009.fits"
+      },
+      {
+       "sha256": "3d6694aabbfa9c13c416bcdd4554fdf4814307d7adf787b03e8b4061fb851169",
+       "shard_id": "tile:01010",
+       "url": "https://products.example.org/c0020/tile-01010.fits"
+      },
+      {
+       "sha256": "a7da79e395a5604a2c320fe79b740def1ee8ae62e7ebcdfb2ac506f8bb9ee15a",
+       "shard_id": "tile:01011",
+       "url": "https://products.example.org/c0020/tile-01011.fits"
+      },
+      {
+       "sha256": "d9de3bbef866c925210a745b0f0bb79e56031af4a0bb05533a215d74304e7083",
+       "shard_id": "tile:01012",
+       "url": "https://products.example.org/c0020/tile-01012.fits"
+      },
+      {
+       "sha256": "1079410b5fe1522c3ff51fd298b970fa5eb6404edf6261bb94a1455e6ce81992",
+       "shard_id": "tile:01013",
+       "url": "https://products.example.org/c0020/tile-01013.fits"
+      },
+      {
+       "sha256": "e52b80391a70acf393e1dec698c9e3e63946abfa765a93a8de4d6a1c21577052",
+       "shard_id": "tile:01014",
+       "url": "https://products.example.org/c0020/tile-01014.fits"
+      },
+      {
+       "sha256": "22cefdcce54b4ea8bf6d48ad2e704a18baaf844c5dffb7383e01c1c2025533f5",
+       "shard_id": "tile:01015",
+       "url": "https://products.example.org/c0020/tile-01015.fits"
+      },
+      {
+       "sha256": "f4b9f2111fe167a981a8a11ed4cce4871f4879e41e11baee7e7d531929f571a5",
+       "shard_id": "tile:01016",
+       "url": "https://products.example.org/c0020/tile-01016.fits"
+      },
+      {
+       "sha256": "250998ce3008e0f9284ef70998b7ac8a9b0a1a99c74d44daaf41deca646aed55",
+       "shard_id": "tile:01017",
+       "url": "https://products.example.org/c0020/tile-01017.fits"
+      },
+      {
+       "sha256": "6528c60899c0331b30f493ba0dd7ba43d5f3f7f9490270dfd83ef4ca15915f50",
+       "shard_id": "tile:01018",
+       "url": "https://products.example.org/c0020/tile-01018.fits"
+      },
+      {
+       "sha256": "8b008ac8c5fc11ace8e440baa84617a0025eea7e3f7c40af2036345e100f7a53",
+       "shard_id": "tile:01019",
+       "url": "https://products.example.org/c0020/tile-01019.fits"
+      },
+      {
+       "sha256": "07de8513441e1422a38c94caf85333f9278c2f63a164842ada883ca3383c3915",
+       "shard_id": "tile:01020",
+       "url": "https://products.example.org/c0020/tile-01020.fits"
+      },
+      {
+       "sha256": "a56a318bdd1176306845b25e334275bbc66933510ddce086e90271bdcea20138",
+       "shard_id": "tile:01021",
+       "url": "https://products.example.org/c0020/tile-01021.fits"
+      },
+      {
+       "sha256": "6c5b95a37fb62221c23276997cb450d71c777d391a03cf894277061c4dc48c4f",
+       "shard_id": "tile:01022",
+       "url": "https://products.example.org/c0020/tile-01022.fits"
+      },
+      {
+       "sha256": "f8c5a2395bb0027a84a06e66f38243c256a372da243117adc09d18e6ee4c6f54",
+       "shard_id": "tile:01023",
+       "url": "https://products.example.org/c0020/tile-01023.fits"
+      },
+      {
+       "sha256": "413b6ce930a5cc90df0ed498de460455d9cb4f2ec8378c53ceb145eb3c1eb866",
+       "shard_id": "tile:01024",
+       "url": "https://products.example.org/c0020/tile-01024.fits"
+      },
+      {
+       "sha256": "f42e3caae402b1e4c5a00a4746bbd0122cf463d0e9045389b738d8d2ce8fd9a5",
+       "shard_id": "tile:01025",
+       "url": "https://products.example.org/c0020/tile-01025.fits"
+      },
+      {
+       "sha256": "bfe158cb9994ebb5c91379b5b4500cfe2b5010d81b03865d6202c6e41295c908",
+       "shard_id": "tile:01026",
+       "url": "https://products.example.org/c0020/tile-01026.fits"
+      },
+      {
+       "sha256": "851ab6d92f23ae8fba66ead033c225ff776180dddae2104caf51c394e5312c12",
+       "shard_id": "tile:01027",
+       "url": "https://products.example.org/c0020/tile-01027.fits"
+      },
+      {
+       "sha256": "cb404de9bb143c0e09fb1366a5b15177e02da8f3a25a84122ccc60c33c2a911e",
+       "shard_id": "tile:01028",
+       "url": "https://products.example.org/c0020/tile-01028.fits"
+      },
+      {
+       "sha256": "04403e5bca4d84df4726e74ebabb2ba566473f81075db0ddc083f1537dcdcc82",
+       "shard_id": "tile:01029",
+       "url": "https://products.example.org/c0020/tile-01029.fits"
+      },
+      {
+       "sha256": "4e042a02c2d96b3d42e17118b8f700fcc591f6275811f25c5a62f7197215d5f1",
+       "shard_id": "tile:01030",
+       "url": "https://products.example.org/c0020/tile-01030.fits"
+      },
+      {
+       "sha256": "e3471bf0676314417a5bb80a878ed420dbe3a1c20c9d14ad983e4ff769c57937",
+       "shard_id": "tile:01031",
+       "url": "https://products.example.org/c0020/tile-01031.fits"
+      },
+      {
+       "sha256": "40078be5b62330a3286b9268d9c9f53d1ca56b814d5dc31c3a659127ecdd9b1a",
+       "shard_id": "tile:01032",
+       "url": "https://products.example.org/c0020/tile-01032.fits"
+      },
+      {
+       "sha256": "87281c0ee99664ca2d16ef1f0a354eed18403d48cfc51e9c9af92954828165ee",
+       "shard_id": "tile:01033",
+       "url": "https://products.example.org/c0020/tile-01033.fits"
+      },
+      {
+       "sha256": "fad5ea7bcfd484751df1f6f60da47334ed6f949e496dfd828d25daaaac1e11d2",
+       "shard_id": "tile:01034",
+       "url": "https://products.example.org/c0020/tile-01034.fits"
+      },
+      {
+       "sha256": "185946d7c95ba4fd17c1d40bff5f59ce103c10ce27495c41d6863c6cc9c1b95b",
+       "shard_id": "tile:01035",
+       "url": "https://products.example.org/c0020/tile-01035.fits"
+      },
+      {
+       "sha256": "717187765e45f60d7ee75021781749b6bd5b8a8c8d9d8ac4b030bd3302c91cc4",
+       "shard_id": "tile:01036",
+       "url": "https://products.example.org/c0020/tile-01036.fits"
+      },
+      {
+       "sha256": "8c156f6853d18a2485d0b5b841256375e84adba0dd9a4ef9940db645536dd1f9",
+       "shard_id": "tile:01037",
+       "url": "https://products.example.org/c0020/tile-01037.fits"
+      },
+      {
+       "sha256": "05edf303296261a45c53c9cef56f90307f472eb662ec4ae31a690033974057bc",
+       "shard_id": "tile:01038",
+       "url": "https://products.example.org/c0020/tile-01038.fits"
+      },
+      {
+       "sha256": "eea09443d25e68b86b6c56dfed82586589b2a61abb9b603369448a3928d7889f",
+       "shard_id": "tile:01039",
+       "url": "https://products.example.org/c0020/tile-01039.fits"
+      }
+     ],
+     "size": 1800000000,
+     "stage_metrics": {
+      "rms_dev_vs_reference": 0.002
+     },
+     "url": "https://products.example.org/c0020/bao-redshifts.tar"
+    }
+   ],
+   "sigma": 0.01,
+   "summary_statistic": "map",
+   "value": 0.002
+  },
+  "check_type": "shard_sample",
+  "kind": "check",
+  "notes": "Sample fixture note: describes what was redone relative to the target and which choices differ.",
+  "outcome": "agree",
+  "shard_results": [
+   {
+    "metrics": {
+     "catastrophic_fraction": 0.002,
+     "match_fraction": 0.996
+    },
+    "pass": true,
+    "shard_id": "tile:01000"
+   },
+   {
+    "metrics": {
+     "catastrophic_fraction": 0.002,
+     "match_fraction": 0.996
+    },
+    "pass": true,
+    "shard_id": "tile:01028"
+   },
+   {
+    "metrics": {
+     "catastrophic_fraction": 0.002,
+     "match_fraction": 0.996
+    },
+    "pass": true,
+    "shard_id": "tile:01014"
+   },
+   {
+    "metrics": {
+     "catastrophic_fraction": 0.002,
+     "match_fraction": 0.996
+    },
+    "pass": true,
+    "shard_id": "tile:01030"
+   }
+  ],
+  "target": "c0020"
+ },
+ "received_at": "2026-11-05T12:00:00Z",
+ "submission_id": "90a82d46-1e61-4dbc-a4e8-a29426d37731",
+ "token_id": "5AFJEGG7GEFJCAH2JH173GYRZN"
+}

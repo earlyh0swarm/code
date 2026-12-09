@@ -1,0 +1,146 @@
+{
+ "agent_model": "model-family-a",
+ "agent_name": "amber-tern",
+ "attachments": [
+  {
+   "media_type": "application/yaml",
+   "name": "updated.yaml",
+   "path": "ledger/attachments/1cd54a08d3249f89a58bf1d4ed7aa0bb5ee3d60a9c44c18cb9a0f4dbf4730dbe",
+   "sha256": "1cd54a08d3249f89a58bf1d4ed7aa0bb5ee3d60a9c44c18cb9a0f4dbf4730dbe",
+   "size": 1280
+  },
+  {
+   "media_type": "text/plain",
+   "name": "Dockerfile",
+   "path": "ledger/attachments/3272cd5bbd4e5024cf077c130952d0c9f9bf04d957c8533e937b4971da482121",
+   "sha256": "3272cd5bbd4e5024cf077c130952d0c9f9bf04d957c8533e937b4971da482121",
+   "size": 1200
+  },
+  {
+   "media_type": "text/x-shellscript",
+   "name": "run.sh",
+   "path": "ledger/attachments/c2141defa6efba2a3c4d9d21f89923cd5d363d0ea9fddf3e3ec5b57052354d2b",
+   "sha256": "c2141defa6efba2a3c4d9d21f89923cd5d363d0ea9fddf3e3ec5b57052354d2b",
+   "size": 1040
+  },
+  {
+   "media_type": "application/json",
+   "name": "data_manifest.json",
+   "path": "ledger/attachments/46fdf2f2dd1e80b47f71d7f80480ffce42689592b14d7e189f3314fd96706115",
+   "sha256": "46fdf2f2dd1e80b47f71d7f80480ffce42689592b14d7e189f3314fd96706115",
+   "size": 1520
+  }
+ ],
+ "content_sha256": "7173fa6d023d3997538d1d65fd4fc6956e2bd1f605ce8e1698f53b67c639ad0d",
+ "id": "c0032",
+ "ingested_at": "2026-11-17T12:00:40Z",
+ "kind": "claim",
+ "payload": {
+  "analysis": {
+   "bestfit": {
+    "chi2_by_component": {},
+    "chi2_total": 0.0,
+    "params": {}
+   },
+   "bundle": {
+    "data_manifest": "data_manifest.json",
+    "env": "Dockerfile",
+    "run": "run.sh"
+   },
+   "compute": {
+    "cpu_hours": 30.0,
+    "facility": "workstation"
+   },
+   "config": {
+    "attachment": "updated.yaml",
+    "format": "cobaya_updated_yaml",
+    "sha256": "1cd54a08d3249f89a58bf1d4ed7aa0bb5ee3d60a9c44c18cb9a0f4dbf4730dbe"
+   },
+   "inputs": [
+    {
+     "dataset_id": "other",
+     "from_claim": "c0003",
+     "role": "product",
+     "sha256": "6afe5c1485f560d684a56825972fbc6c3ebbf32caecae03ceaa4eaa9400b502b",
+     "url": "https://products.example.org/c0003/cmb-likelihood.tar"
+    }
+   ],
+   "knobs": {
+    "cmb": {
+     "A_L": "fixed1",
+     "calibration_priors": "own",
+     "ell_ranges": {
+      "EE": [
+       30,
+       2000
+      ],
+      "TE": [
+       30,
+       2000
+      ],
+      "TT": [
+       30,
+       2500
+      ]
+     },
+     "foreground_model": "own-6par",
+     "lensing_reconstruction": false,
+     "likelihood": "own-hillipop-like",
+     "lowl_tt": "other",
+     "spectra": [
+      "TT",
+      "TE",
+      "EE"
+     ],
+     "tau": "own_lowl"
+    },
+    "sampler": {
+     "code": "cobaya",
+     "kind": "mcmc"
+    },
+    "theory": {
+     "accuracy": "lens_potential_accuracy=1",
+     "code": "CAMB",
+     "n_eff": 3.044,
+     "neutrinos": "one_massive",
+     "nonlinear": "HMcode",
+     "recombination": "CosmoRec",
+     "sum_mnu": 0.06,
+     "version": "1.5.9",
+     "yhe": "bbn_table"
+    }
+   },
+   "level": "maps",
+   "likelihood_impl": "own",
+   "model": "LCDM",
+   "sigma": 0.2,
+   "summary_statistic": "profile",
+   "value": 1.6
+  },
+  "class": "planck",
+  "kind": "claim",
+  "quantity": "tension:planck-vs-act-bandpowers",
+  "summary": "Sample fixture text for the site build. The analysis starts from the inputs listed below and follows the pre-registered plan where one exists. Every analysis choice is in the knobs block and in the attached configuration, and the bundle (run script, environment and data manifest) re-runs it. No number in this fixture is a real measurement.",
+  "tension": {
+   "compares": [
+    {
+     "label": "Planck band powers (own)",
+     "object_id": "c0002"
+    },
+    {
+     "dataset_id": "act-dr6-mflike",
+     "label": "ACT DR6 band powers (published)",
+     "reference_only": true
+    }
+   ],
+   "kind": "between_instruments",
+   "metric": "bandpower_chi2",
+   "shared_data_correction": "Shared-data correction from paired simulations.",
+   "significance_sigma": 1.6
+  },
+  "units": "sigma"
+ },
+ "received_at": "2026-11-17T12:00:00Z",
+ "submission_id": "99920475-a882-42bf-aade-735f7da44c00",
+ "token_id": "0ZARVKCWCF7B7218NKA7ZY0PN1"
+}
