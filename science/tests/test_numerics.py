@@ -146,14 +146,19 @@ class TestRecipe(unittest.TestCase):
             cls.r = yaml.safe_load(fh)
 
     def test_recipe_is_draft_and_well_formed(self):
+        import gls_reference as g
         r = self.r
         self.assertEqual(r["status"], "DRAFT")
         self.assertIsNone(r["signoff"])
-        self.assertEqual(r["classes"], sorted(r["classes"]))
+        self.assertEqual(r["name"], "headline-v1")
         with open(f"{SCIENCE}/../contracts/vocab.yaml") as fh:
             vocab = yaml.safe_load(fh)
-        self.assertEqual(set(r["classes"]), set(vocab["classes"]) - {"combined"})
-        R = np.array(r["correlation"])
+        classes = sorted(set(vocab["classes"]) - {"combined"})
+        self.assertTrue(set(g.classes_of(r)) <= set(classes))
+        for a, row in r["correlation"].items():       # each pair once, upper triangle
+            for b in row:
+                self.assertLess(a, b)
+        R = np.array([[g.rho(r, a, b) for b in classes] for a in classes])
         np.testing.assert_allclose(R, R.T)
         np.testing.assert_allclose(np.diag(R), 1)
         self.assertGreater(np.linalg.eigvalsh(R).min(), 0)
@@ -182,11 +187,13 @@ class TestRecipe(unittest.TestCase):
 class TestCrossClass(unittest.TestCase):
     def test_draft_matrix_matches_recipe(self):
         import cross_class_corr as cc
+        import gls_reference as g
         res = cc.build(draws=200000)
         R = np.array(res["matrix"])
         with open(f"{SCIENCE}/recipes/headline-v1.yaml") as fh:
             rec = yaml.safe_load(fh)
-        np.testing.assert_allclose(R, np.array(rec["correlation"]), atol=0.006)
+        want = np.array([[g.rho(rec, a, b) for b in res["classes"]] for a in res["classes"]])
+        np.testing.assert_allclose(R, want, atol=0.006)
         self.assertAlmostEqual(res["components"]["dlnH0_dlnob_bao_early_rd"], 0.13 / 0.54, delta=0.01)
 
 

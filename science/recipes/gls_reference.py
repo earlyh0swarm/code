@@ -60,15 +60,26 @@ def chi2_sf(x: float, k: int) -> float:
     return h * math.exp(-x2 + a * math.log(x2) - math.lgamma(a))
 
 
-def combine(recipe: dict, reps: dict) -> dict | None:
-    names = [c for c in recipe["classes"] if reps.get(c) is not None]
-    if len(names) < recipe.get("min_classes", 2):
+def rho(recipe: dict, a: str, b: str) -> float:
+    """Pair correlation from core's nested format; missing pairs are 0."""
+    if a == b:
+        return 1.0
+    corr = recipe.get("correlation") or {}
+    return float((corr.get(a) or {}).get(b, (corr.get(b) or {}).get(a, 0.0)))
+
+
+def classes_of(recipe: dict) -> list[str]:
+    corr = recipe.get("correlation") or {}
+    return sorted(set(corr) | {b for v in corr.values() for b in v})
+
+
+def combine(recipe: dict, reps: dict, min_classes: int = 2) -> dict | None:
+    names = sorted(c for c, r in reps.items() if r is not None and c != "combined")
+    if len(names) < min_classes:
         return None
-    idx = [recipe["classes"].index(c) for c in names]
-    R = recipe["correlation"]
     x = [float(reps[c][0]) for c in names]
     s = [float(reps[c][1]) for c in names]
-    C = [[R[i][j] * s[a] * s[b] for b, j in enumerate(idx)] for a, i in enumerate(idx)]
+    C = [[rho(recipe, a, b) * s[i] * s[j] for j, b in enumerate(names)] for i, a in enumerate(names)]
     ones = [1.0] * len(names)
     cinv1 = _solve(C, ones)
     norm = sum(cinv1)
