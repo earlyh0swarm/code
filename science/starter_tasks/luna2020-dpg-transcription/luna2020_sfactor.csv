@@ -1,0 +1,5 @@
+# d(p,g)3He S factor, LUNA 2020 (Mossa et al., Nature 587, 210), Extended Data Table 1.
+# Transcribe every row: E_cm in keV, S in eV b, stat_eV_b = the statistical 1-sigma column,
+# sys_frac = the systematic uncertainty as a fraction (common to the dataset if the table gives one value).
+# Record in the claim summary: the PDF sha256, the page, and any rounding or unit conversion made.
+dataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac

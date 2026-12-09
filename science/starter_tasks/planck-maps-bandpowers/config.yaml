@@ -1,5 +1,5 @@
 # planck-maps-bandpowers (headline track, product:cmb-bandpowers): Planck PR3 published frequency maps
-# (the raw root since v1.3.4) -> half-mission cross band powers for one frequency pair.
+# (the raw root since v1.3.4; contracts v1.3.6) -> half-mission cross band powers for one frequency pair.
 # Starter-sized: 143 GHz hm1 x hm2, TT/TE/EE, lmax 2000, n_iter 0. The full stage repeats this for
 # every plik cross (anchors/planck-bandpowers/procedure.md) and is a standard-tier task.
 map1: planck/HFI_SkyMap_143_2048_R3.01_halfmission-1.fits

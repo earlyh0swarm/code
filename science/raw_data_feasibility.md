@@ -1,12 +1,14 @@
 # Raw-data feasibility (WS7, checked 2026-12-09, UTC)
 
-**v1.3.4 framing.** "Raw" is now the earliest public product of each release.
+**v1.3.6 framing.** "Raw" is the earliest public product of each release.
 - The Planck headline chain starts from the PR3/PR4 frequency maps and their splits
   (`starter_tasks/planck-maps-bandpowers`).
 - The PR2 timelines below feed only the map-making audit, q1.1 (`starter_tasks/pr2-detday-map`, compared
   with `planck-pr2-maps`).
 - Availability findings are in `seed_availability.md`.
 - The cmb-maps chain proposed at the end of this note now applies to the audit track only.
+- Ground-based CMB: the published ACT DR6 and SPT-3G D1 maps are the ground-cmb raw roots (datasets.yaml);
+  their timelines are not public.
 
 Facts verified on the web by WS7 agents; "est." marks derived estimates.
 
@@ -92,7 +94,8 @@ Caveats:
   - C2569 Zylstra 2020
   - D6371 Mazumdar 2019
   - plus Bystritsky entries
-- **Mossa 2020 (LUNA, Nature) is not in EXFOR**; its table must be transcribed from the paper.
+- **Mossa 2020 (LUNA, Nature) is not in EXFOR.** Since v1.3.5 its published table is the raw root
+  `luna2020-dpg-table`, transcribed as `product:nuclear-rates-input` (`starter_tasks/luna2020-dpg-transcription`).
 - **d+d entries:**
   - C0109 Brown 1990
   - O1171 Greife 1995

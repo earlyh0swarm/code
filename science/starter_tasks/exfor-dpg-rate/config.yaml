@@ -7,6 +7,12 @@ fit:
   sys_frac_default: 0.05     # ASSUMED normalisation error where the entry states none
   n_mc: 400
   seed: 1
+products:                    # ledger product inputs (role product, from_claim); v1.3.6
+  - type: nuclear-rates-input
+    dataset: Mossa2020
+    from_claim: "<id of the replicated luna2020-dpg-transcription product claim>"
+    file: products/luna2020_sfactor.csv   # add its hub URL + sha256 to data_manifest.json once replicated
+    required: true                        # H0E_EXFOR_ONLY=1 runs the EXFOR-only comparison instead
 reference:                   # comparison only (role reference); never enters the fit
   table: reference/dpHe3g_luna2020_prymordial.txt
   label: "PRyMordial @725d8a8d key_nacreii_rates/dpHe3g.txt (cites LUNA 2020)"

@@ -1,8 +1,10 @@
-# Starter task index for contracts v1.3.4 (alphabetical). Cost fields follow needs.json in api.md §5:
+# Starter task index for contracts v1.3.6 (alphabetical). Cost fields follow needs.json in api.md §5:
 # cost: {cpu_hours, download_gb, needs_mcmc, install_risk: low|med|high}, tier: starter|standard|heavy.
 # track: headline (raw-rooted, rules.md §1.8) | audit (PR2 map-making audit, q1.1) |
 #        calibration (calibration:* claims, exempt from §1.8) | legacy (v1 tasks on published products:
 #        not raw-rooted; kept as calibration/cross-check material, never headline).
+# subunit_rehearsal: true marks a task that rehearses the CI sub-unit of a heavy stage (rules.md §9);
+#        it is not itself the stage product, which is made at heavy scale by a producer slot.
 # "measured" = WS7 runs on a 4-core x86_64 laptop with the pinned versions, outside Docker.
 # "estimate" = not measured; replace at M3 (calibration/plan.md C4).
 
@@ -16,7 +18,7 @@ tasks:
     class: bao-early-rd
     level: distances
     likelihood_impl: mixed
-    summary: "DESI DR2 BAO distances + Cooke 2018 D/H via PRyMordial (LUNA 2020 d(p,g)). Uses published distances and a published D/H value, so not raw-rooted under v1.3.4."
+    summary: "DESI DR2 BAO distances + Cooke 2018 D/H via PRyMordial (LUNA 2020 d(p,g)). Uses published distances and a published D/H value, so not raw-rooted under v1.3.6."
     inputs: [bbn-dh-cooke2018, desi-dr2-bao]
     cost: {cpu_hours: 0.15, download_gb: 0.0, needs_mcmc: true, install_risk: low}
     tier: starter
@@ -76,10 +78,11 @@ tasks:
     class: bao-early-rd
     level: spectra_raw
     likelihood_impl: own
-    summary: "Own Redrock redshifts for the LRG targets of DESI DR1 main/dark healpix 10000 (88 targets; cap 300); tile JSON per WS4 proposal 12; DESI catalogue as reference only."
+    summary: "Sub-unit rehearsal for the heavy bao-redshifts stage: own Redrock redshifts for the LRG targets of DESI DR1 main/dark healpix 10000 (88 targets; cap 300); tile JSON per WS4 proposal 12; DESI catalogue as reference only. Not itself the stage product."
+    subunit_rehearsal: true
     inputs: [desi-dr1-spectra]
     cost: {cpu_hours: 0.1, download_gb: 0.19, needs_mcmc: false, install_risk: med}
-    tier: starter
+    tier: heavy
     measured:
       run: "185 s wall, 4 processes, 5.4 GB peak RSS for 88 LRG targets (~8 core-s per spectrum incl. setup); pinned redrock/desispec/desiutil/desitarget + templates, outside Docker"
       result: "match_fraction 1.0, catastrophic_fraction 0.0 vs the DESI catalogue (11 targets flagged ZWARN by both)"
@@ -95,15 +98,32 @@ tasks:
     class: bao-early-rd
     level: exfor
     likelihood_impl: own
-    summary: "d(p,g)3He S(E) fit to 9 EXFOR subentries (86 points <= 0.4 MeV) -> rate table on T9 = 1e-3..10."
+    summary: "d(p,g)3He S(E) fit to 9 EXFOR subentries (86 points <= 0.4 MeV) plus the transcribed LUNA 2020 table (product:nuclear-rates-input from luna2020-dpg-transcription) -> rate table on T9 = 1e-3..10. H0E_EXFOR_ONLY=1 fits EXFOR alone."
     inputs: [exfor-dpg]
+    product_inputs: ["product:nuclear-rates-input (luna2020-dpg-transcription)"]
     cost: {cpu_hours: 0.01, download_gb: 0.0003, needs_mcmc: false, install_risk: low}
     tier: starter
     measured:
       run: "8 s"
       result: "S(0) = 0.213 +/- 0.010 eV b; chi2 = 136/83; rate 6-15% below the LUNA-2020-based PRyMordial table over 0.05-0.5 GK (max deviation 5.9x its quoted error)"
-      note: "LUNA 2020 (Mossa et al.) is not in EXFOR; the deficit matches the known pre-LUNA vs LUNA difference. See seed_availability.md."
+      note: "Measured in EXFOR-only mode. LUNA 2020 is not in EXFOR; the deficit matches the known pre-LUNA vs LUNA difference. The full task adds the transcribed LUNA table."
       spotcheck_result: "deterministic: identical rate-table sha256 on repeat"
+    blockers: ["needs a replicated luna2020-dpg-transcription product (its hub URL and sha256 go into data_manifest.json)"]
+
+  luna2020-dpg-transcription:
+    dir: luna2020-dpg-transcription
+    track: headline
+    kind: claim
+    quantity: "product:nuclear-rates-input"
+    class: bao-early-rd
+    level: exfor
+    likelihood_impl: own
+    summary: "Transcribe Extended Data Table 1 of Mossa et al. 2020 (LUNA, 13 d(p,g)3He S-factor points, 32-263 keV) from the raw root luna2020-dpg-table into the sfactor CSV format; validated by transcription.py. A second, independent transcriber replicates it (max_abs_diff_over_quoted_err < 0.1)."
+    inputs: [luna2020-dpg-table]
+    cost: {cpu_hours: 0.0, download_gb: 0.0013, needs_mcmc: false, install_risk: low}
+    tier: starter
+    measured: {source: "accepted manuscript PDF, 1,243,312 bytes, sha256 3c1d6b36... (hash recorded in data_manifest.json)"}
+    blockers: ["the CSV ships header-only: the transcription is the task"]
 
   planck-maps-bandpowers:
     dir: planck-maps-bandpowers
@@ -129,17 +149,17 @@ tasks:
     class: planck
     level: tod
     likelihood_impl: own
-    summary: "Map-making audit (q1.1): PR2 HFI 143-1a, OD 500, first 1.3e6 samples (4 rings, ~50 MB by HTTP byte range) -> flags, ring baselines, NESTED nside-1024 map and tile 750; compared with the official PR2 143 GHz map (reference)."
+    summary: "Sub-unit rehearsal for the heavy cmb-maps stage of the map-making audit (q1.1): PR2 HFI 143-1a, OD 500, first 1.3e6 samples (4 rings, ~50 MB by HTTP byte range) -> flags, ring baselines, NESTED nside-1024 map and tile 750; compared with the official PR2 143 GHz map (reference). Not itself the stage product."
+    subunit_rehearsal: true
     inputs: [planck-pr2-tod-hfi]
     reference: [planck-pr2-maps]
     cost: {cpu_hours: 0.01, download_gb: 0.05, needs_mcmc: false, install_risk: low}
-    tier: starter
+    tier: heavy
     measured:
       run: "0.3 s, 0.67 GB peak RSS (931,090 of 1,300,000 samples kept)"
       subunit: "tile sha256 e2be273b..., identical on repeat"
       reference_comparison: "301 pixels: correlation 0.52, gain 0.93 against the official PR2 143 GHz map"
       whole_detector_day: "about 0.6 GB by byte range (estimate; same code)"
-    blockers: ["data_manifest uses a `range` field (byte range), proposed in CHANGES-PROPOSED (WS7 v1.3 item 11)"]
 
   ztf-sn-photometry:
     dir: ztf-sn-photometry
