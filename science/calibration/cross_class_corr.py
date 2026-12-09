@@ -170,12 +170,24 @@ def build(assume=ASSUMPTIONS, draws=200000):
     }
 
 
+def recipe_block(res: dict, classes: list[str]) -> dict:
+    """The recipe's `classes` + `correlation` (core's format: ordered list + symmetric matrix)."""
+    ix = [res["classes"].index(c) for c in classes]
+    R = res["matrix"]
+    return {"classes": list(classes), "correlation": [[round(R[i][j], 2) for j in ix] for i in ix]}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--draws", type=int, default=200000)
+    ap.add_argument("--recipe-classes", nargs="+",
+                    help="print the recipe block for these classes, in this order (e.g. without a blocked class)")
     a = ap.parse_args(argv)
     res = build(draws=a.draws)
+    if a.recipe_classes:
+        import yaml
+        print(yaml.safe_dump(recipe_block(res, a.recipe_classes), default_flow_style=None, sort_keys=False))
     # sensitivity: vary the least-known inputs over their stated ranges
     import copy
     sens = {}
