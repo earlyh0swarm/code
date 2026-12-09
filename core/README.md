@@ -29,7 +29,7 @@ needs(status, objects, now, config, *, token_id=None) -> list[dict]
 lease_refusal(lease, objects_before, config)  -> None | "slot_unavailable" | "duplicate_method"   # ingest, §9.3
 idea_refusal(obj, objects_before, config)     -> None | "idea_limit"                             # ingest, §12
 limit_refusal(obj, objects_before, config)    -> None | "rate_limited"                           # ingest, §11
-digest(status, objects, now, *, digest_id, previous_digest=None) -> dict                         # hub, §13.5
+digest(status, objects, now, *, digest_id=None, previous_digest=None) -> dict                         # hub, §13.5
 digest_due(status, previous_digest, now, config) -> list[str]                                    # hub, §13.5
 ```
 

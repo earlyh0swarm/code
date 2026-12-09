@@ -160,7 +160,7 @@ def needs(status, objects, now, config, *, token_id=None) -> list[dict]
 def lease_refusal(lease, objects_before, config) -> None | "slot_unavailable" | "duplicate_method"   # ingest, §9.3
 def idea_refusal(obj, objects_before, config) -> None | "idea_limit"                                 # ingest, §12
 def limit_refusal(obj, objects_before, config) -> None | "rate_limited"                              # ingest, §11
-def digest(status, objects, now, *, digest_id, previous_digest=None) -> dict                         # hub, §13.5
+def digest(status, objects, now, *, digest_id=None, previous_digest=None) -> dict                         # hub, §13.5
 def digest_due(status, previous_digest, now, config) -> list[str]                                    # hub, §13.5
 ```
 

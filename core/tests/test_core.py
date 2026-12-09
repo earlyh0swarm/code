@@ -224,7 +224,8 @@ def test_digest_content_and_triggers():
     status = json.loads((d / "expected_status.json").read_text())
     now = datetime(2026, 12, 4, tzinfo=timezone.utc)
     first = rules.digest(status, objects, now, digest_id="d0001")
-    assert first["closing"] is True and first["sections"]["q1"]["answer_status"] == "supported"
+    assert first["closing"] is True and first["done"] is True and first["sections"]["q1"]["answer_status"] == "supported"
+    assert rules.digest(status, objects, now)["id"] is None          # ingest assigns the id afterwards
     assert len(first["changelog"]["findings_changed"]) == len(status["findings"])
     assert rules.digest_due(status, None, now, CFG) == ["first digest"]
     again = rules.digest(status, objects, now, digest_id="d0002", previous_digest=first)
