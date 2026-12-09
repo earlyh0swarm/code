@@ -338,6 +338,24 @@ class StubTests(unittest.TestCase):
         sec = self.section(); sec["answer_status"] = "contested"  # needs dissent
         self.assertEqual(self.codes("report_section", sec, []), ["schema_invalid"])
 
+    def test_banned_phrase_every_text_field(self):
+        phrase = vocab()["banned_report_phrases"][0]
+        for field, value, ptr in (("what_would_change", f"Nothing {phrase} it.", "/what_would_change"),
+                                  ("open_problems", [f"It {phrase} nothing."], "/open_problems/0"),
+                                  ("confidence", {"level": "low", "reason": f"It {phrase} little."}, "/confidence/reason")):
+            sec = dict(self.section(), **{field: value})
+            self.assertEqual([(e["code"], e["field"]) for e in _core_stub.static("report_section", sec, [])],
+                             [("banned_phrase", ptr)], field)
+        sec = dict(self.section(), what_would_change="A replicated [c0012] would.")  # citations: answer/body_md/dissent only
+        self.assertEqual(self.codes("report_section", sec, []), [])
+
+    def test_later_dataset_lists_v1_3_5(self):
+        v = vocab()
+        extra = [d for k, lst in v.items() if k.startswith("datasets_v") and isinstance(lst, list) for d in lst]
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["inputs"].append(dict(p["analysis"]["inputs"][0], dataset_id=extra[-1], role="instrument_model"))
+        self.assertNotIn("vocab_unknown", self.codes("claim", p, a))
+
     def test_finding_v1_3(self):
         f = {"kind": "finding", "question": a_question(), "statement": "Rewriting the Planck likelihood does not move H0.",
              "evidence": [{"object_id": "k0007", "role": "supports", "says": "independent likelihood agrees within 0.1 sigma"}],
