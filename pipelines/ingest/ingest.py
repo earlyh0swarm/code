@@ -637,11 +637,21 @@ def git_commit(ledger_root: Path, res: RunResult) -> bool:
 # --------------------------------------------------------------------------- #
 
 
+def rules_version() -> str:
+    """`rules_version` from core/rules_v1.yaml (read without a YAML parser; "unknown" if absent)."""
+    try:
+        text = (core_bridge.REPO_ROOT / "core" / "rules_v1.yaml").read_text(encoding="utf-8")
+    except OSError:
+        return "unknown"
+    m = re.search(r'^rules_version:\s*["\']?([0-9][0-9A-Za-z.+-]*)["\']?\s*(?:#.*)?$', text, re.M)
+    return m.group(1) if m else "unknown"
+
+
 def init_ledger(root: Path, revoked: list[str] | None = None) -> None:
     (root / "ledger").mkdir(parents=True, exist_ok=True)
     if not (root / "ledger" / "meta.json").exists():
         write_json(root / "ledger" / "meta.json",
-                   {"recipe": None, "rules_version": "1.2.0", "schema_version": "1"})
+                   {"recipe": None, "rules_version": rules_version(), "schema_version": "1"})
     if not (root / "ledger" / "revoked.json").exists():
         write_json(root / "ledger" / "revoked.json", {"token_ids": sorted(revoked or [])})
 
