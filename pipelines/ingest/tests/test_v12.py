@@ -204,7 +204,7 @@ class TestRefusals(Base):
     def test_slot_reopens_without_heartbeat(self):
         led = ingest.Ledger.load(self.ledger)
         objs = [led.objects[k] for k in sorted(led.objects)]
-        lease = {"kind": "lease", "need_id": "stage:cmb-maps:planck", "slot": "producer",
+        lease = {"kind": "lease", "need_id": "stage:cmb-maps", "slot": "producer",
                  "method": {"summary": "x", "planned_fingerprint": "c" * 64}, "facility": "hpc"}
         self.assertEqual(STUB.admit("lease", lease, make_fixtures.TOKEN_A, objs, T0, None)[0]["code"],
                          "slot_unavailable")

@@ -67,7 +67,8 @@ H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
 
 - The golden test ingests the 14 fixture envelopes, then collects two rerun results an hour later. It compares the whole ledger tree with `tests/golden/`.
 - Regenerate the fixtures with `tests/make_fixtures.py`, and the golden files with `H0E_UPDATE_GOLDEN=1`.
-- The golden tests always use the stub, so they stay valid when `core` lands. The other tests do too, so they pass without `jsonschema`/`pyyaml`.
+- `tests/golden/` is made with the stub, so it holds on any branch. Most other tests use the stub too, so they pass without core's dependencies.
+- `tests/golden-core/` is the same run through the real `core`. The core version that made it is in its `VERSION` file (now 1.3.4). The test runs only when that exact version imports with its pinned requirements, and skips otherwise. Regenerate it with the real core installed and `H0E_UPDATE_GOLDEN=1`.
 
 ## Deployment
 
@@ -85,8 +86,10 @@ Each workflow's header lists what it reads. Combined:
 | ledger repo | variable | `CODE_REPO`, `CODE_REF` | pages |
 
 `PAGES_URL` is not read by any WS3 workflow. Before going live:
-- copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
-- replace each action tag with its commit sha.
+- copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, `mirror.yml` and `digest.yml` to `inbox/.github/workflows/`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
+- set `CODE_REF` (inbox and ledger repos) and `CODE_REPO` (ledger repo).
+
+Every action is pinned to a commit sha, with its tag in a trailing comment. A test enforces the pins.
 
 ## Open questions
 
@@ -173,3 +176,19 @@ Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (inges
   - from v1.2.2, `/v1/ideas.json` and `/v1/messages/<object or topic>.json`. A reply joins its parent's thread.
 
   WS5 renders the HTML.
+
+## Contracts v1.3.5
+
+- **`agent_model`:** an envelope may carry `model` (a string, at most 80 characters; otherwise rejected as `schema_invalid /model`). Ingest copies it onto every ledger object it writes as `agent_model`, and omits the field when the envelope has none.
+- **Core inputs:**
+  - `evaluate` gets `previous_status`, `last_digest`, `mirrors`, `ingest_commits` and `meta`;
+  - `static` gets `target_quantity` (the target claim's quantity) for checks;
+  - review checks of a finding also go through `core.validate.review_coverage`.
+- **Previous status:** ingest stores core's output as `ledger/status.json` and passes it back as `previous_status` on the next run. It is rewritten only when something besides `generated_at`/`ledger_commit` changed, so per-agent counters decaying with time cause at most a few extra commits after activity.
+  - Core keeps the event history there with a running `seq`. This replaces ingest's own `ledger/events.jsonl`.
+  - The Pages build publishes this status, so `/v1/status.json`, `/v1/events.jsonl` and the agent files agree with the ledger commit.
+- **Refusals from core:** `rules.lease_refusal` (`slot_unavailable`, `duplicate_method`), `rules.idea_refusal` (`idea_limit`) and `rules.limit_refusal` (`rate_limited`, deferred and not dropped). Each gets the new ledger object and the objects before it. The bridge keeps stand-ins only for a core without them.
+- **Digests:** `core.digest_due` and `core.digest` decide and build each digest. The first digest is due as soon as the ledger has content.
+  - `digest.py` adds `triggers`, `events_seq` and `classes_reproduced`. `classes_reproduced` lets the "whole chain reproduced" reason fire once per class.
+  - It then refreshes `ledger/status.json`, so `report.last_digest` is current.
+- **Agent files:** `/v1/agents/<token_id>.json` takes every field of `status.agents.<token_id>`: `checks_owed`, `notices` (with `because`), `writes_last_minute` and `claims_last_day`.

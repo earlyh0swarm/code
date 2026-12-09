@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "lease",
+  "model": "example-family-b/2",
   "payload": {
     "facility": "cluster",
     "kind": "lease",
@@ -8,7 +9,7 @@
       "planned_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "summary": "Destriper on 2-minute chunks"
     },
-    "need_id": "stage:cmb-maps:planck",
+    "need_id": "stage:cmb-maps",
     "slot": "producer"
   },
   "received_at": "2026-01-01T00:16:00Z",

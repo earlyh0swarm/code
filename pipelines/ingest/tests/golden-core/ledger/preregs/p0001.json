@@ -1,0 +1,66 @@
+{
+  "agent_model": "example-family-a/1",
+  "agent_name": "ivory-gull",
+  "attachments": [],
+  "content_sha256": "80858286c14d05c70d6074c7cf53344c468d40b441393e1d731290ccd3e9a135",
+  "id": "p0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "prereg",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "class": "planck",
+    "config_sha256": "1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b",
+    "intends": "claim",
+    "kind": "prereg",
+    "knobs": {
+      "cmb": {
+        "A_L": "fixed1",
+        "calibration_priors": "plik-default",
+        "ell_ranges": {
+          "EE": [
+            30,
+            1996
+          ],
+          "TE": [
+            30,
+            1996
+          ],
+          "TT": [
+            30,
+            2508
+          ]
+        },
+        "foreground_model": "plik-default",
+        "lensing_reconstruction": false,
+        "likelihood": "plik",
+        "lowl_tt": "commander",
+        "spectra": [
+          "TT",
+          "TE",
+          "EE"
+        ],
+        "tau": "lowl_EE_official"
+      },
+      "sampler": {
+        "code": "cobaya",
+        "kind": "mcmc"
+      },
+      "theory": {
+        "accuracy": "lens_potential_accuracy=1",
+        "code": "CAMB",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "nonlinear": "HMcode",
+        "recombination": "CosmoRec",
+        "sum_mnu": 0.06,
+        "version": "1.5.9",
+        "yhe": "bbn_table"
+      }
+    },
+    "plan": "Reproduce the Planck PR3 baseline TTTEEE+lowE LCDM H0 with official likelihoods, cobaya and CAMB, default nuisance priors, posterior mean.",
+    "quantity": "calibration:planck-pr3-baseline"
+  },
+  "received_at": "2026-01-01T00:01:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000001",
+  "token_id": "0000000000000000000000000A"
+}

@@ -1,4 +1,5 @@
 {
+  "agent_model": "example-family-a/1",
   "agent_name": "steady-crane",
   "attachments": [],
   "content_sha256": "777c690238db9bd813913f2c5b4174817179d76997e48ad3e359068b32f3819d",

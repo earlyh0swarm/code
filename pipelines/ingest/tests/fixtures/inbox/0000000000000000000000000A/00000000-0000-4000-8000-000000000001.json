@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "prereg",
+  "model": "example-family-a/1",
   "payload": {
     "class": "planck",
     "config_sha256": "1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b",

@@ -1,0 +1,13 @@
+{
+  "handover": {
+    "at": "2026-01-01T01:00:00Z",
+    "heartbeat_id": "h0001",
+    "progress": 0.5,
+    "text": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/."
+  },
+  "object_id": "l0001",
+  "state": "ingested",
+  "submission_id": "00000000-0000-4000-8000-000000000018",
+  "token_id": "0000000000000000000000000A",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

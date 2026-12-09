@@ -36,6 +36,10 @@ def tree(root: Path) -> dict[str, str]:
             if p.is_file() and ".git" not in p.parts}
 
 
+def without_status(t: dict[str, str]) -> dict[str, str]:
+    return {k: v for k, v in t.items() if k != "ledger/status.json"}
+
+
 class Base(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="h0e-ingest-test-"))
@@ -128,8 +132,9 @@ class TestDryRun(Base):
         self.dry()
         before = tree(self.tmp / "ledger-repo")
         res = self.again(T0 + timedelta(minutes=5))
-        self.assertEqual((res.accepted, res.dispatch, res.status_changes), ([], [], 0))
-        self.assertEqual(before, tree(self.tmp / "ledger-repo"))
+        self.assertEqual((res.accepted, res.dispatch, res.status_changes, res.events), ([], [], 0, 0))
+        # Only core's status may change: its per-agent write counters decay with time.
+        self.assertEqual(without_status(before), without_status(tree(self.tmp / "ledger-repo")))
 
     def test_rerun_after_failed_inbox_cleanup(self):
         """If the inbox delete fails, the next run must not ingest anything twice."""
@@ -138,8 +143,44 @@ class TestDryRun(Base):
         self.dry()
         before = tree(self.tmp / "ledger-repo")
         res = self.again(T0 + timedelta(minutes=5), inbox=inbox)
-        self.assertEqual(res.accepted, [])
-        self.assertEqual(before, tree(self.tmp / "ledger-repo"))
+        self.assertEqual((res.accepted, res.events), ([], 0))
+        self.assertEqual(without_status(before), without_status(tree(self.tmp / "ledger-repo")))
+
+
+GOLDEN_CORE = HERE / "golden-core"
+
+
+class TestRealCoreGolden(Base):
+    """The same run as test_golden, through the real `core`. Runs only when the core that made
+    tests/golden-core/ (its VERSION file) is importable; regenerate with H0E_UPDATE_GOLDEN=1."""
+
+    def test_golden_real_core(self):
+        try:
+            real = core_bridge.load("real")
+            version = real.rules_version(real.load_config(None))
+        except Exception as e:  # core or its pinned deps missing, or mid-migration
+            self.skipTest(f"real core unavailable: {type(e).__name__}")
+        update = bool(os.environ.get("H0E_UPDATE_GOLDEN"))
+        want = (GOLDEN_CORE / "VERSION").read_text().strip() if (GOLDEN_CORE / "VERSION").exists() else None
+        if not update and version != want:
+            self.skipTest(f"golden-core made with core {want}, this core is {version}")
+        ingest.dry_run(FIXTURES / "inbox", self.tmp, None, T0, make_fixtures.REVOKED, core=real)
+        for p in (FIXTURES / "reruns").glob("*.json"):
+            shutil.copy(p, self.tmp / "reruns" / p.name)
+        client = LocalReruns(self.tmp / "reruns")
+        res = ingest.ingest(self.tmp / "inbox-repo", self.tmp / "ledger-repo", client, T0 + timedelta(hours=1),
+                            core=real)
+        for oid in res.dispatch:
+            client.dispatch(oid)
+        got = tree(self.tmp / "ledger-repo")
+        got["dispatched.jsonl"] = (self.tmp / "reruns" / "dispatched.jsonl").read_text()
+        got["VERSION"] = version + "\n"
+        if update:
+            shutil.rmtree(GOLDEN_CORE, ignore_errors=True)
+            for rel, text in got.items():
+                (GOLDEN_CORE / rel).parent.mkdir(parents=True, exist_ok=True)
+                (GOLDEN_CORE / rel).write_text(text)
+        self.assertEqual(got, tree(GOLDEN_CORE))
 
 
 class TestReruns(Base):

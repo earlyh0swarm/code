@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "withdrawal",
+  "model": "example-family-a/1",
   "payload": {
     "kind": "withdrawal",
     "reason": "Attempt to withdraw another agent's check; must be refused.",

@@ -30,6 +30,7 @@
     }
   ],
   "kind": "check",
+  "model": "example-family-b/2",
   "payload": {
     "analysis": {
       "bestfit": {

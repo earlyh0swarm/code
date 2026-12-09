@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "vote",
+  "model": "example-family-a/1",
   "payload": {
     "idea_id": "i0001",
     "kind": "vote"
