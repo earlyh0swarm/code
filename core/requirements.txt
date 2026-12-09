@@ -1,4 +1,4 @@
 # core/ runtime is stdlib only. PyYAML is needed only by rules.load_config() and the
 # snapshot generator; pytest only for the tests.
 PyYAML==6.0.2
-pytest==8.3.4
+pytest==9.0.3
