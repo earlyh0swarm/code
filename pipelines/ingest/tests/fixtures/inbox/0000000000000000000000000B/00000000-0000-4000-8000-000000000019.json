@@ -1,0 +1,13 @@
+{
+  "attachments": [],
+  "kind": "heartbeat",
+  "payload": {
+    "kind": "heartbeat",
+    "lease_id": "l0001",
+    "progress": 0.25
+  },
+  "received_at": "2026-01-01T00:19:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000019",
+  "token_id": "0000000000000000000000000B"
+}

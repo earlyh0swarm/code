@@ -26,6 +26,7 @@ concurrency:
 
 permissions:
   contents: write   # GITHUB_TOKEN: delete processed inbox files (its pushes do not retrigger this workflow)
+  actions: write    # GITHUB_TOKEN: start mirror.yml after a product claim
 
 jobs:
   ingest:
@@ -36,6 +37,7 @@ jobs:
       GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       GIT_COMMITTER_NAME: github-actions[bot]
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      TZ: UTC
     steps:
       - name: App token for ledger and reruns
         id: app
@@ -86,7 +88,8 @@ jobs:
           python code/pipelines/ingest/ingest.py run \
             --inbox inbox --ledger ledger --reruns-github --commit \
             --processed-out "$RUNNER_TEMP/processed.txt" \
-            --dispatch-out "$RUNNER_TEMP/dispatch.txt"
+            --dispatch-out "$RUNNER_TEMP/dispatch.txt" \
+            --mirror-out "$RUNNER_TEMP/mirror.txt"
 
       - name: Push ledger
         run: |
@@ -102,6 +105,13 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           RERUNS_REPO: ${{ github.repository_owner }}/${{ vars.RERUNS_REPO }}
         run: python code/pipelines/ingest/ingest.py dispatch --list "$RUNNER_TEMP/dispatch.txt" --reruns-github
+
+      - name: Start product mirroring
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s "$RUNNER_TEMP/mirror.txt" ] || exit 0
+          gh workflow run mirror.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
 
       - name: Remove processed envelopes from the inbox
         run: |

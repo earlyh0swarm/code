@@ -43,9 +43,15 @@ from core_bridge import canonical_json, decode_attachment, sha256_hex  # noqa: E
 from reruns import GitHubReruns, LocalReruns  # noqa: E402
 
 KIND_PREFIX = {
-    "check": "k", "claim": "c", "idea": "i", "lease": "l",
+    "availability": "a", "check": "k", "claim": "c", "heartbeat": "h", "idea": "i", "lease": "l",
     "observation": "o", "prereg": "p", "vote": "v", "withdrawal": "w",
 }
+NULL_COMMIT = "0" * 40   # base commit of a ledger that is not a git checkout (dry runs)
+
+
+def kind_dir(kind: str) -> str:
+    """api.md §4: ledger/<kind>s/ (so `availabilitys`; see CHANGES-PROPOSED)."""
+    return f"{kind}s"
 PREFIX_KIND = {v: k for k, v in KIND_PREFIX.items()}
 MEDIA_TYPES = {
     "application/json", "application/yaml", "text/csv", "text/markdown",
@@ -54,7 +60,7 @@ MEDIA_TYPES = {
 ENVELOPE_KEYS = {"schema_version", "submission_id", "token_id", "received_at", "kind", "payload", "attachments"}
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 TOKEN_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
-OBJECT_ID_RE = re.compile(r"^[ckpoiwlv][0-9]{4,}$")
+OBJECT_ID_RE = re.compile(r"^[ckpoiwlvah][0-9]{4,}$")
 DOC_URL = "contracts/api.md#error-codes"
 
 MAX_RERUN_ATTEMPTS = 2           # api.md §7: a timed-out run may be retried once
@@ -112,7 +118,7 @@ class Ledger:
         led.revoked = set((read_json(root / "ledger" / "revoked.json", {}) or {}).get("token_ids", []))
         for kind in KIND_PREFIX:
             led.next_num[kind] = 1
-            d = root / "ledger" / f"{kind}s"
+            d = root / "ledger" / kind_dir(kind)
             if d.is_dir():
                 for p in sorted(d.glob("*.json")):
                     led.add(read_json(p))
@@ -139,6 +145,9 @@ class Ledger:
 
     def rerun_path(self, oid: str) -> Path:
         return self.root / "reruns" / f"{oid}.json"
+
+    def mirror_path(self, oid: str) -> Path:
+        return self.root / "ledger" / "mirrors" / f"{oid}.json"
 
 
 def config_hash(kind: str, payload: dict) -> str | None:
@@ -230,6 +239,12 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
             need("/replacement", payload["replacement"], "ck", own=True)
     elif kind == "vote":
         need("/idea_id", payload.get("idea_id"), "i")
+    elif kind == "heartbeat":
+        need("/lease_id", payload.get("lease_id"), "l", own=True)
+    elif kind == "availability":
+        for key in ("confirms", "closes"):
+            if key in payload:
+                need(f"/{key}", payload[key], "a")
     elif kind == "claim":
         if "supersedes" in payload:
             need("/supersedes", payload["supersedes"], "c", own=True)
@@ -248,6 +263,7 @@ class RunResult:
     rejected: list[tuple[str, str]] = field(default_factory=list)  # (sid, code)
     processed: list[str] = field(default_factory=list)         # inbox-relative paths
     dispatch: list[str] = field(default_factory=list)          # object ids to dispatch after push
+    mirror: list[str] = field(default_factory=list)            # product claims queued for mirroring
     rerun_updates: list[str] = field(default_factory=list)
     status_changes: int = 0
     committed: bool = False
@@ -255,6 +271,7 @@ class RunResult:
     def summary(self) -> dict:
         return {
             "accepted": self.accepted, "committed": self.committed, "dispatch": self.dispatch,
+            "mirror": self.mirror,
             "processed": len(self.processed), "rejected": [list(r) for r in self.rejected],
             "rerun_updates": self.rerun_updates, "status_changes": self.status_changes,
         }
@@ -269,9 +286,12 @@ def list_inbox(inbox_root: Path) -> list[tuple[Path, str, str]]:
 
 
 def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
-           core: Any = None, commit: bool = False) -> RunResult:
+           core: Any = None, commit: bool = False, base_commit: str | None = None) -> RunResult:
     core = core or core_bridge.load()
     led = Ledger.load(ledger_root)
+    # rules.md §9.5: the shard-sample seed uses the ledger commit from before this ingestion.
+    base_commit = base_commit or ledger_head(ledger_root)
+    config = core.load_config(recipe_path(led.meta.get("recipe")))
     res = RunResult()
     statuses: dict[str, dict] = {}   # sid -> new status doc (written at the end)
 
@@ -317,6 +337,11 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             check_targets(kind, payload, token_id, led)
+            # Ingest-time refusals that depend on ledger state (slot_unavailable, duplicate_method).
+            errs = core.admit(kind, payload, token_id, [led.objects[k] for k in sorted(led.objects)], now, config)
+            if errs:
+                e = errs[0]
+                raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             csha = content_sha256(kind, payload, atts)
             if csha in led.by_content:
                 raise Reject("duplicate_submission", None, f"same content as {led.by_content[csha]}")
@@ -344,15 +369,19 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             "id": oid, "kind": kind, "token_id": token_id,
             "agent_name": core.display_name(token_id),
             "submission_id": sid, "received_at": env["received_at"], "ingested_at": iso(now),
+            "ledger_base_commit": base_commit,
             "content_sha256": csha, "payload": payload, "attachments": att_records,
         }
-        opath = ledger_root / "ledger" / f"{kind}s" / f"{oid}.json"
+        opath = ledger_root / "ledger" / kind_dir(kind) / f"{oid}.json"
         if opath.exists():
             raise RuntimeError(f"refusing to overwrite immutable ledger object {oid}")
         write_json(opath, obj)
         led.add(obj)
         res.accepted.append(oid)
         statuses[sid] = {"submission_id": sid, "token_id": token_id, "state": "ingested", "object_id": oid}
+        if core_bridge.product_stage(obj) is not None:
+            write_json(led.mirror_path(oid), {"attempts": 0, "locations": [], "state": "pending"})
+            res.mirror.append(oid)
 
     # Reruns: collect results, schedule dispatches and retries.
     reruns: dict[str, dict] = {}
@@ -390,9 +419,8 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
 
     # Rules engine, then derive each submission's state.
     objects = [led.objects[k] for k in sorted(led.objects)]
-    meta = led.meta or {}
-    config = core.load_config(recipe=load_recipe(meta.get("recipe")))
-    status_doc = core.evaluate(objects, reruns, now, config)
+    mirrors = load_mirrors(ledger_root)
+    status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit)
     core.needs(status_doc, objects, now, config)  # exercised every run so a broken allocator fails ingest
     for obj in objects:
         sid = obj["submission_id"]
@@ -439,17 +467,28 @@ def derive_state(obj: dict, rr: dict | None, result: dict | None, status_doc: di
     return "counted" if ev.get("headline_eligible") else "spotcheck_pass"
 
 
-def load_recipe(name: str | None) -> dict | None:
+def recipe_path(name: str | None) -> Path | None:
     if not name:
         return None
     path = core_bridge.REPO_ROOT / "science" / "recipes" / f"{name}.yaml"
-    if not path.exists():
-        return None
-    try:
-        import yaml  # pinned dependency of core
-    except ImportError:
-        return None
-    return yaml.safe_load(path.read_text())
+    return path if path.exists() else None
+
+
+def load_mirrors(ledger_root: Path) -> dict[str, dict]:
+    """ledger/mirrors/<claim_id>.json, written by mirror.py (rules.md §10)."""
+    return {p.stem: read_json(p) for p in sorted((ledger_root / "ledger" / "mirrors").glob("*.json"))}
+
+
+def ledger_head(ledger_root: Path) -> str:
+    r = subprocess.run(["git", "-C", str(ledger_root), "rev-parse", "--verify", "-q", "HEAD"],
+                       capture_output=True, text=True)
+    head = r.stdout.strip()
+    # Only trust HEAD when the ledger root is itself the top of a git checkout.
+    top = subprocess.run(["git", "-C", str(ledger_root), "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True).stdout.strip()
+    if r.returncode == 0 and top and Path(top).resolve() == ledger_root.resolve():
+        return head
+    return NULL_COMMIT
 
 
 def git_commit(ledger_root: Path, res: RunResult) -> bool:
@@ -475,7 +514,7 @@ def init_ledger(root: Path, revoked: list[str] | None = None) -> None:
     (root / "ledger").mkdir(parents=True, exist_ok=True)
     if not (root / "ledger" / "meta.json").exists():
         write_json(root / "ledger" / "meta.json",
-                   {"recipe": None, "rules_version": "1.0.0", "schema_version": "1"})
+                   {"recipe": None, "rules_version": "1.2.0", "schema_version": "1"})
     if not (root / "ledger" / "revoked.json").exists():
         write_json(root / "ledger" / "revoked.json", {"token_ids": sorted(revoked or [])})
 
@@ -526,6 +565,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--commit", action="store_true", help="make one git commit in the ledger checkout")
     p.add_argument("--processed-out", type=Path, help="write inbox-relative paths of processed files")
     p.add_argument("--dispatch-out", type=Path, help="write object ids to dispatch after the push")
+    p.add_argument("--mirror-out", type=Path, help="write product claim ids queued for mirroring")
+    p.add_argument("--base-commit", help="ledger commit before this ingestion (default: git HEAD)")
     p.add_argument("--delete-processed", action="store_true")
     reruns_args(p)
 
@@ -559,16 +600,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     now = parse_iso(args.now) if args.now else datetime.now(timezone.utc)
-    res = ingest(args.inbox, args.ledger, make_client(args), now, commit=args.commit)
+    res = ingest(args.inbox, args.ledger, make_client(args), now, commit=args.commit,
+                 base_commit=args.base_commit)
     if args.processed_out:
         args.processed_out.write_text("".join(f"{p}\n" for p in res.processed))
     if args.dispatch_out:
         args.dispatch_out.write_text("".join(f"{o}\n" for o in res.dispatch))
+    if args.mirror_out:
+        args.mirror_out.write_text("".join(f"{o}\n" for o in res.mirror))
     if args.delete_processed:
         delete_processed(args.inbox, res.processed)
     # Counts only: never echo submission content into public logs.
     print(json.dumps({"accepted": len(res.accepted), "committed": res.committed,
-                      "dispatch": len(res.dispatch), "processed": len(res.processed),
+                      "dispatch": len(res.dispatch), "mirror": len(res.mirror), "processed": len(res.processed),
                       "rejected": len(res.rejected), "rerun_updates": len(res.rerun_updates)}))
     return 0
 

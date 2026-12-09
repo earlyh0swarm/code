@@ -34,6 +34,7 @@
   "id": "k0001",
   "ingested_at": "2026-01-01T01:00:00Z",
   "kind": "check",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
   "payload": {
     "analysis": {
       "bestfit": {

@@ -18,6 +18,14 @@ class TestWorkflows(unittest.TestCase):
         self.assertLess(text.index("name: Push ledger"), text.index("name: Dispatch reruns"))
         self.assertLess(text.index("name: Dispatch reruns"), text.index("name: Remove processed"))
 
+    def test_mirror(self):
+        text = (ROOT / "mirror.yml").read_text()
+        self.assertRegex(text, r"concurrency:\n  group: mirror\n  cancel-in-progress: false")
+        self.assertIn("mirror.py run --ledger ledger --store-github", text)
+        ingest_wf = (ROOT / "workflow.yml").read_text()
+        self.assertIn("--mirror-out", ingest_wf)
+        self.assertLess(ingest_wf.index("name: Push ledger"), ingest_wf.index("name: Start product mirroring"))
+
     def test_pages(self):
         text = (ROOT / "pages.yml").read_text()
         self.assertRegex(text, r"group: pages-wait\n      cancel-in-progress: true")

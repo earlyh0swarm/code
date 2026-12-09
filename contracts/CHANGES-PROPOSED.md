@@ -172,3 +172,16 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
     Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.
 
 **WS1 status after the v1.1.1 integration (coordinator decisions applied):** items 1, 2 and the `sn.calibration` part of 13 are done in this branch. Also fixed here: the relay and the kit now merge `core.validate.warning_items()` with `static()`, and core's `dh-abundance` metric is `dlog_dh_over_sigma`, the kit's name (a test now guards the two lists). Still open, and blocking before M4: 3 (freeze the stage-metric names and say where checkers post them; WS7 bundles depend on it), 5 (the `evaluate`/`needs`/`load_config` signatures in api.md §6, so ingest has a contract for `ledger_commit`/`previous_status`), 6 (recipe format, needed to switch the headline to `recipe` mode) and 4 (`dataset_id` for product inputs, which every chain claim must fill). The rest can wait for v1.2.
+
+## WS3 (ingest): contracts v1.2, 2026-12-09
+
+1. **api.md §4, ledger object: `ledger_base_commit`.** Ingest stores the ledger commit from before the ingestion in each new object, so core can draw the §9.5 shard sample from the ledger alone and stay pure. A ledger that is not a git checkout (dry runs) records 40 zeros.
+2. **api.md §4, `ledger/mirrors/<claim_id>.json`.** The file holds `{state: pending|mirrored|failed, locations[], error?, attempts, updated_at}`. Ingest creates it as `pending` for every `product:*` claim. `mirror.py` in the inbox repo's `mirror.yml` updates it (its own concurrency group `mirror`). `error` is `"<code>: <detail>"`. The codes are `bad_url`, `bad_product`, `hash_mismatch`, `product_too_large`, `runner_disk_full`, `shard_too_large`, `unreachable` and `upload_failed`. Add the path to the ledger layout.
+3. **api.md §6, `evaluate(..., mirrors=None)`.** Ingest and the Pages build pass `{claim_id: mirror file}` as a keyword, used only if core's signature accepts it. They also pass `ledger_commit`.
+4. **api.md §6, ingest-time refusals.** Proposed: `core.rules.admit(kind, payload, token_id, objects, now, config) -> list[Error]`, returning `slot_unavailable` / `duplicate_method` per §9.3. Until core has it, the ingest bridge implements §9.3 itself. A fulfilled lease (a claim cites its `lease_id`) keeps its slot. A withdrawn lease frees its slot.
+5. **api.md §4, kind folders.** A literal `ledger/<kind>s/` gives `ledger/availabilitys/`. Ingest writes that today. If `availabilities/` is preferred, say so before launch.
+6. **rules.md §10, shards without a URL.** `shard.url` is optional in the schema, but mirroring needs one. Ingest fails such a product with `bad_url`. Either make `url` required for shards of heavy stages, or define how a shard URL derives from the product URL.
+7. **rules.md §10, storage routing.** Products go to Releases unless they have more than 1000 shards (the asset cap) or are larger than 20 GiB in total, which go to Hugging Face. Proposed: move the 20 GiB to `storage.release_max_product_gb`. GB in `storage.*` is read as GiB.
+8. **api.md §5, file shapes.**
+   - `tensions.json` is `{generated_at, ledger_commit, tensions, class_consistency}`.
+   - `availability.json` is `{generated_at, ledger_commit, summary, open, closed}`. `open` and `closed` are keyed by `needed.key`.

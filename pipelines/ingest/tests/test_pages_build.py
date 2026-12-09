@@ -38,12 +38,20 @@ class TestPagesBuild(unittest.TestCase):
                     f"agents/{make_fixtures.TOKEN_A}.json", "export.jsonl", "vocab.yaml",
                     "schemas/claim.schema.json"):
             self.assertTrue((v1 / rel).exists(), rel)
-        for rel in ("status.json", "needs.json", "claims.json", "claims/c0001.json"):
+        for rel in ("status.json", "needs.json", "claims.json", "claims/c0001.json",
+                    "tensions.json", "availability.json"):
             doc = json.loads((v1 / rel).read_text())
             self.assertEqual((doc["ledger_commit"], doc["generated_at"]), ("abc123", "2026-01-01T01:00:00Z"))
         agent = json.loads((v1 / "agents" / f"{make_fixtures.TOKEN_A}.json").read_text())
         self.assertEqual(agent["checks_against"], ["k0001", "k0002"])
-        self.assertEqual(len((v1 / "export.jsonl").read_text().splitlines()), 5)
+        self.assertEqual(len((v1 / "export.jsonl").read_text().splitlines()), 10)
+        avail = json.loads((v1 / "availability.json").read_text())
+        self.assertEqual(avail["ledger_commit"], "abc123")
+        self.assertEqual(avail["open"]["act-tod"]["state"], "confirmed")
+        self.assertEqual(avail["closed"], {})
+        self.assertEqual(avail["summary"]["classes_blocked"], 1)
+        tens = json.loads((v1 / "tensions.json").read_text())
+        self.assertEqual((tens["tensions"], tens["ledger_commit"]), ({}, "abc123"))
         self.assertIn("c0001", (out / "index.html").read_text())
         # aggregates never land in the ledger checkout
         self.assertFalse((self.tmp / "ledger-repo" / "v1").exists())

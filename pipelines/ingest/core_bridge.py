@@ -15,7 +15,9 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import inspect
 import json
+import math
 import os
 from datetime import datetime
 from pathlib import Path
@@ -99,13 +101,23 @@ class _StubCore:
         return sha256_hex(canonical_json(doc))
 
     # core.rules ---------------------------------------------------------------
-    def load_config(self, recipe: dict | None = None) -> dict:
-        return {"rules_version": "stub", "recipe": recipe}
+    def load_config(self, recipe_path: Path | None = None) -> dict:
+        return {"rules_version": "stub", "recipe": str(recipe_path) if recipe_path else None}
 
     def rules_version(self, config: Any) -> str:
         return "stub"
 
-    def evaluate(self, objects: list[dict], reruns: dict[str, dict], now: datetime, config: Any) -> dict:
+    def storage_limits(self, config: Any) -> dict:
+        return dict(STUB_STORAGE)
+
+    def admit(self, kind: str, payload: dict, token_id: str, objects: list[dict], now: datetime,
+              config: Any) -> list[dict]:
+        return stub_admit(kind, payload, token_id, objects, now)
+
+    def evaluate(self, objects: list[dict], reruns: dict[str, dict], now: datetime, config: Any,
+                 mirrors: dict[str, dict] | None = None, ledger_commit: str = "") -> dict:
+        mirrors = mirrors or {}
+        slots: dict[str, dict] = {}
         withdrawn = {o["payload"].get("target") for o in objects if o["kind"] == "withdrawal"}
         claims: dict[str, dict] = {}
         checks: dict[str, dict] = {}
@@ -138,7 +150,13 @@ class _StubCore:
                     "reasons": ["stub rules engine: core.rules not available"],
                     "counted_checks": [], "fingerprint": self.fingerprint(an),
                     "derived_class": p.get("class", "combined"), "headline_eligible": False,
+                    "mirror": mirror_entry(o, mirrors),
                 }
+                sample = sample_for(o)
+                if sample is not None:
+                    slots[f"product:{o['id']}"] = {
+                        "stage": product_stage(o), "slots_total": STUB_HEAVY["slots"], "leases": [],
+                        "sample": sample}
             elif o["kind"] == "check":
                 checks[o["id"]] = {
                     "verified": None if p.get("check_type") == "critique" else verified,
@@ -148,10 +166,11 @@ class _StubCore:
         return {
             "rules_version": "stub",
             "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "ledger_commit": "",
+            "ledger_commit": ledger_commit,
             "claims": claims, "checks": checks, "classes": {},
             "headline": {"mode": "class_table_only"},
             "level_mix": level_mix, "counts": counts, "events": [],
+            "tensions": {}, "slots": slots, **stub_availability(objects),
         }
 
     def needs(self, status: dict, objects: list[dict], now: datetime, config: Any) -> list[dict]:
@@ -172,11 +191,6 @@ class _RealCore:
         import core.rules as rules
         import core.validate as validate
         self._fp, self._names, self._rules, self._validate = fp, names, rules, validate
-        try:
-            import core.contracts as contracts
-            self._contracts = contracts
-        except ImportError:
-            self._contracts = None
 
     def display_name(self, token_id: str) -> str:
         return self._names.display_name(token_id)
@@ -187,18 +201,35 @@ class _RealCore:
     def fingerprint(self, analysis: dict) -> str:
         return self._fp.fingerprint(analysis, b"")
 
-    def load_config(self, recipe: dict | None = None) -> Any:
-        for mod in (self._contracts, self._rules):
-            fn = getattr(mod, "load_config", None) if mod else None
-            if fn:
-                return fn(recipe=recipe)
-        raise ImportError("core exposes no load_config")
+    def load_config(self, recipe_path: Path | None = None) -> Any:
+        return self._rules.load_config(recipe=str(recipe_path) if recipe_path else None)
 
     def rules_version(self, config: Any) -> str:
-        return str(getattr(config, "rules_version", "unknown"))
+        return str(getattr(config, "version", None) or getattr(config, "rules_version", "unknown"))
 
-    def evaluate(self, objects, reruns, now, config) -> dict:
-        return self._rules.evaluate(objects, reruns, now, config)
+    def storage_limits(self, config: Any) -> dict:
+        get = getattr(config, "get", None)
+        out = dict(STUB_STORAGE)
+        if get:
+            for key in out:
+                v = get("storage", key)
+                out[key] = out[key] if v is None else v
+        return out
+
+    def admit(self, kind, payload, token_id, objects, now, config) -> list[dict]:
+        fn = getattr(self._rules, "admit", None)
+        if fn is None:   # core v1.2 not landed yet: same rules, implemented here
+            return stub_admit(kind, payload, token_id, objects, now)
+        return list(fn(kind, payload, token_id, objects, now, config))
+
+    def evaluate(self, objects, reruns, now, config, mirrors=None, ledger_commit: str = "") -> dict:
+        params = inspect.signature(self._rules.evaluate).parameters
+        kw: dict[str, Any] = {}
+        if "ledger_commit" in params:
+            kw["ledger_commit"] = ledger_commit
+        if "mirrors" in params:
+            kw["mirrors"] = mirrors or {}
+        return self._rules.evaluate(objects, reruns, now, config, **kw)
 
     def needs(self, status, objects, now, config) -> list[dict]:
         return self._rules.needs(status, objects, now, config)
@@ -211,7 +242,7 @@ def load(mode: str | None = None):
         return _StubCore()
     try:
         return _RealCore()
-    except ImportError:
+    except Exception:  # core missing, or mid-migration and failing at import
         if mode == "real":
             raise
         return _StubCore()
@@ -228,3 +259,129 @@ def decode_attachment(att: dict) -> bytes:
     if sha256_hex(data) != att.get("sha256"):
         raise ValueError("attachment_hash_mismatch")
     return data
+
+
+# --------------------------------------------------------------------------- #
+# v1.2 helpers shared by the stub and the adapter (rules.md §9, §10)
+# --------------------------------------------------------------------------- #
+
+# Defaults mirror core/rules_v1.yaml (heavy.*, storage.*); the real core's values win when present.
+STUB_HEAVY = {"slots": 3, "heartbeat_hours": 72, "max_days": 30,
+              "sample_fraction": {"bao-redshifts": 0.10, "cmb-lensing-reconstruction": 0.20, "cmb-maps": 0.15}}
+STUB_STORAGE = {"max_shard_gb": 2, "max_product_gb": 50}
+
+
+def shard_seed(content_sha256: str, base_commit: str, ingested_at: str) -> str:
+    """rules.md §9.5: sha256(content_sha256 | ledger commit before ingestion | ingested_at)."""
+    return sha256_hex(f"{content_sha256}|{base_commit}|{ingested_at}".encode())
+
+
+def shard_sample(seed: str, shard_ids: list[str], fraction: float) -> list[str]:
+    k = math.ceil(fraction * len(shard_ids))
+    return sorted(shard_ids, key=lambda sid: (sha256_hex(f"{seed}|{sid}".encode()), sid))[:k]
+
+
+def product_stage(obj: dict) -> str | None:
+    q = obj.get("payload", {}).get("quantity", "")
+    return q[len("product:"):] if obj.get("kind") == "claim" and isinstance(q, str) and q.startswith("product:") else None
+
+
+def sample_for(obj: dict) -> dict | None:
+    stage = product_stage(obj)
+    if stage not in STUB_HEAVY["sample_fraction"]:
+        return None
+    shards = [sh["shard_id"] for pr in (obj["payload"].get("analysis") or {}).get("products", [])
+              for sh in pr.get("shards", [])]
+    if not shards:
+        return None
+    seed = shard_seed(obj["content_sha256"], obj.get("ledger_base_commit", ""), obj["ingested_at"])
+    return {"product_claim": obj["id"], "seed": seed,
+            "shards": shard_sample(seed, shards, STUB_HEAVY["sample_fraction"][stage])}
+
+
+def mirror_entry(obj: dict, mirrors: dict[str, dict]) -> dict:
+    if product_stage(obj) is None:
+        return {"state": "not_applicable"}
+    m = mirrors.get(obj["id"]) or {"state": "pending", "locations": []}
+    out = {"state": m.get("state", "pending"), "locations": list(m.get("locations", []))}
+    if m.get("error"):
+        out["error"] = m["error"]
+    return out
+
+
+def _lease_occupancy(objects: list[dict], now: datetime) -> list[dict]:
+    """Heavy leases (with a `slot`) that still hold their slot: active or fulfilled (rules.md §9.3)."""
+    withdrawn = {o["payload"].get("target") for o in objects if o["kind"] == "withdrawal"}
+    fulfilled = {o["payload"].get("lease_id") for o in objects if o["kind"] == "claim"}
+    beats: dict[str, datetime] = {}
+    for o in objects:
+        if o["kind"] == "heartbeat":
+            t = _ts(o["ingested_at"])
+            lid = o["payload"].get("lease_id")
+            beats[lid] = max(beats.get(lid, t), t)
+    out = []
+    for o in objects:
+        p = o["payload"]
+        if o["kind"] != "lease" or "slot" not in p or o["id"] in withdrawn:
+            continue
+        if o["id"] in fulfilled:
+            out.append(o)
+            continue
+        start = _ts(o["ingested_at"])
+        last = beats.get(o["id"], start)
+        if (now - last).total_seconds() <= STUB_HEAVY["heartbeat_hours"] * 3600 and \
+                (now - start).total_seconds() <= STUB_HEAVY["max_days"] * 86400:
+            out.append(o)
+    return out
+
+
+def stub_admit(kind: str, payload: dict, token_id: str, objects: list[dict], now: datetime) -> list[dict]:
+    if kind != "lease" or "slot" not in payload:
+        return []
+    held = [o for o in _lease_occupancy(objects, now) if o["payload"].get("need_id") == payload.get("need_id")]
+    cap = {"producer": 1, "reproduction": STUB_HEAVY["slots"] - 1}
+    if sum(1 for o in held if o["payload"]["slot"] == payload["slot"]) >= cap.get(payload["slot"], 0):
+        return [{"code": "slot_unavailable", "field": "/slot",
+                 "hint": f"no free {payload['slot']} slot on need {payload.get('need_id')}"}]
+    fp = (payload.get("method") or {}).get("planned_fingerprint")
+    if fp and any((o["payload"].get("method") or {}).get("planned_fingerprint") == fp for o in held):
+        return [{"code": "duplicate_method", "field": "/method/planned_fingerprint",
+                 "hint": "an active or fulfilled lease on this need already plans this method"}]
+    return []
+
+
+def stub_availability(objects: list[dict]) -> dict:
+    """Minimal rules.md §7 grouping, enough for /v1/availability.json until core v1.2 lands."""
+    by_id = {o["id"]: o for o in objects}
+    findings: dict[str, dict] = {}
+    for o in sorted((o for o in objects if o["kind"] == "availability"), key=lambda o: o["id"]):
+        p = o["payload"]
+        key = p["needed"]["key"]
+        f = findings.setdefault(key, {
+            "key": key, "state": "unconfirmed", "effect": p["effect"], "status": p["status"],
+            "unblock": p["unblock"], "classes": p["for"].get("classes", []), "stage": p["for"].get("stage", ""),
+            "open_since": o["received_at"], "closed_at": None, "confirmations": 0,
+            "_tokens": {o["token_id"]}, "_closing": None})
+        if "closes" in p:
+            f["_closing"] = (o["id"], o["token_id"])
+        elif "confirms" in p:
+            target = by_id.get(p["confirms"])
+            if f["_closing"] and p["confirms"] == f["_closing"][0] and o["token_id"] != f["_closing"][1]:
+                f["state"], f["closed_at"] = "closed", o["received_at"]
+            elif target and o["token_id"] not in f["_tokens"]:
+                f["confirmations"] += 1
+                f["_tokens"].add(o["token_id"])
+                if f["state"] == "unconfirmed":
+                    f["state"] = "confirmed"
+    blocked = {c for f in findings.values() if f["state"] == "confirmed" and f["effect"] == "blocks_class"
+               for c in f["classes"]}
+    restricted = sum(1 for f in findings.values() if f["state"] == "confirmed" and f["effect"] != "blocks_class")
+    for f in findings.values():
+        f.pop("_tokens"), f.pop("_closing")
+    return {"availability": findings,
+            "availability_summary": {"classes_blocked": len(blocked), "classes_total": 5,
+                                     "steps_restricted": restricted}}
+
+
+def _ts(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))

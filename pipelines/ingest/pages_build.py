@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 
 import core_bridge  # noqa: E402
-from ingest import KIND_PREFIX, iso, load_recipe, parse_iso, read_json  # noqa: E402
+from ingest import KIND_PREFIX, iso, kind_dir, load_mirrors, parse_iso, read_json, recipe_path  # noqa: E402
 
 SITE_BUILD = core_bridge.REPO_ROOT / "site" / "build.py"
 
@@ -37,7 +37,7 @@ def dump(path: Path, doc) -> None:
 def load_ledger(root: Path) -> tuple[list[dict], dict[str, dict], dict]:
     objects = []
     for kind in KIND_PREFIX:
-        for p in sorted((root / "ledger" / f"{kind}s").glob("*.json")):
+        for p in sorted((root / "ledger" / kind_dir(kind)).glob("*.json")):
             objects.append(read_json(p))
     objects.sort(key=lambda o: o["id"])
     reruns = {p.stem: read_json(p) for p in sorted((root / "reruns").glob("*.json"))}
@@ -48,8 +48,8 @@ def load_ledger(root: Path) -> tuple[list[dict], dict[str, dict], dict]:
 def aggregate(ledger: Path, work: Path, commit: str, now: datetime, core=None) -> tuple[dict, dict]:
     core = core or core_bridge.load()
     objects, reruns, meta = load_ledger(ledger)
-    config = core.load_config(recipe=load_recipe(meta.get("recipe")))
-    status = core.evaluate(objects, reruns, now, config)
+    config = core.load_config(recipe_path(meta.get("recipe")))
+    status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit)
     status["generated_at"], status["ledger_commit"] = iso(now), commit
     needs = {"generated_at": iso(now), "ledger_commit": commit,
              "needs": core.needs(status, objects, now, config)}
@@ -112,6 +112,25 @@ def stub_site(ledger: Path, out: Path, status: dict, needs: dict) -> None:
         f"{html.escape(status['generated_at'])}</footer>\n", encoding="utf-8")
 
 
+def publish_v12(out: Path, status: dict) -> None:
+    """api.md §5 (v1.2): /v1/tensions.json and /v1/availability.json. WS5 renders the HTML."""
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    classes = status.get("classes", {})
+    dump(out / "v1" / "tensions.json", {
+        **stamp,
+        "tensions": status.get("tensions", {}),
+        "class_consistency": {c: v["consistency"] for c, v in sorted(classes.items()) if "consistency" in v},
+    })
+    findings = status.get("availability", {})
+    dump(out / "v1" / "availability.json", {
+        **stamp,
+        "summary": status.get("availability_summary",
+                              {"classes_blocked": 0, "classes_total": 0, "steps_restricted": 0}),
+        "open": {k: v for k, v in sorted(findings.items()) if v.get("state") != "closed"},
+        "closed": {k: v for k, v in sorted(findings.items()) if v.get("state") == "closed"},
+    })
+
+
 def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str:
     out.mkdir(parents=True, exist_ok=True)
     work = out.parent / (out.name + ".work")
@@ -120,9 +139,12 @@ def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str
         subprocess.run([sys.executable, str(SITE_BUILD), "--ledger", str(ledger),
                         "--status", str(work / "status.json"), "--needs", str(work / "needs.json"),
                         "--out", str(out)], check=True)
-        return "site"
-    stub_site(ledger, out, status, needs)
-    return "stub"
+        used = "site"
+    else:
+        stub_site(ledger, out, status, needs)
+        used = "stub"
+    publish_v12(out, status)
+    return used
 
 
 def wait_seconds(last_deploy: str | None, now: datetime, interval: int) -> int:

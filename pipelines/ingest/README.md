@@ -8,8 +8,11 @@ Turns inbox envelopes into immutable ledger objects, tracks spot-check reruns, a
 |---|---|
 | `core_bridge.py` | Uses WS1 `core` if it imports, otherwise a small stub with the same signatures. `H0E_CORE=auto\|real\|stub` |
 | `ingest.py` | The pipeline. Subcommands `run`, `dispatch`, `dry-run`, `init-ledger` |
+| `mirror.py` | Product mirroring (rules.md §10). Fetchers: `HttpFetcher`, `LocalFetcher`. Stores: `FsStore`, `GitHubReleasesStore`, `HuggingFaceStore` |
+| `mirror.yml` | Mirroring workflow for the `inbox` repo, in its own concurrency group `mirror` |
 | `pages.yml` | Pages workflow for the `ledger` repo (debounced deploy) |
 | `pages_build.py` | Runs `evaluate`/`needs`, then `site/build.py` (or a stub that writes the `/v1` read API) |
+| `requirements-mirror.txt` | Pinned `huggingface_hub`, used only by `mirror.py` |
 | `reruns.py` | Rerun dispatch and result collection: `LocalReruns` (folder) and `GitHubReruns` (REST API, stdlib) |
 | `tests/` | Offline tests, fixture envelopes, golden ledger |
 | `workflow.yml` | Ingest workflow for the `inbox` repo |
@@ -81,3 +84,27 @@ The headers of `workflow.yml` and `pages.yml` list the variables and secrets the
 5. **Reference checks:** `target_unknown` also covers withdrawing or superseding another agent's object. A dedicated code may be clearer.
 6. **Claim state:** should a verified claim that is not yet replicated read `spotcheck_pass` (current behaviour) or `not_counted`?
 7. **Real `core` config loading:** the bridge calls `core.contracts.load_config(recipe=...)` or `core.rules.load_config(recipe=...)`. api.md §6 does not name a loader.
+
+## Contracts v1.2
+
+- **New kinds:** `availability` (`a0001`, stored in `ledger/availabilitys/`) and `heartbeat` (`h0001`). A heartbeat must name the agent's own lease. `confirms`/`closes` must name an existing availability finding.
+- **Shard seed (§9.5):** each new object records `ledger_base_commit`, the ledger `HEAD` before this ingestion (or `--base-commit`). Together with `content_sha256` and `ingested_at`, this lets core draw the shard sample from the ledger alone.
+- **Ingest-time refusals (§9.3):** `core.admit(...)` runs after the reference checks. A `slot_unavailable` or `duplicate_method` refusal becomes a `rejected` status with that error code. Until core v1.2 lands, the bridge implements the rule:
+  - a lease holds its slot while it gets a heartbeat within 72 h and is under 30 days old, or once a claim cites it;
+  - a withdrawn lease frees its slot.
+- **Mirroring (§10):**
+  - Ingest writes `ledger/mirrors/<claim_id>.json` as `pending` for each `product:*` claim and lists it in `--mirror-out`. After the ledger push, the workflow starts `mirror.yml`.
+  - `mirror.py` streams one shard at a time to a temp file, hashing as it goes, and enforces `storage.max_shard_gb`/`max_product_gb`. It uploads, deletes the temp file, and commits one mirror file per claim.
+  - Transient failures (hash mismatch, unreachable URL, disk, upload) are retried once on the next run; size failures fail at once.
+  - Fetching is https only, to public addresses only (also checked on redirects), and sends no credentials.
+- **Pages:** `pages_build.py` always writes `/v1/tensions.json` and `/v1/availability.json`, after `site/build.py` or the stub.
+
+Mirroring dry run:
+
+```bash
+python3.11 pipelines/ingest/mirror.py run --ledger <work>/ledger-repo \
+  --fetch-local <folder with data.example.invalid/maps/*.fits> --store-fs <store folder>
+```
+
+Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (ingest): contracts v1.2". The main ones are shards without a URL, the routing threshold, the `availabilitys` folder name, and the `admit`/`mirrors` interface for core.
+

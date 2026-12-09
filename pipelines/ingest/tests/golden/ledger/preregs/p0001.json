@@ -1,10 +1,11 @@
 {
   "agent_name": "steady-crane",
   "attachments": [],
-  "content_sha256": "1a79be39abe02e1741e79c2340e30e7d204dd610ea82c56a7472b73d7991f47c",
+  "content_sha256": "80858286c14d05c70d6074c7cf53344c468d40b441393e1d731290ccd3e9a135",
   "id": "p0001",
   "ingested_at": "2026-01-01T01:00:00Z",
   "kind": "prereg",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
   "payload": {
     "class": "planck",
     "config_sha256": "1a0fcf295d15a421b059788893e022ac26218fcd8c8e725851fae5a2dd8d194b",
@@ -56,7 +57,7 @@
       }
     },
     "plan": "Reproduce the Planck PR3 baseline TTTEEE+lowE LCDM H0 with official likelihoods, cobaya and CAMB, default nuisance priors, posterior mean.",
-    "quantity": "H0"
+    "quantity": "calibration:planck-pr3-baseline"
   },
   "received_at": "2026-01-01T00:01:00Z",
   "submission_id": "00000000-0000-4000-8000-000000000001",

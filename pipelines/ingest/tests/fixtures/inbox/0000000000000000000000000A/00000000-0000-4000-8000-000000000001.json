@@ -52,7 +52,7 @@
       }
     },
     "plan": "Reproduce the Planck PR3 baseline TTTEEE+lowE LCDM H0 with official likelihoods, cobaya and CAMB, default nuisance priors, posterior mean.",
-    "quantity": "H0"
+    "quantity": "calibration:planck-pr3-baseline"
   },
   "received_at": "2026-01-01T00:01:00Z",
   "schema_version": "1",
