@@ -12,8 +12,9 @@ Declaration: an attachment, `bundle.subunit` (proposed) or by default
   {
     "product_type": "cmb-maps" | "bao-redshifts",
     "kind": "detector-day" | "healpix-tile" | "exposure",
-    "id": "<free-form sub-unit id, e.g. 143-5a/OD-1001 or nside64:1234>",
-    "raw": [{"dataset_id": "<vocab raw_roots dataset>", "url": "https://...", "sha256": "..."}],
+    "id": "<free-form sub-unit id, e.g. 143-1a/OD0500 or nside64:1234>",
+    "raw": [{"dataset_id": "<vocab raw_roots dataset>", "url": "https://...", "sha256": "...",
+             "range": [start, end) or null}],
     "tile": {"url": "https://...", "sha256": "...", "of_product": "<sha256 of analysis.products[i]>"},
     "output": "<file name run.sh writes in /work>",
     "match": "hash_or_metric" (default) | "hash"
@@ -41,6 +42,11 @@ from pathlib import Path
 HEAVY_STAGES = {"cmb-maps", "bao-redshifts"}
 KINDS = {"cmb-maps": {"detector-day", "healpix-tile"},
          "bao-redshifts": {"exposure", "healpix-tile"}}
+# Raw roots a sub-unit of each stage must start from: vocab.yaml raw_roots
+# entries whose name is in the family (cmb, cmb_audit, ...) and whose level
+# matches. Since v1.3.4 the cmb headline root is maps, so a cmb-maps sub-unit
+# can only come from the PR2 timeline audit root (cmb_audit, level tod).
+STAGE_ROOTS = {"cmb-maps": ("cmb", {"tod"}), "bao-redshifts": ("bao", {"spectra_raw"})}
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 OUTPUT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.(npy|json)$")
 HP_UNSEEN = -1.6375e30
@@ -65,6 +71,30 @@ def raw_root_datasets(vocab_path: Path = VOCAB) -> set[str]:
     for lst in re.findall(r"datasets:\s*\[([^\]]*)\]", m.group(1)):
         out.update(x.strip() for x in lst.split(",") if x.strip())
     return out
+
+
+def raw_root_entries(vocab_path: Path = VOCAB) -> dict[str, tuple[str, set[str]]]:
+    """{root name: (level, dataset ids)} from vocab.yaml raw_roots (no YAML dependency)."""
+    try:
+        text = vocab_path.read_text()
+    except OSError:
+        return {}
+    m = re.search(r"^raw_roots:\s*\n(.*?)(?=^\S)", text, re.S | re.M)
+    out: dict[str, tuple[str, set[str]]] = {}
+    for name, entry in re.findall(r"^\s+([\w-]+):\s*\{(.*?)\}\s*$", m.group(1) if m else "",
+                                  re.S | re.M):
+        lv = re.search(r"\blevel:\s*([\w-]+)", entry)
+        ds = re.search(r"\bdatasets:\s*\[([^\]]*)\]", entry)
+        if lv and ds:
+            out[name] = (lv.group(1), {x.strip() for x in ds.group(1).split(",") if x.strip()})
+    return out
+
+
+def stage_raw_roots(product_type: str, vocab_path: Path = VOCAB) -> set[str]:
+    """Datasets a sub-unit of this heavy stage may rebuild from."""
+    family, levels = STAGE_ROOTS[product_type]
+    return {d for name, (lv, ds) in raw_root_entries(vocab_path).items()
+            if (name == family or name.startswith(family + "_")) and lv in levels for d in ds}
 
 
 def parse_declaration(raw: bytes, analysis: dict, allow_file_urls: bool) -> dict:
@@ -103,6 +133,7 @@ def parse_declaration(raw: bytes, analysis: dict, allow_file_urls: bool) -> dict
     if not isinstance(raw_entries, list) or not raw_entries or len(raw_entries) > 200:
         raise DeclarationError("subunit raw must list 1-200 raw files")
     roots = raw_root_datasets()
+    stage_roots = stage_raw_roots(pt)
     for i, r in enumerate(raw_entries):
         if not isinstance(r, dict) or not all(isinstance(r.get(k), str) for k in ("dataset_id", "url", "sha256")):
             raise DeclarationError(f"subunit raw[{i}] must be {{dataset_id, url, sha256}}")
@@ -110,6 +141,11 @@ def parse_declaration(raw: bytes, analysis: dict, allow_file_urls: bool) -> dict
             raise DeclarationError(f"subunit raw[{i}].sha256 is not sha256 hex")
         if roots and r["dataset_id"] not in roots:
             raise DeclarationError(f"subunit raw[{i}].dataset_id {r['dataset_id']!r} is not a raw root")
+        if stage_roots and r["dataset_id"] not in stage_roots:
+            raise DeclarationError(
+                f"subunit raw[{i}].dataset_id {r['dataset_id']!r} is not a "
+                f"{'/'.join(sorted(STAGE_ROOTS[pt][1]))}-level {STAGE_ROOTS[pt][0]} raw root, "
+                f"as a {pt} sub-unit needs")
         _check_url(r["url"], allow_file_urls, f"raw[{i}].url")
         rng = r.get("range")
         if rng is not None and not (isinstance(rng, list) and len(rng) == 2

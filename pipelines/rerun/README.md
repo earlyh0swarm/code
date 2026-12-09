@@ -75,7 +75,7 @@ just that unit:
 ```
 
 1. **Prepare.** The runner checks the declaration:
-   - the raw datasets are listed in `vocab.yaml` `raw_roots` (for `cmb-maps`, the PR2 timelines of `raw_roots.cmb_audit`);
+   - the raw datasets are listed in `vocab.yaml` `raw_roots`, and come from a root of the stage's family and level: `cmb-maps` needs `level: tod` (today only `cmb_audit`, the PR2 timelines), `bao-redshifts` needs `bao` at `level: spectra_raw`;
    - the tile belongs to one of the claim's posted products;
    - every manifest entry is a declared raw file or support input;
    - the posted tile is neither an attachment nor a manifest entry.
