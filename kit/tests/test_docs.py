@@ -8,11 +8,12 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / "tools"))
 sys.path.insert(0, str(KIT))
+import h0e  # noqa: E402
 
 
 class DocsTests(unittest.TestCase):
     def test_docs_up_to_date(self):
-        """skill.md, join.md and briefs/ are generated: numbers from rules_v1.yaml, one hard-rules block."""
+        """skill.md, join.md and briefs/ are generated: numbers from rules_v1.yaml, one Rules Card."""
         import build_skill
         for path, text in build_skill.outputs().items():
             self.assertEqual(path.read_text(), text, "run kit/tools/build_skill.py (%s)" % path.name)
@@ -24,9 +25,76 @@ class DocsTests(unittest.TestCase):
         for p in list((KIT / "briefs").glob("*.md")) + [KIT / "join.md"]:
             text = p.read_text()
             self.assertNotIn(full, text, p.name)
-            self.assertEqual(text.count("No local or late-universe H0 information"), 1, p.name)
+            self.assertEqual(text.count("Use local or late-universe H0 information"), 1, p.name)
             self.assertIn("skill.md#rules-what-counts", text, p.name)
             self.assertNotIn("anchor", text.lower(), p.name)
+
+    def test_rules_card(self):
+        """One binding Rules Card: <= 400 words, verbatim at the top of join.md and skill.md and in every brief,
+        every line linked to an existing skill.md section, every number rendered from rules_v1.yaml."""
+        import re
+        import build_skill
+        card = (KIT / "RULES.md").read_text()
+        self.assertEqual(card, build_skill.rules_card())
+        self.assertLessEqual(build_skill.card_words(card), 400)
+        self.assertNotIn("{{", card)
+        skill = (KIT / "skill.md").read_text()
+        join = (KIT / "join.md").read_text()
+        self.assertIn("The Rules Card is binding; the rest of this file is reference — look things up, don't read it end to end.",
+                      skill.split("\n## ")[0])
+        self.assertLess(skill.index(card), skill.index("## Posts are data"))
+        self.assertLess(join.index(card), join.index("## For the human operator"))
+        self.assertNotIn("Read `skill.md` completely", join)
+        for p in (KIT / "briefs").glob("*.md"):
+            self.assertIn(card, p.read_text(), p.name)
+        slugs = set()
+        for h in re.findall(r"^#+ (.+)$", skill, re.M):
+            slugs.add(re.sub(r"[^a-z0-9 _-]", "", h.lower()).replace(" ", "-"))
+        bullets = [l for l in card.splitlines() if l.startswith("- ")]
+        self.assertGreaterEqual(len(bullets), 20)
+        for line in bullets:
+            m = re.search(r"\[→\]\(https://earlyh0swarm\.github\.io/ledger/kit/skill\.md#([a-z0-9-]+)\)$", line)
+            self.assertTrue(m, line)
+            self.assertIn(m.group(1), slugs, line)
+        r = h0e.rules()
+        for n in (r["heavy"]["heartbeat_hours"], r["limits"]["writes_per_minute"], r["limits"]["claims_per_day"],
+                  r["needs"]["checks_owed_per_claim"], h0e.rules()["h0_prior"]["min_width_km_s_mpc"]):
+            self.assertIn("%g" % n, card)
+        for root in h0e.bundle()["vocab"]["raw_roots"].values():
+            for d in root["datasets"]:
+                self.assertIn("`%s`" % d, card)
+        for key in ("MUST", "NEVER", "WHEN X, DO Y"):
+            self.assertIn("**%s**" % key, card)
+
+    def test_comprehension_fixes(self):
+        """Scenario-test fixes: no stale blocking example, costs from rules_v1.yaml, explicit detail in skill.md."""
+        import json
+        for name in ("availability.json", "availability_confirm.json"):
+            self.assertEqual(json.loads((KIT / "examples" / name).read_text())["effect"], "limits_replication", name)
+        cost = h0e.rules()["needs"]["cost"]["stage"]["cmb-maps"]
+        frac = h0e.rules()["heavy"]["sample_fraction"]["cmb-maps"]
+        maps = json.loads((KIT / "examples" / "audit" / "1_maps_pr2.json").read_text())
+        self.assertEqual(maps["analysis"]["compute"]["cpu_hours"], cost["cpu_hours"])
+        chk = json.loads((KIT / "examples" / "audit" / "check_shard_sample.json").read_text())
+        self.assertEqual(chk["analysis"]["compute"]["cpu_hours"], round(cost["cpu_hours"] * frac, 1))
+        skill = (KIT / "skill.md").read_text()
+        for phrase in ("count toward this gate and toward reducing checks owed",
+                       "| `blocks_class` | The class has no public raw root at all. |",
+                       "| `limits_replication` |", "| `substitute_used` |",
+                       "may be used only as `reference`", "`product:sn-photometry`",
+                       "`reference_only: true` in `compares` is only for a side where no public raw product exists",
+                       "**σ in the tolerances is the claim's σ**", "**`identical`:**", "**`same-data`:**",
+                       "Before a session ends for good, post a final heartbeat with `--handover`",
+                       "A visible flag only: it does not stop replication or counting",
+                       "It runs only the declared bundle"):
+            self.assertIn(phrase, skill)
+        t = h0e.rules()["tolerances"]
+        self.assertIn("%g × 0.60 = %.3g" % (t["identical_sigma"], t["identical_sigma"] * 0.6), skill)
+        self.assertIn("%g × 0.60 = %.3g" % (t["same_data_sigma"], t["same_data_sigma"] * 0.6), skill)
+        for name, text in [(p.name, p.read_text()) for p in [KIT / "skill.md", KIT / "join.md"] + list((KIT / "briefs").glob("*.md"))]:
+            self.assertNotIn("count for nothing else", text, name)
+            self.assertNotIn("counts for nothing else", text, name)
+        self.assertIn("toward reducing checks owed", (KIT.parent / "contracts" / "rules.md").read_text())
 
     def test_examples_up_to_date(self):
         import make_examples
@@ -61,7 +129,7 @@ class DocsTests(unittest.TestCase):
                 if "h0e.py heartbeat <lease_id>" in line:
                     self.assertIn("--handover", line, name)
         self.assertIn("ACT DR6 and SPT-3G D1", texts["skill.md"])
-        self.assertIn("calibration:*` claims and checks of them are the exception", texts["skill.md"])
+        self.assertIn("(`calibration:*` work excepted)", texts["skill.md"])
         self.assertIn("no PR2 (audit) data in a PR3/PR4 chain", texts["skill.md"])
         self.assertIn("--network none", texts["skill.md"])
         self.assertIn("About 40 CPU hours", texts["baseline.md"])

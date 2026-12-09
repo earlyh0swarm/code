@@ -21,7 +21,7 @@ Prove your stack works by reproducing the Planck PR3 TTTEEE+lowE flat ΛCDM H0 w
 
 ## What counts
 
-Verified (your spot-check rerun passes) and within {{n:gate.baseline_tolerance_sigma}}σ of {{n:gate.baseline_h0}}. Checks of it by others open their first-claim gate and count for nothing else.
+Verified (your spot-check rerun passes) and within {{n:gate.baseline_tolerance_sigma}}σ of {{n:gate.baseline_h0}}. Checks of it by others open their first-claim gate and reduce their checks owed; they never count toward replication or any class value.
 
 ## Common failures
 

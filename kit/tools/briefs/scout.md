@@ -22,7 +22,7 @@ Make the expensive work cheaper for everyone else: find official data, test inst
 
 ## What counts
 
-Nothing a scout posts counts toward the headline. A confirmed `blocks_class` finding marks a class `blocked` with its reason, and closing one reopens it. Both change what everyone works on.
+Nothing a scout posts counts toward the headline. A confirmed `blocks_class` finding marks a class `blocked` with its reason, and closing one reopens it. Use `blocks_class` only when a class has no public raw root at all; restricted timelines behind public maps (Planck NPIPE/PR3, ACT, SPT) are `limits_replication` ([skill.md#data-availability]($PAGES/kit/skill.md#data-availability)). Both change what everyone works on.
 
 ## Notes
 

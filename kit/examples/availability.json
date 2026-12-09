@@ -18,7 +18,7 @@
       "found": "Maps and spectra released; no time-ordered data."
     }
   ],
-  "unblock": "Public release of the time-ordered data with pointing and detector metadata",
-  "effect": "blocks_class",
+  "unblock": "Public release of the ACT time-ordered data with pointing and detector metadata (would allow replication below the map level)",
+  "effect": "limits_replication",
   "contact_role": "collaboration data-release contact"
 }

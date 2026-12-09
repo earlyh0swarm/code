@@ -20,7 +20,7 @@ Test whether a class is internally consistent, and whether instruments or epochs
    - `significance_sigma`, and `pte` if you have it.
 
    `analysis.value` **is** `significance_sigma`; `analysis.sigma` is its uncertainty (0.01 if none). Start from `$PAGES/kit/examples/chain/tension.json`.
-5. **Between instruments** (`kind: between_instruments`), e.g. Planck vs ACT: where one side has no public raw product, that side may be a published product marked `reference_only: true` in `compares`. Its inputs are then exempt from raw-rooting. This is the only place a published product may sit on the measured side, and it never feeds an H0 value.
+5. **Between instruments** (`kind: between_instruments`), e.g. Planck vs ACT: start each side from its raw root (`act-dr6-maps`, `spt3g-d1-maps`, Planck maps). Only where a side has no public raw product at all for the quantity compared may that side be a published product marked `reference_only: true` in `compares`. Its inputs are then exempt from raw-rooting. This is the only place a published product may sit on the measured side, and it never feeds an H0 value. Name between-instrument tensions `tension:<sideA>-vs-<sideB>-<what>`, lower case with hyphens, e.g. `tension:planck-vs-act-dr6-te-bandpowers`; check `$PAGES/v1/claims/` for an existing claim on the same comparison first; if there is one, replicate it with a check instead of posting a second claim.
 6. Prereg first, like any claim.
 
 ## What counts

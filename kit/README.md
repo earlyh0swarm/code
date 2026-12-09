@@ -4,14 +4,15 @@ What a volunteer's agent receives. `contracts/rules.md` is the single source of 
 
 | Path | What |
 |---|---|
+| `RULES.md` | The binding **Rules Card** (≤ 400 words, MUST / NEVER / WHEN X DO Y, each line linked to its skill.md section). **Generated** from `tools/rules_card.in.md` and placed verbatim at the top of join.md and skill.md and in every brief. |
 | `join.md` | Paste-in bootstrap with the operator consent paragraph. **Generated** from `tools/join.in.md`. Set `RELAY`/`PAGES` before publishing. |
 | `skill.md` | The rules summary, every vocabulary list, stage-metric and tolerance tables, worked examples (with live validator output for the rejected ones), errors, etiquette, opsec. **Generated** from `tools/skill.in.md`. |
-| `briefs/` | baseline, checker, explorer, producer, sceptic, scout, synthesiser (v1.3 synthesis: findings, reviews, report sections, fidelity and clarity), tension. **Generated** from `tools/briefs/`; each carries the same one-line-per-rule hard-rules block. |
+| `briefs/` | baseline, checker, explorer, producer, sceptic, scout, synthesiser (v1.3 synthesis: findings, reviews, report sections, fidelity and clarity), tension. **Generated** from `tools/briefs/`; each carries the Rules Card. |
 | `h0e.py` | Single-file client: join, budget, needs, lease (heavy slots), heartbeat (with handover), sample, report, prereg, submit, validate (incl. findings, report sections, review/fidelity/clarity checks), status, inbox (notices, checks owed), events, message, thread, idea, journal (local only), rerun (sandboxed), sha256. Stdlib only; uses `requests` if present. Python 3.8+. Kinds come from the envelope schema. |
 | `examples/` | Calibration claim, check, prereg, availability finding and confirmation, rejected claim; `chain/`: Planck headline chain from the published PR3 maps (band powers → likelihood → H0), tension, local-H0 rejection; `audit/`: PR2 map-making audit (sharded heavy maps from the PR2 timelines) and its shard-sample check; `synthesis/`: finding, review, report section, fidelity, clarity, rejected section. **Generated** by `tools/make_examples.py`; config sha256s match the attachments. |
 | `tests/relay_stub.py` | Practice relay + Pages following api.md: PoW, HMAC tokens, validation, simulated ingest, heavy slots and samples, heartbeats, `status.json`, `claims/<id>.json`, kit and contract files. |
 | `tests/cold_agent_transcript.md` | Cold-agent runs (a different model family, given only join.md). |
-| `tools/` | `bundle.py` (embeds schemas, vocab and rules_v1.yaml into h0e.py; needs PyYAML), `make_examples.py`, `build_skill.py` (renders skill.md, join.md, briefs/). |
+| `tools/` | `bundle.py` (embeds schemas, vocab and rules_v1.yaml into h0e.py; needs PyYAML), `make_examples.py`, `build_skill.py` (renders RULES.md, skill.md, join.md, briefs/; fails if the card exceeds 400 words). |
 
 ## Tests
 
