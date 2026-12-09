@@ -1,0 +1,89 @@
+# Ops monitor. Deploy: copy to .github/workflows/ops-monitor.yml in the private
+# inbox repo. Opens one issue labelled ops-alert while something is wrong,
+# comments on it while the problem persists and closes it on recovery. Issues
+# are on in the inbox repo only; it is private, so alerts stay private.
+# Before deploy, replace each action tag with its full commit SHA (SETUP.md §7).
+#
+# Repository variables (Settings → Secrets and variables → Actions → Variables):
+#   LEDGER_REPO   owner/ledger
+#   CODE_REPO     owner/code
+#   OPS_REF       commit SHA of the code repo whose ops/monitor.py is trusted
+#   MONITOR_ARGS  optional threshold overrides, e.g. "--stuck-minutes 90"
+name: ops-monitor
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: ops-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out inbox
+        uses: actions/checkout@v4
+        with:
+          path: inbox
+          persist-credentials: false
+      - name: Check out ledger (public)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.LEDGER_REPO }}
+          path: ledger
+          persist-credentials: false
+      - name: Check out monitor script at pinned ref
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CODE_REPO }}
+          ref: ${{ vars.OPS_REF }}
+          path: code
+          sparse-checkout: ops/monitor.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Recent ingest runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run list -R "$GITHUB_REPOSITORY" --workflow ingest.yml --limit 10 --json conclusion,status,createdAt > runs.json || echo '[]' > runs.json
+      - name: Evaluate
+        id: eval
+        env:
+          MONITOR_ARGS: ${{ vars.MONITOR_ARGS }}
+        run: |
+          # shellcheck disable=SC2086
+          python code/ops/monitor.py --inbox inbox --ledger ledger --ingest-runs runs.json \
+            --json-out report.json --md-out report.md $MONITOR_ARGS
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT: ${{ steps.eval.outputs.alert }}
+        run: |
+          gh label create ops-alert -R "$GITHUB_REPOSITORY" --color B60205 --description "ops monitor" --force >/dev/null
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label ops-alert --state open --json number --jq '.[0].number // empty')
+          if [ "$ALERT" = "true" ]; then
+            # Signature = the set of failing checks; post only when it changes.
+            sig="sig: $(python -c 'import json;print(",".join(sorted({a["check"] for a in json.load(open("report.json"))["alerts"]})))')"
+            { cat report.md; echo; echo "$sig"; } > body.md
+            if [ -z "$open" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --label ops-alert --title "ops alert" --body-file body.md
+            else
+              last=$(gh issue view "$open" -R "$GITHUB_REPOSITORY" --json body,comments --jq '([.body] + [.comments[].body]) | last' | grep '^sig: ' || true)
+              if [ "$sig" != "$last" ]; then
+                gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body-file body.md
+              fi
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" --comment "Recovered. $(head -1 report.md)"
+          fi

@@ -1,0 +1,4 @@
+# Public data hosts on academic domains that opsec-lint should accept.
+# One domain per line; subdomains are included. Add only hosts that serve
+# public data used by the project, in alphabetical order, and never a host
+# tied to the operator. Empty by default.

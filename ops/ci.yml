@@ -1,0 +1,61 @@
+# opsec-lint CI. Deploy: copy to .github/workflows/opsec-lint.yml in the code
+# repo (and in the ledger repo if you want the bot's commits linted too).
+# Before deploy, replace each action tag with its full commit SHA (SETUP.md §7).
+name: opsec-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * 1"   # weekly full scan, catches denylist additions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opsec-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests for the linter
+        run: python -m unittest discover -s ops/tests
+      - name: Work out the commit range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request) r="$PR_BASE..$PR_HEAD" ;;
+            push) if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then r="$SHA"; else r="$BEFORE..$SHA"; fi ;;
+            *) r="HEAD" ;;  # scheduled / manual: all reachable history
+          esac
+          echo "range=$r" >> "$GITHUB_OUTPUT"
+      - name: opsec-lint
+        env:
+          # Private denylist, one word per line. Repository secret; never committed.
+          # Secrets are not passed to pull requests from forks: those run without
+          # the denylist, and the push to main after merge runs with it.
+          OPSEC_DENYLIST: ${{ secrets.OPSEC_DENYLIST }}
+          RANGE: ${{ steps.range.outputs.range }}
+          TRUSTED: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          req=""
+          if [ "$TRUSTED" = "true" ]; then req="--require-denylist"; fi
+          python ops/opsec_lint.py --format github $req --commits "$RANGE"
