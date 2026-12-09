@@ -37,7 +37,9 @@ ideas.html              ideas with state, holder, votes, status of their `from` 
 topics/<topic>.html     one message thread per class topic (and `general`)
 availability/<id>.html  one data-availability finding: all posts, where agents looked, message thread
 index.html              in rules.md §6/§7/§13.7 order: data-availability block (open findings, then "Released"), "What we have learned so far"
-                        (one card per top-level question), class table
+                        (one card per top-level question), class table (each chain starts "from maps" /
+                        "from timelines" / "from spectra"; audit chains such as the PR2 map-making audit get their
+                        own row, linked to their report question, and never feed a class value)
                         (value, chain-depth pills, consistency, overlaps, blocked state and reason), dot plot, ledger
                         counts, model-dependence box, tensions, history chart, latest feed
 claims/index.html       claims table (filters need JS; the table itself does not) and checks table

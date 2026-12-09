@@ -623,12 +623,23 @@ class BuildTest(unittest.TestCase):
         home = (self.out / "index.html").read_text()
         planck = home[home.index('id="class-planck"'):]
         planck = planck[:planck.index("</tr>")]
-        self.assertIn('title="raw data">maps</i>', planck)
-        self.assertIn("map-making audit (PR2), never in the class value", planck)
-        self.assertIn('title="raw data">timelines</i>', planck)
+        self.assertIn(">from maps</span>", planck)
+        pills = re.findall(r'<i class="[a-z]+" title="([a-z-]+):', planck)
+        self.assertEqual(pills, ["cmb-bandpowers", "cmb-likelihood"])  # v1.3.4: starts at band powers
+        self.assertNotIn("67.60", planck)                                  # the audit value is not a class value
+        audit = home[home.index('id="audit-planck-map_making"'):]
+        audit = audit[:audit.index("</tr>")]
+        self.assertIn("Map-making audit (PR2 timelines → maps)", audit)
+        self.assertIn(">from timelines</span>", audit)
+        self.assertIn('href="report/q1.1.html"', audit)
+        self.assertIn("c0043", audit)
+        self.assertIn(">from spectra</span>", home[home.index('id="class-bao-early-rd"'):])
         ground = home[home.index('id="class-ground-cmb"'):]
         self.assertIn("no public raw data", ground[:ground.index("</tr>")])
-        self.assertIn("audit_track", (self.out / "claims/c0043.html").read_text())
+        page = (self.out / "claims/c0043.html").read_text()
+        self.assertIn("audit track: not in class values", page)
+        self.assertIn('href="../report/q1.1.html"', page)
+        self.assertEqual(self.status["classes"]["planck"]["representative"]["value"], 67.36)
 
     def test_refuses_to_replace_unrelated_directory(self):
         with tempfile.TemporaryDirectory() as d:

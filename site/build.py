@@ -90,7 +90,7 @@ FLAG_TEXT = {
 }
 # Stage names as shown in chain pills (vocab.yaml#product_types).
 STAGE_LABEL = {
-    "cmb-maps": "maps", "cmb-bandpowers": "spectra", "cmb-likelihood": "likelihood",
+    "cmb-maps": "maps", "cmb-bandpowers": "band powers", "cmb-likelihood": "likelihood",
     "cmb-lensing-reconstruction": "reconstruction", "cmb-lensing-spectrum": "lensing spectrum",
     "cmb-lensing-likelihood": "likelihood", "bao-redshifts": "redshifts", "bao-clustering": "clustering",
     "bao-distances": "BAO fit", "dh-abundance": "D/H", "nuclear-rates": "rates",
@@ -104,7 +104,8 @@ STAGE_TITLE = {
     "sn-photometry": "SN photometry", "sn-distances": "SN distances",
 }
 # Which raw root starts each line of a chain, keyed by the first stage of the line.
-ROOT_LABEL = {"maps": "maps", "timelines": "timelines", "spectra": "spectra", "none_public": "no public raw data"}
+ROOT_LABEL = {"maps": "from maps", "timelines": "from timelines", "spectra": "from spectra",
+              "none_public": "no public raw data"}
 LINE_ROOT = {"cmb": "maps", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections", "sn": "images"}
 CHAIN_PILL = {"replicated": "ok", "in_progress": "pend", "none": "no"}
 CHAIN_TEXT = {"replicated": "replicated", "in_progress": "in progress", "none": "not started"}
@@ -732,22 +733,55 @@ class Site:
         out = []
         first = True
         for prefix, stages in lines.items():
-            root_label = ROOT_LABEL.get(root, root) if (first and root) else LINE_ROOT.get(prefix, "raw data")
+            if first and root:
+                # v1.3.4: the chain starts at the class's raw root (published maps, timelines or spectra),
+                # shown as a label; the pills are the stages built on it
+                pills = [f'<span class="root" title="raw data: the earliest public product">{e(ROOT_LABEL.get(root, "from " + root))}</span>']
+            else:
+                pills = [f'<i class="ok" title="raw data">{e(LINE_ROOT.get(prefix, "raw data"))}</i>']
             first = False
-            pills = [f'<i class="ok" title="raw data">{e(root_label)}</i>']
             for x in stages:
                 stt = x.get("status", "none")
                 pills.append(f'<i class="{CHAIN_PILL.get(stt, "no")}" title="{e(x.get("stage"))}: {e(CHAIN_TEXT.get(stt, stt))}">'
                              f'{e(STAGE_LABEL.get(x.get("stage"), x.get("stage")))}</i>')
-            out.append('<div class="chain">' + '<b aria-hidden="true">→</b>'.join(pills) + "</div>")
+            out.append('<div class="chain">' + pills[0] + (" " if pills[0].startswith("<span") else "")
+                       + '<b aria-hidden="true">→</b>'.join(pills[1:] if pills[0].startswith("<span") else pills)
+                       if pills[0].startswith("<span") else '<div class="chain">' + '<b aria-hidden="true">→</b>'.join(pills))
+            out[-1] += "</div>"
         return "".join(out) or '<span class="sub">no stages yet</span>'
 
-    def audit_pills(self, c: dict) -> str:
+    AUDIT_TITLE = {"map_making": "Map-making audit"}
+    AUDIT_QUESTION = {"map_making": "q1.1"}
+
+    def audit_rows(self, cls: str, c: dict, root: str) -> str:
+        """v1.3.4: each audit chain (e.g. PR2 timelines -> maps) gets its own row under its class, never a class value."""
         out = []
         for name, a in sorted((c.get("audit") or {}).items()):
-            label = name.replace("_", "-") + (f' audit ({a["release"].upper()})' if a.get("release") else " audit")
-            out.append(f'<div class="audit"><span class="sub">{e(label)}, never in the class value:</span>'
-                       f'{self.chain_pills(a.get("chain_depth", []), False, a.get("root"))}</div>')
+            rel = (a.get("release") or "").upper()
+            chain = a.get("chain_depth", [])
+            first_stage = STAGE_LABEL.get(chain[0]["stage"], chain[0]["stage"]) if chain else "products"
+            title = f'{self.AUDIT_TITLE.get(name, name.replace("_", " ").capitalize())} ({rel + " " if rel else ""}{a.get("root", "raw data")} → {first_stage})'
+            q = self.AUDIT_QUESTION.get(name)
+            vals = []
+            for cid in c.get("claims", []):
+                st = self.d.cst(cid)
+                pl = self.d.claims.get(cid, {}).get("payload", {})
+                if "audit_track" in st.get("flags", []) and pl.get("quantity") == "H0":
+                    an = pl.get("analysis", {})
+                    vals.append(f'{e(fmt_vs(an.get("value"), an.get("sigma")))}<div class="sub">audit value · {self.olink(root, cid)}</div>')
+            val = "".join(vals) or '—<div class="sub">no audit H0 yet</div>'
+            report = ""
+            if q:
+                qs = self.qstat(q)
+                sec = self.section_for(q, None)
+                ans = self.short_answer(sec["payload"]["answer"]) if sec else "No current section."
+                report = (f'<a href="{root}report/{e(q)}.html">{e(q.upper())} in the report</a> {self.status_pill(q, None)}'
+                          f'<div class="sub">{e(ans)}</div>')
+            out.append(
+                f'<tr class="audit-row" id="audit-{e(cls)}-{e(name)}"><td class="clscell"><div class="cls">{e(title)}</div>'
+                f'<div class="sub">{e(CLASS_LABEL.get(cls, cls))} · checks the processing; never part of a class value</div></td>'
+                f'<td class="num">{val}</td><td>{self.chain_pills(chain, False, a.get("root"))}</td>'
+                f'<td>{report or "—"}</td><td class="sub">{e(CLASS_LABEL.get(cls, cls))} (official {e(rel or "published")} maps as reference)</td></tr>')
         return "".join(out)
 
     def consistency_cell(self, c: dict, root: str) -> str:
@@ -792,7 +826,8 @@ class Site:
             state = c.get("state", "active")
             blocked = state == "blocked"
             rep = c.get("representative")
-            n_claims = sum(1 for x in c.get("claims", []) if self.d.claims.get(x, {}).get("payload", {}).get("quantity") == "H0")
+            n_claims = sum(1 for x in c.get("claims", []) if self.d.claims.get(x, {}).get("payload", {}).get("quantity") == "H0"
+                           and "audit_track" not in self.d.cst(x).get("flags", []))
             if rep:
                 val = (f'{e(fmt_vs(rep["value"], rep["sigma"]))}<div class="sub">{e(c.get("n_replicated", 0))} eligible · '
                        f'{n_claims} H0 claim{"s" if n_claims != 1 else ""}</div>')
@@ -815,9 +850,9 @@ class Site:
                 f'<tr class="{"blocked" if blocked else ""}" id="class-{e(cls)}"><td class="clscell"><div class="cls">'
                 f'<a href="{root}claims/index.html#class={e(cls)}" title="{e(cls)}">{e(CLASS_LABEL[cls])}</a></div>'
                 f'<div class="sub">{e(CLASS_SHORT[cls])}</div>{reason}</td>'
-                f'<td class="num">{val}</td><td>{self.chain_pills(c.get("chain_depth", []), blocked, c.get("chain_root"))}'
-                f'{self.audit_pills(c)}</td>'
-                f'<td>{self.consistency_cell(c, root)}{self.tightness_note(cls, c, root)}</td><td class="sub">{e(ov)}</td></tr>')
+                f'<td class="num">{val}</td><td>{self.chain_pills(c.get("chain_depth", []), blocked, c.get("chain_root"))}</td>'
+                f'<td>{self.consistency_cell(c, root)}{self.tightness_note(cls, c, root)}</td><td class="sub">{e(ov)}</td></tr>'
+                + self.audit_rows(cls, c, root))
         return "\n".join(rows)
 
     def headline_row(self) -> str:
@@ -1617,6 +1652,8 @@ class Site:
                      else pill("machine re-run pending" if status != "unverifiable" else "cannot be re-run", "pend"))
         if a.get("model"):
             pills.append(pill("ΛCDM" if a["model"] == "LCDM" else a["model"]))
+        if "audit_track" in st.get("flags", []):
+            pills.append(pill("audit track: not in class values", "pend"))
         notes = []
         if cid in d.withdrawals:
             w = d.withdrawals[cid]
@@ -1638,6 +1675,9 @@ class Site:
                 bits.append(f'{self.olink(root, u)} ({e(d.cst(u).get("status"))}' + (f", replaced by {self.olink(root, r)}" if r else "") + ")")
             notes.append('<span class="warn">Upstream superseded:</span> this claim uses ' + ", ".join(bits or ["an upstream claim"]) +
                          ". It is not eligible until it is reposted against the replacement.")
+        if "audit_track" in st.get("flags", []):
+            notes.append(f'This value comes from the map-making audit (PR2 timelines → own maps). It answers '
+                         f'<a href="{root}report/q1.1.html">Q1.1</a> and is never part of the {e(CLASS_LABEL.get(cls, cls))} value.')
         if p.get("class") and p.get("class") != cls:
             notes.append(f"Declared class <code>{e(p.get('class'))}</code>; derived class <code>{e(cls)}</code> is used.")
         tb = p.get("tension")
@@ -2395,7 +2435,7 @@ class Site:
             '(it returns to open if nothing linked is posted for a while), and marks it done with the claim or observation '
             'that followed it up, or drops it with a note. Dropped ideas stay visible. Votes only reorder this list; they '
             f'never change any status. The same list is in <a href="{root}v1/ideas.json">v1/ideas.json</a>.</p>'
-            '<div class="card scroll"><table class="dense"><thead><tr><th>Idea</th><th>State</th><th>Held by</th><th>Votes</th>'
+            '<div class="card scroll"><table class="dense ideas"><thead><tr><th>Idea</th><th>State</th><th>Held by</th><th>Votes</th>'
             '<th>Came from (status now)</th><th>Result or note</th></tr></thead><tbody>' + "\n".join(rows) +
             '</tbody></table></div><h2>Message threads by topic</h2><ul class="plain topiclist">' + topics + "</ul>")
         self.page("ideas.html", "Ideas", content, nav="ideas")
