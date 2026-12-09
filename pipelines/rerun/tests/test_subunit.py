@@ -196,6 +196,19 @@ class TestDeclarationAndFetch(Base):
         self.assertEqual(r["failure"], "bad_bundle")
         self.assertIn("not a raw root", r["log_tail"])
 
+    def test_cmb_maps_subunit_needs_a_timeline_root(self):
+        # planck-pr3-maps is a raw root (cmb headline, level maps) but a
+        # cmb-maps sub-unit must rebuild from timelines (raw_roots.cmb_audit).
+        r = self.bad(raw_dataset="planck-pr3-maps")
+        self.assertEqual(r["failure"], "bad_bundle")
+        self.assertIn("tod-level cmb raw root", r["log_tail"])
+
+    def test_stage_raw_roots_from_vocab(self):
+        self.assertEqual(subunit.stage_raw_roots("cmb-maps"),
+                         {"planck-pr2-tod-hfi", "planck-pr2-tod-lfi"})
+        # BBN quasar spectra are also spectra_raw but not a bao root.
+        self.assertEqual(subunit.stage_raw_roots("bao-redshifts"), {"desi-dr1-spectra"})
+
     def test_tile_must_belong_to_a_posted_product(self):
         r = self.bad(of_product_ok=False)
         self.assertEqual(r["failure"], "bad_bundle")

@@ -30,6 +30,7 @@ docker run --network none --read-only --tmpfs /tmp:rw,exec,size=4g \
   `range: [start, end)` (WS7 proposal 11): the runner fetches only those bytes with an HTTP
   Range request, requires a `206` with the matching `Content-Range` (a server that ignores
   Range is `bad_bundle`, never a whole-file fallback) and checks sha256 of the slice.
+  `H0E_NETWORK_TESTS=1` adds a live check against WS7's PR2 detector-day slices on IRSA.
 - `/work`: empty and writable; `run.sh` must write `/work/spotcheck.json`.
 - Env: `H0E_OFFSET_SEED`, `H0E_OBJECT_ID`, `H0E_THREADS`, `OMP_NUM_THREADS`,
   `H0E_WORK`/`H0E_DATA`/`H0E_BUNDLE` (paths above), `HOME=/tmp`, and for WS7's bundle
@@ -74,7 +75,7 @@ just that unit:
 ```
 
 1. **Prepare.** The runner checks the declaration:
-   - the raw datasets are listed in `vocab.yaml` `raw_roots` (for `cmb-maps`, the PR2 timelines of `raw_roots.cmb_audit`);
+   - the raw datasets are listed in `vocab.yaml` `raw_roots`, and come from a root of the stage's family and level: `cmb-maps` needs `level: tod` (today only `cmb_audit`, the PR2 timelines), `bao-redshifts` needs `bao` at `level: spectra_raw`;
    - the tile belongs to one of the claim's posted products;
    - every manifest entry is a declared raw file or support input;
    - the posted tile is neither an attachment nor a manifest entry.
