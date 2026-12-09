@@ -1,0 +1,55 @@
+# opsec-lint CI. Deploy: copy to .github/workflows/opsec-lint.yml in the code
+# repo (and in the ledger repo if you want the bot's commits linted too).
+# Before deploy, replace each action tag with its full commit SHA (SETUP.md §7).
+name: opsec-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * 1"   # weekly full scan of all history
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opsec-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Unit tests for the linter
+        run: python -m unittest discover -s ops/tests
+      - name: Work out the commit range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request) r="$PR_BASE..$PR_HEAD" ;;
+            push) if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then r="$SHA"; else r="$BEFORE..$SHA"; fi ;;
+            *) r="HEAD" ;;  # scheduled / manual: all reachable history
+          esac
+          echo "range=$r" >> "$GITHUB_OUTPUT"
+      - name: opsec-lint
+        # No denylist in CI by design: a repository secret holding identifying
+        # words would tie the account to the operator (SETUP.md §7.3).
+        env:
+          RANGE: ${{ steps.range.outputs.range }}
+        run: python ops/opsec_lint.py --format github --commits "$RANGE"
