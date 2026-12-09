@@ -192,15 +192,15 @@ class StubTests(unittest.TestCase):
         p = copy.deepcopy(base); an(p)["knobs"]["theory"]["code"] = "MyCode"
         self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "whatever"
-        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
+        self.assertEqual(self.codes("claim", p, atts), ["tau_not_allowed"])
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"
-        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])  # v1.2: prior must be an auxiliary input
+        self.assertEqual(self.codes("claim", p, atts), ["tau_not_allowed"])  # v1.2: prior must be an auxiliary input
         an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="other", role="auxiliary", note="tau prior"))
         self.assertEqual(self.codes("claim", p, atts), [])
         p = copy.deepcopy(base); p["quantity"] = "H0"; an(p)["knobs"]["cmb"]["tau"] = "own_lowl"
-        self.assertNotIn("vocab_unknown", self.codes("claim", p, atts))
+        self.assertNotIn("tau_not_allowed", self.codes("claim", p, atts))
         an(p)["knobs"]["cmb"]["tau"] = "lowl_EE_official"  # v1.2: calibration:* only
-        self.assertIn("vocab_unknown", self.codes("claim", p, atts))
+        self.assertIn("tau_not_allowed", self.codes("claim", p, atts))
         p = copy.deepcopy(base); del an(p)["knobs"]["cmb"]
         self.assertEqual(self.codes("claim", p, atts), ["knobs_missing_block"])
         p = copy.deepcopy(base); p["class"] = "bao-early-rd"
@@ -252,6 +252,21 @@ class StubTests(unittest.TestCase):
         p2["analysis"]["inputs"][1] = dict(p2["analysis"]["inputs"][1], dataset_id="act-dr6-mflike", role="likelihood")
         del p2["analysis"]["inputs"][1]["from_claim"]
         self.assertEqual(self.codes("claim", p2, a), [])
+
+    def test_intermediates_missing_v1_2_2(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        for inp in p["analysis"]["inputs"]:
+            inp.update(role="product", from_claim="c0001")
+        self.assertEqual(self.codes("claim", p, a), [])  # planck: omega_b, omega_c, theta_star posted
+        del p["analysis"]["intermediates"]["theta_star"]
+        errs = [(e["code"], e["field"]) for e in _core_stub.static("claim", p, a)]
+        self.assertEqual(errs, [("intermediates_missing", "/analysis/intermediates/theta_star")])
+        p["quantity"] = "omega_b"  # only H0 claims need them
+        self.assertEqual(self.codes("claim", p, a), [])
+        p["analysis"]["variants"] = [{"label": "TT only", "value": 67.9, "sigma": 0.9, "change": "TT spectra only"}]
+        self.assertEqual(self.codes("claim", p, a), [])
 
     def test_anchor_quantity_retired(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))

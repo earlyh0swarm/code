@@ -1,8 +1,8 @@
 """Temporary stand-in for WS1's ``core.validate.static`` and ``core.names``.
 
 Same signature as contracts/api.md section 6: ``static(kind, payload, attachments) -> list``.
-Implements contracts/rules.md section 1 (rules v1.2.0), rules 1-10 in order, plus the
-tension checks of section 8. Each error is a dict ``{"code", "field", "hint"}``;
+Implements contracts/rules.md section 1 (rules v1.2.2) plus the tension checks of section 8.
+Errors come in the order of the contract fixture: 1-5, 7, 8, 6 (tau), 9, 11. Each error is a dict ``{"code", "field", "hint"}``;
 non-rejecting findings also carry ``"severity": "warning"``. Fields are JSON pointers
 relative to the payload. The relay uses the real ``core`` whenever it imports cleanly.
 Numbers (storage limits, H0 prior width) are read from core/rules_v1.yaml when present.
@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import base64
 import binascii
-import functools
 import hashlib
-import os
 import re
 
 from h0relay import contracts
@@ -85,21 +83,8 @@ def _attachment_bytes(att):
         return None
 
 
-@functools.lru_cache(maxsize=None)
 def _numbers():
-    """storage.* and h0_prior.* from core/rules_v1.yaml; rules.md defaults if it is absent."""
-    out = {"max_shard_gb": 2.0, "max_product_gb": 50.0, "min_width_km_s_mpc": 40.0}
-    for root in (contracts.VENDOR_DIR, contracts.REPO_DIR):
-        path = os.path.join(root, "core", "rules_v1.yaml")
-        if os.path.isfile(path):
-            with open(path, encoding="utf-8") as fh:
-                text = fh.read()
-            for key in out:
-                m = re.search(rf"^\s*{key}:\s*([0-9.]+)", text, re.M)
-                if m:
-                    out[key] = float(m.group(1))
-            break
-    return out
+    return contracts.rule_numbers()
 
 
 def _is_calibration(quantity):
@@ -272,7 +257,15 @@ def static(kind, payload, attachments):
             if raw is None or hashlib.sha256(raw).hexdigest() != cfg["sha256"]:
                 errors.append(_err("config_hash_mismatch", f"{abase}/config/sha256", "sha256 of the config attachment differs from analysis.config.sha256"))
 
-    # 6. tau
+    # 7. no local H0 information
+    if analysis is not None:
+        errors += _local_h0(analysis, abase, vocab)
+
+    # 8. raw-rooted inputs (claims; calibration:* exempt)
+    if kind == "claim" and not calibration:
+        errors += _raw_rooted(payload, analysis, abase, vocab)
+
+    # 6. tau (after 8, as in the contract fixture)
     cmb = knobs.get("cmb")
     if isinstance(cmb, dict):
         tau, ptr = cmb.get("tau"), f"{kbase}/cmb/tau"
@@ -282,24 +275,26 @@ def static(kind, payload, attachments):
         elif tau == "own_lowl" or (tau == "lowl_EE_official" and (calibration or kind == "check")):
             pass  # a check may target a calibration:* claim; the relay cannot see the target
         elif tau == "lowl_EE_official":
-            errors.append(_err("vocab_unknown", ptr, "lowl_EE_official is allowed only in calibration:* claims; use own_lowl or gaussian:<mean>,<sigma>"))
+            errors.append(_err("tau_not_allowed", ptr, "lowl_EE_official is allowed only in calibration:* claims; use own_lowl or gaussian:<m>,<s> with an auxiliary input"))
         elif gauss and float(gauss.group(1)) > 0:
             if analysis is not None and not any(i["role"] == "auxiliary" for i in inputs):
-                errors.append(_err("vocab_unknown", ptr, "a gaussian tau prior must also appear as an input with role auxiliary"))
+                errors.append(_err("tau_not_allowed", ptr, "a gaussian tau prior must also appear as an input with role auxiliary"))
         else:
-            errors.append(_err("vocab_unknown", ptr, "knobs.cmb.tau must be own_lowl, gaussian:<mean>,<sigma> (sigma > 0), or lowl_EE_official in calibration:* claims"))
+            errors.append(_err("tau_not_allowed", ptr, "knobs.cmb.tau must be own_lowl, gaussian:<mean>,<sigma> (sigma > 0), or lowl_EE_official in calibration:* claims"))
 
-    # 7. no local H0 information
-    if analysis is not None:
-        errors += _local_h0(analysis, abase, vocab)
-
-    # 8. raw-rooted inputs (claims; calibration:* exempt)
-    if kind == "claim" and not calibration:
-        errors += _raw_rooted(payload, analysis, abase, vocab)
 
     # 9. product sizes
     if analysis is not None:
         errors += _sizes(analysis, abase)
+
+    # 11. required intermediates (H0 claims; the relay cannot tell whether a check posts H0)
+    if kind == "claim" and payload["quantity"] == "H0":
+        required = (vocab.get("required_intermediates") or {}).get(declared_class) or []
+        posted = analysis.get("intermediates") or {}
+        for q in required:
+            if q not in posted:
+                errors.append(_err("intermediates_missing", f"{abase}/intermediates/{q}",
+                                   f"H0 claims in class {declared_class} must post intermediates: {', '.join(required)}"))
 
     # warnings: auxiliary inputs (1.8) and personal hosts (1.10)
     if kind == "claim" and not calibration:

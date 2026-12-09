@@ -24,7 +24,8 @@ from .github import AppAuth, Deadline, GitHub, TokenAuth
 from .validation import SID_RE, validate_envelope
 
 KIND_BY_PREFIX = {"c": "claim", "k": "check", "p": "prereg", "o": "observation", "i": "idea",
-                  "w": "withdrawal", "l": "lease", "v": "vote", "a": "availability", "h": "heartbeat"}
+                  "w": "withdrawal", "l": "lease", "v": "vote", "a": "availability", "h": "heartbeat",
+                  "m": "message", "x": "idea_action"}
 REASONS = {200: "OK", 201: "Created", 202: "Accepted", 400: "Bad Request", 401: "Unauthorized",
            404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
            429: "Too Many Requests", 500: "Internal Server Error", 503: "Service Unavailable"}
@@ -35,24 +36,24 @@ def _iso(ts: float) -> str:
 
 
 class RateLimiter:
-    """Sliding one-hour window per key, per process. Best effort on serverless."""
+    """Sliding window per key, per process. Best effort on serverless; ingest is authoritative."""
 
-    def __init__(self, per_hour: int, clock):
-        self.per_hour, self.clock = per_hour, clock
+    def __init__(self, limit: int, clock, window_s: float = 3600, what: str = "requests"):
+        self.limit, self.clock, self.window_s, self.what = limit, clock, window_s, what
         self.hits = collections.defaultdict(collections.deque)
         self.lock = threading.Lock()
 
     def hit(self, key: str):
-        if self.per_hour <= 0:
+        if self.limit <= 0:
             return
         now = self.clock()
         with self.lock:
             q = self.hits[key]
-            while q and q[0] <= now - 3600:
+            while q and q[0] <= now - self.window_s:
                 q.popleft()
-            if len(q) >= self.per_hour:
-                retry = int(q[0] + 3600 - now) + 1
-                raise RelayError("rate_limited", None, "too many requests for this token", retry_after=retry)
+            if len(q) >= self.limit:
+                retry = int(q[0] + self.window_s - now) + 1
+                raise RelayError("rate_limited", None, f"too many {self.what} for this token", retry_after=retry)
             q.append(now)
             if len(self.hits) > 10000:  # bound memory
                 self.hits.clear()
@@ -68,8 +69,10 @@ class Relay:
                     AppAuth(config.gh_app_id, config.gh_app_private_key, config.gh_app_installation_id, wall=wall))
             github = GitHub(config.github_api, auth, retry_base_s=config.retry_base_s, sleep=sleep)
         self.gh = github
-        self.submit_limiter = RateLimiter(config.rate_submit_per_hour, mono)
-        self.status_limiter = RateLimiter(config.rate_status_per_hour, mono)
+        # rules.md section 11: limits.writes_per_minute and limits.claims_per_day, per token
+        self.submit_limiter = RateLimiter(config.writes_per_minute, mono, 60, "writes per minute")
+        self.claim_limiter = RateLimiter(config.claims_per_day, mono, 86400, "claims per day")
+        self.status_limiter = RateLimiter(config.rate_status_per_hour, mono, 3600, "status reads per hour")
         self._revoked = (frozenset(), -1e18)
         self._revoked_lock = threading.Lock()
 
@@ -134,6 +137,8 @@ class Relay:
         except ValueError:
             raise RelayError("schema_invalid", "", "body must be JSON")
         warnings = validate_envelope(env)
+        if env["kind"] == "claim":
+            self.claim_limiter.hit(token_id)
 
         sid = env["submission_id"]
         # A replay after ingest (inbox file already removed) is caught by the status file.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import re
 import sys
 
 from .jsonschema_lite import SchemaStore
@@ -14,7 +15,7 @@ RELAY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_DIR = os.path.dirname(RELAY_DIR)
 VENDOR_DIR = os.path.join(RELAY_DIR, "_vendor")  # filled by scripts/stage.py before deploy
 
-MINOR_KINDS = ("heartbeat", "idea", "lease", "observation", "vote", "withdrawal")  # availability has its own schema file
+MINOR_KINDS = ("heartbeat", "idea", "idea_action", "lease", "message", "observation", "vote", "withdrawal")  # availability has its own schema file
 
 
 def contracts_dir() -> str:
@@ -40,6 +41,27 @@ def schema_store() -> SchemaStore:
 def vocab() -> dict:
     with open(os.path.join(contracts_dir(), "vocab.yaml"), encoding="utf-8") as fh:
         return load_yaml(fh.read())
+
+
+# Numbers live only in core/rules_v1.yaml (api.md). Defaults are the bracketed values in rules.md.
+RULE_NUMBER_DEFAULTS = {"max_shard_gb": 2.0, "max_product_gb": 50.0, "min_width_km_s_mpc": 40.0,
+                        "writes_per_minute": 30.0, "claims_per_day": 20.0}
+
+
+@functools.lru_cache(maxsize=None)
+def rule_numbers() -> dict:
+    out = dict(RULE_NUMBER_DEFAULTS)
+    for root in (VENDOR_DIR, REPO_DIR):
+        path = os.path.join(root, "core", "rules_v1.yaml")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            for key in out:
+                m = re.search(rf"^\s*{key}:\s*([0-9.]+)", text, re.M)
+                if m:
+                    out[key] = float(m.group(1))
+            break
+    return out
 
 
 def payload_schema(kind: str) -> tuple:

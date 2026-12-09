@@ -22,6 +22,9 @@ STATUS = {
     "release_overlap": 400,
     "not_raw_rooted": 400,  # v1.1
     "local_h0_information": 400,  # v1.1.1
+    "tau_not_allowed": 400,  # v1.2.2
+    "intermediates_missing": 400,  # v1.2.2
+    "idea_limit": 409,  # v1.2.2, ingest-time
     "shard_too_large": 413,  # v1.2
     "product_too_large": 413,  # v1.2
     "slot_unavailable": 409,  # v1.2, ingest-time

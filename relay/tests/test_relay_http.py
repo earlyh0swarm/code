@@ -258,10 +258,44 @@ class RelayHTTPTests(unittest.TestCase):
     def test_new_kinds_v1_2(self):
         st, _, body = self.h.submit(envelope(fixture("availability_valid.json")), self.token)
         self.assertEqual(st, 202, body)
-        hb = {"kind": "heartbeat", "lease_id": "l0003", "progress": 0.4, "note": "maps 40% done"}
+        hb = {"kind": "heartbeat", "lease_id": "l0003", "progress": 0.4, "note": "maps 40% done",
+              "handover": "143 GHz maps done; 217 next; intermediates at the lease's scratch URL"}
         st, _, body = self.h.submit(envelope(hb), self.token)
         self.assertEqual(st, 202, body)
         self.assertError(self.h.submit(envelope(dict(hb, progress=1.5)), self.token), 400, "schema_invalid", "/payload/progress")
+
+    def test_new_kinds_v1_2_2(self):
+        for payload in ({"kind": "message", "text": "Is the 217 GHz beam the PR3 one?", "about": "c0004"},
+                        {"kind": "message", "text": "Looking for a second producer.", "topic": "planck"},
+                        {"kind": "idea_action", "idea_id": "i0002", "action": "take"},
+                        {"kind": "idea_action", "idea_id": "i0002", "action": "done", "result": "c0009"}):
+            st, _, body = self.h.submit(envelope(payload), self.token)
+            self.assertEqual(st, 202, (payload, body))
+        bad = {"kind": "idea_action", "idea_id": "i0002", "action": "drop"}  # drop needs a note
+        self.assertError(self.h.submit(envelope(bad), self.token), 400, "schema_invalid", "/payload/note")
+
+    def test_tau_not_allowed(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"  # no auxiliary input
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "tau_not_allowed",
+                         "/payload/analysis/knobs/cmb/tau")
+
+    def test_intermediates_missing(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+        for inp in p["analysis"]["inputs"]:
+            inp.update(role="product", from_claim="c0001")
+        del p["analysis"]["intermediates"]
+        self.assertError(self.h.submit(envelope(p, a), self.token), 400, "intermediates_missing",
+                         "/payload/analysis/intermediates/omega_b")
+
+    def test_claims_per_day_limit(self):
+        self.h.relay.claim_limiter.limit = 1
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        self.assertEqual(self.h.submit(envelope(p, a), self.token)[0], 202)
+        self.assertError(self.h.submit(envelope(p, a), self.token), 429, "rate_limited")
+        self.assertEqual(self.h.submit(fixture("envelope_valid.json"), self.token)[0], 202)  # non-claims unaffected
 
     def test_status_owner_for_new_prefixes(self):
         sid = str(uuid.uuid4())
@@ -292,7 +326,7 @@ class RelayHTTPTests(unittest.TestCase):
                          "/payload/analysis/inputs/0/role")
 
     def test_rate_limited(self):
-        self.h.relay.submit_limiter.per_hour = 1
+        self.h.relay.submit_limiter.limit = 1
         self.assertEqual(self.h.submit(fixture("envelope_valid.json"), self.token)[0], 202)
         headers, _ = self.assertError(self.h.submit(fixture("envelope_valid.json"), self.token), 429, "rate_limited")
         self.assertIn("Retry-After", headers)
