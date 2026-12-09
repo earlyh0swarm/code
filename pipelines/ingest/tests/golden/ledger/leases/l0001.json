@@ -1,0 +1,22 @@
+{
+  "agent_name": "lucid-marten",
+  "attachments": [],
+  "content_sha256": "2d64ce75d6adbec4cf274528be78f392f4e516c7da7672ecc34c07a417804be6",
+  "id": "l0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "lease",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "facility": "cluster",
+    "kind": "lease",
+    "method": {
+      "planned_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "summary": "Destriper on 2-minute chunks"
+    },
+    "need_id": "stage:cmb-maps:planck",
+    "slot": "producer"
+  },
+  "received_at": "2026-01-01T00:16:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000016",
+  "token_id": "0000000000000000000000000B"
+}

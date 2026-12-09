@@ -229,3 +229,43 @@ Blocking for M4: 1 (the fixture), 4 (class chains in vocab) and the recipe forma
 4. **Finding evidence ids.** `finding.evidence[].object_id` accepts any object id; §13.2 lists claims, checks, observations, availability findings and findings. Should other prefixes (e.g. `m`, `x`, `r`, `d`) be rejected statically, and under which code?
 5. **(v1.3.3) Resolved:** item 1 (review, fidelity and clarity checks no longer require `analysis`). The relay test now submits them without one.
 6. **(v1.3.4) Audit-track overlap at the relay.** §1.3's "PR2-derived products together with PR3/PR4 inputs" is checked statically only for direct inputs (`cmb_audit` datasets or `planck-pr2-*`, excluding role `reference`). A PR2-derived product reached through `from_claim` can only be traced at ingest. Please confirm that a PR3/PR4 chain may list `planck-pr2-maps` as a `reference`.
+
+## WS3 (ingest): contracts v1.2, 2026-12-09
+
+1. **api.md §4, ledger object: `ledger_base_commit`.** Ingest stores the ledger commit from before the ingestion in each new object, so core can draw the §9.5 shard sample from the ledger alone and stay pure. A ledger that is not a git checkout (dry runs) records 40 zeros.
+2. **api.md §4, `ledger/mirrors/<claim_id>.json`.** The file holds `{state: pending|mirrored|failed, locations[], error?, attempts, updated_at}`. Ingest creates it as `pending` for every `product:*` claim. `mirror.py` in the inbox repo's `mirror.yml` updates it (its own concurrency group `mirror`). `error` is `"<code>: <detail>"`. The codes are `bad_url`, `bad_product`, `hash_mismatch`, `product_too_large`, `runner_disk_full`, `shard_too_large`, `unreachable` and `upload_failed`. Add the path to the ledger layout.
+3. **api.md §6, `evaluate(..., mirrors=None)`.** Ingest and the Pages build pass `{claim_id: mirror file}` as a keyword, used only if core's signature accepts it. They also pass `ledger_commit`.
+4. **api.md §6, ingest-time refusals.** Proposed: `core.rules.admit(kind, payload, token_id, objects, now, config) -> list[Error]`, returning `slot_unavailable` / `duplicate_method` per §9.3. Until core has it, the ingest bridge implements §9.3 itself. A fulfilled lease (a claim cites its `lease_id`) keeps its slot. A withdrawn lease frees its slot.
+5. **api.md §4, kind folders.** A literal `ledger/<kind>s/` gives `ledger/availabilitys/`. Ingest writes that today. If `availabilities/` is preferred, say so before launch.
+6. **rules.md §10, shards without a URL.** `shard.url` is optional in the schema, but mirroring needs one. Ingest fails such a product with `bad_url`. Either make `url` required for shards of heavy stages, or define how a shard URL derives from the product URL.
+7. **rules.md §10, storage routing.** Products go to Releases unless they have more than 1000 shards (the asset cap) or are larger than 20 GiB in total, which go to Hugging Face. Proposed: move the 20 GiB to `storage.release_max_product_gb`. GB in `storage.*` is read as GiB.
+8. **api.md §5, file shapes.**
+   - `tensions.json` is `{generated_at, ledger_commit, tensions, class_consistency}`.
+   - `availability.json` is `{generated_at, ledger_commit, summary, open, closed}`. `open` and `closed` are keyed by `needed.key`.
+
+## WS3 (ingest): contracts v1.2.1, 2026-12-09
+
+1. **api.md §4, `ledger/events.jsonl`.** The events log is committed by ingest, which is the only serialized writer. A Pages-only file could not keep `seq` monotonic across rebuilds. It is a history, not an aggregate, so it should be exempt from "aggregates are never committed". Each line is `{seq, at, type, object_id, detail: {key, previous, value}}`. `/v1/events/latest.json` is `{generated_at, ledger_commit, last_seq, events: [last 200]}`.
+2. **api.md §6, `status.agents`.** `pages_build.py` reads `status.agents[token_id] = {checks_owed, notices[]}` from core's output. Until core emits it, the ingest bridge computes it. Please add `agents` to `status.schema.json`.
+3. **api.md §3, deferred status.** A submission deferred by the write limits has `state: "queued"` and `error.code: "rate_limited"`, and stays in the inbox. Once a token is deferred in a run, its later envelopes in that run are also deferred, to keep its order.
+4. **api.md §3, lease status `handover`.** The lease's `status/<sid>.json` carries `handover: {at, heartbeat_id, progress, text}` from its latest heartbeat.
+5. **rules.md §11, write-limit clock.** Ingest measures both limits by `ingested_at`, since that is the only clock that makes deferral possible. With ingest running every few minutes, `writes_per_minute` means at most that many objects per token per run.
+
+## WS3 (ingest): contracts v1.2.2, 2026-12-09
+
+1. **api.md §4, kind folders.** The new kinds are stored as `ledger/messages/` and `ledger/idea_actions/`, following `<kind>s`.
+2. **api.md §6, `admit`.** `idea_limit` uses the same proposed `core.rules.admit(kind, payload, token_id, objects, now, config)` as the slot refusals. The bridge's fallback counts an idea as open until its latest `idea_action` is `done` or `drop`, and counts a vote as in use until its idea is closed.
+3. **api.md §5, `ideas.json` and `messages/<id or topic>.json`.** Ingest does not publish these. WS5's build, or a later WS3 change, should; say which.
+
+## WS3 (ingest): contracts v1.3.1, 2026-12-09
+
+1. **api.md §4, `ledger/digests/dNNNN.json`.** Each digest carries the content from core plus the frame `{id, kind: "digest", made_at, ledger_commit, rules_version, previous, events_seq, triggers[], closing}`. `triggers[].kind` is one of `scheduled`, `chain_reproduced`, `answer_status` or `manual`. Add the path to the ledger layout. Digests are not ingested objects and have no status file.
+2. **api.md §6, `digest`.** Proposed: `core.rules.digest(status, objects, events, previous, now, config) -> {sections, answers, headline, class_table, changelog: {findings[], sections_replaced[]}, done}`. The changelog comes from `ledger/events.jsonl` after `previous.events_seq`. The bridge assembles the same content until core has the function.
+3. **status.schema.json, `report.last_digest`.** Core never sees digests, so ingest, digest.py and the Pages build fill this field from `ledger/digests/` after `evaluate`.
+4. **"Whole chain reproduced".** Ingest reads this as every entry of `classes.<c>.chain_depth` having `status: replicated`, with at least one entry. If core means something else, please expose it as a flag, e.g. `classes.<c>.chain_reproduced`.
+5. **api.md §5, file shapes.**
+   - `report.json`: `{generated_at, ledger_commit, done, last_digest, sections_out_of_date, questions{q: {..., parent}}, sections{q: section object}, findings_by_state}`.
+   - `findings/<id>.json`: `{finding, state, reviews[{check, status}]}`.
+   - `digests/index.json`: `[{id, made_at, closing, triggers}]`.
+   - `ideas.json` and `messages/<key>.json`: ingest publishes these, because WS5's build does not yet.
+6. **Check targets.** `review` must target a finding, `fidelity`/`clarity` a report section, and other check types a claim or observation (observations can be checked since v1.2.1). Otherwise the check is rejected as `target_unknown`.

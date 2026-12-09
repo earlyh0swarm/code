@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "duplicate_method",
+    "doc_url": "contracts/api.md#error-codes",
+    "field": "/method/planned_fingerprint",
+    "hint": "an active or fulfilled lease on this need already plans this method"
+  },
+  "state": "rejected",
+  "submission_id": "00000000-0000-4000-8000-000000000018",
+  "token_id": "0000000000000000000000000A",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

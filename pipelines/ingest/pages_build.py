@@ -24,7 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 
 import core_bridge  # noqa: E402
-from ingest import KIND_PREFIX, iso, load_recipe, parse_iso, read_json  # noqa: E402
+import events as events_feed  # noqa: E402
+from ingest import (KIND_PREFIX, attach_last_digest, iso, kind_dir, load_mirrors, parse_iso,  # noqa: E402
+                    read_json, recipe_path)  # noqa: E402
 
 SITE_BUILD = core_bridge.REPO_ROOT / "site" / "build.py"
 
@@ -37,7 +39,7 @@ def dump(path: Path, doc) -> None:
 def load_ledger(root: Path) -> tuple[list[dict], dict[str, dict], dict]:
     objects = []
     for kind in KIND_PREFIX:
-        for p in sorted((root / "ledger" / f"{kind}s").glob("*.json")):
+        for p in sorted((root / "ledger" / kind_dir(kind)).glob("*.json")):
             objects.append(read_json(p))
     objects.sort(key=lambda o: o["id"])
     reruns = {p.stem: read_json(p) for p in sorted((root / "reruns").glob("*.json"))}
@@ -48,8 +50,10 @@ def load_ledger(root: Path) -> tuple[list[dict], dict[str, dict], dict]:
 def aggregate(ledger: Path, work: Path, commit: str, now: datetime, core=None) -> tuple[dict, dict]:
     core = core or core_bridge.load()
     objects, reruns, meta = load_ledger(ledger)
-    config = core.load_config(recipe=load_recipe(meta.get("recipe")))
-    status = core.evaluate(objects, reruns, now, config)
+    config = core.load_config(recipe_path(meta.get("recipe")))
+    status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit,
+                           meta=meta)
+    attach_last_digest(status, ledger)
     status["generated_at"], status["ledger_commit"] = iso(now), commit
     needs = {"generated_at": iso(now), "ledger_commit": commit,
              "needs": core.needs(status, objects, now, config)}
@@ -112,6 +116,25 @@ def stub_site(ledger: Path, out: Path, status: dict, needs: dict) -> None:
         f"{html.escape(status['generated_at'])}</footer>\n", encoding="utf-8")
 
 
+def publish_v12(out: Path, status: dict) -> None:
+    """api.md §5 (v1.2): /v1/tensions.json and /v1/availability.json. WS5 renders the HTML."""
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    classes = status.get("classes", {})
+    dump(out / "v1" / "tensions.json", {
+        **stamp,
+        "tensions": status.get("tensions", {}),
+        "class_consistency": {c: v["consistency"] for c, v in sorted(classes.items()) if "consistency" in v},
+    })
+    findings = status.get("availability", {})
+    dump(out / "v1" / "availability.json", {
+        **stamp,
+        "summary": status.get("availability_summary",
+                              {"classes_blocked": 0, "classes_total": 0, "steps_restricted": 0}),
+        "open": {k: v for k, v in sorted(findings.items()) if v.get("state") != "closed"},
+        "closed": {k: v for k, v in sorted(findings.items()) if v.get("state") == "closed"},
+    })
+
+
 def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str:
     out.mkdir(parents=True, exist_ok=True)
     work = out.parent / (out.name + ".work")
@@ -120,9 +143,79 @@ def build(ledger: Path, out: Path, commit: str, now: datetime, core=None) -> str
         subprocess.run([sys.executable, str(SITE_BUILD), "--ledger", str(ledger),
                         "--status", str(work / "status.json"), "--needs", str(work / "needs.json"),
                         "--out", str(out)], check=True)
-        return "site"
-    stub_site(ledger, out, status, needs)
-    return "stub"
+        used = "site"
+    else:
+        stub_site(ledger, out, status, needs)
+        used = "stub"
+    publish_v12(out, status)
+    publish_v121(ledger, out, status)
+    publish_v13(ledger, out, status)
+    return used
+
+
+def message_threads(objects: list[dict]) -> dict[str, list[dict]]:
+    """api.md §5 (v1.2.2): threads keyed by the object a message is about, or its topic; a reply
+    joins its parent's thread. Oldest first."""
+    key_of: dict[str, str] = {}
+    threads: dict[str, list[dict]] = {}
+    for o in sorted((o for o in objects if o["kind"] == "message"), key=lambda o: o["id"]):
+        p = o["payload"]
+        key = p.get("about") or key_of.get(p.get("reply_to", "")) or p.get("topic") or "general"
+        key_of[o["id"]] = key
+        threads.setdefault(key, []).append(o)
+    return threads
+
+
+def publish_v13(ledger: Path, out: Path, status: dict) -> None:
+    """api.md §5: ideas.json and messages/* (v1.2.2); report.json, findings/<id>.json and
+    digests/* (v1.3). WS5 renders the HTML."""
+    objects, _, _ = load_ledger(ledger)
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    v1 = out / "v1"
+    by_id = {o["id"]: o for o in objects}
+    dump(v1 / "ideas.json", {**stamp, "ideas": status.get("ideas", {})})
+    for key, msgs in message_threads(objects).items():
+        dump(v1 / "messages" / f"{key}.json", {**stamp, "thread": key, "messages": msgs})
+
+    findings = status.get("findings") or {}
+    questions = status.get("questions") or {}
+    vocab = core_bridge.questions_vocab()
+    by_state: dict[str, list[str]] = {}
+    for fid, f in sorted(findings.items()):
+        by_state.setdefault(f["state"], []).append(fid)
+    dump(v1 / "report.json", {
+        **stamp, **(status.get("report") or {}),
+        "questions": {q: {**v, "parent": vocab.get(q, {}).get("parent")} for q, v in sorted(questions.items())},
+        "sections": {q: by_id.get(v.get("current_section")) for q, v in sorted(questions.items())
+                     if v.get("current_section")},
+        "findings_by_state": by_state,
+    })
+    checks = status.get("checks") or {}
+    for fid, f in findings.items():
+        reviews = [{"check": o, "status": checks.get(o["id"])} for o in objects
+                   if o["kind"] == "check" and o["payload"].get("target") == fid]
+        dump(v1 / "findings" / f"{fid}.json", {**stamp, "finding": by_id.get(fid), "state": f, "reviews": reviews})
+    index = []
+    for p in sorted((ledger / "ledger" / "digests").glob("d*.json")):
+        d = read_json(p)
+        dump(v1 / "digests" / p.name, d)
+        index.append({"closing": d.get("closing", False), "id": d["id"], "made_at": d["made_at"],
+                      "triggers": sorted({t["kind"] for t in d.get("triggers", [])})})
+    dump(v1 / "digests" / "index.json", {**stamp, "digests": index})
+
+
+def publish_v121(ledger: Path, out: Path, status: dict) -> None:
+    """api.md §5 (v1.2.1): /v1/events.jsonl, /v1/events/latest.json, and `checks_owed` +
+    `notices[]` from core's `status.agents` merged into each /v1/agents/<token_id>.json."""
+    stamp = {"generated_at": status["generated_at"], "ledger_commit": status["ledger_commit"]}
+    events_feed.publish(ledger, out, stamp)
+    adir = out / "v1" / "agents"
+    for tid, extra in sorted((status.get("agents") or {}).items()):
+        path = adir / f"{tid}.json"
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {**stamp, "token_id": tid}
+        doc["checks_owed"] = extra.get("checks_owed", 0)
+        doc["notices"] = extra.get("notices", [])
+        dump(path, doc)
 
 
 def wait_seconds(last_deploy: str | None, now: datetime, interval: int) -> int:

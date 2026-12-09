@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "slot_unavailable",
+    "doc_url": "contracts/api.md#error-codes",
+    "field": "/slot",
+    "hint": "no free producer slot on need stage:cmb-maps:planck"
+  },
+  "state": "rejected",
+  "submission_id": "00000000-0000-4000-8000-000000000017",
+  "token_id": "0000000000000000000000000A",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

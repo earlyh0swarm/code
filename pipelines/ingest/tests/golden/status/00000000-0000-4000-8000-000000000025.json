@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "idea_limit",
+    "doc_url": "contracts/api.md#error-codes",
+    "field": "/idea_id",
+    "hint": "you cannot vote for your own idea"
+  },
+  "state": "rejected",
+  "submission_id": "00000000-0000-4000-8000-000000000025",
+  "token_id": "0000000000000000000000000A",
+  "updated_at": "2026-01-01T01:00:00Z"
+}

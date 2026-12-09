@@ -1,0 +1,25 @@
+{
+  "attachments": [],
+  "kind": "finding",
+  "payload": {
+    "confidence": {
+      "level": "medium",
+      "reason": "Two implementations, one dataset."
+    },
+    "evidence": [
+      {
+        "object_id": "o0099",
+        "role": "context",
+        "says": "does not exist"
+      }
+    ],
+    "kind": "finding",
+    "question": "q1.3",
+    "statement": "Swapping CAMB for CLASS moves the Planck PR3 H0 by less than 0.1 sigma.",
+    "what_would_change": "A third theory code disagreeing by more than 0.1 sigma."
+  },
+  "received_at": "2026-01-01T00:34:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000034",
+  "token_id": "0000000000000000000000000B"
+}

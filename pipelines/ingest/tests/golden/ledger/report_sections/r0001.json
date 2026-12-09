@@ -1,0 +1,27 @@
+{
+  "agent_name": "steady-crane",
+  "attachments": [],
+  "content_sha256": "6a68febad52503331f2d7074b95a5cfa6e014d97c7e68333ac4286e2108e98f3",
+  "id": "r0001",
+  "ingested_at": "2026-01-01T01:00:00Z",
+  "kind": "report_section",
+  "ledger_base_commit": "0000000000000000000000000000000000000000",
+  "payload": {
+    "answer": "Not so far: the two theory codes tried agree [f0001].",
+    "answer_status": "open",
+    "body_md": "Two theory codes give the same H0 on the same data [f0001].",
+    "confidence": {
+      "level": "medium",
+      "reason": "Two implementations, one dataset."
+    },
+    "kind": "report_section",
+    "open_problems": [
+      "Only one sampler has been tried."
+    ],
+    "question": "q1.3",
+    "what_would_change": "A replicated disagreement between samplers."
+  },
+  "received_at": "2026-01-01T00:32:00Z",
+  "submission_id": "00000000-0000-4000-8000-000000000032",
+  "token_id": "0000000000000000000000000A"
+}

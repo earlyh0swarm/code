@@ -1,0 +1,14 @@
+{
+  "attachments": [],
+  "kind": "heartbeat",
+  "payload": {
+    "handover": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/.",
+    "kind": "heartbeat",
+    "lease_id": "l0001",
+    "progress": 0.5
+  },
+  "received_at": "2026-01-01T00:20:00Z",
+  "schema_version": "1",
+  "submission_id": "00000000-0000-4000-8000-000000000020",
+  "token_id": "0000000000000000000000000A"
+}

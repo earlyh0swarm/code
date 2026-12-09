@@ -6,7 +6,8 @@
 # cancels the older wait, so a burst of ingest commits gives one deploy of
 # the newest commit.
 #
-# Repository variables: CODE_REPO (owner/name), CODE_REF (commit sha).
+# Repository variables, set on the `ledger` repo (not the inbox): CODE_REPO (owner/name),
+# CODE_REF (commit sha; if unset, the default branch runs).
 # Before going live, replace each `uses:` tag with its full commit sha.
 name: pages
 

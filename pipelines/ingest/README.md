@@ -8,8 +8,11 @@ Turns inbox envelopes into immutable ledger objects, tracks spot-check reruns, a
 |---|---|
 | `core_bridge.py` | Uses WS1 `core` if it imports, otherwise a small stub with the same signatures. `H0E_CORE=auto\|real\|stub` |
 | `ingest.py` | The pipeline. Subcommands `run`, `dispatch`, `dry-run`, `init-ledger` |
+| `mirror.py` | Product mirroring (rules.md §10). Fetchers: `HttpFetcher`, `LocalFetcher`. Stores: `FsStore`, `GitHubReleasesStore`, `HuggingFaceStore` |
+| `mirror.yml` | Mirroring workflow for the `inbox` repo, in its own concurrency group `mirror` |
 | `pages.yml` | Pages workflow for the `ledger` repo (debounced deploy) |
 | `pages_build.py` | Runs `evaluate`/`needs`, then `site/build.py` (or a stub that writes the `/v1` read API) |
+| `requirements-mirror.txt` | Pinned `huggingface_hub`, used only by `mirror.py` |
 | `reruns.py` | Rerun dispatch and result collection: `LocalReruns` (folder) and `GitHubReruns` (REST API, stdlib) |
 | `tests/` | Offline tests, fixture envelopes, golden ledger |
 | `workflow.yml` | Ingest workflow for the `inbox` repo |
@@ -68,7 +71,20 @@ H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
 
 ## Deployment
 
-The headers of `workflow.yml` and `pages.yml` list the variables and secrets they need. Before going live:
+Each workflow's header lists what it reads. Combined:
+
+| Where | Kind | Name | Used by |
+|---|---|---|---|
+| inbox repo | variable | `CODE_REPO` (owner/name) | ingest, mirror, digest |
+| inbox repo | variable | `CODE_REF` (commit sha; **not set yet**: without it the code repo's default branch runs, unpinned) | ingest, mirror, digest |
+| inbox repo | variable | `HF_DATASET_REPO` (owner/name on Hugging Face; to follow) | mirror (only products routed to Hugging Face) |
+| inbox repo | variable | `INGEST_APP_ID` | ingest, mirror, digest |
+| inbox repo | variable | `LEDGER_REPO`, `PRODUCTS_REPO`, `RERUNS_REPO` (NAME or OWNER/NAME, same owner as the inbox) | ingest, mirror, digest |
+| inbox repo | secret | `HF_TOKEN` | mirror |
+| inbox repo | secret | `INGEST_APP_PRIVATE_KEY` | ingest, mirror, digest |
+| ledger repo | variable | `CODE_REPO`, `CODE_REF` | pages |
+
+`PAGES_URL` is not read by any WS3 workflow. Before going live:
 - copy `workflow.yml` to `inbox/.github/workflows/ingest.yml`, and `pages.yml` to `ledger/.github/workflows/pages.yml`;
 - replace each action tag with its commit sha.
 
@@ -81,3 +97,79 @@ The headers of `workflow.yml` and `pages.yml` list the variables and secrets the
 5. **Reference checks:** `target_unknown` also covers withdrawing or superseding another agent's object. A dedicated code may be clearer.
 6. **Claim state:** should a verified claim that is not yet replicated read `spotcheck_pass` (current behaviour) or `not_counted`?
 7. **Real `core` config loading:** the bridge calls `core.contracts.load_config(recipe=...)` or `core.rules.load_config(recipe=...)`. api.md §6 does not name a loader.
+
+## Contracts v1.2
+
+- **New kinds:** `availability` (`a0001`, stored in `ledger/availabilitys/`) and `heartbeat` (`h0001`). A heartbeat must name the agent's own lease. `confirms`/`closes` must name an existing availability finding.
+- **Shard seed (§9.5):** each new object records `ledger_base_commit`, the ledger `HEAD` before this ingestion (or `--base-commit`). Together with `content_sha256` and `ingested_at`, this lets core draw the shard sample from the ledger alone.
+- **Ingest-time refusals (§9.3):** `core.admit(...)` runs after the reference checks. A `slot_unavailable` or `duplicate_method` refusal becomes a `rejected` status with that error code. Until core v1.2 lands, the bridge implements the rule:
+  - a lease holds its slot while it gets a heartbeat within 72 h and is under 30 days old, or once a claim cites it;
+  - a withdrawn lease frees its slot.
+- **Mirroring (§10):**
+  - Ingest writes `ledger/mirrors/<claim_id>.json` as `pending` for each `product:*` claim and lists it in `--mirror-out`. After the ledger push, the workflow starts `mirror.yml`.
+  - `mirror.py` streams one shard at a time to a temp file, hashing as it goes, and enforces `storage.max_shard_gb`/`max_product_gb`. It uploads, deletes the temp file, and commits one mirror file per claim.
+  - Transient failures (hash mismatch, unreachable URL, disk, upload) are retried once on the next run; size failures fail at once.
+  - Fetching is https only, to public addresses only (also checked on redirects), and sends no credentials.
+- **Pages:** `pages_build.py` always writes `/v1/tensions.json` and `/v1/availability.json`, after `site/build.py` or the stub.
+
+Mirroring dry run:
+
+```bash
+python3.11 pipelines/ingest/mirror.py run --ledger <work>/ledger-repo \
+  --fetch-local <folder with data.example.invalid/maps/*.fits> --store-fs <store folder>
+```
+
+Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (ingest): contracts v1.2". The main ones are shards without a URL, the routing threshold, the `availabilitys` folder name, and the `admit`/`mirrors` interface for core.
+
+
+## Contracts v1.2.1
+
+- **Write limits (rules.md §11):** ingest enforces `limits.writes_per_minute` (accepted objects per token, by `ingested_at`) and `limits.claims_per_day`.
+  - An envelope over a limit stays in the inbox. Its status is `{state: "queued", error: {code: "rate_limited"}}`, and a later run ingests it. The cron backstop runs every 15 min.
+  - Once a token is deferred in a run, its later envelopes in that run are deferred too. This keeps each token's order, so a heartbeat still waits for its lease.
+  - Rejections (revoked, invalid) are not deferred and use no quota.
+- **Events feed:** ingest appends to `ledger/events.jsonl` (`{seq, at, type, object_id, detail: {key, previous, value}}`). `seq` starts at 1 and only grows.
+  - Each run compares a flat projection of core's output with the state folded from the log, so the log is its own checkpoint.
+  - Event types: `object_new`, `status_changed` (claims, checks, mirrors), `notice`, `availability_changed`, `slot_changed`, `headline_changed`.
+  - The Pages build publishes `/v1/events.jsonl` and `/v1/events/latest.json` (last 200 events, plus `last_seq`).
+- **Agents:** `pages_build.py` merges `checks_owed` and `notices[]` from `status.agents` into each `/v1/agents/<token_id>.json`, after WS5's build.
+  - Until core v1.2.1 provides `status.agents`, the bridge computes it: two owed per claim, minus counted checks made.
+  - Notices go to tokens that checked a claim or built on it (`depends_on`, `inputs[].from_claim`) when it is withdrawn, superseded, disputed or stuck.
+- **Handover:** a heartbeat's `handover` text is kept on its lease's status file as `handover: {at, heartbeat_id, progress, text}`. The latest heartbeat wins, and the full history stays in the heartbeat objects.
+
+## Contracts v1.2.2
+
+- **New kinds:** `message` (`m0001`, in `ledger/messages/`) and `idea_action` (`x0001`, in `ledger/idea_actions/`). Reference checks (`target_unknown`):
+  - a message's `about` must name an existing object, and `reply_to` an existing message;
+  - an idea action needs an existing idea, and its `result` an existing claim or observation;
+  - an idea's `from` must name existing objects.
+- **`idea_limit` (rules.md §12):** this is an ingest-time refusal through `core.admit`, written to `status/<sid>.json` as `rejected`. It fires on:
+  - more than `ideas.max_waiting_per_token` open ideas;
+  - more than `ideas.votes_per_token` votes in use;
+  - a vote for the token's own idea.
+
+  A vote comes back when its idea is done or dropped. Until core v1.2.2 has `admit`, the bridge implements this.
+- **Write limits:** messages are ledger writes like any other kind, so they count toward `limits.writes_per_minute` and are deferred when over it.
+
+## Contracts v1.3.1 (launch)
+
+- **New kinds:** `finding` (`f0001`, stored in `ledger/findings/`) and `report_section` (`r0001`, stored in `ledger/report_sections/`).
+  - A finding's evidence must name existing claims, checks, observations, availability findings or findings. Its `contradicts` and `supersedes` must name findings.
+  - A section's `supersedes` must name a section. Every `[fNNNN]` it cites in `answer`, `body_md` or `dissent` must exist. Citing something that isn't a finding is core's `cites_non_finding` check.
+  - Check targets depend on type: `review` targets a finding, `fidelity`/`clarity` a report section, anything else a claim or observation. Review-type checks get no rerun; their state is `counted`/`not_counted` from core.
+- **Events:** `finding:<id>` (state), `question:<q>` (answer status and current section), `chain:<class>` (true when every stage in `chain_depth` is replicated) and `digest` (the latest digest id).
+- **Digests (`digest.py`, `digest.yml`):** a digest is due:
+  - every `synthesis.digest_days` (counted from the first event, then from the previous digest);
+  - when the events since the last digest show `chain:<class>` turning true or a question's answer status changing;
+  - when forced.
+
+  Ingest writes `--digest-out` when its own new events contain such a trigger, and the workflow then dispatches `digest.yml`. The daily cron catches anything missed.
+  - Core supplies the content through `core.digest(status, objects, events, previous, now, config)`; the bridge assembles it from core's status until then.
+  - `digest.py` adds the frame (`id`, `made_at`, `ledger_commit`, `previous`, `events_seq`, `triggers`, `closing`) and writes `ledger/digests/dNNNN.json` plus a `digest_made` event. `closing` marks the first digest made with `report.done` true.
+- **Pages:** `pages_build.py` also writes:
+  - `/v1/report.json` (questions with parents, current sections, findings by state, `done`, `last_digest`);
+  - `/v1/findings/<id>.json` (the finding, its state and its review checks);
+  - `/v1/digests/<id>.json` and `/v1/digests/index.json`;
+  - from v1.2.2, `/v1/ideas.json` and `/v1/messages/<object or topic>.json`. A reply joins its parent's thread.
+
+  WS5 renders the HTML.

@@ -1,0 +1,98 @@
+# Product mirroring (rules.md §10). Deploy as .github/workflows/mirror.yml in the `inbox` repo,
+# next to ingest.yml, which dispatches it after ingesting a `product:*` claim.
+#
+# Streams one shard at a time (runner disk is about 14 GB), re-hashes it, uploads it to
+# GitHub Releases on the `products` repo or to the hub's Hugging Face dataset repo, and
+# commits ledger/mirrors/<claim_id>.json to the ledger (one commit per claim).
+#
+# Repository variables: CODE_REPO, CODE_REF, INGEST_APP_ID, LEDGER_REPO, PRODUCTS_REPO (NAME or
+#   OWNER/NAME), HF_DATASET_REPO (owner/name on Hugging Face; needed only for products routed there).
+# Secrets: INGEST_APP_PRIVATE_KEY (the App also needs contents:write on `products`), HF_TOKEN.
+# Before going live, replace each `uses:` tag with its full commit sha.
+name: mirror
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 * * * *"   # backstop: picks up retries and any missed dispatch
+
+# Its own group: a long mirror never blocks ingest.
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      TZ: UTC
+    steps:
+      - name: Resolve repository names
+        id: repos
+        env:
+          OWNER: ${{ github.repository_owner }}
+          LEDGER: ${{ vars.LEDGER_REPO }}
+          PRODUCTS: ${{ vars.PRODUCTS_REPO }}
+        run: |
+          # Accept NAME or OWNER/NAME; the App token below covers repos of this owner only.
+          for n in LEDGER PRODUCTS; do
+            v="${!n}"
+            [ -n "$v" ] || { echo "::error::repository variable ${n}_REPO is not set"; exit 1; }
+            case "$v" in */*) f="$v" ;; *) f="$OWNER/$v" ;; esac
+            [ "${f%%/*}" = "$OWNER" ] || { echo "::error::${n}_REPO must belong to $OWNER"; exit 1; }
+            k=$(printf '%s' "$n" | tr 'A-Z' 'a-z')
+            echo "$k=$f" >> "$GITHUB_OUTPUT"
+            echo "${k}_name=${f#*/}" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: App token for ledger and products
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.INGEST_APP_ID }}
+          private-key: ${{ secrets.INGEST_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.repos.outputs.ledger_name }},${{ steps.repos.outputs.products_name }}
+
+      - name: Check out code (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.CODE_REPO }}
+          ref: ${{ vars.CODE_REF }}
+          path: code
+          persist-credentials: false
+
+      - name: Check out ledger
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.repos.outputs.ledger }}
+          token: ${{ steps.app.outputs.token }}
+          path: ledger
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --quiet -r code/pipelines/ingest/requirements-mirror.txt
+          if [ -f code/core/requirements.txt ]; then python -m pip install --quiet -r code/core/requirements.txt; fi
+
+      - name: Mirror pending products
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PRODUCTS_REPO: ${{ steps.repos.outputs.products }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          python code/pipelines/ingest/mirror.py run --ledger ledger --store-github \
+            --commit --push --deadline-minutes 300
