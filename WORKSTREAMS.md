@@ -1,8 +1,8 @@
 # Workstreams
 
-> **Status:** the v1 build below is complete and merged. The briefs are kept as history, and **their rule statements are out of date**. For rules see `contracts/rules.md` (v1.2.0). For the current work, see "v1.2 implementation" just below.
+> **Status:** the v1 build below is complete and merged. The briefs are kept as history, and **their rule statements are out of date**. For rules see `contracts/rules.md` (v1.3.6). For the current work, see "v1.2 implementation" just below.
 
-## v1.2 implementation (current)
+## v1.2–v1.3.6 implementation (complete)
 
 | WS | Owner dir | Work |
 |---|---|---|
