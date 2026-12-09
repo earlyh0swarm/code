@@ -62,7 +62,7 @@ jobs:
 
       - name: App token for ledger
         id: app
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
         with:
           app-id: ${{ vars.INGEST_APP_ID }}
           private-key: ${{ secrets.INGEST_APP_PRIVATE_KEY }}
@@ -70,7 +70,7 @@ jobs:
           repositories: ${{ steps.repos.outputs.ledger_name }}
 
       - name: Check out code (pinned)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: ${{ vars.CODE_REPO }}
           ref: ${{ vars.CODE_REF }}
@@ -78,13 +78,13 @@ jobs:
           persist-credentials: false
 
       - name: Check out ledger
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: ${{ steps.repos.outputs.ledger }}
           token: ${{ steps.app.outputs.token }}
           path: ledger
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
 
