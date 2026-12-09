@@ -327,3 +327,11 @@ The site renders contracts v1.3.4 (branch `claude/ws5-site-v1.2`, rebased onto `
 5. **`audit_track` detection.** The flag depends on the whole chain. The kit only warns when an H0 claim has PR2 timelines as direct inputs; core must follow `from_claim`. Likewise, PR2-derived products feeding a PR3/PR4 chain are only visible to core.
 6. **`synthesis` needs.** api.md §5 lists need kinds without `synthesis`; §13.4 implies them. The practice relay uses `kind: synthesis` with `brief: synthesiser` and `quantity: review` or `report_section:<q>`. Proposal: add the kind and fix a shape.
 7. **Banned-phrase matching** is not defined (case, word boundaries, inflections such as "settled" vs "settles"). The kit matches case-insensitive substrings of the listed phrases only.
+
+## WS8 (ops), v1.2.0 follow-up, 2026-12-09
+
+1. **api.md §1: add the product stores to the repository table.** rules.md §10 introduces hub product storage, but the table still lists four repos. Proposed rows:
+   - `products` | public | ingest workflow (App token, Contents write, narrowed to this repo) | GitHub Releases holding hub copies of shards ≤ `storage.max_shard_gb`; no workflows, no secrets.
+   - Hugging Face dataset `<hf>/<name>` | public | ingest workflow (`HF_TOKEN` in inbox secrets, fine-grained, write on this one dataset only) | large map sets.
+   ops/SETUP.md §3.5, §5.1, §5.5, §6 and §7.2 already follow this.
+2. **Name the ingest settings for the product stores.** ops/SETUP.md uses `PRODUCTS_REPO` (variable), `HF_DATASET_REPO` (variable) and `HF_TOKEN` (secret) in the inbox repo. WS3 should confirm or rename; SETUP.md defers to the ingest README.

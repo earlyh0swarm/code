@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "41 3 * * 1"   # weekly full scan, catches denylist additions
+    - cron: "41 3 * * 1"   # weekly full scan of all history
   workflow_dispatch:
 
 permissions:
@@ -48,14 +48,8 @@ jobs:
           esac
           echo "range=$r" >> "$GITHUB_OUTPUT"
       - name: opsec-lint
+        # No denylist in CI by design: a repository secret holding identifying
+        # words would tie the account to the operator (SETUP.md §7.3).
         env:
-          # Private denylist, one word per line. Repository secret; never committed.
-          # Secrets are not passed to pull requests from forks: those run without
-          # the denylist, and the push to main after merge runs with it.
-          OPSEC_DENYLIST: ${{ secrets.OPSEC_DENYLIST }}
           RANGE: ${{ steps.range.outputs.range }}
-          TRUSTED: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          req=""
-          if [ "$TRUSTED" = "true" ]; then req="--require-denylist"; fi
-          python ops/opsec_lint.py --format github $req --commits "$RANGE"
+        run: python ops/opsec_lint.py --format github --commits "$RANGE"

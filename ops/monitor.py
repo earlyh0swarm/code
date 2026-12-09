@@ -4,7 +4,8 @@
 Runs on a schedule in the private inbox repo (see ops/monitor.yml). Reads a
 checkout of the inbox repo, a checkout of the public ledger repo and,
 optionally, a JSON list of recent ingest workflow runs from
-``gh run list --json conclusion,status,createdAt``. Writes a JSON report and a
+``gh run list --json conclusion,status,createdAt`` and the Pages
+``/v1/status.json`` (for product mirror states). Writes a JSON report and a
 Markdown alert body. Standard library only; Python 3.11.
 
 Checks (thresholds are flags; defaults in parentheses):
@@ -15,6 +16,10 @@ Checks (thresholds are flags; defaults in parentheses):
                     with at least --min-reruns (5) reruns, or at least --infra-max (3)
                     infrastructure failures (build_failed, runner_error, timeout,
                     data_hash_mismatch)
+  mirror_failures   at least --mirror-fail-max (3) product claims whose hub copy
+                    failed (status.json claims.<id>.mirror.state = failed, rules.md §10)
+  storage_soft_limit  hub product storage (Releases + Hugging Face) at or above
+                    --storage-warn-gb (200), summed over distinct product sha256s
   volume_spike      submissions in the window > max(--min-volume (50),
                     --spike-factor (5) x median daily count over the previous 7 days),
                     or one token above --per-token-max (40), or an inbox backlog
@@ -83,6 +88,30 @@ def ledger_objects(ledger: Path) -> list[dict]:
     return out
 
 
+def product_sizes(ledger: Path) -> dict[str, dict]:
+    """object id -> {sha256: size_bytes} for every product listed in a ledger claim."""
+    out: dict[str, dict] = {}
+    base = ledger / "ledger"
+    if not base.is_dir():
+        return out
+    for d in sorted(base.iterdir()):
+        if not d.is_dir() or d.name == "attachments":
+            continue
+        for p in d.glob("*.json"):
+            doc = load_json(p)
+            if not isinstance(doc, dict):
+                continue
+            analysis = (doc.get("payload") or {}).get("analysis") or {}
+            prods = analysis.get("products") if isinstance(analysis, dict) else None
+            if not isinstance(prods, list):
+                continue
+            sizes = {pr["sha256"]: pr["size"] for pr in prods
+                     if isinstance(pr, dict) and isinstance(pr.get("sha256"), str) and isinstance(pr.get("size"), int)}
+            if sizes:
+                out[str(doc.get("id", p.stem))] = sizes
+    return out
+
+
 def statuses(ledger: Path) -> list[dict]:
     d = ledger / "status"
     return [s for s in (load_json(p) for p in sorted(d.glob("*.json"))) if isinstance(s, dict)] if d.is_dir() else []
@@ -93,7 +122,8 @@ def reruns(ledger: Path) -> list[dict]:
     return [r for r in (load_json(p) for p in sorted(d.glob("*.json"))) if isinstance(r, dict)] if d.is_dir() else []
 
 
-def evaluate(inbox: Path, ledger: Path, now: datetime, a: argparse.Namespace, runs: list[dict] | None = None) -> dict:
+def evaluate(inbox: Path, ledger: Path, now: datetime, a: argparse.Namespace, runs: list[dict] | None = None,
+             status: dict | None = None) -> dict:
     alerts: list[dict] = []
     metrics: dict[str, Any] = {}
 
@@ -140,6 +170,35 @@ def evaluate(inbox: Path, ledger: Path, now: datetime, a: argparse.Namespace, ru
         kinds = ", ".join(f"{k} x{v}" for k, v in sorted(infra.items()))
         alerts.append({"check": "rerun_failures", "detail": f"infrastructure failures in {a.window_hours} h: {kinds}"})
 
+    # --- product mirror (rules.md §10)
+    claims = (status or {}).get("claims") if isinstance(status, dict) else None
+    mirror_states = Counter()
+    if isinstance(claims, dict):
+        for c in claims.values():
+            st = ((c or {}).get("mirror") or {}).get("state") if isinstance(c, dict) else None
+            if st:
+                mirror_states[st] += 1
+    metrics["mirror_states"] = dict(sorted(mirror_states.items()))
+    if mirror_states["failed"] >= a.mirror_fail_max:
+        alerts.append({"check": "mirror_failures",
+                       "detail": f"{mirror_states['failed']} product claim(s) with a failed hub copy (limit {a.mirror_fail_max})"})
+
+    # --- product storage: mirrored products if status.json is known, else every listed product
+    sizes = product_sizes(ledger)
+    if isinstance(claims, dict):
+        hosted_ids = {cid for cid, c in claims.items()
+                      if isinstance(c, dict) and ((c.get("mirror") or {}).get("state") == "mirrored")}
+        sizes = {cid: v for cid, v in sizes.items() if cid in hosted_ids}
+    distinct: dict[str, int] = {}
+    for v in sizes.values():
+        distinct.update(v)
+    total_gb = sum(distinct.values()) / 1e9
+    metrics.update(storage_products=len(distinct), storage_total_gb=round(total_gb, 2),
+                   storage_basis="mirrored" if isinstance(claims, dict) else "listed")
+    if total_gb >= a.storage_warn_gb:
+        alerts.append({"check": "storage_soft_limit",
+                       "detail": f"hub product storage {total_gb:.1f} GB across {len(distinct)} product(s) (warn at {a.storage_warn_gb:g} GB)"})
+
     # --- volume
     objs = ledger_objects(ledger)
     arrivals = [(o["token_id"], o["received_at"]) for o in objs if o["received_at"]]
@@ -184,6 +243,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--inbox", required=True, type=Path)
     ap.add_argument("--ledger", required=True, type=Path)
     ap.add_argument("--ingest-runs", type=Path, help="JSON from gh run list --json conclusion,status,createdAt")
+    ap.add_argument("--status-json", type=Path, help="Pages /v1/status.json, for product mirror states")
     ap.add_argument("--now", help="override current time (ISO 8601), for tests")
     ap.add_argument("--json-out", type=Path)
     ap.add_argument("--md-out", type=Path)
@@ -198,6 +258,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--spike-factor", type=float, default=5)
     ap.add_argument("--per-token-max", type=int, default=40)
     ap.add_argument("--backlog-max", type=int, default=200)
+    ap.add_argument("--mirror-fail-max", type=int, default=3)
+    ap.add_argument("--storage-warn-gb", type=float, default=200)
     return ap
 
 
@@ -211,7 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.ingest_runs:
         runs = load_json(a.ingest_runs)
         runs = runs if isinstance(runs, list) else None
-    report = evaluate(a.inbox, a.ledger, now, a, runs)
+    status = load_json(a.status_json) if a.status_json else None
+    report = evaluate(a.inbox, a.ledger, now, a, runs, status if isinstance(status, dict) else None)
     text = json.dumps(report, indent=2, sort_keys=True)
     if a.json_out:
         a.json_out.write_text(text + "\n", encoding="utf-8")

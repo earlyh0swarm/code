@@ -13,14 +13,16 @@ Rules
   email            any email that is not a noreply or reserved address
   image_metadata   EXIF, XMP, IPTC, comments or text chunks inside images
   pdf_metadata     Author, Creator, dates, XMP or embedded file names in PDFs
-  denylist         a word from the private denylist (never stored in the repo)
+  denylist         a word from the optional local denylist (never stored in the repo)
   commit_identity  commit author/committer email is not noreply
   commit_timezone  commit date is not in UTC (offset leaks location)
 
-Denylist: newline- or comma-separated words in env ``OPSEC_DENYLIST`` or in the
-file named by env ``OPSEC_DENYLIST_FILE``. Matching is case-insensitive on word
-boundaries. Denylist hits are reported without the matched text so CI logs do
-not repeat the secret.
+Denylist (optional, local only): newline- or comma-separated words in env
+``OPSEC_DENYLIST`` or in the file named by env ``OPSEC_DENYLIST_FILE``. With
+neither set the rule is simply off and every other check runs as usual. CI
+never has a denylist: storing one as a repository secret would tie the account
+to the operator. Matching is case-insensitive on word boundaries, and hits are
+reported without the matched text.
 
 Suppression: put ``opsec-lint: allow=<rule>[,<rule>]`` on the same line. The
 ``denylist`` rule cannot be suppressed inline.
@@ -185,7 +187,7 @@ class Linter:
                 add("email", f"email {_mask(mm.group(0))!r}; only noreply or reserved (.invalid, example.com) addresses are allowed")
         n = self.denylist_hits(line)
         if n:
-            add("denylist", f"{n} private denylist match(es) (text withheld)")
+            add("denylist", f"{n} denylist match(es) (text withheld)")
         return out
 
     def lint_text(self, path: str, text: str) -> list[Finding]:
@@ -414,7 +416,6 @@ def run(argv: list[str] | None = None, env: dict[str, str] | None = None) -> tup
     ap.add_argument("--commits", metavar="RANGE", help="also check commit metadata in a git rev range, e.g. base..head")
     ap.add_argument("--no-files", action="store_true", help="skip file contents (use with --commits)")
     ap.add_argument("--allow-hosts", default=None, help="allowlist of public data hosts (default: ops/opsec_allow_hosts.txt)")
-    ap.add_argument("--require-denylist", action="store_true", help="exit 2 if no denylist is configured")
     ap.add_argument("--format", choices=["text", "github"], default="text")
     args = ap.parse_args(argv)
 
@@ -423,9 +424,6 @@ def run(argv: list[str] | None = None, env: dict[str, str] | None = None) -> tup
         deny = load_denylist(env)
     except OSError as e:
         print(f"opsec-lint: cannot read denylist file: {e.strerror}", file=sys.stderr)
-        return 2, []
-    if args.require_denylist and not deny:
-        print("opsec-lint: no denylist configured (OPSEC_DENYLIST / OPSEC_DENYLIST_FILE)", file=sys.stderr)
         return 2, []
     allow_path = Path(args.allow_hosts) if args.allow_hosts else root / "ops" / "opsec_allow_hosts.txt"
     linter = Linter(deny, load_allow_hosts(allow_path))

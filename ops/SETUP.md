@@ -2,7 +2,7 @@
 
 A step-by-step guide for the human operator. It sets up the accounts, repos, credentials and monitoring anonymously, in the order PLAN §6 gives. Work through it top to bottom and tick each box. Do not skip ahead: a step done out of order (for example, a commit before the git identity is fixed) can leak something that cannot be taken back.
 
-**Threat model** (PLAN §6): anonymous to the public and to colleagues, not to providers acting on a legal order. GitHub, Vercel and Proton will see IP addresses.
+**Threat model** (PLAN §6): anonymous to the public and to colleagues, not to providers acting on a legal order. GitHub, Vercel, Hugging Face and Proton will see IP addresses.
 
 **Placeholders** used below. Choose them once, write them in the password manager (step 1.3), and use them everywhere:
 
@@ -12,6 +12,7 @@ A step-by-step guide for the human operator. It sets up the accounts, repos, cre
 | `<owner>` | owner of the repos (the same as `<acct>`, or an organization it creates) | same |
 | `<noreply>` | the account's GitHub noreply email | `12345678+<acct>@users.noreply.github.com` |
 | `<scope>` | Vercel team/scope slug | neutral, unrelated to `<acct>` |
+| `<hf>` | Hugging Face username (also the dataset repo owner) | neutral, unrelated to `<acct>` and `<scope>` |
 | `<mirror>` | local mirror folder | `~/h0e-mirror` |
 
 Rules for every name you choose: nothing from your real name, handles, pets, places, institution, research group, past projects or naming habits. Do not reuse a password, username or recovery question from any other account.
@@ -45,7 +46,7 @@ Rules for every name you choose: nothing from your real name, handles, pets, pla
 ### 1.3 Password manager
 
 - [ ] Create a new vault (a new local KeePassXC database, or similar) owned by the dedicated user. Use a strong passphrase you have not used before.
-- [ ] Everything secret in this guide goes here: passwords, TOTP recovery codes, GitHub App private keys, relay HMAC keys, the denylist master copy. Never store these in the repo or in plain files on disk.
+- [ ] Everything secret in this guide goes here: passwords, TOTP recovery codes, GitHub App private keys, relay HMAC keys, and the optional denylist (step 7.3) if you keep one. Never store these in the repo or in plain files on disk.
 - [ ] Back up the vault file to an encrypted medium you control. Not to a cloud drive in your real name.
 
 ### 1.4 TOTP app
@@ -87,6 +88,19 @@ Settings → Emails:
 
 An organization (`<owner>`) owned by `<acct>` makes App installs and rulesets tidier. It is free. If you create one, give it a neutral name unrelated to `<acct>`, no avatar, no email, no URL, and set **Base permissions** to *No permission*.
 
+### 3.5 Hugging Face account (product storage; only after 3.1–3.3)
+
+Large product map sets are hosted in a Hugging Face dataset repo (rules.md §10). Create this account only after the GitHub machine account is finished, from the same dedicated browser and network.
+
+- [ ] If Hugging Face offers **Sign in with GitHub**, use it as `<acct>` and grant only the minimum it asks for (no organization or repository access). Otherwise sign up with the Proton address. Either way the account email is the Proton address; add no other.
+- [ ] Username `<hf>`. Profile: no avatar, no full name, no bio, no links to GitHub or anything else, no organization memberships. Do not create a Hugging Face organization; one more name is one more thing to keep neutral.
+- [ ] Enable 2FA with the TOTP app; save the recovery codes in the vault.
+- [ ] Settings → Notifications: email to the Proton address only.
+- [ ] Do not like, follow or comment on anything from this account, and never touch it from your real Hugging Face account (if you have one) in the same browser.
+- [ ] If a phone number, card or ID is demanded, apply the stop rule.
+
+The dataset repo and its token come later (steps 5.5 and 7.2).
+
 ## 4. Local machine identity
 
 ### 4.1 Git
@@ -122,7 +136,7 @@ Sign in through the dedicated browser. In a profile-only setup, set `GH_CONFIG_D
 
 ## 5. Repos
 
-### 5.1 Create the four repos, fresh
+### 5.1 Create the five GitHub repos, fresh
 
 Create each as a new, empty repo under `<owner>` — **not** a fork, **not** from a template, **no** README/licence/.gitignore auto-generated with your name (api.md §1):
 
@@ -132,6 +146,7 @@ Create each as a new, empty repo under `<owner>` — **not** a fork, **not** fro
 | `inbox` | private | relay writes envelopes; ingest workflow |
 | `ledger` | public, Pages on | ingest writes; Pages serves `/v1/*` |
 | `reruns` | public | rerun workflow only; no secrets |
+| `products` | public | GitHub Releases only: hub copies of product shards ≤ `storage.max_shard_gb` (rules.md §10). One initial commit with a short neutral README so Releases have a tag target; no workflows, no other files |
 
 Repo descriptions: neutral and short, or blank. No topics that hint at you.
 
@@ -154,7 +169,7 @@ and fix everything it reports. If an early commit is bad, rewrite history **befo
 ### 5.3 Repo settings (each repo)
 
 Settings → General:
-- [ ] **Features**: untick **Issues** on `code`, `ledger` and `reruns`. On `inbox` (private) leave Issues on: the monitor uses it for private alerts. Untick **Wiki**, **Projects**, **Sponsorships** and **Discussions** everywhere (turn Discussions on later only if you decide to, PLAN §6).
+- [ ] **Features**: untick **Issues** on `code`, `ledger`, `reruns` and `products`. On `inbox` (private) leave Issues on: the monitor uses it for private alerts. Untick **Wiki**, **Projects**, **Sponsorships** and **Discussions** everywhere (turn Discussions on later only if you decide to, PLAN §6).
 - [ ] **Pull requests**: allow squash merging only; tick **Automatically delete head branches**.
 
 Settings → Actions → General:
@@ -173,15 +188,25 @@ Settings → Pages (`ledger` only):
 
 Settings → Rules → Rulesets → New branch ruleset, target `main`, enforcement *Active*:
 
-| Rule | `code` | `inbox` | `ledger` | `reruns` |
-|---|---|---|---|---|
-| Restrict deletions | ✓ | ✓ | ✓ | ✓ |
-| Block force pushes | ✓ | ✓ | ✓ | ✓ |
-| Require status check `opsec-lint / lint` | ✓ | | | |
-| Require a pull request before merging | ✓ (0 approvals; you are alone) | | | |
-| Restrict updates (bypass: the named App only) | | | ✓ (ingest App) | ✓ (nobody; edit by PR) |
+| Rule | `code` | `inbox` | `ledger` | `reruns` | `products` |
+|---|---|---|---|---|---|
+| Restrict deletions | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Block force pushes | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Require status check `opsec-lint / lint` | ✓ | | | | |
+| Require a pull request before merging | ✓ (0 approvals; you are alone) | | | | |
+| Restrict updates (bypass: the named App only) | | | ✓ (ingest App) | ✓ (nobody; edit by PR) | ✓ (nobody) |
+
+On `products`, also add a **tag ruleset** targeting all tags (`~ALL`): restrict creations, updates and deletions, with the ingest App as the only bypass. Releases then can only be made by ingest, and a published tag cannot be moved. Settings → General → Releases: tick **Enable release immutability** if offered.
 
 `inbox` cannot require PRs: the relay and the ingest workflow write directly. The protection that matters there is the App scope (step 6).
+
+### 5.5 Hugging Face dataset repo (products)
+
+As `<hf>`, create **New → Dataset**:
+- [ ] Owner `<hf>`; name neutral (for example `products`); visibility **Public**; licence to match the project's data licence (ask the coordinator; do not guess).
+- [ ] Dataset card (README.md): two or three neutral sentences saying it holds hub copies of product shards listed in the public ledger, that the ledger's sha256 values are authoritative, and a link to the `code` repo. No names, no affiliations, no contact address. Run it through opsec-lint before you save it (`python3 ops/opsec_lint.py README.md` on a local copy).
+- [ ] Settings: turn off **Discussions** / community pull requests if the option is offered; nobody answers them from this account (PLAN §6).
+- [ ] Do not upload anything by hand. Only the ingest workflow writes here.
 
 ## 6. GitHub Apps (least privilege)
 
@@ -196,12 +221,12 @@ Create each at `<owner>` Settings → Developer settings → GitHub Apps → New
 |---|---|---|---|---|
 | relay-write | Contents: **Read & write**; Metadata: Read (mandatory) | `inbox` only | Vercel relay `/v1/submit` | write files to `inbox` (spam). Not Workflows, so cannot change `.github/workflows` |
 | relay-read | Contents: **Read**; Metadata: Read | `ledger` only | Vercel relay `/v1/status` (API read, no CDN) | read a public repo |
-| ingest | Contents: **Read & write**; Actions: **Read & write**; Metadata: Read | `ledger`, `reruns` | inbox ingest workflow | write `ledger`; dispatch and read reruns. Not Workflows, not Administration |
+| ingest | Contents: **Read & write**; Actions: **Read & write**; Metadata: Read | `ledger`, `reruns`, `products` | inbox ingest workflow | write `ledger`; dispatch and read reruns; create Releases and upload assets on `products`. Not Workflows, not Administration |
 
 Notes:
 - Organization permissions and account permissions: **none** for all three.
 - No App gets **Workflows**, **Administration**, **Secrets**, **Pages** or **Issues**.
-- The ingest workflow mints short-lived tokens with `actions/create-github-app-token`, narrowed per step: `repositories: ledger` with `permission-contents: write` for the commit, and `repositories: reruns` with `permission-actions: write` for dispatch and artifact download. A token cannot be broader than the App, and can be narrower.
+- The ingest workflow mints short-lived tokens with `actions/create-github-app-token`, narrowed per step: `repositories: ledger` with `permission-contents: write` for the commit, `repositories: reruns` with `permission-actions: write` for dispatch and artifact download, and `repositories: products` with `permission-contents: write` for Releases (creating a release and uploading assets needs Contents write; there is no narrower Releases permission). A token cannot be broader than the App, and can be narrower.
 - Commits made with the App token trigger the ledger's Pages workflow; commits made with `GITHUB_TOKEN` would not. That is why ingest uses the App and not `GITHUB_TOKEN` for the ledger.
 - `inbox` itself is written by the ingest workflow's own `GITHUB_TOKEN` (`contents: write` declared in that workflow) to delete processed envelopes.
 - If WS2's relay is built for a single credential, use relay-write plus anonymous reads for status only after checking rate limits; do not widen relay-write to `ledger`.
@@ -228,7 +253,7 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 
 | Where | Name | Kind | Value |
 |---|---|---|---|
-| `code` | `OPSEC_DENYLIST` | secret | private words, one per line (step 7.3) |
+| `code` | — | — | none; opsec-lint runs without secrets (step 7.3) |
 | `inbox` | `INGEST_APP_ID` | variable | ingest App ID |
 | `inbox` | `INGEST_APP_PRIVATE_KEY` | secret | ingest App `.pem` contents |
 | `inbox` | `LEDGER_REPO` | variable | `<owner>/ledger` |
@@ -236,33 +261,44 @@ Settings → Secrets and variables → Actions. Variables are not secret (IDs, r
 | `inbox` | `CODE_REPO` | variable | `<owner>/code` |
 | `inbox` | `OPS_REF` | variable | commit SHA of `code` whose `ops/monitor.py` you trust |
 | `inbox` | `MONITOR_ARGS` | variable (optional) | threshold overrides for `monitor.py` |
+| `inbox` | `PAGES_URL` | variable | ledger Pages base URL (the monitor reads `/v1/status.json`) |
+| `inbox` | `PRODUCTS_REPO` | variable | `<owner>/products` (Releases; written with the ingest App token) |
+| `inbox` | `HF_DATASET_REPO` | variable | `<hf>/<dataset name>` |
+| `inbox` | `HF_TOKEN` | secret | Hugging Face fine-grained **write** token for that one dataset repo (below) |
 | `ledger` | — | — | none; Pages uses `GITHUB_TOKEN` |
 | `reruns` | — | — | **none, ever** (workflow has `permissions: {}`) |
+| `products` | — | — | none; it runs no workflows |
 | Vercel (relay project) | `KEYS` | env, sensitive | JSON `{"k1": "<64 random hex>"}` (token HMAC keys) |
 | Vercel | `GH_APP_ID`, `GH_APP_PRIVATE_KEY`, `GH_APP_INSTALLATION_ID` | env, sensitive | relay-write App |
 | Vercel | relay-read App equivalents | env, sensitive | names per `relay/README.md` (WS2) |
 | Vercel | `INBOX_REPO`, `LEDGER_REPO` | env | `<owner>/inbox`, `<owner>/ledger` |
-| Vault only | TOTP seeds, recovery codes, all `.pem`, `KEYS` history, denylist master | — | never on disk in plain text |
+| Vault only | TOTP seeds, recovery codes, all `.pem`, `KEYS` history, `HF_TOKEN`, optional denylist | — | never on disk in plain text |
 
-WS2's `relay/README.md` is authoritative for the relay's env var names; WS3's ingest README for any extra inbox variables.
+WS2's `relay/README.md` is authoritative for the relay's env var names; WS3's ingest README for any extra inbox variables (including the exact names it expects for the Hugging Face and products settings).
+
+**Product storage credentials** (rules.md §10). Exactly two things can write products, both held only by the ingest workflow in `inbox`:
+- **GitHub Releases on `products`**: the ingest App token, minted per run and narrowed to `products` + Contents write (step 6). No PAT.
+- **Hugging Face dataset**: `HF_TOKEN`. Create it as `<hf>`: Settings → Access Tokens → **Create new token → Fine-grained**; name it neutrally; under *Repositories permissions* select only the products dataset with **Write access to contents/settings**; grant nothing under user or organization permissions (no inference, no other repos, no webhooks). Store it in the vault, paste it into the `inbox` secret `HF_TOKEN`, and close the page. It is never set in Vercel, `ledger`, `reruns`, `products`, `code` or any local shell profile.
+
+If the relay, a rerun or the site is compromised, neither product store can be written.
 
 Generate random secrets locally, never with an online generator:
 ```bash
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-### 7.3 The private denylist
+### 7.3 The denylist (optional, local only)
 
-The denylist holds words that would identify you if they appeared in the repo: your real name and its parts, usernames and handles you use elsewhere, your institution and department abbreviations, group and cluster names, your machine names, collaborators' names, past project names, your home town.
+opsec-lint does not need a denylist. Without one it still runs every other check (home paths, environment prefixes, emails, hostnames, commit identity and timezone, image and PDF metadata), and clean changes pass. CI never has a denylist.
 
-- [ ] Write it in the vault (master copy). One word or phrase per line. Matching is case-insensitive on word boundaries.
-- [ ] Paste it into the `code` repo secret `OPSEC_DENYLIST`. It is never committed and never printed: the linter reports only the count of matches, and GitHub masks secret values in logs.
-- [ ] Locally, keep a copy only inside the dedicated user, outside every repo, with tight permissions, and point the pre-commit hook at it:
+- [ ] **Never store a denylist as a GitHub secret** (or a Vercel env var, or any other hosted setting). The words that would identify you (your real name, handles, institution, machine names) are exactly what links the account to you. A secret holding them puts that link on GitHub's side, readable by whoever controls the account or its workflows.
+- [ ] Never commit one, in any repo.
+- [ ] If you want the extra check locally, you may keep a short word list in the vault and a copy outside every repo, readable only by the dedicated user, and point the pre-commit hook at it. One word or phrase per line; matching is case-insensitive on word boundaries, and hits are reported as a count only:
   ```bash
   chmod 600 ~/.config/ops-denylist
   echo 'export OPSEC_DENYLIST_FILE=~/.config/ops-denylist' >> ~/.profile
   ```
-- [ ] Fork PRs do not receive secrets, so they are linted without the denylist; the push to `main` after merge and the weekly scan run with it, and fail if the secret is missing.
+  Skipping this is fine; the hook and CI behave the same either way except for this one rule.
 
 ## 8. Vercel (relay)
 
@@ -291,6 +327,10 @@ What it checks (defaults; override in `MONITOR_ARGS`):
 | `spotcheck_stuck` | a submission in `spotcheck_pending` for over 6 h |
 | `rerun_failures` | > 50 % of ≥ 5 reruns failed in 24 h, or ≥ 3 infrastructure failures (build, runner, timeout, data hash) |
 | `volume_spike` | 24 h submissions above max(50, 5 × 7-day median per day); one token above 40 in 24 h; inbox backlog above 200 |
+| `mirror_failures` | ≥ 3 product claims whose hub copy failed (`mirror.state = failed` in Pages `status.json`) |
+| `storage_soft_limit` | hub product storage (Releases + Hugging Face, distinct sha256s, mirrored products only) at or above 200 GB |
+
+The storage figure is a soft warning, not a provider quota: when it fires, decide whether to prune superseded products, move large map sets, or ask the coordinator to tighten `storage.*`. If `status.json` cannot be fetched, the monitor sums every product listed in the ledger instead (an upper bound).
 
 Answer alerts from your own schedule, at random times (PLAN §6, timing). To stop a spamming token, add its `token_id` to `ledger/revoked.json` through a commit made by the ingest App, or through the coordinator's revocation tooling.
 
@@ -312,6 +352,7 @@ The ledger is the record. Keep a copy that survives the loss of the GitHub accou
 - [ ] Keep `<mirror>` on an encrypted disk, outside any synced folder.
 - [ ] The private `inbox` is transient and not mirrored. If you want it, create a fine-grained token for `<acct>` with **Contents: Read** on `inbox` only, store it in the vault, and use a credential helper; never put it in the URL.
 - [ ] Once a month: open the latest bundle (`git clone <bundle> /tmp/check`) and confirm it has recent ledger objects.
+- [ ] Product files (Releases, Hugging Face) are not mirrored nightly: they can be large, and the ledger's sha256 values let any copy be re-verified (rules.md §10). If you have the disk, an occasional `git clone` of the dataset repo (needs `git lfs`) onto the encrypted disk is a reasonable extra.
 
 ## 11. Key rotation
 
@@ -320,8 +361,9 @@ The ledger is the record. Keep a copy that survives the loss of the GitHub accou
 | Relay token keys (`KEYS`) | Yearly: add `k2` next to `k1`, deploy; new tokens use `k2`; after a notice period, drop `k1` (agents with `k1` tokens rejoin) | Drop the compromised kid immediately and redeploy. All its tokens stop working |
 | Single agent token | — | Add its `token_id` to `ledger/revoked.json` (relay caches up to 10 min) |
 | GitHub App private keys | Every 6 months: App settings → Generate a private key; update the secret/env; confirm a run succeeds; delete the old key in App settings | Same, at once; then review the App's recent activity and the repos' commit history |
-| `OPSEC_DENYLIST` | Whenever you think of a new word; then run the workflow manually to rescan history | — |
-| GitHub/Proton/Vercel passwords, 2FA | Only if exposed | Change password, regenerate recovery codes, review sessions and SSH keys |
+| `HF_TOKEN` | Every 6 months: create a new fine-grained token with the same single-repo scope; update the `inbox` secret; run ingest once (or wait for a product claim) and confirm the upload; then delete the old token in Hugging Face settings | Delete the token at once; check the dataset repo's commit history for uploads not made by ingest; re-verify every file's sha256 against the ledger and revert or delete anything that does not match; then issue a new token |
+| Releases on `products` | Covered by the ingest App key rotation above | Rotate the ingest App key; compare every release asset's sha256 with the ledger and delete mismatches |
+| GitHub/Proton/Vercel/Hugging Face passwords, 2FA | Only if exposed | Change password, regenerate recovery codes, review sessions and SSH keys |
 | SSH key `id_ops` | Yearly | Remove from GitHub, generate a new one |
 
 After any rotation, record the date (not the secret) in your offline notes, and delete old `.pem` files securely.
@@ -341,8 +383,11 @@ Walk through once without doing anything, and check each statement:
 - [ ] Every account is created from the dedicated browser, on a non-institution network, with the Proton address, without a real phone or card.
 - [ ] No step asks for your real name; every name is a placeholder you chose.
 - [ ] Each App's install list in step 6 matches api.md §1 and PLAN §3 (relay can only spam `inbox`).
-- [ ] `reruns` holds no secret.
+- [ ] `reruns` and `products` hold no secret; `HF_TOKEN` exists only in the vault and the `inbox` secrets.
+- [ ] The Hugging Face account was created after the GitHub account, with the Proton address, and shows no link to anything else.
+- [ ] Only the ingest App can create Releases or tags on `products`.
 - [ ] No secret value appears in any file in any repo; all are in the vault, Actions secrets or Vercel env.
-- [ ] The first push happens only after opsec-lint passes with the denylist and `--commits`.
+- [ ] The first push happens only after opsec-lint passes with `--commits` (and with your local denylist, if you keep one).
+- [ ] No denylist exists as a GitHub secret, Vercel env var or committed file.
 - [ ] Alerts reach the Proton inbox without you watching GitHub.
 - [ ] A copy of the ledger survives the loss of the GitHub account.

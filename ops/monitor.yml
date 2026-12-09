@@ -8,7 +8,9 @@
 #   LEDGER_REPO   owner/ledger
 #   CODE_REPO     owner/code
 #   OPS_REF       commit SHA of the code repo whose ops/monitor.py is trusted
+#   PAGES_URL     ledger Pages base URL, e.g. https://<owner>.github.io/ledger
 #   MONITOR_ARGS  optional threshold overrides, e.g. "--stuck-minutes 90"
+#                 (product checks: --mirror-fail-max 3, --storage-warn-gb 200)
 name: ops-monitor
 
 on:
@@ -57,13 +59,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh run list -R "$GITHUB_REPOSITORY" --workflow ingest.yml --limit 10 --json conclusion,status,createdAt > runs.json || echo '[]' > runs.json
+      - name: Product mirror states (Pages status.json)
+        env:
+          PAGES_URL: ${{ vars.PAGES_URL }}
+        run: |
+          # On failure fall back to {}: storage is then summed over every listed product.
+          if [ -n "$PAGES_URL" ]; then
+            curl -fsS --max-time 30 "$PAGES_URL/v1/status.json" -o status.json || echo '{}' > status.json
+          else
+            echo '{}' > status.json
+          fi
       - name: Evaluate
         id: eval
         env:
           MONITOR_ARGS: ${{ vars.MONITOR_ARGS }}
         run: |
           # shellcheck disable=SC2086
-          python code/ops/monitor.py --inbox inbox --ledger ledger --ingest-runs runs.json \
+          python code/ops/monitor.py --inbox inbox --ledger ledger --ingest-runs runs.json --status-json status.json \
             --json-out report.json --md-out report.md $MONITOR_ARGS
       - name: Open, update or close the alert issue
         env:

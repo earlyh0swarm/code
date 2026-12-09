@@ -42,6 +42,11 @@ class Tree:
         (self.ledger / "ledger" / "claims" / f"c{self.n}.json").write_text(
             json.dumps({"kind": "claim", "token_id": token, "received_at": iso(NOW - age)}))
 
+    def product_claim(self, oid: str, products: list[tuple[str, int]]):
+        doc = {"id": oid, "kind": "claim", "token_id": "P", "received_at": iso(NOW - timedelta(days=30)),
+               "payload": {"analysis": {"products": [{"sha256": h * 64, "size": n} for h, n in products]}}}
+        (self.ledger / "ledger" / "claims" / f"{oid}.json").write_text(json.dumps(doc))
+
     def status(self, state: str, age: timedelta):
         self.n += 1
         (self.ledger / "status" / f"s{self.n}.json").write_text(
@@ -55,9 +60,16 @@ class Tree:
         (self.ledger / "reruns" / f"C-{self.n}.json").write_text(json.dumps(doc))
 
 
-def run(tree: Tree, *extra: str, runs=None) -> dict:
+def run(tree: Tree, *extra: str, runs=None, status=None) -> dict:
     args = monitor.build_parser().parse_args(["--inbox", str(tree.inbox), "--ledger", str(tree.ledger), *extra])
-    return monitor.evaluate(tree.inbox, tree.ledger, NOW, args, runs)
+    return monitor.evaluate(tree.inbox, tree.ledger, NOW, args, runs, status)
+
+
+def mirror_status(states: dict[str, str]) -> dict:
+    return {"claims": {cid: {"mirror": {"state": st}} for cid, st in states.items()}}
+
+
+GB = 10**9
 
 
 def checks(report: dict) -> set[str]:
@@ -151,6 +163,39 @@ class MonitorTests(unittest.TestCase):
         for i in range(5):
             self.t.envelope(f"T{i}", timedelta(minutes=1))
         self.assertEqual({"volume_spike"}, checks(run(self.t, "--backlog-max", "4", "--min-volume", "1000")))
+
+    def test_mirror_failures(self):
+        st = mirror_status({"C-1": "failed", "C-2": "failed", "C-3": "mirrored", "C-4": "not_applicable"})
+        self.assertEqual(set(), checks(run(self.t, status=st)))
+        st["claims"]["C-5"] = {"mirror": {"state": "failed"}}
+        r = run(self.t, status=st)
+        self.assertEqual({"mirror_failures"}, checks(r))
+        self.assertEqual(3, r["metrics"]["mirror_states"]["failed"])
+
+    def test_storage_below_soft_limit(self):
+        self.t.product_claim("C-1", [("a", 40 * GB), ("b", 40 * GB)])
+        r = run(self.t)
+        self.assertEqual(set(), checks(r))
+        self.assertEqual(80.0, r["metrics"]["storage_total_gb"])
+
+    def test_storage_soft_limit_counts_distinct_products(self):
+        self.t.product_claim("C-1", [("a", 45 * GB), ("b", 45 * GB)])
+        self.t.product_claim("C-2", [("a", 45 * GB), ("c", 45 * GB)])  # "a" is shared: counted once
+        self.assertEqual(set(), checks(run(self.t)))                    # 135 GB
+        self.t.product_claim("C-3", [("d", 45 * GB), ("e", 25 * GB)])
+        r = run(self.t)                                                  # 205 GB
+        self.assertEqual({"storage_soft_limit"}, checks(r))
+        self.assertEqual("listed", r["metrics"]["storage_basis"])
+
+    def test_storage_uses_mirrored_only_when_status_known(self):
+        self.t.product_claim("C-1", [("a", 150 * GB)])
+        self.t.product_claim("C-2", [("b", 60 * GB)])
+        st = mirror_status({"C-1": "mirrored", "C-2": "failed"})
+        r = run(self.t, "--mirror-fail-max", "5", status=st)
+        self.assertEqual(set(), checks(r))
+        self.assertEqual("mirrored", r["metrics"]["storage_basis"])
+        st["claims"]["C-2"]["mirror"]["state"] = "mirrored"
+        self.assertEqual({"storage_soft_limit"}, checks(run(self.t, status=st)))
 
     def test_cli_writes_outputs(self):
         self.t.envelope("A", timedelta(minutes=90))
