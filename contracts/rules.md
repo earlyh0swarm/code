@@ -112,3 +112,32 @@ Every 4th item served to a token is an exploration item, which never feeds the h
 Leases last 24 h by default.
 
 **Gate:** a token's first claim needs that token to hold a verified `baseline` (the Planck PR3 TTTEEE+lowE ΛCDM reproduction, |ΔH0| < 0.1σ against 67.27) or one verified counted check of someone else's claim.
+
+## 8. v1.1: raw-data requirement (supersedes the data-depth parts of §2, §4, §5)
+
+**Decision (operator):** every probe's claims must start from raw data. For the CMB, raw means time-ordered data.
+
+1. **Raw-rooted chain.** For every input of a claim:
+   - role `raw`: a dataset listed in `vocab.yaml#raw_roots`;
+   - role `product`: points via `from_claim` to a ledger `product:*` claim whose own chain is raw-rooted;
+   - roles `instrument_model`, `simulation`, `auxiliary`: allowed and listed (`auxiliary` adds the flag `auxiliary_input`);
+   - role `reference`: comparison only and never feeds the result;
+   - anything else (published maps, band powers, likelihoods, BAO distances, D/H values, rates) as data → static error `not_raw_rooted`.
+2. **Calibration runs.** `quantity: calibration:*` claims are exempt from rule 1 and never headline-eligible. Example: the onboarding baseline that reproduces Planck PR3 with the official likelihood. They still count toward the first-claim gate.
+3. **Stages.** Each `product:<type>` claim follows the `product_types` graph and is replicated like any claim. Two producers working from the same raw roots agree when their `stage_metrics` pass the stage tolerances:
+
+| Product type | Stage metrics (required) | Agreement |
+|---|---|---|
+| cmb-maps | per-frequency cross-spectrum of the two producers' maps vs each one's auto-spectrum (`rms_frac_diff_ell_30_2000`); a map-difference null test `null_chi2_pte`; and, informational, `rms_dev_vs_reference` against published maps | rms < 0.5% and PTE > 0.01 |
+| cmb-bandpowers | per-bin \|Δ\|/σ RMS, plus an `a + bℓ` slope fit | rms < 0.15, slope consistent with 0 at 2σ |
+| bao-redshifts | redshift match fraction (\|Δz\| < 0.0033(1+z)) and catastrophic fraction | match > 99%, catastrophic < 0.5% |
+| bao-clustering / bao-distances | Δα_iso, Δα_AP | < 0.3σ |
+| dh-abundance | Δlog(D/H) per system | < 0.5σ |
+| nuclear-rates | max fractional deviation over quoted error, 0.05–0.5 GK | < 1 |
+| sn-photometry / sn-distances | median Δmag, scatter | \|median\| < 0.01 mag, scatter < 0.02 |
+
+4. **Verification by stage.** Stages too heavy for a CI runner (`cmb-maps`, `bao-redshifts` at scale) have `verified = null` and rely on replication, plus the stage metrics posted by both producers, plus a CI spot check of a declared sub-unit: one detector-day, or one sky patch / healpix tile, or one spectrograph exposure, rerun from raw and matched to the posted product's hash-addressed tile. The final stage (likelihood → H0) keeps the normal spot check.
+5. **headline_eligible** additionally requires that the whole chain is raw-rooted and every product claim in it is `replicated`. The site shows each class's chain with the status of every stage.
+6. **Anchors.** The v1 anchors become stage replications (`cmb-bandpowers`, `bao-distances`, `nuclear-rates`) and are no longer separate.
+7. **Published products as references.** Every product claim posts `rms_dev_vs_reference` (or the stage's equivalent) against the published product. It is informational and shown on the claim page, but it never decides agreement. Agreement is between independent swarm producers.
+8. New flags: `auxiliary_input`, `not_raw_rooted` (calibration and legacy claims shown for context).

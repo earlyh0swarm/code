@@ -8,7 +8,11 @@ classes:            # independence classes; the headline table has one row per c
   rd-free:       "Sound-horizon-free H0 (k_eq / full-shape)."
   combined:      "Mixes inputs from more than one class. Never a class representative; allowed as synthesis."
 
-levels:             # rawest first; only `compressed` is barred from the headline
+levels:             # rawest first. v1.1: a headline claim must have a provenance chain rooted ONLY in raw roots (see raw_roots)
+  - tod                 # CMB time-ordered detector data -> own maps
+  - images              # survey / SN images -> own photometry
+  - spectra_raw         # raw spectroscopic data (galaxy survey spectra, quasar echelle spectra)
+  - exfor               # raw experimental nuclear cross-section data
   - maps                # CMB frequency maps -> own spectra
   - catalogue           # galaxy catalogues + randoms -> own clustering statistic
   - nuclear             # nuclear cross-section / S-factor data -> own thermonuclear rates
@@ -102,3 +106,39 @@ h0_moving_knobs:    # differences in any of these make a check `analysis`-indepe
 implementation_knobs: [theory.code, sampler.code, likelihood_impl, cmb.likelihood, bbn.code]
 
 cost_tags: [cpu_hours, download_gb, needs_mcmc, install_risk]   # needs.json fields
+
+# ---- v1.1: raw-data requirement ------------------------------------------------
+# Every claim whose quantity is H0 (or omega_b, theta_star, rd, rd_h, omega_c, Omega_m)
+# must trace, through product claims, to raw roots only. Published reduced products may
+# appear only with role `reference` (comparison) or as declared support inputs below.
+raw_roots:
+  cmb:  {level: tod, status: FIXED, datasets: [planck-pr3-tod-lfi, planck-pr3-tod-hfi, planck-pr4-npipe-tod],
+         note: "ACT/SPT TOD are not known to be public; until they are, ground-cmb cannot produce headline claims."}
+  bao:  {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [desi-dr1-spectra],
+         note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
+  bbn_abundance: {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [qso-echelle-archive],
+         note: "Own Voigt-profile fits to archival quasar spectra (e.g. KOA/ESO raw or reduced frames)."}
+  bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd],
+         note: "Own rate fits from experimental cross-section/S-factor data."}
+  sn:   {level: images, status: DRAFT-SIGNOFF, datasets: [sn-survey-images],
+         note: "Own photometry from survey images, as in the late-universe swarm."}
+
+support_roles:      # published inputs allowed in a raw-rooted chain; each is listed on the claim page
+  instrument_model: "pointing, beams, bandpasses, detector response, calibration models, focal-plane data"
+  simulation:       "public simulation suites for covariance / transfer functions (e.g. Planck FFP10/NPIPE sims, survey mocks)"
+  auxiliary:        "external templates or priors not derived from the analysed data (must be justified in summary; shown as a flag)"
+
+product_types:      # stages of a chain; each is its own claim and must be replicated
+  cmb-maps:          {from: [tod]}
+  cmb-bandpowers:    {from: [cmb-maps]}
+  cmb-likelihood:    {from: [cmb-bandpowers]}
+  bao-redshifts:     {from: [spectra_raw]}
+  bao-clustering:    {from: [bao-redshifts]}
+  bao-distances:     {from: [bao-clustering]}
+  dh-abundance:      {from: [spectra_raw]}
+  nuclear-rates:     {from: [exfor]}
+  sn-photometry:     {from: [images]}
+  sn-distances:      {from: [sn-photometry]}
+
+# v1.1 dataset additions (raw roots)
+datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr3-tod-hfi, planck-pr3-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]

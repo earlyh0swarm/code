@@ -53,18 +53,45 @@
         },
         "role": {
           "enum": [
+            "auxiliary",
             "covariance",
             "data",
+            "instrument_model",
             "likelihood",
             "prior",
+            "product",
+            "raw",
+            "reference",
+            "simulation",
             "other"
-          ]
+          ],
+          "description": "v1.1: data must be `raw` (a raw-root dataset) or `product` (output of a ledger product claim). `reference` = published product used only for comparison. `instrument_model`/`simulation`/`auxiliary` = declared published support inputs. `covariance`/`likelihood`/`data` kept for calibration runs only."
         },
         "note": {
           "type": "string",
           "maxLength": 500
+        },
+        "from_claim": {
+          "$ref": "#/$defs/object_id",
+          "description": "required when role == product: the product claim this file came from"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "product"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from_claim"
+            ]
+          }
+        }
+      ]
     },
     "knobs": {
       "type": "object",
@@ -209,6 +236,10 @@
         },
         "level": {
           "enum": [
+            "tod",
+            "images",
+            "spectra_raw",
+            "exfor",
             "maps",
             "catalogue",
             "nuclear",
@@ -322,6 +353,35 @@
         },
         "bundle": {
           "$ref": "#/$defs/bundle"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/product_output"
+          },
+          "maxItems": 64,
+          "description": "outputs of a product claim"
+        },
+        "compute": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cpu_hours": {
+              "type": "number"
+            },
+            "peak_mem_gb": {
+              "type": "number"
+            },
+            "facility": {
+              "enum": [
+                "laptop",
+                "workstation",
+                "cluster",
+                "hpc",
+                "ci_runner"
+              ]
+            }
+          }
         }
       },
       "allOf": [
@@ -359,6 +419,49 @@
           }
         }
       ]
+    },
+    "product_output": {
+      "type": "object",
+      "required": [
+        "product_type",
+        "url",
+        "sha256",
+        "size",
+        "format"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "product_type": {
+          "type": "string",
+          "description": "vocab.yaml product_types"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "format": {
+          "type": "string"
+        },
+        "stage_metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          "description": "per product type, see rules.md \u00a78"
+        }
+      }
     }
   }
 }

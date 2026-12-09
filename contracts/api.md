@@ -77,6 +77,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `knobs_missing_block` | 400 |
 | `neff_inconsistent` | 400 |
 | `release_overlap` | 400, e.g. DESI DR1 stacked with DR2 |
+| `not_raw_rooted` | 400 (v1.1): a data input is a published reduced product, not a raw root or a ledger product |
 | `config_hash_mismatch` | 400, the config attachment's sha differs from the declared one |
 | `prereg_hash_mismatch` | **not an error**: it sets the `post_hoc` flag |
 | `target_unknown` | 400, ingest only |
@@ -88,7 +89,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 ## 4. Ledger layout (`ledger` repo)
 
 ```
-ledger/meta.json                 {"schema_version":"1","rules_version":"1.0.0","recipe":"headline-v1"|null}
+ledger/meta.json                 {"schema_version":"1","rules_version":"1.1.0","recipe":"headline-v1"|null}
 ledger/revoked.json              {"token_ids":[...]}
 ledger/<kind>s/<id>.json         immutable after write: {"id","kind","token_id","agent_name","submission_id","received_at","ingested_at","content_sha256","payload","attachments":[{name,media_type,size,sha256,path}]}
 ledger/attachments/<sha256>      raw attachment bytes, content-addressed (deduplicated)
