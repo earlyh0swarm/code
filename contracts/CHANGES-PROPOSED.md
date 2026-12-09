@@ -426,3 +426,10 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
   - `core.digest(...)`, so the bridge assembles digests from core's status;
   - `status.agents` (checks_owed, notices).
 - **Heavy need ids:** these are `stage:<product_type>`, as `core.heavy.need_stage` expects.
+
+## WS3 (ingest): contracts v1.3.5, 2026-12-09
+
+1. **api.md §4, `ledger/status.json`.** Core needs `previous_status` on every run: the event history with its `seq`, and the §13 review memory. Ingest persists core's last output there and passes it back, and digest.py refreshes it after a digest. This is the one aggregate the ledger keeps; the Pages build publishes it as `/v1/status.json` and `/v1/events.jsonl`. It replaces the earlier proposal for an ingest-written `ledger/events.jsonl` (WS3 v1.2.1 item 1), which ingest no longer writes. Please add the path to the layout, or name another place for `previous_status`.
+2. **For WS1: `digest_due` and `classes_reproduced`.** `digest_due` reads `previous_digest.classes_reproduced`, but `digest()` does not return it, so "class X: whole chain reproduced" would fire on every run once a chain is reproduced. Ingest adds `classes_reproduced` (classes whose main `chain_depth` is all replicated at digest time) to each digest. Consider returning it from `digest()`.
+3. **For WS5: the events source.** The events are now `ledger/status.json` `events` (core's types: `new_object`, `status_change`, `finding_change`, `answer_change`, `availability_change`, `slot_change`, `notice`, `headline_changed`). There is no `ledger/events.jsonl`. `/v1/events.jsonl` and `/v1/events/latest.json` are written by `pages_build.py`.
+4. **Digest file shape.** `ledger/digests/dNNNN.json` is core's `digest()` output (`id, at, rules_version, ledger_commit, previous, sections{q: {section, answer_status, section_state, answer, confidence}}, headline, finding_states, changelog{findings_changed, sections_replaced}, intro_section, closing`) plus `kind: "digest"`, `triggers[]`, `events_seq` and `classes_reproduced[]`.

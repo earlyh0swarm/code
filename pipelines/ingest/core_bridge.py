@@ -20,7 +20,7 @@ import json
 import math
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,13 @@ class _StubCore:
         return f"{self._WORDS_A[h[0] % 16]}-{self._WORDS_B[h[1] % 16]}"
 
     # core.validate.static -----------------------------------------------------
-    def static(self, kind: str, payload: dict, attachments: list[dict]) -> list[dict]:
+    def review_coverage(self, check: dict, target: dict) -> list[dict]:
+        return []
+
+    def limit(self, obj: dict, objects_before: list[dict], config: Any) -> str | None:
+        return stub_limit_refusal(obj, objects_before)
+
+    def static(self, kind: str, payload: dict, attachments: list[dict], target_quantity: str | None = None) -> list[dict]:
         errs: list[dict] = []
         if not isinstance(payload, dict):
             return [{"code": "schema_invalid", "field": "", "hint": "payload must be an object"}]
@@ -129,7 +135,8 @@ class _StubCore:
         return stub_admit(kind, payload, token_id, objects, now)
 
     def evaluate(self, objects: list[dict], reruns: dict[str, dict], now: datetime, config: Any,
-                 mirrors: dict[str, dict] | None = None, ledger_commit: str = "", meta: dict | None = None) -> dict:
+                 mirrors: dict[str, dict] | None = None, ledger_commit: str = "", meta: dict | None = None,
+                 previous_status: dict | None = None, last_digest: dict | None = None) -> dict:
         mirrors = mirrors or {}
         slots: dict[str, dict] = {}
         withdrawn = {o["payload"].get("target") for o in objects if o["kind"] == "withdrawal"}
@@ -190,16 +197,22 @@ class _StubCore:
             "level_mix": level_mix, "counts": counts, "events": [],
             "tensions": {}, "slots": slots, **stub_availability(objects),
         }
-        status_doc["agents"] = stub_agents(objects, status_doc)
+        status_doc["agents"] = stub_agents(objects, status_doc, now)
         status_doc.update(stub_synthesis(objects, status_doc))
+        status_doc["report"]["last_digest"] = (last_digest or {}).get("id")
+        status_doc["events"] = stub_events(previous_status, status_doc, objects, mirrors, now)
+        status_doc["seen_through"] = [objects[-1].get("received_at"), objects[-1]["id"]] if objects else None
         return status_doc
 
     def synthesis_config(self, config: Any) -> dict:
         return dict(STUB_SYNTHESIS)
 
-    def digest(self, status: dict, objects: list[dict], events: list[dict], previous: dict | None,
-               now: datetime, config: Any) -> dict:
-        return stub_digest(status, objects, events, previous, now)
+    def digest(self, status: dict, objects: list[dict], now: datetime, digest_id: str,
+               previous: dict | None, config: Any) -> dict:
+        return stub_digest(status, objects, now, digest_id, previous)
+
+    def digest_due(self, status: dict, previous: dict | None, now: datetime, config: Any) -> list[str]:
+        return stub_digest_due(status, previous, now)
 
     def needs(self, status: dict, objects: list[dict], now: datetime, config: Any) -> list[dict]:
         return []
@@ -219,17 +232,32 @@ class _RealCore:
         import core.rules as rules
         import core.validate as validate
         self._fp, self._names, self._rules, self._validate = fp, names, rules, validate
-        try:
-            from core.heavy import lease_refusal
-            self._lease_refusal = lease_refusal
-        except ImportError:
-            self._lease_refusal = None
+        self._lease_refusal = getattr(rules, "lease_refusal", None)
+        if self._lease_refusal is None:
+            try:
+                from core.heavy import lease_refusal
+                self._lease_refusal = lease_refusal
+            except ImportError:
+                pass
+        self._idea_refusal = getattr(rules, "idea_refusal", None)
+        self._limit_refusal = getattr(rules, "limit_refusal", None)
 
     def display_name(self, token_id: str) -> str:
         return self._names.display_name(token_id)
 
-    def static(self, kind: str, payload: dict, attachments: list[dict]) -> list[dict]:
+    def static(self, kind: str, payload: dict, attachments: list[dict], target_quantity: str | None = None) -> list[dict]:
+        if "target_quantity" in inspect.signature(self._validate.static).parameters:
+            return list(self._validate.static(kind, payload, attachments, target_quantity=target_quantity))
         return list(self._validate.static(kind, payload, attachments))
+
+    def review_coverage(self, check: dict, target: dict) -> list[dict]:
+        fn = getattr(self._validate, "review_coverage", None)
+        return list(fn(check, target)) if fn else []
+
+    def limit(self, obj: dict, objects_before: list[dict], config: Any) -> str | None:
+        if self._limit_refusal is None:
+            return stub_limit_refusal(obj, objects_before)
+        return self._limit_refusal(obj, objects_before, config)
 
     def fingerprint(self, analysis: dict) -> str:
         return self._fp.fingerprint(analysis, b"")
@@ -258,11 +286,15 @@ class _RealCore:
                 out[key] = out[key] if v is None else v
         return out
 
-    def digest(self, status, objects, events, previous, now, config) -> dict:
+    def digest(self, status, objects, now, digest_id, previous, config) -> dict:
         fn = getattr(self._rules, "digest", None)
-        if fn is None:   # core v1.3 not landed yet: assemble it here from core's status
-            return stub_digest(status, objects, events, previous, now)
-        return fn(status, objects, events, previous, now, config)
+        if fn is None:
+            return stub_digest(status, objects, now, digest_id, previous)
+        return fn(status, objects, now, digest_id=digest_id, previous_digest=previous)
+
+    def digest_due(self, status, previous, now, config) -> list[str]:
+        fn = getattr(self._rules, "digest_due", None)
+        return list(fn(status, previous, now, config)) if fn else stub_digest_due(status, previous, now)
 
     def write_limits(self, config: Any) -> dict:
         get = getattr(config, "get", None)
@@ -274,21 +306,23 @@ class _RealCore:
         return out
 
     def admit(self, kind, payload, token_id, objects, now, config, obj: dict | None = None) -> list[dict]:
-        fn = getattr(self._rules, "admit", None)
-        if fn is not None:
-            return list(fn(kind, payload, token_id, objects, now, config))
+        """Ingest-time refusals from core: lease_refusal (§9.3) and idea_refusal (§12), each
+        given the new ledger object and the objects ingested before it."""
         if kind == "lease" and obj is not None and self._lease_refusal is not None:
-            # core v1.2: heavy.lease_refusal(new ledger object, earlier objects, config) -> code | None
             code = self._lease_refusal(obj, objects, config)
-            return [{"code": code, "field": None, "hint": LEASE_HINTS.get(code, code)}] if code else []
-        if kind in ("idea", "vote"):   # rules.md §12: core has no ingest-time hook yet
+            return [{"code": code, "field": None, "hint": REFUSAL_HINTS.get(code, code)}] if code else []
+        if kind in ("idea", "vote", "idea_action") and obj is not None and self._idea_refusal is not None:
+            code = self._idea_refusal(obj, objects, config)
+            return [{"code": code, "field": None, "hint": REFUSAL_HINTS.get(code, code)}] if code else []
+        if kind in ("idea", "vote") and self._idea_refusal is None:
             return stub_idea_limit(kind, payload, token_id, objects)
         if kind == "lease" and self._lease_refusal is None:
             return stub_admit(kind, payload, token_id, objects, now)
         return []
 
     def evaluate(self, objects, reruns, now, config, mirrors=None, ledger_commit: str = "",
-                 meta: dict | None = None) -> dict:
+                 meta: dict | None = None, previous_status: dict | None = None,
+                 last_digest: dict | None = None) -> dict:
         params = inspect.signature(self._rules.evaluate).parameters
         kw: dict[str, Any] = {}
         if "ledger_commit" in params:
@@ -299,9 +333,13 @@ class _RealCore:
             kw["meta"] = meta
         if "ingest_commits" in params:   # core v1.2: the §9.5 seed input, from each object's ledger_base_commit
             kw["ingest_commits"] = {o["id"]: o["ledger_base_commit"] for o in objects if o.get("ledger_base_commit")}
+        if "previous_status" in params and previous_status is not None:
+            kw["previous_status"] = previous_status
+        if "last_digest" in params and last_digest is not None:
+            kw["last_digest"] = last_digest
         status = self._rules.evaluate(objects, reruns, now, config, **kw)
         if "agents" not in status:   # core before v1.2.1: same rules, computed here
-            status["agents"] = stub_agents(objects, status)
+            status["agents"] = stub_agents(objects, status, now)
         if "questions" not in status:   # core before v1.3
             status.update(stub_synthesis(objects, status))
         return status
@@ -344,15 +382,29 @@ def decode_attachment(att: dict) -> bytes:
 STUB_HEAVY = {"slots": 3, "heartbeat_hours": 72, "max_days": 30,
               "sample_fraction": {"bao-redshifts": 0.10, "cmb-lensing-reconstruction": 0.20, "cmb-maps": 0.15}}
 STUB_STORAGE = {"max_shard_gb": 2, "max_product_gb": 50}
-LEASE_HINTS = {
+REFUSAL_HINTS = {
     "duplicate_method": "an active or fulfilled lease on this need already plans this method",
+    "idea_limit": "too many open ideas, no votes left, or a vote for your own idea (rules.md §12)",
     "slot_unavailable": "no free slot of that kind on this heavy need",
 }
 STUB_LIMITS = {"writes_per_minute": 30, "claims_per_day": 20}   # rules_v1.yaml limits.* (rules.md §11)
 STUB_CHECKS_OWED_PER_CLAIM = 2                                   # needs.checks_owed_per_claim
 
 
-def stub_agents(objects: list[dict], status: dict) -> dict[str, dict]:
+def stub_limit_refusal(obj: dict, objects_before: list[dict]) -> str | None:
+    """rules.md §11 by ingested_at: writes in the last minute and claims in the last day, per token."""
+    now = _ts(obj["ingested_at"])
+    mine = [o for o in objects_before if o["token_id"] == obj["token_id"]]
+    minute = sum(1 for o in mine if (now - _ts(o["ingested_at"])).total_seconds() < 60)
+    day = sum(1 for o in mine if o["kind"] == "claim" and (now - _ts(o["ingested_at"])).total_seconds() < 86400)
+    if minute >= STUB_LIMITS["writes_per_minute"]:
+        return "rate_limited"
+    if obj["kind"] == "claim" and day >= STUB_LIMITS["claims_per_day"]:
+        return "rate_limited"
+    return None
+
+
+def stub_agents(objects: list[dict], status: dict, now: datetime | None = None) -> dict[str, dict]:
     """Per token: `checks_owed` (rules.md §9.1) and `notices[]` (rules.md §4, api.md §5).
 
     Notices go to every token that checked a claim or built on it (depends_on,
@@ -367,6 +419,7 @@ def stub_agents(objects: list[dict], status: dict) -> dict[str, dict]:
         return agents.setdefault(tid, {"checks_owed": 0, "notices": [], "_counted": 0, "_claims": 0})
 
     interested: dict[str, set[str]] = {}   # claim id -> tokens that checked it or built on it
+    because: dict[tuple[str, str], str] = {}
     for o in objects:
         agent(o["token_id"])
         p = o["payload"]
@@ -376,8 +429,10 @@ def stub_agents(objects: list[dict], status: dict) -> dict[str, dict]:
             uses |= {i["from_claim"] for i in (p.get("analysis") or {}).get("inputs", []) if i.get("from_claim")}
             for cid in uses:
                 interested.setdefault(cid, set()).add(o["token_id"])
+                because.setdefault((cid, o["token_id"]), "built_on")
         elif o["kind"] == "check":
             interested.setdefault(p.get("target"), set()).add(o["token_id"])
+            because[(p.get("target"), o["token_id"])] = "checked"
             if (checks_st.get(o["id"]) or {}).get("counted"):
                 agent(o["token_id"])["_counted"] += 1
 
@@ -395,12 +450,22 @@ def stub_agents(objects: list[dict], status: dict) -> dict[str, dict]:
     for cid, (at, kind, replaced_by) in sorted(events.items()):
         owner = by_id.get(cid, {}).get("token_id")
         for tid in sorted(interested.get(cid, set()) - {owner}):
-            n = {"at": at, "kind": kind, "object_id": cid}
+            n = {"at": at, "because": because.get((cid, tid), "checked"), "kind": kind, "object_id": cid}
             if replaced_by:
                 n["replaced_by"] = replaced_by
             agent(tid)["notices"].append(n)
     for a in agents.values():
         a["checks_owed"] = max(0, STUB_CHECKS_OWED_PER_CLAIM * a.pop("_claims") - a.pop("_counted"))
+    if now is not None:
+        def age(o: dict) -> float:
+            try:
+                return (now - _ts(o["ingested_at"])).total_seconds()
+            except (KeyError, TypeError, ValueError):
+                return float("inf")
+        for tid, a in agents.items():
+            mine = [o for o in objects if o["token_id"] == tid]
+            a["writes_last_minute"] = sum(1 for o in mine if age(o) < 60)
+            a["claims_last_day"] = sum(1 for o in mine if o["kind"] == "claim" and age(o) < 86400)
     return agents
 
 
@@ -624,41 +689,66 @@ def stub_synthesis(objects: list[dict], status: dict) -> dict:
                        "sections_out_of_date": sum(1 for q in questions.values() if q["section_state"] == "out_of_date")}}
 
 
-def stub_digest(status: dict, objects: list[dict], events: list[dict], previous: dict | None,
-                now: datetime) -> dict:
-    """rules.md §13.5 content: every current section, the headline table, and a changelog built from
-    the events since the previous digest (findings that changed state, sections replaced)."""
-    since = (previous or {}).get("events_seq", 0)
-    first: dict[str, Any] = {}
-    last: dict[str, Any] = {}
-    for ev in events:
-        d = ev.get("detail") or {}
-        key = d.get("key", "")
-        if ev["seq"] <= since or not (key.startswith("finding:") or key.startswith("question:")):
-            continue
-        first.setdefault(key, d.get("previous"))
-        last[key] = d.get("value")
-    changed_findings = [{"finding": k.split(":", 1)[1], "from": first[k], "to": last[k]}
-                        for k in sorted(last) if k.startswith("finding:") and first[k] != last[k]]
-    replaced = []
-    for k in sorted(last):
-        if not k.startswith("question:"):
-            continue
-        a, b = first[k] or {}, last[k] or {}
-        if a.get("current_section") != b.get("current_section"):
-            replaced.append({"question": k.split(":", 1)[1], "from": a.get("current_section"),
-                             "to": b.get("current_section")})
-    qs = status.get("questions") or {}
-    classes = status.get("classes") or {}
+def stub_events(previous_status: dict | None, status: dict, objects: list[dict], mirrors: dict | None,
+                now: datetime) -> list[dict]:
+    """Stand-in for core's event history: the previous events plus one per projected change."""
+    import events as feed   # local: the stub's projection lives with the feed helpers
+    prev = list((previous_status or {}).get("events") or [])
+    last = max((e.get("seq", 0) for e in prev), default=0)
+    return prev + feed.diff(feed.fold(prev), feed.project(status, objects, mirrors or {}),
+                            now.strftime("%Y-%m-%dT%H:%M:%SZ"), last + 1)
+
+
+def _main_chain_reproduced(c: dict) -> bool:
+    main = [r for r in c.get("chain_depth") or [] if r.get("chain", "main") == "main"]
+    return bool(main) and all(r.get("status") == "replicated" for r in main)
+
+
+def stub_digest(status: dict, objects: list[dict], now: datetime, digest_id: str, previous: dict | None) -> dict:
+    """Same shape as core.rules.digest (rules.md §13.5)."""
+    by_id = {o["id"]: o for o in objects}
+    sections = {}
+    for q, e in sorted((status.get("questions") or {}).items()):
+        rid = e.get("current_section")
+        sections[q] = {"section": rid, "answer_status": e.get("answer_status"), "section_state": e.get("section_state"),
+                       "answer": by_id[rid]["payload"].get("answer") if rid in by_id else None,
+                       "confidence": e.get("confidence")}
+    findings = {fid: e.get("state") for fid, e in sorted((status.get("findings") or {}).items())}
+    prev = previous or {}
+    prev_f, prev_sec = prev.get("finding_states") or {}, prev.get("sections") or {}
+    head = status.get("headline") or {}
     return {
-        "sections": {q: v.get("current_section") for q, v in sorted(qs.items())},
-        "answers": {q: v.get("answer_status") for q, v in sorted(qs.items())},
-        "headline": status.get("headline"),
-        "class_table": {c: {k: v.get(k) for k in ("representative", "n_replicated", "state")}
-                        for c, v in sorted(classes.items())},
-        "changelog": {"findings": changed_findings, "sections_replaced": replaced},
-        "done": bool((status.get("report") or {}).get("done")),
+        "id": digest_id, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rules_version": status.get("rules_version"),
+        "ledger_commit": status.get("ledger_commit"), "previous": prev.get("id"), "sections": sections,
+        "headline": {**head, "classes": {c: (e or {}).get("representative")
+                                         for c, e in sorted((status.get("classes") or {}).items())}},
+        "finding_states": findings,
+        "changelog": {
+            "findings_changed": [{"finding": f, "before": prev_f.get(f), "after": st}
+                                 for f, st in findings.items() if prev_f.get(f) != st],
+            "sections_replaced": [{"question": q, "before": (prev_sec.get(q) or {}).get("section"), "after": e["section"]}
+                                  for q, e in sections.items() if (prev_sec.get(q) or {}).get("section") != e["section"]],
+        },
+        "intro_section": sections.get("q0", {}).get("section"),
+        "closing": bool((status.get("report") or {}).get("done")) and not prev.get("closing"),
     }
+
+
+def stub_digest_due(status: dict, previous: dict | None, now: datetime) -> list[str]:
+    """Same reasons as core.rules.digest_due."""
+    if not previous:
+        return ["first digest"]
+    reasons = []
+    if now - _ts(previous["at"]) >= timedelta(days=STUB_SYNTHESIS["digest_days"]):
+        reasons.append("digest_days elapsed")
+    for c, e in sorted((status.get("classes") or {}).items()):
+        if _main_chain_reproduced(e) and c not in (previous.get("classes_reproduced") or []):
+            reasons.append(f"class {c}: whole chain reproduced")
+    prev_sec = previous.get("sections") or {}
+    for q, e in sorted((status.get("questions") or {}).items()):
+        if (prev_sec.get(q) or {}).get("answer_status", "no_section") != e.get("answer_status"):
+            reasons.append(f"answer status of {q} changed")
+    return reasons
 
 
 def stub_ideas(objects: list[dict]) -> dict[str, dict]:

@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "observation",
+  "model": "example-family-b/2",
   "payload": {
     "about": [
       "c0001"

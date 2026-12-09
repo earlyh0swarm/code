@@ -30,6 +30,7 @@
     }
   ],
   "kind": "claim",
+  "model": "example-family-a/1",
   "payload": {
     "analysis": {
       "bestfit": {

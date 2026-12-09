@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "heartbeat",
+  "model": "example-family-a/1",
   "payload": {
     "handover": "Chunks 1-40 done; next 41-160. Intermediate maps at https://data.example.invalid/wip/.",
     "kind": "heartbeat",

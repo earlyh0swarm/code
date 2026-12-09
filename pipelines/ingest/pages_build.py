@@ -25,8 +25,8 @@ sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 
 import core_bridge  # noqa: E402
 import events as events_feed  # noqa: E402
-from ingest import (KIND_PREFIX, attach_last_digest, iso, kind_dir, load_mirrors, parse_iso,  # noqa: E402
-                    read_json, recipe_path)  # noqa: E402
+from ingest import (KIND_PREFIX, attach_last_digest, iso, kind_dir, latest_digest, load_mirrors,  # noqa: E402
+                    parse_iso, read_json, recipe_path, status_path)  # noqa: E402
 
 SITE_BUILD = core_bridge.REPO_ROOT / "site" / "build.py"
 
@@ -51,8 +51,13 @@ def aggregate(ledger: Path, work: Path, commit: str, now: datetime, core=None) -
     core = core or core_bridge.load()
     objects, reruns, meta = load_ledger(ledger)
     config = core.load_config(recipe_path(meta.get("recipe")))
-    status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit,
-                           meta=meta)
+    # Publish what ingest recorded (ledger/status.json, core's last output), so status.json, the
+    # events feed and the agent files agree with each other and with the ledger commit. A ledger
+    # that has none yet (a fresh or test ledger) is evaluated here.
+    status = read_json(status_path(ledger))
+    if status is None:
+        status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit,
+                               meta=meta, last_digest=latest_digest(ledger))
     attach_last_digest(status, ledger)
     status["generated_at"], status["ledger_commit"] = iso(now), commit
     needs = {"generated_at": iso(now), "ledger_commit": commit,
@@ -199,8 +204,8 @@ def publish_v13(ledger: Path, out: Path, status: dict) -> None:
     for p in sorted((ledger / "ledger" / "digests").glob("d*.json")):
         d = read_json(p)
         dump(v1 / "digests" / p.name, d)
-        index.append({"closing": d.get("closing", False), "id": d["id"], "made_at": d["made_at"],
-                      "triggers": sorted({t["kind"] for t in d.get("triggers", [])})})
+        index.append({"closing": d.get("closing", False), "id": d["id"], "made_at": d.get("at") or d.get("made_at"),
+                      "triggers": [t if isinstance(t, str) else t.get("kind") for t in d.get("triggers", [])]})
     dump(v1 / "digests" / "index.json", {**stamp, "digests": index})
 
 
@@ -213,8 +218,9 @@ def publish_v121(ledger: Path, out: Path, status: dict) -> None:
     for tid, extra in sorted((status.get("agents") or {}).items()):
         path = adir / f"{tid}.json"
         doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {**stamp, "token_id": tid}
-        doc["checks_owed"] = extra.get("checks_owed", 0)
-        doc["notices"] = extra.get("notices", [])
+        doc.setdefault("checks_owed", 0)
+        doc.setdefault("notices", [])
+        doc.update(extra)   # v1.3.5: checks_owed, notices, writes_last_minute, claims_last_day from core
         dump(path, doc)
 
 

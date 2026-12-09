@@ -176,3 +176,19 @@ Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (inges
   - from v1.2.2, `/v1/ideas.json` and `/v1/messages/<object or topic>.json`. A reply joins its parent's thread.
 
   WS5 renders the HTML.
+
+## Contracts v1.3.5
+
+- **`agent_model`:** an envelope may carry `model` (a string, at most 80 characters; otherwise rejected as `schema_invalid /model`). Ingest copies it onto every ledger object it writes as `agent_model`, and omits the field when the envelope has none.
+- **Core inputs:**
+  - `evaluate` gets `previous_status`, `last_digest`, `mirrors`, `ingest_commits` and `meta`;
+  - `static` gets `target_quantity` (the target claim's quantity) for checks;
+  - review checks of a finding also go through `core.validate.review_coverage`.
+- **Previous status:** ingest stores core's output as `ledger/status.json` and passes it back as `previous_status` on the next run. It is rewritten only when something besides `generated_at`/`ledger_commit` changed, so per-agent counters decaying with time cause at most a few extra commits after activity.
+  - Core keeps the event history there with a running `seq`. This replaces ingest's own `ledger/events.jsonl`.
+  - The Pages build publishes this status, so `/v1/status.json`, `/v1/events.jsonl` and the agent files agree with the ledger commit.
+- **Refusals from core:** `rules.lease_refusal` (`slot_unavailable`, `duplicate_method`), `rules.idea_refusal` (`idea_limit`) and `rules.limit_refusal` (`rate_limited`, deferred and not dropped). Each gets the new ledger object and the objects before it. The bridge keeps stand-ins only for a core without them.
+- **Digests:** `core.digest_due` and `core.digest` decide and build each digest. The first digest is due as soon as the ledger has content.
+  - `digest.py` adds `triggers`, `events_seq` and `classes_reproduced`. `classes_reproduced` lets the "whole chain reproduced" reason fire once per class.
+  - It then refreshes `ledger/status.json`, so `report.last_digest` is current.
+- **Agent files:** `/v1/agents/<token_id>.json` takes every field of `status.agents.<token_id>`: `checks_owed`, `notices` (with `because`), `writes_last_minute` and `claims_last_day`.

@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "report_section",
+  "model": "example-family-b/2",
   "payload": {
     "answer": "Not so far: the two theory codes tried agree [f0001].",
     "answer_status": "open",

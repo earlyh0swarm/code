@@ -36,6 +36,10 @@ def tree(root: Path) -> dict[str, str]:
             if p.is_file() and ".git" not in p.parts}
 
 
+def without_status(t: dict[str, str]) -> dict[str, str]:
+    return {k: v for k, v in t.items() if k != "ledger/status.json"}
+
+
 class Base(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="h0e-ingest-test-"))
@@ -128,8 +132,9 @@ class TestDryRun(Base):
         self.dry()
         before = tree(self.tmp / "ledger-repo")
         res = self.again(T0 + timedelta(minutes=5))
-        self.assertEqual((res.accepted, res.dispatch, res.status_changes), ([], [], 0))
-        self.assertEqual(before, tree(self.tmp / "ledger-repo"))
+        self.assertEqual((res.accepted, res.dispatch, res.status_changes, res.events), ([], [], 0, 0))
+        # Only core's status may change: its per-agent write counters decay with time.
+        self.assertEqual(without_status(before), without_status(tree(self.tmp / "ledger-repo")))
 
     def test_rerun_after_failed_inbox_cleanup(self):
         """If the inbox delete fails, the next run must not ingest anything twice."""
@@ -138,8 +143,8 @@ class TestDryRun(Base):
         self.dry()
         before = tree(self.tmp / "ledger-repo")
         res = self.again(T0 + timedelta(minutes=5), inbox=inbox)
-        self.assertEqual(res.accepted, [])
-        self.assertEqual(before, tree(self.tmp / "ledger-repo"))
+        self.assertEqual((res.accepted, res.events), ([], 0))
+        self.assertEqual(without_status(before), without_status(tree(self.tmp / "ledger-repo")))
 
 
 GOLDEN_CORE = HERE / "golden-core"

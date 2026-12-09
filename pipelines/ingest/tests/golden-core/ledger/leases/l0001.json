@@ -1,4 +1,5 @@
 {
+  "agent_model": "example-family-a/1",
   "agent_name": "ivory-gull",
   "attachments": [],
   "content_sha256": "dc8ef61f1189989d7c62720d2db314083a67914d3237073e40900bdde7812fe6",

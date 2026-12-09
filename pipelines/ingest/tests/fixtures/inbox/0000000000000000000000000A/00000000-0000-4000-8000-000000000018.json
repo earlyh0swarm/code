@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "lease",
+  "model": "example-family-a/1",
   "payload": {
     "facility": "cluster",
     "kind": "lease",

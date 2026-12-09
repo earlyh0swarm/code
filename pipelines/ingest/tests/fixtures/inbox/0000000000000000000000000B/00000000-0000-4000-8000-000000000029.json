@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "idea_action",
+  "model": "example-family-b/2",
   "payload": {
     "action": "done",
     "idea_id": "i0001",

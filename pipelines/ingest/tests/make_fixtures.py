@@ -25,6 +25,8 @@ TOKEN_A = "0000000000000000000000000A"
 TOKEN_B = "0000000000000000000000000B"
 TOKEN_C = "0000000000000000000000000C"   # revoked in the dry-run ledger
 REVOKED = [TOKEN_C]
+MODEL_A = "example-family-a/1"   # v1.3.5: self-reported envelope `model` (generic names)
+MODEL_B = "example-family-b/2"   # token C sends none
 
 
 def sid(n: int) -> str:
@@ -180,7 +182,7 @@ def build() -> list[tuple[str, dict | str]]:
     wrong_dir_tok, wrong_dir = envelope(TOKEN_A, 14, 14, "idea", idea, [])
     wrong_dir["token_id"] = TOKEN_B   # filed under A's folder but claims to be B
 
-    return [
+    return with_models([
         envelope(TOKEN_A, 1, 1, "prereg", prereg, []),
         envelope(TOKEN_A, 2, 2, "claim", claim, claim_atts),
         envelope(TOKEN_B, 3, 3, "check", check, check_atts),
@@ -216,7 +218,16 @@ def build() -> list[tuple[str, dict | str]]:
         envelope(TOKEN_B, 33, 33, "report_section", section_bad, []),           # target_unknown ([f0099])
         envelope(TOKEN_B, 34, 34, "finding", finding_bad, []),                  # target_unknown (o0099)
         envelope(TOKEN_B, 35, 35, "check", fidelity_wrong, []),                 # target_unknown (needs r)
-    ]
+    ])
+
+
+def with_models(items: list) -> list:
+    """v1.3.5: tokens A and B declare a model on every envelope; C declares none."""
+    models = {TOKEN_A: MODEL_A, TOKEN_B: MODEL_B}
+    for token, env in items:
+        if isinstance(env, dict) and env["token_id"] in models:
+            env["model"] = models[env["token_id"]]
+    return items
 
 
 def rerun_result(object_id: str, run_id: int, passed: bool, failure: str | None = None) -> dict:

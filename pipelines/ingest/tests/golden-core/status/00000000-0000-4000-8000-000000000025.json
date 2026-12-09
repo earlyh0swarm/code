@@ -2,8 +2,8 @@
   "error": {
     "code": "idea_limit",
     "doc_url": "contracts/api.md#error-codes",
-    "field": "/idea_id",
-    "hint": "you cannot vote for your own idea"
+    "field": null,
+    "hint": "too many open ideas, no votes left, or a vote for your own idea (rules.md §12)"
   },
   "state": "rejected",
   "submission_id": "00000000-0000-4000-8000-000000000025",

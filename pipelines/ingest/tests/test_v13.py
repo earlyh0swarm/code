@@ -76,52 +76,49 @@ class TestKinds(Base):
 
 
 class TestDigest(Base):
-    def test_not_due_at_launch_then_scheduled(self):
-        self.assertIsNone(digest.run(self.ledger, T0 + timedelta(days=29), STUB))
-        d1 = digest.run(self.ledger, T0 + timedelta(days=30), STUB)
-        self.assertEqual((d1["id"], [t["kind"] for t in d1["triggers"]]), ("d0001", ["scheduled"]))
-        self.assertIsNone(digest.run(self.ledger, T0 + timedelta(days=45), STUB))
-        d2 = digest.run(self.ledger, T0 + timedelta(days=60), STUB)
-        self.assertEqual((d2["id"], d2["previous"]), ("d0002", "d0001"))
+    def test_first_then_scheduled(self):
+        d1 = digest.run(self.ledger, T0 + timedelta(hours=1), STUB)
+        self.assertEqual((d1["id"], d1["triggers"]), ("d0001", ["first digest"]))
+        self.assertIsNone(digest.run(self.ledger, T0 + timedelta(days=15), STUB))
+        d2 = digest.run(self.ledger, T0 + timedelta(days=31), STUB)
+        self.assertEqual((d2["id"], d2["previous"], d2["triggers"]), ("d0002", "d0001", ["digest_days elapsed"]))
 
     def test_forced_content(self):
-        d = digest.run(self.ledger, T0 + timedelta(hours=1), STUB, force=True)
-        self.assertEqual(d["triggers"], [{"kind": "manual"}])
-        self.assertEqual(d["sections"]["q1.3"], "r0001")
-        self.assertEqual(d["answers"]["q1.3"], "open")
-        self.assertIsNone(d["sections"]["q2"])
-        self.assertEqual(d["events_seq"], events.read_log(self.ledger)[-2]["seq"])   # the last is digest_made
+        digest.run(self.ledger, T0 + timedelta(hours=1), STUB)            # d0001: first digest
+        d = digest.run(self.ledger, T0 + timedelta(hours=2), STUB, force=True)
+        self.assertEqual(d["triggers"], ["manual"])
+        self.assertEqual((d["sections"]["q1.3"]["section"], d["sections"]["q1.3"]["answer_status"]), ("r0001", "open"))
+        self.assertIsNone(d["sections"]["q2"]["section"])
         self.assertFalse(d["closing"])
-        self.assertEqual(json.loads((self.ledger / "ledger" / "digests" / "d0001.json").read_text()), d)
-        last = events.read_log(self.ledger)[-1]
-        self.assertEqual((last["type"], last["object_id"]), ("digest_made", "d0001"))
-        # ingest keeps report.last_digest, so it does not emit a spurious change
-        before = len(events.read_log(self.ledger))
-        self.run_ingest(T0 + timedelta(hours=2))
-        self.assertEqual(len(events.read_log(self.ledger)), before)
+        self.assertEqual(json.loads((self.ledger / "ledger" / "digests" / "d0002.json").read_text()), d)
+        status = json.loads((self.ledger / "ledger" / "status.json").read_text())
+        self.assertEqual(status["report"]["last_digest"], "d0002")
+        self.assertLessEqual(d["events_seq"], max(e["seq"] for e in status["events"]))
+        # a later ingest run with nothing new changes no events
+        before = events.read_log(self.ledger)
+        self.run_ingest(T0 + timedelta(hours=3))
+        self.assertEqual(events.read_log(self.ledger), before)
 
     def test_answer_status_change_triggers(self):
-        digest.run(self.ledger, T0 + timedelta(hours=1), STUB, force=True)
+        digest.run(self.ledger, T0 + timedelta(hours=1), STUB)
         self.post(A, "report_section", {**section("q1.3", "supported"), "supersedes": "r0001"})
         res = self.run_ingest(T0 + timedelta(hours=2))
         self.assertTrue(res.digest_due)
         d = digest.run(self.ledger, T0 + timedelta(hours=3), STUB)
-        self.assertEqual(d["triggers"][0]["kind"], "answer_status")
-        self.assertEqual((d["triggers"][0]["from"], d["triggers"][0]["to"]), ("open", "supported"))
-        self.assertEqual(d["changelog"]["sections_replaced"], [{"question": "q1.3", "from": "r0001", "to": "r0002"}])
+        self.assertEqual(d["triggers"], ["answer status of q1.3 changed"])
+        self.assertEqual(d["changelog"]["sections_replaced"], [{"question": "q1.3", "before": "r0001", "after": "r0002"}])
         self.assertIsNone(digest.run(self.ledger, T0 + timedelta(hours=4), STUB))
 
-    def test_chain_trigger(self):
-        old = {"chain:planck": False}
-        new = {"chain:planck": True}
-        evs = events.diff(old, new, "t", 10)
-        self.assertEqual(evs[0]["type"], "chain_reproduced")
-        self.assertEqual(events.digest_triggers(evs, 0), [{"kind": "chain_reproduced", "class": "planck", "seq": 10}])
-        self.assertEqual(events.digest_triggers(evs, 10), [])
-        proj = events.project({"classes": {"planck": {"chain_depth": [
-            {"stage": "cmb-maps", "status": "replicated"}, {"stage": "cmb-likelihood", "status": "replicated"}]},
-            "rd-free": {"chain_depth": [{"stage": "x", "status": "in_progress"}]}}}, [], {})
-        self.assertEqual((proj["chain:planck"], proj["chain:rd-free"]), (True, False))
+    def test_chain_reason_fires_once(self):
+        status = {"classes": {"planck": {"chain_depth": [{"stage": "cmb-bandpowers", "status": "replicated"},
+                                                         {"stage": "cmb-likelihood", "status": "replicated"}]},
+                              "rd-free": {"chain_depth": [{"stage": "x", "status": "in_progress"}]}},
+                  "questions": {}}
+        prev = {"at": "2026-01-01T00:00:00Z", "sections": {}, "classes_reproduced": []}
+        self.assertEqual(STUB.digest_due(status, prev, T0, None), ["class planck: whole chain reproduced"])
+        self.assertEqual(digest.reproduced_classes(status), ["planck"])
+        prev["classes_reproduced"] = ["planck"]   # recorded by digest.py in the digest frame
+        self.assertEqual(STUB.digest_due(status, prev, T0, None), [])
 
     def test_closing_report(self):
         for q in ("q1", "q2", "q3", "q4", "q5"):
@@ -129,10 +126,9 @@ class TestDigest(Base):
                       section(q, "unanswerable" if q == "q5" else "supported"))
         res = self.run_ingest(T0 + timedelta(hours=1))
         self.assertEqual(len(res.accepted), 5)
-        d1 = digest.run(self.ledger, T0 + timedelta(hours=2), STUB, force=True)
-        self.assertTrue(d1["done"] and d1["closing"])
+        d1 = digest.run(self.ledger, T0 + timedelta(hours=2), STUB)
+        self.assertTrue(d1["closing"])
         d2 = digest.run(self.ledger, T0 + timedelta(days=40), STUB)
-        self.assertTrue(d2["done"])
         self.assertFalse(d2["closing"])   # later digests supersede the closing report, not replace it
 
     def test_cli_commit(self):
@@ -145,15 +141,15 @@ class TestDigest(Base):
         out = subprocess.run([sys.executable, str(HERE.parent / "digest.py"), "run", "--ledger", str(self.ledger),
                               "--force", "--commit", "--now", "2026-01-02T00:00:00Z"],
                              check=True, capture_output=True, text=True, env=env).stdout
-        self.assertEqual(json.loads(out), {"digest": "d0001", "triggers": ["manual"]})
+        self.assertEqual(json.loads(out), {"digest": "d0001", "triggers": ["manual", "first digest"]})
         msg = subprocess.run(git + ["log", "-1", "--format=%s"], capture_output=True, text=True, env=env).stdout
-        self.assertEqual(msg.strip(), "digest: d0001 (manual)")
+        self.assertEqual(msg.strip(), "digest: d0001 (manual; first digest)")
         self.assertEqual(subprocess.run(git + ["status", "--porcelain"], capture_output=True, text=True).stdout, "")
 
 
 class TestPublish(Base):
     def test_files(self):
-        digest.run(self.ledger, T0 + timedelta(hours=1), STUB, force=True)
+        digest.run(self.ledger, T0 + timedelta(hours=1), STUB)
         out = self.tmp / "site"
         pages_build.build(self.ledger, out, "abc123", T0 + timedelta(hours=1), STUB)
         v1 = out / "v1"

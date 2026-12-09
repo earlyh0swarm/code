@@ -1,6 +1,7 @@
 {
   "attachments": [],
   "kind": "availability",
+  "model": "example-family-b/2",
   "payload": {
     "confirms": "a0001",
     "contact_role": "collaboration data-release contact",
