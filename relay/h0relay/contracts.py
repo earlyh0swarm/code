@@ -14,7 +14,7 @@ RELAY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_DIR = os.path.dirname(RELAY_DIR)
 VENDOR_DIR = os.path.join(RELAY_DIR, "_vendor")  # filled by scripts/stage.py before deploy
 
-MINOR_KINDS = ("idea", "lease", "observation", "vote", "withdrawal")
+MINOR_KINDS = ("heartbeat", "idea", "lease", "observation", "vote", "withdrawal")  # availability has its own schema file
 
 
 def contracts_dir() -> str:
@@ -75,13 +75,21 @@ def static_validator():
             return list(static(kind, payload, attachments)) + list(warning_items(kind, payload, attachments))
 
         return static_with_warnings, "core"
-    except ImportError:
+    except Exception:
+        # Not importable, or importable but built for other contracts (e.g. a v1.1 core
+        # reading vocab keys that v1.2 removed): fall back unless core is required.
+        _forget_core()
         if os.environ.get("REQUIRE_CORE") == "1":
             raise
     if RELAY_DIR not in sys.path:
         sys.path.insert(0, RELAY_DIR)
     from _core_stub import static  # type: ignore
     return static, "stub"
+
+
+def _forget_core():
+    for name in [m for m in sys.modules if m == "core" or m.startswith("core.")]:
+        del sys.modules[name]
 
 
 @functools.lru_cache(maxsize=None)
@@ -93,8 +101,8 @@ def name_function():
             fn = getattr(names, attr, None)
             if callable(fn):
                 return fn
-    except ImportError:
-        pass
+    except Exception:
+        _forget_core()
     if RELAY_DIR not in sys.path:
         sys.path.insert(0, RELAY_DIR)
     from _core_stub import name_for  # type: ignore

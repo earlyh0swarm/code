@@ -255,9 +255,39 @@ class RelayHTTPTests(unittest.TestCase):
         self.assertEqual(got, want)
         self.assertEqual(body["error"]["code"], fx["expected_errors"][0]["code"])
 
+    def test_new_kinds_v1_2(self):
+        st, _, body = self.h.submit(envelope(fixture("availability_valid.json")), self.token)
+        self.assertEqual(st, 202, body)
+        hb = {"kind": "heartbeat", "lease_id": "l0003", "progress": 0.4, "note": "maps 40% done"}
+        st, _, body = self.h.submit(envelope(hb), self.token)
+        self.assertEqual(st, 202, body)
+        self.assertError(self.h.submit(envelope(dict(hb, progress=1.5)), self.token), 400, "schema_invalid", "/payload/progress")
+
+    def test_status_owner_for_new_prefixes(self):
+        sid = str(uuid.uuid4())
+        self.h.fake.write("o/ledger", f"status/{sid}.json", json.dumps({"state": "ingested", "object_id": "a0002"}).encode())
+        self.h.fake.write("o/ledger", "ledger/availabilitys/a0002.json", json.dumps({"token_id": "SOMEONEELSE"}).encode())
+        self.assertError(self.h.call("GET", f"/v1/status/{sid}", token=self.token), 404, "not_found")
+
+    def _product_claim(self, size, shards):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m", "sha256": "1" * 64,
+                                      "format": "fits", "size": size,
+                                      "shards": [{"shard_id": f"time_chunk:{i}", "sha256": "2" * 64} for i in range(shards)]}]
+        return envelope(p, a)
+
+    def test_shard_too_large(self):
+        self.assertError(self.h.submit(self._product_claim(10 * 10**9, 2), self.token), 413, "shard_too_large",
+                         "/payload/analysis/products/0/shards")
+
+    def test_product_too_large(self):
+        self.assertError(self.h.submit(self._product_claim(51 * 10**9, 51), self.token), 413, "product_too_large",
+                         "/payload/analysis/products/0/size")
+
     def test_not_raw_rooted(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         self.assertError(self.h.submit(envelope(p, a), self.token), 400, "not_raw_rooted",
                          "/payload/analysis/inputs/0/role")
 

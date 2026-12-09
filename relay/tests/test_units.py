@@ -120,7 +120,9 @@ class YamlTests(unittest.TestCase):
         self.assertIn("desi-dr2-bao", v["datasets"])
         self.assertEqual(v["datasets"]["desi-dr2-bao"], {"release_group": "desi"})
         self.assertEqual(v["knobs"]["bbn"]["rates"]["dpg"], ["LUNA2020", "Marcucci-theory", "other"])
-        self.assertEqual(v["knobs"]["cmb"]["tau"], "lowl_EE_official | gaussian:<mean>,<sigma>")
+        self.assertIn("own_lowl", v["knobs"]["cmb"]["tau"])  # v1.2
+        self.assertNotIn("anchors", v)  # v1.2: anchors retired
+        self.assertIn("cmb-half-mission-null", v["required_splits"]["planck"])
         self.assertEqual(v["levels"][0], "tod")  # v1.1
         self.assertIn("planck-pr4-npipe-tod", v["raw_roots"]["cmb"]["datasets"])
         self.assertIn("cmb-bandpowers", v["product_types"])
@@ -150,6 +152,7 @@ class StubTests(unittest.TestCase):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         self.assertTrue(p["quantity"].startswith("calibration:"))  # exempt
         p["quantity"] = "H0"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"  # v1.2: lowl_EE_official is calibration-only
         self.assertEqual(set(self.codes("claim", p, a)), {"not_raw_rooted"})
         ins = p["analysis"]["inputs"]
         ins[0].update(role="product", from_claim="c0012", dataset_id="planck-pr3-plik")
@@ -169,6 +172,7 @@ class StubTests(unittest.TestCase):
     def test_product_claim_schema_v1_1(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))
         p["quantity"] = "product:cmb-maps"
+        p["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
         p["analysis"]["level"] = "tod"
         p["analysis"]["inputs"] = [dict(p["analysis"]["inputs"][0], dataset_id="planck-pr4-npipe-tod", role="raw")]
         p["analysis"]["products"] = [{"product_type": "cmb-maps", "url": "https://example.org/m.fits",
@@ -190,7 +194,13 @@ class StubTests(unittest.TestCase):
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "whatever"
         self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])
         p = copy.deepcopy(base); an(p)["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"
+        self.assertEqual(self.codes("claim", p, atts), ["vocab_unknown"])  # v1.2: prior must be an auxiliary input
+        an(p)["inputs"].append(dict(an(p)["inputs"][0], dataset_id="other", role="auxiliary", note="tau prior"))
         self.assertEqual(self.codes("claim", p, atts), [])
+        p = copy.deepcopy(base); p["quantity"] = "H0"; an(p)["knobs"]["cmb"]["tau"] = "own_lowl"
+        self.assertNotIn("vocab_unknown", self.codes("claim", p, atts))
+        an(p)["knobs"]["cmb"]["tau"] = "lowl_EE_official"  # v1.2: calibration:* only
+        self.assertIn("vocab_unknown", self.codes("claim", p, atts))
         p = copy.deepcopy(base); del an(p)["knobs"]["cmb"]
         self.assertEqual(self.codes("claim", p, atts), ["knobs_missing_block"])
         p = copy.deepcopy(base); p["class"] = "bao-early-rd"
@@ -212,6 +222,65 @@ class StubTests(unittest.TestCase):
         self.assertEqual(self.codes("claim", p, atts), ["neff_inconsistent"])
         self.assertEqual(self.codes("claim", base, []), ["config_hash_mismatch"])
         self.assertEqual(self.codes("claim", base, [dict(atts[0], content_b64="eHg=")]), ["config_hash_mismatch"])
+
+    def _tension(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p.update(quantity="tension:planck-half-mission", units="sigma")
+        an = p["analysis"]
+        an["knobs"]["cmb"]["tau"] = "own_lowl"
+        an["inputs"] = [dict(an["inputs"][0], role="product", from_claim="c0001"),
+                        dict(an["inputs"][0], role="product", from_claim="c0002")]
+        an["value"], an["sigma"] = 1.2, 0.01
+        p["tension"] = {"kind": "internal", "split_id": "cmb-half-mission-null", "metric": "bandpower_chi2",
+                        "compares": [{"label": "HM1", "object_id": "c0001"}, {"label": "HM2", "object_id": "c0002"}],
+                        "significance_sigma": 1.2}
+        return p, a
+
+    def test_tension_v1_2(self):
+        p, a = self._tension()
+        self.assertEqual(_core_stub.static("claim", p, a), [])
+        p2 = copy.deepcopy(p); del p2["tension"]
+        self.assertEqual(self.codes("claim", p2, a), ["schema_invalid"])  # tension: needs the block
+        p2 = copy.deepcopy(p); p2["analysis"]["value"] = 2.0
+        self.assertEqual(self.codes("claim", p2, a), ["schema_invalid"])
+        p2 = copy.deepcopy(p); p2["tension"]["split_id"] = "made-up-split"
+        self.assertEqual(self.codes("claim", p2, a), ["vocab_unknown"])
+        # a reference_only side may be a published product
+        p2 = copy.deepcopy(p)
+        p2["tension"].update(kind="between_instruments", metric="difference_over_combined_sigma")
+        p2["tension"]["compares"][1] = {"label": "ACT DR6", "dataset_id": "act-dr6-mflike", "reference_only": True}
+        p2["analysis"]["inputs"][1] = dict(p2["analysis"]["inputs"][1], dataset_id="act-dr6-mflike", role="likelihood")
+        del p2["analysis"]["inputs"][1]["from_claim"]
+        self.assertEqual(self.codes("claim", p2, a), [])
+
+    def test_anchor_quantity_retired(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["quantity"] = "anchor:planck-bandpowers"
+        self.assertEqual(self.codes("claim", p, a), ["schema_invalid"])
+
+    def test_sizes_v1_2(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        prod = {"product_type": "cmb-maps", "url": "https://example.org/m", "sha256": "1" * 64, "format": "fits"}
+        shards = [{"shard_id": f"frequency:{f}", "sha256": "2" * 64} for f in (100, 143, 217)]
+        p["analysis"]["products"] = [dict(prod, size=5 * 10**9, shards=shards)]       # 1.67 GB/shard: fine
+        self.assertEqual(self.codes("claim", p, a), [])
+        p["analysis"]["products"] = [dict(prod, size=7 * 10**9, shards=shards)]       # some shard > 2 GB
+        self.assertEqual(self.codes("claim", p, a), ["shard_too_large"])
+        p["analysis"]["products"] = [dict(prod, size=3 * 10**9)]                       # unsharded = one shard
+        self.assertEqual(self.codes("claim", p, a), ["shard_too_large"])
+        many = [{"shard_id": f"sky_tile:{i}", "sha256": "2" * 64} for i in range(60)]
+        p["analysis"]["products"] = [dict(prod, size=60 * 10**9, shards=many)]         # 1 GB shards, 60 GB total
+        self.assertEqual(self.codes("claim", p, a), ["product_too_large"])
+
+    def test_local_h0_information(self):
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["inputs"].append(dict(p["analysis"]["inputs"][0], dataset_id="other", role="auxiliary", note="SH0ES prior"))
+        self.assertEqual(self.codes("claim", p, a), ["local_h0_information"])
+        p, a = with_config(fixture("claim_valid_baseline.json"))
+        p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 60, "max": 80}}
+        self.assertEqual(self.codes("claim", p, a), ["local_h0_information"])
+        p["analysis"]["priors"] = {"H0": {"shape": "flat", "min": 40, "max": 100}}
+        self.assertEqual(self.codes("claim", p, a), [])
 
     def test_personal_host_is_warning(self):
         p, a = with_config(fixture("claim_valid_baseline.json"))

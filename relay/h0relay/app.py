@@ -24,7 +24,7 @@ from .github import AppAuth, Deadline, GitHub, TokenAuth
 from .validation import SID_RE, validate_envelope
 
 KIND_BY_PREFIX = {"c": "claim", "k": "check", "p": "prereg", "o": "observation", "i": "idea",
-                  "w": "withdrawal", "l": "lease", "v": "vote"}
+                  "w": "withdrawal", "l": "lease", "v": "vote", "a": "availability", "h": "heartbeat"}
 REASONS = {200: "OK", 201: "Created", 202: "Accepted", 400: "Bad Request", 401: "Unauthorized",
            404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large",
            429: "Too Many Requests", 500: "Internal Server Error", 503: "Service Unavailable"}

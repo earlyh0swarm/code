@@ -1,17 +1,20 @@
 """Temporary stand-in for WS1's ``core.validate.static`` and ``core.names``.
 
 Same signature as contracts/api.md section 6: ``static(kind, payload, attachments) -> list``.
-Implements contracts/rules.md section 1 and the v1.1 raw-rooting rule (section 8.1). Each error is a dict
-``{"code", "field", "hint"}``; non-rejecting findings also carry ``"severity": "warning"``.
-Fields are JSON pointers relative to the payload. The relay is switched to the real
-``core`` automatically once ``core/validate.py`` exists.
+Implements contracts/rules.md section 1 (rules v1.2.0), rules 1-10 in order, plus the
+tension checks of section 8. Each error is a dict ``{"code", "field", "hint"}``;
+non-rejecting findings also carry ``"severity": "warning"``. Fields are JSON pointers
+relative to the payload. The relay uses the real ``core`` whenever it imports cleanly.
+Numbers (storage limits, H0 prior width) are read from core/rules_v1.yaml when present.
 """
 
 from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import hashlib
+import os
 import re
 
 from h0relay import contracts
@@ -21,7 +24,8 @@ _TYPE_WORDS = {"str", "num", "bool"}
 _SN_SAMPLES = {"des-sn5yr", "pantheon-plus", "union3"}
 _PR3_HIGHL = {"planck-pr3-maps", "planck-pr3-plik", "planck-pr3-plik-lite"}
 _PR4_HIGHL = {"planck-pr4-camspec", "planck-pr4-hillipop", "planck-pr4-npipe-maps"}
-_TAU_RE = re.compile(r"\A(lowl_EE_official|gaussian:[-+]?\d*\.?\d+(e[-+]?\d+)?,[-+]?\d*\.?\d+(e[-+]?\d+)?)\Z")
+_GAUSS_TAU_RE = re.compile(r"\Agaussian:[-+]?\d*\.?\d+(?:e[-+]?\d+)?,(\d*\.?\d+(?:e[-+]?\d+)?)\Z")
+_REFERENCE_BANDS = ("sh0es", "riess", "planck2018", "planck-2018", "planck_2018")
 _PERSONAL_HOST_RE = re.compile(
     r"(dropbox\.com|dropboxusercontent\.com|drive\.google\.com|docs\.google\.com|"
     r"raw\.githubusercontent\.com|gist\.githubusercontent\.com|\.edu/~)", re.I)
@@ -81,6 +85,114 @@ def _attachment_bytes(att):
         return None
 
 
+@functools.lru_cache(maxsize=None)
+def _numbers():
+    """storage.* and h0_prior.* from core/rules_v1.yaml; rules.md defaults if it is absent."""
+    out = {"max_shard_gb": 2.0, "max_product_gb": 50.0, "min_width_km_s_mpc": 40.0}
+    for root in (contracts.VENDOR_DIR, contracts.REPO_DIR):
+        path = os.path.join(root, "core", "rules_v1.yaml")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            for key in out:
+                m = re.search(rf"^\s*{key}:\s*([0-9.]+)", text, re.M)
+                if m:
+                    out[key] = float(m.group(1))
+            break
+    return out
+
+
+def _is_calibration(quantity):
+    return str(quantity or "").startswith("calibration:")
+
+
+def _local_h0(analysis, abase, vocab):
+    """rules.md 1.7: no local / late-universe H0 information."""
+    out = []
+    pats = [p.lower() for p in (vocab.get("forbidden_inputs") or {}).get("dataset_patterns", [])]
+    pats += list(_REFERENCE_BANDS)
+    for n, inp in enumerate(analysis["inputs"]):
+        text = " ".join(str(inp.get(k, "")) for k in ("dataset_id", "url", "note")).lower()
+        hit = next((p for p in pats if p in text), None)
+        if hit:
+            out.append(_err("local_h0_information", f"{abase}/inputs/{n}", f"input matches forbidden pattern '{hit}'"))
+    if any(i["dataset_id"] in _SN_SAMPLES for i in analysis["inputs"]):
+        sn = analysis["knobs"].get("sn")
+        if not (isinstance(sn, dict) and sn.get("calibration") == "uncalibrated"):
+            out.append(_err("local_h0_information", f"{abase}/knobs/sn/calibration",
+                            "SN inputs are allowed only with M_B free: knobs.sn.calibration = uncalibrated"))
+    min_width = _numbers()["min_width_km_s_mpc"]
+    for name, prior in (analysis.get("priors") or {}).items():
+        ptr = f"{abase}/priors/{escape(name)}"
+        if any(p in name.lower() for p in _REFERENCE_BANDS):
+            out.append(_err("local_h0_information", ptr, "priors may not be named after a reference band"))
+        elif name in ("H0", "h0"):
+            lo, hi = prior.get("min"), prior.get("max")
+            if prior.get("shape") != "flat":
+                out.append(_err("local_h0_information", ptr, "a prior on H0 must be flat"))
+            elif not (isinstance(lo, (int, float)) and isinstance(hi, (int, float))) or hi - lo < min_width:
+                out.append(_err("local_h0_information", ptr, f"a flat H0 prior must span at least {min_width:g} km/s/Mpc"))
+    return out
+
+
+def _tension_reference_ids(payload):
+    t = payload.get("tension") or {}
+    return {c.get("dataset_id") for c in t.get("compares", []) if c.get("reference_only") and c.get("dataset_id")}
+
+
+def _raw_rooted(payload, analysis, abase, vocab):
+    """rules.md 1.8 for claims (checks: see CHANGES-PROPOSED, the relay cannot see the target)."""
+    out = []
+    raw_roots = _raw_root_datasets(vocab)
+    exempt = _tension_reference_ids(payload)
+    for n, inp in enumerate(analysis["inputs"]):
+        role, ptr = inp["role"], f"{abase}/inputs/{n}"
+        if inp["dataset_id"] in exempt:
+            continue  # section 8: a reference_only side of a tension
+        if role == "raw":
+            if inp["dataset_id"] not in raw_roots:
+                out.append(_err("not_raw_rooted", f"{ptr}/dataset_id", "role raw needs a dataset listed in vocab.yaml raw_roots"))
+        elif role == "product":
+            if not str(inp.get("from_claim", "")).startswith("c"):
+                out.append(_err("not_raw_rooted", f"{ptr}/from_claim", "role product must point to a product:* claim via from_claim"))
+        elif role not in _SUPPORT_ROLES:
+            out.append(_err("not_raw_rooted", f"{ptr}/role",
+                            f"role '{role}' input is a published reduced product; use role raw, product (with from_claim), "
+                            "reference or a support role, or make this a calibration: claim"))
+    return out
+
+
+def _sizes(analysis, abase):
+    """rules.md 1.9. Shards carry no size, so a shard is over the limit for certain when a
+    product's average shard size (size / number of shards) exceeds it; an unsharded
+    product is a single shard."""
+    out, nums = [], _numbers()
+    max_shard, max_product = nums["max_shard_gb"] * 1e9, nums["max_product_gb"] * 1e9
+    for n, prod in enumerate(analysis.get("products") or []):
+        ptr = f"{abase}/products/{n}"
+        size, shards = prod["size"], prod.get("shards") or []
+        if size / max(1, len(shards)) > max_shard:
+            out.append(_err("shard_too_large", f"{ptr}/shards" if shards else f"{ptr}/size",
+                            f"each shard must be at most {nums['max_shard_gb']:g} GB; split into more shards"))
+        if size > max_product:
+            out.append(_err("product_too_large", f"{ptr}/size",
+                            f"a product must be at most {nums['max_product_gb']:g} GB; split it into several products"))
+    return out
+
+
+def _tension(payload, vocab):
+    """rules.md section 8: value = significance, internal splits from vocab.required_splits."""
+    out, t = [], payload["tension"]
+    if abs(payload["analysis"]["value"] - t["significance_sigma"]) > 1e-9:
+        out.append(_err("schema_invalid", "/analysis/value", "a tension claim's analysis.value must equal tension.significance_sigma"))
+    if t["kind"] == "internal":
+        allowed = (vocab.get("required_splits") or {}).get(payload.get("class")) or []
+        if t.get("split_id") not in allowed:
+            out.append(_err("vocab_unknown", "/tension/split_id",
+                            f"internal tension split_id must be one of vocab required_splits[{payload.get('class')}]"))
+    return out
+
+
 def static(kind, payload, attachments):
     attachments = attachments or []
     errors = _schema_errors(kind, payload)
@@ -91,19 +203,18 @@ def static(kind, payload, attachments):
 
     if kind in ("claim", "check") and isinstance(payload.get("analysis"), dict):
         analysis, abase = payload["analysis"], "/analysis"
-    else:
-        analysis, abase = None, None
-    if analysis is not None:
         knobs, kbase = analysis["knobs"], "/analysis/knobs"
     elif kind == "prereg":
+        analysis, abase = None, None
         knobs, kbase = payload["knobs"], "/knobs"
     else:
-        return errors
+        return errors  # availability, heartbeat and minor kinds: schema only
 
     inputs = analysis["inputs"] if analysis else []
     ids = [i["dataset_id"] for i in inputs]
     declared_class = payload.get("class")
     model = analysis.get("model") if analysis else None
+    calibration = _is_calibration(payload.get("quantity"))
 
     # 1. vocabulary
     for n, ds in enumerate(ids):
@@ -112,6 +223,8 @@ def static(kind, payload, attachments):
     for block, spec in knob_spec.items():
         if block in knobs and isinstance(spec, dict) and isinstance(knobs[block], dict):
             _vocab_knob_errors(knobs[block], f"{kbase}/{block}", spec, errors)
+    if kind == "claim" and payload["quantity"].startswith("tension:"):
+        errors += _tension(payload, vocab)
 
     # 2. required knobs blocks
     def need(block, hint):
@@ -122,7 +235,7 @@ def static(kind, payload, attachments):
         need("cmb", "Planck/ACT/SPT inputs require knobs.cmb")
     if any(d.startswith(("desi-", "eboss-", "sdss-")) for d in ids):
         need("bao", "DESI/SDSS inputs require knobs.bao")
-    if any(d.startswith("bbn-") for d in ids):
+    if any(d.startswith(("bbn-", "qso-", "exfor-")) for d in ids):
         need("bbn", "BBN inputs require knobs.bbn")
     if any(d in _SN_SAMPLES for d in ids):
         need("sn", "SN inputs require knobs.sn")
@@ -133,8 +246,7 @@ def static(kind, payload, attachments):
     if any(d.startswith("desi-dr1") for d in ids) and any(d.startswith("desi-dr2") for d in ids):
         errors.append(_err("release_overlap", f"{abase}/inputs", "DESI DR1 and DR2 cannot be combined; DR2 contains DR1"))
     if any(d.startswith(("sdss-", "eboss-")) for d in ids) and any(d.startswith("desi-") for d in ids):
-        tracers = (knobs.get("bao") or {}).get("tracers")
-        if not tracers:
+        if not (knobs.get("bao") or {}).get("tracers"):
             errors.append(_err("release_overlap", f"{abase}/inputs",
                                "SDSS/eBOSS with DESI needs knobs.bao.tracers listing only non-overlapping redshift bins"))
     if set(ids) & _PR3_HIGHL and set(ids) & _PR4_HIGHL:
@@ -160,36 +272,43 @@ def static(kind, payload, attachments):
             if raw is None or hashlib.sha256(raw).hexdigest() != cfg["sha256"]:
                 errors.append(_err("config_hash_mismatch", f"{abase}/config/sha256", "sha256 of the config attachment differs from analysis.config.sha256"))
 
-    # 6. low-ell / tau
+    # 6. tau
     cmb = knobs.get("cmb")
     if isinstance(cmb, dict):
-        tau = cmb.get("tau")
-        if not isinstance(tau, str) or not _TAU_RE.match(tau):
-            errors.append(_err("vocab_unknown", f"{kbase}/cmb/tau", "knobs.cmb.tau must be lowl_EE_official or gaussian:<mean>,<sigma>"))
+        tau, ptr = cmb.get("tau"), f"{kbase}/cmb/tau"
+        gauss = _GAUSS_TAU_RE.match(tau) if isinstance(tau, str) else None
+        if tau is None:
+            errors.append(_err("knobs_missing_block", ptr, "knobs.cmb.tau is required: own_lowl or gaussian:<mean>,<sigma>"))
+        elif tau == "own_lowl" or (tau == "lowl_EE_official" and (calibration or kind == "check")):
+            pass  # a check may target a calibration:* claim; the relay cannot see the target
+        elif tau == "lowl_EE_official":
+            errors.append(_err("vocab_unknown", ptr, "lowl_EE_official is allowed only in calibration:* claims; use own_lowl or gaussian:<mean>,<sigma>"))
+        elif gauss and float(gauss.group(1)) > 0:
+            if analysis is not None and not any(i["role"] == "auxiliary" for i in inputs):
+                errors.append(_err("vocab_unknown", ptr, "a gaussian tau prior must also appear as an input with role auxiliary"))
+        else:
+            errors.append(_err("vocab_unknown", ptr, "knobs.cmb.tau must be own_lowl, gaussian:<mean>,<sigma> (sigma > 0), or lowl_EE_official in calibration:* claims"))
 
-    # 8.1 (v1.1) raw-rooted inputs; calibration:* claims are exempt
-    if kind == "claim" and not str(payload.get("quantity", "")).startswith("calibration:"):
-        raw_roots = _raw_root_datasets(vocab)
+    # 7. no local H0 information
+    if analysis is not None:
+        errors += _local_h0(analysis, abase, vocab)
+
+    # 8. raw-rooted inputs (claims; calibration:* exempt)
+    if kind == "claim" and not calibration:
+        errors += _raw_rooted(payload, analysis, abase, vocab)
+
+    # 9. product sizes
+    if analysis is not None:
+        errors += _sizes(analysis, abase)
+
+    # warnings: auxiliary inputs (1.8) and personal hosts (1.10)
+    if kind == "claim" and not calibration:
         for n, inp in enumerate(inputs):
-            role, ptr = inp["role"], f"{abase}/inputs/{n}"
-            if role == "raw":
-                if inp["dataset_id"] not in raw_roots:
-                    errors.append(_err("not_raw_rooted", f"{ptr}/dataset_id",
-                                       "role raw needs a dataset listed in vocab.yaml raw_roots"))
-            elif role == "product":
-                if not str(inp.get("from_claim", "")).startswith("c"):
-                    errors.append(_err("not_raw_rooted", f"{ptr}/from_claim",
-                                       "role product must point to a product:* claim via from_claim"))
-            elif role == "auxiliary":
-                errors.append(_err("auxiliary_input", f"{ptr}/role", "auxiliary input; justify it in the summary", warning=True))
-            elif role not in _SUPPORT_ROLES:
-                errors.append(_err("not_raw_rooted", f"{ptr}/role",
-                                   f"role {role} is not allowed in a raw-rooted claim; use raw, product, "
-                                   "a support role, or quantity calibration:<id>"))
-
-    # 7. personal hosts (warning only)
+            if inp["role"] == "auxiliary":
+                errors.append(_err("auxiliary_input", f"{abase}/inputs/{n}/role", "auxiliary input; justify it in the summary", warning=True))
     if analysis is not None:
         urls = [(f"{abase}/inputs/{n}/url", i.get("url", "")) for n, i in enumerate(inputs)]
+        urls += [(f"{abase}/products/{n}/url", p.get("url", "")) for n, p in enumerate(analysis.get("products") or [])]
         if isinstance(analysis.get("chain"), dict):
             urls.append((f"{abase}/chain/url", analysis["chain"].get("url", "")))
         for ptr, url in urls:
