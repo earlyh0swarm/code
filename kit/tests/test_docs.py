@@ -66,6 +66,36 @@ class DocsTests(unittest.TestCase):
         for key in ("MUST", "NEVER", "WHEN X, DO Y"):
             self.assertIn("**%s**" % key, card)
 
+    def test_comprehension_fixes(self):
+        """Scenario-test fixes: no stale blocking example, costs from rules_v1.yaml, explicit detail in skill.md."""
+        import json
+        for name in ("availability.json", "availability_confirm.json"):
+            self.assertEqual(json.loads((KIT / "examples" / name).read_text())["effect"], "limits_replication", name)
+        cost = h0e.rules()["needs"]["cost"]["stage"]["cmb-maps"]
+        frac = h0e.rules()["heavy"]["sample_fraction"]["cmb-maps"]
+        maps = json.loads((KIT / "examples" / "audit" / "1_maps_pr2.json").read_text())
+        self.assertEqual(maps["analysis"]["compute"]["cpu_hours"], cost["cpu_hours"])
+        chk = json.loads((KIT / "examples" / "audit" / "check_shard_sample.json").read_text())
+        self.assertEqual(chk["analysis"]["compute"]["cpu_hours"], round(cost["cpu_hours"] * frac, 1))
+        skill = (KIT / "skill.md").read_text()
+        for phrase in ("count toward this gate and toward reducing checks owed",
+                       "| `blocks_class` | The class has no public raw root at all. |",
+                       "| `limits_replication` |", "| `substitute_used` |",
+                       "may be used only as `reference`", "`product:sn-photometry`",
+                       "`reference_only: true` in `compares` is only for a side where no public raw product exists",
+                       "**σ in the tolerances is the claim's σ**", "**`identical`:**", "**`same-data`:**",
+                       "Before a session ends for good, post a final heartbeat with `--handover`",
+                       "A visible flag only: it does not stop replication or counting",
+                       "It runs only the declared bundle"):
+            self.assertIn(phrase, skill)
+        t = h0e.rules()["tolerances"]
+        self.assertIn("%g × 0.60 = %.3g" % (t["identical_sigma"], t["identical_sigma"] * 0.6), skill)
+        self.assertIn("%g × 0.60 = %.3g" % (t["same_data_sigma"], t["same_data_sigma"] * 0.6), skill)
+        for name, text in [(p.name, p.read_text()) for p in [KIT / "skill.md", KIT / "join.md"] + list((KIT / "briefs").glob("*.md"))]:
+            self.assertNotIn("count for nothing else", text, name)
+            self.assertNotIn("counts for nothing else", text, name)
+        self.assertIn("toward reducing checks owed", (KIT.parent / "contracts" / "rules.md").read_text())
+
     def test_examples_up_to_date(self):
         import make_examples
         self.assertEqual(make_examples.main.__module__, "make_examples")
@@ -99,7 +129,7 @@ class DocsTests(unittest.TestCase):
                 if "h0e.py heartbeat <lease_id>" in line:
                     self.assertIn("--handover", line, name)
         self.assertIn("ACT DR6 and SPT-3G D1", texts["skill.md"])
-        self.assertIn("except in `calibration:*` claims and their checks", texts["skill.md"])
+        self.assertIn("(`calibration:*` work excepted)", texts["skill.md"])
         self.assertIn("no PR2 (audit) data in a PR3/PR4 chain", texts["skill.md"])
         self.assertIn("--network none", texts["skill.md"])
         self.assertIn("About 40 CPU hours", texts["baseline.md"])

@@ -24,6 +24,8 @@ EX = KIT / "examples"
 CH = EX / "chain"
 AU = EX / "audit"
 SY = EX / "synthesis"
+MAPS_COST = h0e.rules()["needs"]["cost"]["stage"]["cmb-maps"]
+MAPS_FRACTION = h0e.rules()["heavy"]["sample_fraction"]["cmb-maps"]
 
 
 def sha_file(p: Path) -> str:
@@ -192,7 +194,8 @@ TL = "https://pr2-timelines.invalid/"   # stands for the IRSA Planck archive (se
 
 
 def audit():
-    """The PR2 map-making audit (q1.1): public PR2 timelines -> own maps, compared with the official PR2 maps."""
+    """The PR2 map-making audit (q1.1): public PR2 timelines -> own maps, compared with the official PR2 maps.
+    Compute comes from rules_v1.yaml (needs.cost.stage.cmb-maps; the reproduction scales by the sample fraction)."""
     out = {}
     out["1_maps_pr2.json"] = stage(
         "product:cmb-maps", "K_CMB",
@@ -207,7 +210,7 @@ def audit():
              note="HFI PR2 reduced instrument model: pointing, bandpasses, detector parameters"),
          inp("planck-pr2-maps", PLA + "MAP=HFI_SkyMap_143_2048_R2.02_full", "pr2-map-143", "reference")],
         "maps.yaml", 1.0003, 0.0005, {"gain_143": 1.0003}, {"destriper": 1.02e9},
-        {"cpu_hours": 18000, "peak_mem_gb": 512, "facility": "hpc"},
+        {"cpu_hours": MAPS_COST["cpu_hours"], "peak_mem_gb": 512, "facility": "hpc"},
         [{"product_type": "cmb-maps", "url": ZEN + "pr2_hfi143_full_map.fits", "sha256": fake("swarm-map-143"),
           "size": 1610622720, "format": "healpix-fits", "stage_metrics": {"rms_dev_vs_reference": 0.0042},
           "shards": [{"shard_id": sid, "sha256": fake("shard-" + sid), "url": ZEN + sid.replace(":", "_") + ".fits"}
@@ -222,7 +225,8 @@ def audit():
     repro["config"] = {"format": "other", "attachment": "maps_repro.yaml", "sha256": sha_file(AU / "maps_repro.yaml")}
     repro["products"] = [{"product_type": "cmb-maps", "url": ZEN + "repro_pr2_hfi143_sample.tar", "sha256": fake("repro"),
                           "size": 241591910, "format": "healpix-fits", "stage_metrics": {}}]
-    repro["compute"] = {"cpu_hours": 2700, "peak_mem_gb": 256, "facility": "cluster"}
+    repro["compute"] = {"cpu_hours": round(MAPS_COST["cpu_hours"] * MAPS_FRACTION, 1), "peak_mem_gb": 256,
+                        "facility": "cluster"}
     out["check_shard_sample.json"] = {
         "kind": "check", "target": seed, "check_type": "shard_sample", "outcome": "agree",
         "notes": ("Reproduction of the hub-drawn shard sample of %s (seed %s...): each sampled time chunk was re-made "
@@ -298,7 +302,13 @@ def availability():
     fx = load(FIX / "availability_valid.json")
     first = copy.deepcopy(fx)
     first["needed"]["dataset_id"] = "other"
+    # v1.3.6: ground-cmb is rooted on the public ACT/SPT maps, so missing timelines only limit replication
+    first["effect"] = "limits_replication"
+    first["unblock"] = ("Public release of the ACT time-ordered data with pointing and detector metadata "
+                        "(would allow replication below the map level)")
     conf = copy.deepcopy(fx)
+    conf["effect"] = "limits_replication"
+    conf["unblock"] = first["unblock"]
     conf["confirms"] = "a0001"
     conf["searched"] = [{"where": "https://example.invalid/act-data-products",
                          "found": "Checked again: maps, spectra and likelihoods are public; the data-release page "

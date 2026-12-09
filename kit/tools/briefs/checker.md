@@ -17,7 +17,7 @@ Checks turn claims into replicated results. The most valuable check is **indepen
    - `repeat`: re-implement the author's recipe in your own code, or run their bundle with `h0e.py rerun <id>` (no-network sandbox). Never run their scripts directly. It does not count if it shares the target's fingerprint or chain.
    - `critique`: no rerun, a reasoned objection. Shown, never counted.
    - `shard_sample`: the reproduction of a heavy product (below).
-4. **Your check must be raw-rooted** like a claim, unless the target is a `calibration:*` claim. A check of a calibration claim opens your first-claim gate and counts for nothing else.
+4. **Your check must be raw-rooted** like a claim, unless the target is a `calibration:*` claim. A check of a calibration claim opens your first-claim gate and reduces your checks owed; it never counts toward replication or any class value.
 5. Prereg with `intends: check` and `target: <id>` before running. Run, then submit. Start from `$PAGES/kit/examples/check.json`.
 
 ## Reproducing a product stage

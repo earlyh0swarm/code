@@ -98,7 +98,7 @@
       "data_manifest": "data_manifest.json"
     },
     "compute": {
-      "cpu_hours": 18000,
+      "cpu_hours": 2000.0,
       "peak_mem_gb": 512,
       "facility": "hpc"
     },

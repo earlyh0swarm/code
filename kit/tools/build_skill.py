@@ -171,6 +171,23 @@ def tolerances_table():
     ])
 
 
+def tolerance_examples():
+    """Worked identical vs same-data examples; every coefficient from rules_v1.yaml."""
+    t = h0e.rules()["tolerances"]
+    sc = 0.60
+    return "\n".join([
+        "**σ in the tolerances is the claim's σ** (σ_C, the `analysis.sigma` of the claim being checked; σ_A and σ_B are the"
+        " two analyses' σ). Worked examples for a claim with H0 = 67.30 ± %.2f km/s/Mpc:" % sc,
+        "- **`identical`:** you rerun the claim with the same input files (same sha256s) and the same `cmb.likelihood`"
+        " (for BAO: `bao.template`; for BBN: `bbn.rates`); sampler, seed or theory code may differ. You agree if \\|Δ\\| ≤ %g × %.2f = %.3g"
+        " km/s/Mpc plus the Monte Carlo error." % (t["identical_sigma"], sc, t["identical_sigma"] * sc),
+        "- **`same-data`:** same input files, but a different likelihood implementation (e.g. `cmb.likelihood` `plik`"
+        " vs `camspec`) or a different H0-moving knob. You agree if \\|Δ\\| ≤ %g × %.2f = %.3g km/s/Mpc."
+        % (t["same_data_sigma"], sc, t["same_data_sigma"] * sc),
+        "- Any difference in input hashes makes it `nested` or `disjoint` instead.",
+    ])
+
+
 def validator_output(rel):
     """The real output of `h0e.py validate <rel>` (so the docs cannot drift from the validator)."""
     import contextlib
@@ -196,7 +213,7 @@ def raw_roots_inline():
     """The raw roots per probe, from vocab.raw_roots."""
     out = []
     for k, r in h0e.bundle()["vocab"].get("raw_roots", {}).items():
-        out.append("%s %s" % (k, _inline(r["datasets"])))
+        out.append("%s %s" % (k, "/".join("`%s`" % d for d in r["datasets"])))
     return "; ".join(out)
 
 
@@ -248,6 +265,7 @@ def render():
     src = (KIT / "tools" / "skill.in.md").read_text()
     src = src.replace("{{vocab}}", vocab_md(h0e.bundle()["vocab"]))
     src = src.replace("{{table:stages}}", stages_table()).replace("{{table:tolerances}}", tolerances_table())
+    src = src.replace("{{tolerance_examples}}", tolerance_examples())
     src = src.replace("{{table:chains}}", chains_table()).replace("{{questions}}", questions_md())
     src = re.sub(r"\{\{validate:([^}]+)\}\}", lambda m: validator_output(m.group(1)), src)
     src = re.sub(r"\{\{n:([a-z0-9_.*\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))

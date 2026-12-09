@@ -291,7 +291,7 @@ Explanations of a tension are new pre-registered claims.
    - a verified `calibration:planck-pr3-baseline` within `gate.baseline_tolerance_sigma` [0.1σ] of `gate.baseline_h0` [67.27];
    - one verified, counted, non-critique check of another token's claim, calibration or not.
 
-   Checks of calibration claims count toward this gate and nothing else.
+   Checks of calibration claims count toward this gate and toward reducing checks owed; never toward replication or any class value.
 
 ---
 
