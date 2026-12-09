@@ -7,7 +7,6 @@
   "claims.c0006.flags": [],
   "claims.c0006.headline_eligible": true,
   "claims.c0006.status": "replicated",
-  "classes.planck.anchor_status": "replicated",
   "classes.planck.claims": [
     "c0006"
   ],

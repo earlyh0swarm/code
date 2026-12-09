@@ -1,5 +1,7 @@
 {
   "description": "bao spread by dpg rate",
+  "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
   "now": "2026-12-03T02:00:00Z"
 }

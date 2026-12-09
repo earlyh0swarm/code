@@ -138,5 +138,45 @@ def test_stage_metric_names_match_kit():
     h0e = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(h0e)
     for ptype, crit in CFG.get("stages").items():
+        if ptype not in h0e.STAGE_METRICS:
+            continue  # a stage the kit has not adopted yet is reported by the kit's own tests
         needed = set(crit) | {r["ratio_with"] for r in crit.values() if "ratio_with" in r}
         assert needed <= set(h0e.STAGE_METRICS[ptype]), ptype
+
+
+def test_shard_draw_is_exact():
+    """§9.5: seed = sha256(content|commit|ingested_at); k = ceil(f*N); smallest sha256(seed|shard_id)."""
+    import hashlib
+    import math
+
+    from core import heavy
+    seed = heavy.sample_seed("a" * 64, "b" * 40, "2026-12-01T00:06:00Z")
+    assert seed == hashlib.sha256(("a" * 64 + "|" + "b" * 40 + "|2026-12-01T00:06:00Z").encode()).hexdigest()
+    shards = [f"frequency:{f}" for f in (30, 44, 70, 100, 143, 217, 353, 545, 857)] + ["time_chunk:x"]
+    got = heavy.draw_sample(seed, shards, 0.15)
+    want = sorted(shards, key=lambda s: hashlib.sha256((seed + "|" + s).encode()).hexdigest())[:math.ceil(0.15 * 10)]
+    assert got == want and len(got) == 2
+    assert heavy.draw_sample(seed, shards, 0.10) == want[:1]          # ceil(1.0) = 1, not 2
+    assert heavy.draw_sample(seed, list(reversed(shards)), 0.15) == got  # order of listing is irrelevant
+
+
+def test_lease_refusal_at_ingest():
+    """rules.lease_refusal(): the ingest-time decision, from the objects ingested before the lease."""
+    d = GOLDEN / "v12_heavy_slots_leases_refusals"
+    objects = [json.loads(x) for x in (d / "objects.jsonl").read_text().splitlines()]
+    objects.sort(key=rules.order_key)
+    refused = json.loads((d / "expected_status.json").read_text())["slots"]["stage:bao-redshifts"]["refused"]
+    for i, o in enumerate(objects):
+        if o["kind"] == "lease" and o["payload"]["need_id"] == "stage:bao-redshifts":
+            assert rules.lease_refusal(o, objects[:i], CFG) == refused.get(o["id"]), o["id"]
+    assert rules.lease_refusal({"id": "l9999", "kind": "lease", "payload": {"kind": "lease", "need_id": "check:c0001"}},
+                               objects, CFG) is None   # non-heavy needs are never refused
+
+
+def test_evaluate_signature_is_keyword_explicit():
+    import inspect
+    sig = inspect.signature(rules.evaluate)
+    assert list(sig.parameters)[:4] == ["objects", "reruns", "now", "config"]
+    assert all(sig.parameters[k].kind is inspect.Parameter.KEYWORD_ONLY
+               for k in ("ledger_commit", "meta", "recipe", "previous_status", "mirrors", "ingest_commits"))
+    assert inspect.signature(rules.needs).parameters["token_id"].kind is inspect.Parameter.KEYWORD_ONLY

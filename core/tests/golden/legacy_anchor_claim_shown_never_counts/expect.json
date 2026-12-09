@@ -1,0 +1,11 @@
+{
+  "claims.c0002.flags": [],
+  "claims.c0004.counted_checks": [],
+  "claims.c0004.flags": [
+    "not_raw_rooted"
+  ],
+  "claims.c0004.status": "unchecked",
+  "classes.planck.claims": [
+    "c0002"
+  ]
+}

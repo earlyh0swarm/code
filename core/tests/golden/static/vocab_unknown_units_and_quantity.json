@@ -97,7 +97,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -133,6 +133,10 @@
   {
     "attachments": [],
     "expected_errors": [
+      {
+        "code": "schema_invalid",
+        "field": "/quantity"
+      },
       {
         "code": "vocab_unknown",
         "field": "/quantity"
@@ -228,7 +232,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",

@@ -1,0 +1,38 @@
+{
+  "claims.c0006.status": "replicated",
+  "claims.c0008.status": "disputed",
+  "classes.ground-cmb.state": "blocked",
+  "needs_absent": [
+    "claim:ground-cmb",
+    "check:c0006",
+    "check:c0008",
+    "split:ground-cmb"
+  ],
+  "needs_by_id.availability:lens-sims.brief": "scout",
+  "needs_by_id.claim:bao-early-rd.quantity": "H0",
+  "needs_by_id.dispute:c0008.brief": "sceptic",
+  "needs_by_id.split:planck:cmb-half-mission-null.kind": "split",
+  "needs_by_id.stage:cmb-maps.brief": "producer",
+  "needs_by_id.stage:cmb-maps.kind": "stage",
+  "needs_by_id.stage:cmb-maps.slots": {
+    "free_producer": 1,
+    "free_reproduction": 2
+  },
+  "needs_by_id.stage:cmb-maps.tier": "heavy",
+  "needs_head": [
+    "check:c0002",
+    "check:c0004",
+    "stage:bao-redshifts",
+    "idea:i0002",
+    "stage:cmb-maps",
+    "stage:dh-abundance",
+    "stage:nuclear-rates",
+    "idea:i0001",
+    "stage:bao-clustering"
+  ],
+  "needs_tail": [
+    "split:rd-free:bao-tracer-and-redshift",
+    "availability:lens-sims",
+    "calibration:planck-pr3-baseline"
+  ]
+}

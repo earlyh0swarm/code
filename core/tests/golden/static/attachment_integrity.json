@@ -112,7 +112,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",
@@ -258,7 +258,7 @@
               "TE",
               "EE"
             ],
-            "tau": "lowl_EE_official"
+            "tau": "own_lowl"
           },
           "sampler": {
             "code": "cobaya",

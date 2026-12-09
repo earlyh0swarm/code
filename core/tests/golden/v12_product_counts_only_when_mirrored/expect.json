@@ -1,0 +1,13 @@
+{
+  "claims.c0002.mirror.state": "mirrored",
+  "claims.c0002.status": "replicated",
+  "claims.c0004.status": "unchecked",
+  "claims.c0006.mirror": {
+    "error": "hash mismatch on shard",
+    "state": "failed"
+  },
+  "claims.c0006.status": "unchecked",
+  "claims.c0008.mirror": {
+    "state": "pending"
+  }
+}

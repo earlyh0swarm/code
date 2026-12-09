@@ -1,4 +1,10 @@
 {
+  "availability": {},
+  "availability_summary": {
+    "classes_blocked": 0,
+    "classes_total": 5,
+    "steps_restricted": 0
+  },
   "checks": {
     "k0001": {
       "agrees": true,
@@ -81,127 +87,116 @@
   },
   "claims": {
     "c0001": {
+      "chain": [],
       "counted_checks": [],
       "derived_class": "planck",
       "fingerprint": "9102eff9d0180935151523351a379386293dc97999701f31bad06fc5f11960bd",
-      "flags": [
-        "not_raw_rooted"
-      ],
+      "flags": [],
       "headline_eligible": false,
       "reasons": [
-        "0 counted agreeing check(s); 2 needed with at least one independent",
-        "not_raw_rooted: calibration claim"
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "status": "unchecked",
       "verified": true
     },
     "c0002": {
+      "chain": [],
       "counted_checks": [
         "k0001",
         "k0002"
       ],
       "derived_class": "bao-early-rd",
       "fingerprint": "cfdf11eaacb0a9581eabccc37401874a8154c59cfd0ca0f3420a7c2b443869af",
-      "flags": [
-        "not_raw_anchored"
-      ],
+      "flags": [],
       "headline_eligible": true,
       "reasons": [
-        "2 counted agreeing checks, 1 independent"
+        "2 counted agreeing checks besides the producer, 1 independent"
       ],
       "status": "replicated",
       "verified": true
     },
     "c0003": {
+      "chain": [],
       "counted_checks": [],
       "derived_class": "planck",
       "fingerprint": "42003a5d1eac7222affb4975b54a7cbe7a8783408a9851d09411b6438f4bb2b5",
-      "flags": [
-        "not_raw_rooted"
-      ],
+      "flags": [],
       "headline_eligible": false,
       "reasons": [
-        "0 counted agreeing check(s); 2 needed with at least one independent",
-        "not_raw_rooted: calibration claim"
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "status": "unchecked",
       "verified": true
     },
     "c0004": {
+      "chain": [],
       "counted_checks": [
         "k0003",
         "k0004"
       ],
       "derived_class": "bao-early-rd",
       "fingerprint": "338f7ab65425ace2b1788c275522072cdf3258ac6a5c613023123f5ec62e82a6",
-      "flags": [
-        "not_raw_anchored"
-      ],
+      "flags": [],
       "headline_eligible": true,
       "reasons": [
-        "2 counted agreeing checks, 1 independent"
+        "2 counted agreeing checks besides the producer, 1 independent"
       ],
       "status": "replicated",
       "verified": true
     },
     "c0005": {
+      "chain": [],
       "counted_checks": [],
       "derived_class": "planck",
       "fingerprint": "824bd0eb2d490ad36e45119e68481e69cb988ab54dc75521a4dcf24fad6a940b",
-      "flags": [
-        "not_raw_rooted"
-      ],
+      "flags": [],
       "headline_eligible": false,
       "reasons": [
-        "0 counted agreeing check(s); 2 needed with at least one independent",
-        "not_raw_rooted: calibration claim"
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "status": "unchecked",
       "verified": true
     },
     "c0006": {
+      "chain": [],
       "counted_checks": [
         "k0005",
         "k0006"
       ],
       "derived_class": "bao-early-rd",
       "fingerprint": "d7cc284bd7308233481b2340eb2a310428a4198518b7b8e8957ba6b35752100c",
-      "flags": [
-        "not_raw_anchored"
-      ],
+      "flags": [],
       "headline_eligible": true,
       "reasons": [
-        "2 counted agreeing checks, 1 independent"
+        "2 counted agreeing checks besides the producer, 1 independent"
       ],
       "status": "replicated",
       "verified": true
     },
     "c0007": {
+      "chain": [],
       "counted_checks": [],
       "derived_class": "planck",
       "fingerprint": "6e49b4ede418969160da56da716fef4c8ef6fce0f11e074c0072a63a1394958b",
-      "flags": [
-        "not_raw_rooted"
-      ],
+      "flags": [],
       "headline_eligible": false,
       "reasons": [
-        "0 counted agreeing check(s); 2 needed with at least one independent",
-        "not_raw_rooted: calibration claim"
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "status": "unchecked",
       "verified": true
     },
     "c0008": {
+      "chain": [],
       "counted_checks": [],
       "derived_class": "bao-early-rd",
       "fingerprint": "dfe1f8866afc59c2023305e60ec00697a77a673e8343199ae9826970c739107e",
       "flags": [
-        "not_raw_anchored",
         "rd_source_cmb"
       ],
       "headline_eligible": false,
       "reasons": [
-        "0 counted agreeing check(s); 2 needed with at least one independent"
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "status": "unchecked",
       "verified": true
@@ -209,14 +204,66 @@
   },
   "classes": {
     "bao-early-rd": {
-      "anchor_status": "missing",
+      "chain_depth": [
+        {
+          "stage": "bao-redshifts",
+          "status": "none"
+        },
+        {
+          "stage": "bao-clustering",
+          "status": "none"
+        },
+        {
+          "stage": "bao-distances",
+          "status": "none"
+        },
+        {
+          "stage": "dh-abundance",
+          "status": "none"
+        },
+        {
+          "stage": "nuclear-rates",
+          "status": "none"
+        }
+      ],
       "claims": [
         "c0002",
         "c0004",
         "c0006",
         "c0008"
       ],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bbn-dh-system-scatter",
+            "status": "missing"
+          },
+          {
+            "split_id": "bbn-dpg-rate-experiment-vs-theory",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-galactic-cap",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-pre-vs-post-reconstruction",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
       "n_replicated": 3,
+      "overlaps": [
+        "cmb-lensing",
+        "rd-free"
+      ],
       "representative": {
         "sigma": 0.6,
         "value": 68.6
@@ -237,38 +284,198 @@
         "max": 69.4,
         "min": 68.2,
         "n": 3
-      }
+      },
+      "state": "active"
+    },
+    "cmb-lensing": {
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-reconstruction",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-spectrum",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-likelihood",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "lens-curl-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-estimator-temperature-vs-polarisation",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-foreground-hardening",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-multipole-range",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-random-field-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-reconstruction-vs-peak-smoothing",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd",
+        "planck"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
     },
     "combined": {
-      "anchor_status": "none_defined",
       "claims": [],
+      "extensions": {},
       "n_replicated": 0,
+      "overlaps": [],
       "representative": null,
-      "spread": {}
+      "spread": {},
+      "state": "empty"
     },
     "ground-cmb": {
-      "anchor_status": "none_defined",
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
       "claims": [],
+      "consistency": {
+        "tests": [],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
       "n_replicated": 0,
+      "overlaps": [
+        "planck"
+      ],
       "representative": null,
-      "spread": {}
+      "spread": {},
+      "state": "empty"
     },
     "planck": {
-      "anchor_status": "missing",
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
       "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "cmb-AL-free",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-frequency-channels",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-half-mission-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-low-vs-high-ell",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-sky-fraction",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-spectrum-type",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
       "n_replicated": 0,
+      "overlaps": [
+        "cmb-lensing",
+        "ground-cmb"
+      ],
       "representative": null,
-      "spread": {}
+      "spread": {},
+      "state": "empty"
     },
     "rd-free": {
-      "anchor_status": "none_defined",
+      "chain_depth": [
+        {
+          "stage": "bao-redshifts",
+          "status": "none"
+        },
+        {
+          "stage": "bao-clustering",
+          "status": "none"
+        }
+      ],
       "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
       "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd"
+      ],
       "representative": null,
-      "spread": {}
+      "spread": {},
+      "state": "empty"
     }
   },
   "counts": {
+    "availability": 0,
     "checks": 6,
     "checks_counted": 6,
     "checks_critique": 0,
@@ -279,10 +486,12 @@
     "claims_post_hoc": 0,
     "claims_prereg": 8,
     "claims_replicated": 3,
+    "heartbeats": 0,
     "ideas": 0,
     "leases": 0,
     "observations": 0,
     "preregs": 8,
+    "tensions": 0,
     "votes": 0,
     "withdrawals": 0
   },
@@ -295,6 +504,7 @@
             "sigma": 0.6,
             "value": 68.6
           },
+          "cmb-lensing": null,
           "combined": null,
           "ground-cmb": null,
           "planck": null,
@@ -304,6 +514,7 @@
       "headline_before": {
         "classes": {
           "bao-early-rd": null,
+          "cmb-lensing": null,
           "combined": null,
           "ground-cmb": null,
           "planck": null,
@@ -333,5 +544,35 @@
     "spectra_raw": 4,
     "tod": 0
   },
-  "rules_version": "1.1.1"
+  "rules_version": "1.2.0",
+  "slots": {
+    "stage:bao-redshifts": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "bao-redshifts"
+    },
+    "stage:cmb-lensing-reconstruction": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-lensing-reconstruction"
+    },
+    "stage:cmb-maps": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-maps"
+    }
+  },
+  "tensions": {}
 }

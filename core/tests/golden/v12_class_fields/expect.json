@@ -1,0 +1,39 @@
+{
+  "claims.c0004.headline_eligible": false,
+  "classes.combined.overlaps": [],
+  "classes.planck.chain_depth": [
+    {
+      "stage": "cmb-maps",
+      "status": "none"
+    },
+    {
+      "stage": "cmb-bandpowers",
+      "status": "replicated"
+    },
+    {
+      "stage": "cmb-likelihood",
+      "status": "none"
+    }
+  ],
+  "classes.planck.consistency.tests.0.status": "missing",
+  "classes.planck.consistency.worst_sigma": null,
+  "classes.planck.extensions": {
+    "LCDM+Neff": {
+      "sigma": 1.0,
+      "value": 67.0
+    }
+  },
+  "classes.planck.overlaps": [
+    "cmb-lensing",
+    "ground-cmb"
+  ],
+  "classes.planck.representative": {
+    "sigma": 0.54,
+    "value": 67.31
+  },
+  "classes.planck.state": "active",
+  "classes.rd-free.state": "empty",
+  "headline": {
+    "mode": "class_table_only"
+  }
+}

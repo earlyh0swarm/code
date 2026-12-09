@@ -1,0 +1,10 @@
+{
+  "claims.c0002.flags": [
+    "unleased_heavy"
+  ],
+  "claims.c0004.flags": [
+    "duplicate_fingerprint",
+    "unleased_heavy"
+  ],
+  "slots.stage:cmb-lensing-reconstruction.free_producer": 0
+}

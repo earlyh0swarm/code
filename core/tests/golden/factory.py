@@ -60,10 +60,11 @@ def calibration(value: float = 67.27, sigma: float = 0.54, **sets) -> dict:
 
 
 def planck(value: float = 67.31, sigma: float = 0.54, **sets) -> dict:
-    """A raw-rooted (v1.1) Planck H0 analysis: straight from HFI time-ordered data."""
+    """A raw-rooted Planck H0 analysis: straight from HFI time-ordered data, own low-ell tau."""
     a = copy.deepcopy(CLAIM0["analysis"])
     a["value"], a["sigma"] = value, sigma
     a["level"] = "tod"
+    a["knobs"]["cmb"]["tau"] = "own_lowl"
     a["inputs"] = [inp("planck-pr3-tod-hfi", "raw"),
                    {"dataset_id": "other", "url": "https://data.example.org/hfi-beams",
                     "sha256": sha("hfi-beams"), "role": "instrument_model"}]
@@ -125,15 +126,18 @@ def combined(value: float = 67.8, sigma: float = 0.4) -> dict:
     return a
 
 
-def product(ptype: str, inputs: list[dict], tag: str = "", metrics: dict | None = None, level: str = "tod") -> dict:
-    """A product-stage analysis (v1.1 §8.3). value/sigma are placeholders the schema requires."""
+def product(ptype: str, inputs: list[dict], tag: str = "", metrics: dict | None = None, level: str = "tod",
+            shards: list[str] | None = None, size: int = 1000) -> dict:
+    """A product-stage analysis (rules.md §5). value/sigma are placeholders the schema requires."""
     a = generic(0.0, 1.0, inputs, {}, level=level, cfg="prod" + ptype + tag)
     a["summary_statistic"] = "map"
     a.pop("convergence", None)
     out = {"product_type": ptype, "url": f"https://data.example.org/{ptype}{tag}.fits",
-           "sha256": sha(ptype + tag), "size": 1000, "format": "fits"}
+           "sha256": sha(ptype + tag), "size": size, "format": "fits"}
     if metrics is not None:
         out["stage_metrics"] = metrics
+    if shards is not None:
+        out["shards"] = [{"shard_id": s, "sha256": sha(ptype + tag + s)} for s in shards]
     a["products"] = [out]
     return a
 
@@ -150,11 +154,17 @@ class Ledger:
         self.onboarded: set[str] = set()
         self.objects: list[dict] = []
         self.reruns: dict[str, dict] = {}
+        self.mirrors: dict[str, dict] = {}         # rules.md §10, supplied by ingest
+        self.commits: dict[str, str] = {}          # ledger commit before ingestion (§9.5 seed)
         self._n: dict[str, int] = {}
+
+    def spec(self) -> dict:
+        """The ingest-supplied evaluate() inputs for this ledger."""
+        return {"mirrors": self.mirrors, "ingest_commits": self.commits}
 
     def _add(self, kind: str, token: str, hours: float, payload: dict) -> str:
         prefix = {"claim": "c", "check": "k", "prereg": "p", "observation": "o", "idea": "i",
-                  "withdrawal": "w", "lease": "l", "vote": "v"}[kind]
+                  "withdrawal": "w", "lease": "l", "vote": "v", "availability": "a", "heartbeat": "h"}[kind]
         self._n[prefix] = self._n.get(prefix, 0) + 1
         oid = f"{prefix}{self._n[prefix]:04d}"
         self.objects.append({
@@ -180,7 +190,8 @@ class Ledger:
             "intends": "claim", "plan": PLAN, "knobs": copy.deepcopy(analysis["knobs"])})
 
     def claim(self, token: str, hours: float, analysis: dict, cls: str = "planck", *, prereg: bool = True,
-              verified: bool | None = True, quantity: str = "H0", units: str = "km/s/Mpc", **extra) -> str:
+              verified: bool | None = True, quantity: str = "H0", units: str = "km/s/Mpc",
+              mirror: str | None = "mirrored", **extra) -> str:
         if self.auto_onboard and token not in self.onboarded and not quantity.startswith("calibration:"):
             self.onboard(token, hours - 0.75)
         payload = {"kind": "claim", "quantity": quantity, "units": units, "class": cls,
@@ -191,6 +202,10 @@ class Ledger:
         oid = self._add("claim", token, hours, payload)
         if verified is not None:
             self.rerun(oid, verified)
+        if quantity.startswith("product:"):
+            self.commits[oid] = sha("ledger-commit-before-" + oid)
+            if mirror is not None:
+                self.mirrors[oid] = {"state": mirror, **({"locations": [f"hub://products/{oid}"]} if mirror == "mirrored" else {})}
         return oid
 
     def check(self, token: str, hours: float, target: str, analysis: dict | None, *,
@@ -208,11 +223,35 @@ class Ledger:
         return self._add("withdrawal", token, hours, {"kind": "withdrawal", "target": target,
                                                      "reason": "Golden case: withdrawn on purpose."})
 
-    def lease(self, token: str, hours: float, need_id: str, h: int | None = None) -> str:
+    def lease(self, token: str, hours: float, need_id: str, h: int | None = None, *, slot: str | None = None,
+              method: str | None = None, facility: str | None = None, shards: list[str] | None = None) -> str:
         p = {"kind": "lease", "need_id": need_id}
         if h is not None:
             p["hours"] = h
+        if slot is not None:
+            p["slot"] = slot
+        if method is not None:
+            p["method"] = {"summary": f"golden-case method {method}", "planned_fingerprint": sha("method:" + method)}
+        if facility is not None:
+            p["facility"] = facility
+        if shards is not None:
+            p["shards"] = shards
         return self._add("lease", token, hours, p)
+
+    def heartbeat(self, token: str, hours: float, lease_id: str, progress: float) -> str:
+        return self._add("heartbeat", token, hours, {"kind": "heartbeat", "lease_id": lease_id, "progress": progress})
+
+    def availability(self, token: str, hours: float, key: str, classes: list[str], stage: str, effect: str, *,
+                     status: str = "not_public", confirms: str | None = None, closes: str | None = None) -> str:
+        p = {"kind": "availability", "needed": {"key": key, "description": f"golden-case data {key}"},
+             "for": {"classes": classes, "stage": stage}, "status": status,
+             "searched": [{"where": f"https://archive.example.org/{key}", "found": "golden-case search note"}],
+             "unblock": f"a public release of {key}", "effect": effect, "contact_role": "data-release contact"}
+        if confirms:
+            p["confirms"] = confirms
+        if closes:
+            p["closes"] = closes
+        return self._add("availability", token, hours, p)
 
     def idea(self, token: str, hours: float, title: str, cls: str | None = None) -> str:
         p = {"kind": "idea", "title": title, "text": "Golden-case idea text."}

@@ -1,11 +1,8 @@
 {
-  "claims.c0002.flags": [
-    "not_raw_anchored"
-  ],
+  "claims.c0002.flags": [],
   "claims.c0002.headline_eligible": true,
   "claims.c0004.derived_class": "planck",
   "claims.c0004.status": "unchecked",
-  "classes.planck.anchor_status": "pending",
   "classes.planck.claims": [
     "c0002"
   ]

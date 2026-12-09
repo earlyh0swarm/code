@@ -28,7 +28,7 @@ from core.tests.golden.factory import (BAO, BBN, CHECK0, CLAIM0, Ledger, at, bao
                                        from_claim, generic, ground, inp, planck, product, rdfree, sha, tok)
 
 HERE = pathlib.Path(__file__).resolve().parent
-A, B, C, D, E, F = (tok(x) for x in "ABCDEF")
+A, B, C, D, E, F, G = (tok(x) for x in "ABCDEFG")
 CASES: dict = {}
 STATIC: dict = {}
 
@@ -102,8 +102,8 @@ def replicated_and_class_representative():
         f"checks.{k1}.independence": "implementation", f"checks.{k2}.independence": "analysis",
         f"claims.{c}.counted_checks": [k1, k2],
         "classes.planck.representative": {"value": 67.31, "sigma": 0.54},
-        "classes.planck.n_replicated": 1, "classes.planck.anchor_status": "missing",
-        f"claims.{c}.flags": ["not_raw_anchored"],
+        "classes.planck.n_replicated": 1,
+        f"claims.{c}.flags": [],
     }
 
 
@@ -131,7 +131,7 @@ def sybil_duplicates_collapse():
     return L, 10, {
         f"checks.{k1}.counted": True, f"checks.{k2}.counted": False, f"checks.{k3}.counted": False,
         f"checks.{k4}.counted": False, f"claims.{c}.counted_checks": [k1],
-        f"claims.{c}.status": "unchecked", f"claims.{c2}.flags": ["duplicate_fingerprint", "not_raw_anchored"],
+        f"claims.{c}.status": "unchecked", f"claims.{c2}.flags": ["duplicate_fingerprint"],
         "counts.checks_counted": 1,
     }
 
@@ -199,12 +199,12 @@ def post_hoc_flags():
     pB = L.prereg(B, 1, a2)
     other = L.claim(A, 8, a2, prereg=False, prereg_id=pB)
     return L, 10, {
-        f"claims.{ok}.flags": ["not_raw_anchored"],
-        f"claims.{none}.flags": ["not_raw_anchored", "post_hoc"],
-        f"claims.{mism}.flags": ["not_raw_anchored", "post_hoc"],
-        f"claims.{late}.flags": ["not_raw_anchored", "post_hoc"],
-        f"claims.{late2}.flags": ["not_raw_anchored", "post_hoc"],
-        f"claims.{other}.flags": ["duplicate_fingerprint", "not_raw_anchored", "post_hoc"],
+        f"claims.{ok}.flags": [],
+        f"claims.{none}.flags": ["post_hoc"],
+        f"claims.{mism}.flags": ["post_hoc"],
+        f"claims.{late}.flags": ["post_hoc"],
+        f"claims.{late2}.flags": ["post_hoc"],
+        f"claims.{other}.flags": ["duplicate_fingerprint", "post_hoc"],
         "counts.claims_post_hoc": 5, "counts.claims_prereg": 2,  # + the onboarding calibration claim
     }
 
@@ -224,10 +224,8 @@ def class_derivation():
         f"claims.{cp}.derived_class": "planck", f"claims.{cg}.derived_class": "ground-cmb",
         f"claims.{cb}.derived_class": "bao-early-rd", f"claims.{cr}.derived_class": "rd-free",
         f"claims.{cc}.derived_class": "combined", f"claims.{cm}.derived_class": "combined",
-        f"claims.{cm}.flags": ["class_mismatch", "not_raw_anchored"],
-        f"claims.{cx}.flags": ["not_raw_anchored", "rd_source_cmb"],
-        "classes.ground-cmb.anchor_status": "none_defined", "classes.rd-free.anchor_status": "none_defined",
-        "classes.bao-early-rd.anchor_status": "missing", "classes.combined.claims": [cc, cm],
+        f"claims.{cm}.flags": ["class_mismatch"],
+        f"claims.{cx}.flags": ["rd_source_cmb"], "classes.combined.claims": [cc, cm],
     }
 
 
@@ -249,15 +247,21 @@ def _replicated_h0(L):
     return c
 
 
+MAP_SHARDS = [f"frequency:{f}" for f in (100, 143, 217, 353)] + [f"time_chunk:2013-0{m}" for m in range(1, 9)]
+REC_SHARDS = [f"sky_tile:nside8-{i:04d}" for i in range(10)]
+REC_OK = {"rms_frac_diff_L_8_400": 0.004, "curl_null_pte": 0.3}
+SPEC_OK = {"rms_dev_over_sigma": 0.05}
+RS_OK = {"match_fraction": 0.995, "catastrophic_fraction": 0.002}
 BP_OK = {"rms_dev_over_sigma": 0.05, "slope_a": 0.01, "slope_a_err": 0.02, "slope_b": 0.1, "slope_b_err": 0.2}
 MAP_OK = {"rms_frac_diff_ell_30_2000": 0.002, "null_chi2_pte": 0.4, "rms_dev_vs_reference": 0.01}
 TOD = [inp("planck-pr3-tod-hfi", "raw")]
 
 
-def _stage(L, token, h, ptype, inputs, metrics, *, checks=2, check_metrics=None, verified=True, level="tod"):
-    """A product claim plus `checks` agreeing producer checks (one implementation-independent)."""
-    c = L.claim(token, h, product(ptype, inputs, tag=token[0], metrics=metrics, level=level), quantity=f"product:{ptype}",
-                units="n/a", verified=verified)
+def _stage(L, token, h, ptype, inputs, metrics, *, checks=2, check_metrics=None, verified=True, level="tod",
+           shards=None, mirror="mirrored"):
+    """A product claim plus `checks` agreeing reproducing checks (one implementation-independent)."""
+    c = L.claim(token, h, product(ptype, inputs, tag=token[0], metrics=metrics, level=level, shards=shards),
+                quantity=f"product:{ptype}", units="n/a", verified=verified, mirror=mirror)
     ks = []
     for i in range(checks):
         a = product(ptype, inputs, tag=token[0] + str(i), metrics=check_metrics or metrics, level=level)
@@ -279,7 +283,7 @@ def anchor_stage_pending_keeps_flag():
     L = Ledger()
     c = _replicated_h0(L)
     bp, _ = _stage(L, D, 4, "cmb-bandpowers", TOD, BP_OK, checks=0)
-    return L, 10, {"classes.planck.anchor_status": "pending", f"claims.{c}.flags": ["not_raw_anchored"],
+    return L, 10, { f"claims.{c}.flags": [],
                    f"claims.{bp}.status": "unchecked", f"claims.{bp}.derived_class": "planck",
                    "classes.planck.claims": [c], f"claims.{c}.headline_eligible": True}
 
@@ -289,14 +293,14 @@ def anchor_stage_replicated_removes_flag():
     L = Ledger()
     c = _replicated_h0(L)
     bp, ks = _stage(L, D, 4, "cmb-bandpowers", TOD, BP_OK)
-    return L, 10, {"classes.planck.anchor_status": "replicated", f"claims.{bp}.status": "replicated",
+    return L, 10, { f"claims.{bp}.status": "replicated",
                    f"checks.{ks[0]}.tolerance.kind": "stage:cmb-bandpowers",
-                   f"claims.{c}.flags": [], f"claims.{bp}.headline_eligible": False,
-                   "classes.bao-early-rd.anchor_status": "missing"}
+                   f"claims.{c}.flags": [], f"claims.{bp}.headline_eligible": False}
 
 
 @case
-def anchor_legacy_claim_not_counted_in_v11():
+def legacy_anchor_claim_shown_never_counts():
+    """A v1 anchor: claim (retired prefix) checked with published likelihoods: flagged, never counted."""
     L = Ledger()
     c = _replicated_h0(L)
     ok = {"rms_dev_over_sigma": 0.08, "slope_a": 0.01, "slope_a_err": 0.02, "slope_b": -0.3,
@@ -309,15 +313,15 @@ def anchor_legacy_claim_not_counted_in_v11():
         b["inputs"] = a["inputs"]
         b["knobs"]["theory"]["code" if i == 0 else "accuracy"] = "CLASS" if i == 0 else "x"
         L.check(t, 5 + i, an, b)
-    return L, 10, {f"claims.{an}.status": "replicated", f"claims.{an}.flags": ["not_raw_rooted"],
-                   "classes.planck.anchor_status": "pending", f"claims.{c}.flags": ["not_raw_anchored"]}
+    return L, 10, {f"claims.{an}.status": "unchecked", f"claims.{an}.flags": ["not_raw_rooted"],
+                   f"claims.{an}.counted_checks": [], f"claims.{c}.flags": [], "classes.planck.claims": [c]}
 
 
 @case
 def v11_raw_rooted_chain_is_eligible():
     """TOD -> cmb-maps (heavy stage, no rerun) -> cmb-bandpowers -> H0, every stage replicated."""
     L = Ledger()
-    mp, mks = _stage(L, D, 1, "cmb-maps", TOD, MAP_OK, verified=None)
+    mp, mks = _stage(L, D, 1, "cmb-maps", TOD, MAP_OK, verified=None, shards=MAP_SHARDS)
     bp, _ = _stage(L, E, 2, "cmb-bandpowers", [from_claim(mp, "cmb-maps", "D")], BP_OK)
     a = planck(67.31)
     a["inputs"] = [from_claim(bp, "cmb-bandpowers", "E")]
@@ -332,8 +336,7 @@ def v11_raw_rooted_chain_is_eligible():
                    f"checks.{mks[0]}.counted": True, f"claims.{bp}.status": "replicated",
                    f"claims.{c}.status": "replicated", f"claims.{c}.derived_class": "planck",
                    f"claims.{c}.flags": [], f"claims.{c}.headline_eligible": True,
-                   "classes.planck.representative": {"value": 67.31, "sigma": 0.54},
-                   "classes.planck.anchor_status": "replicated", "classes.planck.claims": [c]}
+                   "classes.planck.representative": {"value": 67.31, "sigma": 0.54}, "classes.planck.claims": [c]}
 
 
 @case
@@ -364,11 +367,14 @@ def v11_stage_metrics_decide_agreement():
 
 
 @case
-def v11_heavy_stage_rerun_failure_still_blocks():
+def v12_heavy_stage_verified_null():
+    """§3: a heavy stage has verified = null (a CI rerun result is ignored) and is never pending;
+    a non-heavy stage still needs its own spot check, and so do checks of it."""
     L = Ledger()
-    mp, _ = _stage(L, D, 1, "cmb-maps", TOD, MAP_OK, checks=0, verified=False)
+    mp, _ = _stage(L, D, 1, "cmb-maps", TOD, MAP_OK, checks=0, verified=False, shards=MAP_SHARDS)
     bp, ks = _stage(L, E, 2, "cmb-bandpowers", TOD, BP_OK, verified=None)
-    return L, 10, {f"claims.{mp}.status": "pending_verification", f"claims.{bp}.status": "pending_verification",
+    return L, 10, {f"claims.{mp}.verified": None, f"claims.{mp}.status": "unchecked",
+                   f"claims.{bp}.status": "pending_verification", f"checks.{ks[0]}.verified": None,
                    f"checks.{ks[0]}.counted": False}
 
 
@@ -414,9 +420,9 @@ def v11_depends_on_joins_the_chain():
     dangling = L.claim(tok("J"), 5, _bao_only(68.4, "j"), cls="bao-early-rd", depends_on=["c0999"])
     return L, 10, {
         f"claims.{ob}.status": "replicated", f"claims.{ok}.status": "replicated",
-        f"claims.{ok}.headline_eligible": True, f"claims.{ok}.flags": ["not_raw_anchored"],
+        f"claims.{ok}.headline_eligible": True, f"claims.{ok}.flags": [],
         f"claims.{blocked}.status": "replicated", f"claims.{blocked}.headline_eligible": False,
-        f"claims.{dangling}.flags": ["not_raw_anchored", "not_raw_rooted"],
+        f"claims.{dangling}.flags": ["not_raw_rooted"],
         "classes.bao-early-rd.representative": {"value": 68.5, "sigma": 0.6},
     }
 
@@ -454,7 +460,10 @@ def v11_stage_tolerances_each_type():
         inputs, level, knobs = STAGE_FAMILY[fam]
         heavy = ptype in ("bao-redshifts", "cmb-maps")
         t = tok("ABCDEFGHJ"[n])
-        a = product(ptype, inputs, tag=f"{n}", metrics=good, level=level)
+        shards = None
+        if ptype in ("bao-redshifts", "cmb-maps"):  # heavy stages list their shards (§9.4)
+            shards = ["tile:1", "tile:2"] if ptype == "bao-redshifts" else MAP_SHARDS[:2]
+        a = product(ptype, inputs, tag=f"{n}", metrics=good, level=level, shards=shards)
         a["knobs"].update(copy.deepcopy(knobs))
         c = L.claim(t, 10 * n + 1, a, quantity=f"product:{ptype}", units="n/a", verified=None if heavy else True)
         ks = []
@@ -483,7 +492,7 @@ def v111_legacy_local_h0_flag():
         b["knobs"]["theory"]["code" if i == 0 else "accuracy"] = "CLASS" if i == 0 else "other"
         L.check(t, 2 + i, c, b)
     return L, 10, {f"claims.{c}.status": "replicated", f"claims.{c}.headline_eligible": False,
-                   f"claims.{c}.flags": ["auxiliary_input", "local_h0_information", "not_raw_anchored"],
+                   f"claims.{c}.flags": ["auxiliary_input", "local_h0_information"],
                    "classes.planck.representative": None}
 
 
@@ -499,12 +508,12 @@ def v11_not_raw_rooted_and_auxiliary_flags():
     bogus = planck(67.4, knobs__theory__accuracy="bogus")
     bogus["inputs"] = [from_claim(legacy, "cmb-bandpowers")]
     cb = L.claim(E, 5, bogus)
-    return L, 10, {f"claims.{legacy}.status": "replicated", f"claims.{legacy}.headline_eligible": False,
-                   f"claims.{legacy}.flags": ["not_raw_anchored", "not_raw_rooted"],
-                   f"claims.{ca}.flags": ["auxiliary_input", "not_raw_anchored"],
-                   f"claims.{cb}.flags": ["class_mismatch", "not_raw_anchored", "not_raw_rooted"],
+    return L, 10, {f"claims.{legacy}.status": "unchecked", f"claims.{legacy}.headline_eligible": False,
+                   f"claims.{legacy}.flags": ["not_raw_rooted"], f"claims.{legacy}.counted_checks": [],
+                   f"claims.{ca}.flags": ["auxiliary_input"],
+                   f"claims.{cb}.flags": ["class_mismatch", "not_raw_rooted"],
                    f"claims.{cb}.derived_class": "combined",
-                   "claims.c0001.flags": ["not_raw_rooted"], "classes.planck.claims": [legacy, ca]}
+                   "claims.c0001.flags": [], "classes.planck.claims": [legacy, ca]}
 
 
 @case
@@ -553,8 +562,8 @@ def withdrawn_superseded_compressed_extension():
     pend = L.claim(A, 8, planck(knobs__theory__accuracy="g"), verified=None)
     return L, 10, {f"claims.{w}.status": "withdrawn", f"claims.{old}.status": "superseded",
                    f"claims.{new}.status": "unchecked", f"claims.{cz}.status": "unverifiable",
-                   f"claims.{cz}.verified": False, f"claims.{cz}.flags": ["compressed", "not_raw_anchored"],
-                   f"claims.{ext}.flags": ["extension_model", "not_raw_anchored"],
+                   f"claims.{cz}.verified": False, f"claims.{cz}.flags": ["compressed"],
+                   f"claims.{ext}.flags": ["extension_model"],
                    f"claims.{fail}.status": "pending_verification", f"claims.{fail}.verified": False,
                    f"claims.{pend}.verified": None, "counts.claims_active": 6,
                    "level_mix.compressed": 1, "level_mix.tod": 4, "level_mix.spectra_multifreq": 1}
@@ -629,12 +638,15 @@ def headline_recipe_gls():
 
 
 @case
-def needs_ranking_with_exploration():
+def needs_ranking_v12():
+    """§9.1 order: checks (0-1 counted), unreplicated stages (upstream first), classes with no eligible
+    claim, disputes, missing required splits, unconfirmed availability findings, the calibration;
+    every 4th item an idea (most votes first). A blocked class generates no needs."""
     L = Ledger()
     c_old = L.claim(A, 1, planck())                                   # 0 counted
     c_one = L.claim(B, 2, planck(knobs__theory__accuracy="one"))      # 1 counted
     L.check(C, 3, c_one, ident(67.33))
-    c_rep = _rep_claim(L, D, 4)                                       # replicated: no need
+    c_rep = _rep_claim(L, D, 4)                                       # replicated: no check need
     c_dis = L.claim(E, 7, planck(knobs__theory__accuracy="dis"))     # disputed
     L.check(F, 8, c_dis, ident(67.60))
     i1 = L.idea(A, 9, "Try HyRec vs CosmoRec", "planck")
@@ -642,11 +654,25 @@ def needs_ranking_with_exploration():
     for t, h in ((C, 11), (D, 12), (E, 13)):
         L.vote(t, h, i2)
     L.vote(C, 14, i1)
-    L.vote(C, 15, i1)  # duplicate vote from the same token counts once
-    return L, 20, {"needs": [f"check:{c_old}", f"check:{c_one}", "anchor:bao-distances", f"idea:{i2}",
-                             "anchor:nuclear-rates", "anchor:cmb-bandpowers", "claim:bao-early-rd",
-                             f"idea:{i1}", "claim:ground-cmb", "claim:rd-free", f"dispute:{c_dis}", "baseline"],
-                   f"claims.{c_rep}.status": "replicated", f"claims.{c_dis}.status": "disputed"}
+    L.vote(C, 15, i1)  # a second vote from the same token counts once
+    blk = L.availability(D, 16, "act-tod", ["ground-cmb"], "cmb-maps", "blocks_class")
+    L.availability(E, 17, "act-tod", ["ground-cmb"], "cmb-maps", "blocks_class", confirms=blk)
+    L.availability(F, 18, "lens-sims", ["cmb-lensing"], "cmb-lensing-reconstruction", "limits_replication",
+                   status="missing_support_inputs")
+    return L, 20, {
+        "needs_head": [f"check:{c_old}", f"check:{c_one}", "stage:bao-redshifts", f"idea:{i2}", "stage:cmb-maps",
+                       "stage:dh-abundance", "stage:nuclear-rates", f"idea:{i1}", "stage:bao-clustering"],
+        "needs_tail": ["split:rd-free:bao-tracer-and-redshift", "availability:lens-sims", "calibration:planck-pr3-baseline"],
+        "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb"],
+        "needs_by_id.stage:cmb-maps.kind": "stage", "needs_by_id.stage:cmb-maps.tier": "heavy",
+        "needs_by_id.stage:cmb-maps.brief": "producer",
+        "needs_by_id.stage:cmb-maps.slots": {"free_producer": 1, "free_reproduction": 2},
+        "needs_by_id.claim:bao-early-rd.quantity": "H0", "needs_by_id.availability:lens-sims.brief": "scout",
+        "needs_by_id.split:planck:cmb-half-mission-null.kind": "split",
+        f"needs_by_id.dispute:{c_dis}.brief": "sceptic",
+        f"claims.{c_rep}.status": "replicated", f"claims.{c_dis}.status": "disputed",
+        "classes.ground-cmb.state": "blocked",
+    }
 
 
 def _rep_claim(L, t, h):
@@ -657,7 +683,8 @@ def _rep_claim(L, t, h):
 
 
 @case
-def needs_leases():
+def needs_leases_non_heavy():
+    """§9.2: an optional courtesy lease, one holder, default 24 h; leased items are listed last."""
     L = Ledger()
     c1 = L.claim(A, 1, planck())
     c2 = L.claim(B, 2, planck(knobs__theory__accuracy="two"))
@@ -667,11 +694,347 @@ def needs_leases():
     L.lease(D, 1, f"check:{c2}", h=2)                     # expired
     l3 = L.lease(E, 12, f"check:{c3}", h=48)              # consumed by a check
     L.check(E, 13, c3, ident(67.33), lease_id=l3)
-    L.lease(F, 14, "anchor:cmb-bandpowers", h=72)         # active
-    return L, 20, {"needs": [f"check:{c2}", f"check:{c3}", "anchor:bao-distances", "anchor:nuclear-rates",
-                             "claim:bao-early-rd", "claim:ground-cmb", "claim:planck", "claim:rd-free",
-                             "baseline", f"check:{c1}", "anchor:cmb-bandpowers"],
-                   "needs.9.leased_until": at(34), "needs.10.leased_until": at(86)}
+    L.lease(F, 14, "claim:rd-free", h=72)                 # active
+    return L, 20, {"needs_head": [f"check:{c2}", f"check:{c3}"],
+                   "needs_tail": [f"check:{c1}", "claim:rd-free"],
+                   f"needs_by_id.check:{c1}.leased_until": at(34), "needs_by_id.claim:rd-free.leased_until": at(86),
+                   f"needs_by_id.check:{c1}.in_progress": 1, f"needs_by_id.check:{c2}.in_progress": 0}
+
+
+@case
+def needs_capacity_heavy_first():
+    """§9.8: heavy needs are offered first to a token whose latest lease declares a heavy facility."""
+    L = Ledger()
+    c = L.claim(A, 1, planck())
+    L.lease(G, 2, f"check:{c}", facility="hpc")
+    return L, 10, {"needs_head": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
+                   "needs_by_id.stage:cmb-maps.in_progress": 0}, {"needs_token": G}
+
+
+@case
+def needs_capacity_heavy_last():
+    """§9.8: for a token without a heavy facility, heavy needs come after the rest."""
+    L = Ledger()
+    c = L.claim(A, 1, planck())
+    L.lease(G, 2, f"check:{c}", facility="laptop")
+    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates", "stage:bao-clustering"],
+                   "needs_tail": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction",
+                                  f"check:{c}"]}, \
+        {"needs_token": G}
+
+
+# --------------------------------------------------------------------------- v1.2: classes (§2)
+def _lensing_chain(L):
+    mp, _ = _stage(L, D, 1, "cmb-maps", TOD, MAP_OK, checks=0, shards=MAP_SHARDS)
+    rec, _ = _stage(L, E, 2, "cmb-lensing-reconstruction", [from_claim(mp, "cmb-maps", "D")], REC_OK, checks=0,
+                    shards=REC_SHARDS)
+    spec, _ = _stage(L, F, 3, "cmb-lensing-spectrum", [from_claim(rec, "cmb-lensing-reconstruction", "E")], SPEC_OK, checks=0)
+    lik, _ = _stage(L, G, 4, "cmb-lensing-likelihood", [from_claim(spec, "cmb-lensing-spectrum", "F")], None, checks=0)
+    bp, _ = _stage(L, tok("H"), 5, "cmb-bandpowers", [from_claim(mp, "cmb-maps", "D")], BP_OK, checks=0)
+    clik, _ = _stage(L, tok("J"), 6, "cmb-likelihood", [from_claim(bp, "cmb-bandpowers", "H")], None, checks=0)
+    return mp, rec, spec, lik, bp, clik
+
+
+def _h0_from(inputs, value=67.5, **knobs):
+    a = generic(value, 0.8, inputs, knobs, level="tod", cfg="h0from" + "".join(i["sha256"][:4] for i in inputs))
+    return a
+
+
+@case
+def v12_derived_class_precedence():
+    """§2: lensing first (the maps behind a reconstruction do not count as primary CMB); a Planck
+    primary-CMB likelihood; BAO with BBN r_d (inverse ladder included); full shape; mixtures."""
+    L = Ledger()
+    mp, rec, spec, lik, bp, clik = _lensing_chain(L)
+    ob = L.claim(tok("K"), 7, _omega_b(), cls="bao-early-rd", quantity="omega_b", units="dimensionless")
+    lens = L.claim(A, 8, _h0_from([from_claim(lik, "cmb-lensing-likelihood", "G")]), cls="cmb-lensing", depends_on=[ob])
+    pl = L.claim(B, 9, _h0_from([from_claim(clik, "cmb-likelihood", "J")]), cls="planck")
+    mix = L.claim(C, 10, _h0_from([from_claim(clik, "cmb-likelihood", "J"), from_claim(lik, "cmb-lensing-likelihood", "G")]),
+                  cls="planck")
+    bao = L.claim(tok("M"), 11, _bao_only(tag="m"), cls="bao-early-rd", depends_on=[ob])
+    ladder = _bao_only(tag="n")
+    ladder["inputs"].append(inp("sn-survey-images", "raw", "n"))
+    ladder["knobs"]["sn"] = {"sample": "des-sn5yr", "version": "dovekie", "calibration": "uncalibrated"}
+    inv = L.claim(tok("N"), 12, ladder, cls="bao-early-rd", depends_on=[ob])
+    fs = L.claim(tok("P"), 13, rdfree(), cls="rd-free")
+    return L, 20, {f"claims.{lens}.derived_class": "cmb-lensing", f"claims.{pl}.derived_class": "planck",
+                   f"claims.{mix}.derived_class": "combined", f"claims.{mix}.flags": ["class_mismatch"],
+                   f"claims.{bao}.derived_class": "bao-early-rd", f"claims.{inv}.derived_class": "bao-early-rd",
+                   f"claims.{fs}.derived_class": "rd-free", f"claims.{rec}.derived_class": "cmb-lensing",
+                   f"claims.{mp}.derived_class": "planck", f"claims.{lens}.chain": [mp, rec, spec, lik, ob]}
+
+
+# --------------------------------------------------------------------------- v1.2: stages (§5)
+@case
+def v12_lensing_stage_keys():
+    """§5 frozen keys for the lensing stages; cmb-lensing-likelihood uses the §2 value tests."""
+    L = Ledger()
+    mp, rec, spec, lik, bp, clik = _lensing_chain(L)
+    good, bad = [], []
+    for ptype, target, inputs, ok_m, bad_m in (
+            ("cmb-lensing-reconstruction", rec, [from_claim(mp, "cmb-maps", "D")], REC_OK, dict(REC_OK, curl_null_pte=0.001)),
+            ("cmb-lensing-spectrum", spec, [from_claim(rec, "cmb-lensing-reconstruction", "E")], SPEC_OK,
+             dict(SPEC_OK, rms_dev_over_sigma=0.2))):
+        for i, m in enumerate((ok_m, bad_m)):
+            a = product(ptype, inputs, tag=f"chk{i}", metrics=m)
+            a["knobs"]["theory"]["accuracy"] = f"lens-{i}"
+            (good if i == 0 else bad).append(L.check(tok("QR"[i]), 30 + i + len(good) * 2, target, a,
+                                                     verified=None if ptype in ("cmb-lensing-reconstruction",) else True))
+    la = product("cmb-lensing-likelihood", [from_claim(spec, "cmb-lensing-spectrum", "F")], tag="chk")
+    la["knobs"]["theory"]["code"] = "CLASS"
+    kl = L.check(tok("S"), 40, lik, la)
+    return L, 50, {f"checks.{good[0]}.agrees": True, f"checks.{bad[0]}.agrees": False,
+                   f"checks.{good[0]}.tolerance.kind": "stage:cmb-lensing-reconstruction",
+                   f"checks.{good[1]}.agrees": True, f"checks.{bad[1]}.agrees": False,
+                   f"checks.{good[1]}.tolerance.kind": "stage:cmb-lensing-spectrum",
+                   f"checks.{kl}.tolerance.kind": "identical", f"checks.{kl}.agrees": True}
+
+
+# --------------------------------------------------------------------------- v1.2: heavy stages (§9)
+def _sample_for(L, cid, ptype):
+    from core import heavy as HV
+    obj = next(o for o in L.objects if o["id"] == cid)
+    return HV.product_sample(obj, ptype, L.commits[cid], rules.load_config())["shards"]
+
+
+def _shard_check(L, token, h, target, ptype, shard_ids, metrics, *, lease_id=None, tag="", passes=True):
+    a = product(ptype, TOD, tag=f"ss{tag}", metrics=None)
+    a["knobs"]["theory"]["accuracy"] = f"shard-{tag}"
+    extra = {"shard_results": [{"shard_id": s, "pass": passes, "metrics": metrics} for s in shard_ids]}
+    if lease_id:
+        extra["lease_id"] = lease_id
+    return L.check(token, h, target, a, check_type="shard_sample", verified=None, **extra)
+
+
+@case
+def v12_shard_sample_reproduction():
+    """§9.5: the hub draws k = ceil(0.15 x 12) = 2 shards; a shard_sample check covering them with
+    passing results counts as a reproduction (verified = null for heavy stages)."""
+    L = Ledger(auto_onboard=False)
+    L.onboard(A, 0.5)
+    lp = L.lease(A, 1, "stage:cmb-maps", slot="producer", method="mA", facility="hpc")
+    mp = L.claim(A, 2, product("cmb-maps", TOD, tag="A", metrics=MAP_OK, shards=MAP_SHARDS), quantity="product:cmb-maps",
+                 units="n/a", verified=None, lease_id=lp)
+    sample = _sample_for(L, mp, "cmb-maps")
+    lb = L.lease(B, 3, "stage:cmb-maps", slot="reproduction", method="mB", facility="cluster")
+    lc = L.lease(C, 3.5, "stage:cmb-maps", slot="reproduction", method="mC", facility="cluster")
+    kb = _shard_check(L, B, 4, mp, "cmb-maps", sample, MAP_OK, lease_id=lb, tag="B")
+    kc = _shard_check(L, C, 5, mp, "cmb-maps", sample + [MAP_SHARDS[0]], MAP_OK, lease_id=lc, tag="C")
+    L.objects[-1]["payload"]["analysis"]["knobs"]["theory"]["code"] = "CLASS"   # implementation-independent
+    kd = _shard_check(L, D, 6, mp, "cmb-maps", sample, MAP_OK, tag="D")        # unleased, no slot free
+    return L, 10, {f"claims.{mp}.verified": None, f"claims.{mp}.status": "replicated",
+                   f"claims.{mp}.sample.shards": sample, "slots.stage:cmb-maps.sample.shards": sample,
+                   f"checks.{kb}.counted": True, f"checks.{kc}.counted": True, f"checks.{kb}.verified": None,
+                   f"checks.{kb}.tolerance.kind": "shard_sample:cmb-maps", f"checks.{kd}.counted": False,
+                   f"claims.{mp}.flags": []}
+
+
+@case
+def v12_shard_sample_coverage_and_failures():
+    """§9.5: missing a sampled shard, or a shard result failing §5, makes the check disagree."""
+    L = Ledger()
+    mp = L.claim(A, 2, product("cmb-maps", TOD, tag="A", metrics=MAP_OK, shards=MAP_SHARDS), quantity="product:cmb-maps",
+                 units="n/a", verified=None)
+    sample = _sample_for(L, mp, "cmb-maps")
+    k_missing = _shard_check(L, B, 3, mp, "cmb-maps", sample[:1], MAP_OK, tag="B")
+    k_bad = _shard_check(L, C, 4, mp, "cmb-maps", sample, dict(MAP_OK, null_chi2_pte=0.001), tag="C")
+    nosample = L.claim(D, 5, product("cmb-maps", TOD, tag="D", metrics=MAP_OK, shards=MAP_SHARDS),
+                       quantity="product:cmb-maps", units="n/a", verified=None)
+    del L.commits[nosample]   # ingest has not supplied the pre-ingestion commit: no sample yet
+    return L, 10, {f"checks.{k_missing}.agrees": False, f"checks.{k_bad}.agrees": False,
+                   f"claims.{mp}.status": "disputed", f"claims.{mp}.flags": ["unleased_heavy"],
+                   f"claims.{nosample}.sample": None,
+                   f"claims.{nosample}.flags": ["duplicate_fingerprint", "unleased_heavy"]}
+
+
+@case
+def v12_heavy_slots_leases_refusals():
+    """§9.3: producer/reproduction slots, split production over disjoint shards, slot_unavailable,
+    duplicate_method, heartbeat liveness (72 h) and the max_days cap (30 d); co-producers do not reproduce."""
+    L = Ledger(auto_onboard=False)
+    L.onboard(A, 0.5)
+    need = "stage:bao-redshifts"
+    l1 = L.lease(A, 1, need, slot="producer", method="mA", facility="cluster", shards=["tile:1", "tile:2"])
+    l2 = L.lease(B, 2, need, slot="producer", method="mB", facility="cluster", shards=["tile:3"])
+    l3 = L.lease(C, 3, need, slot="producer", method="mC", facility="cluster", shards=["tile:2"])
+    l4 = L.lease(D, 4, need, slot="producer", method="mD", facility="cluster")
+    l5 = L.lease(E, 5, need, slot="reproduction", method="mA", facility="cluster")
+    l6 = L.lease(E, 6, need, slot="reproduction", method="mE", facility="cluster")
+    l7 = L.lease(F, 10, need, slot="reproduction", method="mF", facility="laptop")       # never beats
+    l8 = L.lease(G, 20, need, slot="reproduction", method="mG", facility="cluster")
+    L.heartbeat(E, 50, l6, 0.4)
+    l9 = L.lease(tok("J"), 100, need, slot="reproduction", method="mJ", facility="hpc")  # l7 expired at 82 h
+    L.heartbeat(E, 110, l6, 0.8)
+    rs = product("bao-redshifts", [inp("desi-dr1-spectra", "raw")], tag="A", metrics=None,
+                 shards=["tile:1", "tile:2", "tile:3"], level="spectra_raw")
+    prod = L.claim(A, 20, rs, quantity="product:bao-redshifts", units="n/a", cls="bao-early-rd", verified=None, lease_id=l1)
+    co = product("bao-redshifts", [inp("desi-dr1-spectra", "raw")], tag="B", metrics=RS_OK, level="spectra_raw")
+    co["knobs"]["theory"]["accuracy"] = "co"
+    k_co = L.check(B, 21, prod, co, verified=None)
+    re = product("bao-redshifts", [inp("desi-dr1-spectra", "raw")], tag="E", metrics=RS_OK, level="spectra_raw")
+    re["knobs"]["theory"]["code"] = "CLASS"
+    k_e = L.check(E, 115, prod, re, verified=None, lease_id=l6)
+    lk = L.lease(tok("K"), 1, "stage:cmb-lensing-reconstruction", slot="producer", method="mK", facility="hpc")
+    for day in range(2, 36, 2):
+        L.heartbeat(tok("K"), day * 24, lk, day / 40)
+    return L, 36 * 24, {
+        "slots.stage:bao-redshifts.refused": {l3: "slot_unavailable", l4: "slot_unavailable",
+                                              l5: "duplicate_method", l8: "slot_unavailable"},
+        "slots.stage:bao-redshifts.leases.0.state": "fulfilled", "slots.stage:bao-redshifts.leases.1.state": "expired",
+        "slots.stage:bao-redshifts.leases.2.state": "fulfilled", "slots.stage:bao-redshifts.leases.3.state": "expired",
+        "slots.stage:bao-redshifts.leases.4.lease_id": l9, "slots.stage:bao-redshifts.leases.2.progress": 0.8,
+        "slots.stage:cmb-lensing-reconstruction.leases.0.state": "expired",
+        "slots.stage:cmb-lensing-reconstruction.free_producer": 1,
+        f"checks.{k_co}.counted": False, f"checks.{k_e}.counted": True, f"claims.{prod}.flags": [],
+    }
+
+
+@case
+def v12_unleased_heavy_work():
+    """§9.6: unleased heavy work is accepted and flagged; it counts only if a slot of its kind was free."""
+    L = Ledger()
+    first = L.claim(A, 1, product("cmb-lensing-reconstruction", TOD, tag="A", metrics=REC_OK, shards=REC_SHARDS),
+                    quantity="product:cmb-lensing-reconstruction", units="n/a", cls="cmb-lensing", verified=None)
+    second = L.claim(B, 2, product("cmb-lensing-reconstruction", TOD, tag="B", metrics=REC_OK, shards=REC_SHARDS),
+                     quantity="product:cmb-lensing-reconstruction", units="n/a", cls="cmb-lensing", verified=None)
+    return L, 10, {f"claims.{first}.flags": ["unleased_heavy"], f"claims.{second}.flags": ["duplicate_fingerprint", "unleased_heavy"],
+                   "slots.stage:cmb-lensing-reconstruction.free_producer": 0}
+
+
+# --------------------------------------------------------------------------- v1.2: mirror (§10)
+@case
+def v12_product_counts_only_when_mirrored():
+    """§10: a product counts toward replication only once the hub copy is complete."""
+    L = Ledger()
+    ok, _ = _stage(L, D, 1, "cmb-bandpowers", TOD, BP_OK)
+    pend, _ = _stage(L, E, 3, "cmb-bandpowers", [inp("planck-pr3-tod-lfi", "raw")], BP_OK, mirror="pending")
+    fail, _ = _stage(L, F, 5, "cmb-bandpowers", [inp("planck-pr3-tod-hfi", "raw", "x")], BP_OK, mirror="failed")
+    L.mirrors[fail]["error"] = "hash mismatch on shard"
+    absent, _ = _stage(L, G, 7, "cmb-bandpowers", [inp("planck-pr3-tod-hfi", "raw", "y")], BP_OK, mirror=None)
+    return L, 20, {f"claims.{ok}.status": "replicated", f"claims.{ok}.mirror.state": "mirrored",
+                   f"claims.{pend}.status": "unchecked", f"claims.{fail}.status": "unchecked",
+                   f"claims.{fail}.mirror": {"state": "failed", "error": "hash mismatch on shard"},
+                   f"claims.{absent}.mirror": {"state": "pending"}}
+
+
+# --------------------------------------------------------------------------- v1.2: class fields (§6)
+@case
+def v12_class_fields():
+    """§6: state, overlaps, chain_depth, consistency, extensions; no chi2/PTE outside recipe mode."""
+    L = Ledger()
+    c = _replicated_h0(L)
+    ext = L.claim(D, 4, planck(67.0, 1.0, model="LCDM+Neff", knobs__theory__accuracy="neff"))
+    L.check(E, 5, ext, planck(67.05, 1.0, model="LCDM+Neff", knobs__theory__code="CLASS", knobs__theory__accuracy="neff"))
+    L.check(F, 6, ext, planck(66.95, 1.0, model="LCDM+Neff", knobs__theory__accuracy="neff2"))
+    bp, _ = _stage(L, G, 7, "cmb-bandpowers", TOD, BP_OK)
+    return L, 20, {
+        "classes.planck.state": "active", "classes.rd-free.state": "empty",
+        "classes.planck.overlaps": ["cmb-lensing", "ground-cmb"], "classes.combined.overlaps": [],
+        "classes.planck.chain_depth": [{"stage": "cmb-maps", "status": "none"},
+                                       {"stage": "cmb-bandpowers", "status": "replicated"},
+                                       {"stage": "cmb-likelihood", "status": "none"}],
+        "classes.planck.extensions": {"LCDM+Neff": {"value": 67.0, "sigma": 1.0}},
+        "classes.planck.representative": {"value": 67.31, "sigma": 0.54},
+        "classes.planck.consistency.worst_sigma": None, "classes.planck.consistency.tests.0.status": "missing",
+        "headline": {"mode": "class_table_only"}, f"claims.{ext}.headline_eligible": False,
+    }
+
+
+# --------------------------------------------------------------------------- v1.2: availability (§7)
+@case
+def v12_availability_states():
+    """§7: unconfirmed, confirmed by another token (blocks the class), closed only when a token other
+    than the closer confirms the closing post; same-key posts are the same finding."""
+    L = Ledger()
+    a1 = L.availability(D, 1, "act-tod", ["ground-cmb"], "cmb-maps", "blocks_class")
+    a2 = L.availability(E, 2, "act-tod", ["ground-cmb"], "cmb-maps", "blocks_class", confirms=a1)
+    a3 = L.availability(F, 3, "planck-sims-partial", ["planck"], "cmb-maps", "limits_replication", status="partial")
+    L.availability(G, 4, "planck-sims-partial", ["planck"], "cmb-maps", "limits_replication", status="partial", confirms=a3)
+    a5 = L.availability(D, 5, "act-tod", ["ground-cmb"], "cmb-maps", "blocks_class")         # same key: merged
+    a6 = L.availability(D, 6, "spt-tod", ["ground-cmb"], "cmb-maps", "blocks_class")
+    L.availability(D, 7, "spt-tod", ["ground-cmb"], "cmb-maps", "blocks_class", confirms=a6)  # own token: no
+    a8 = L.availability(tok("H"), 8, "planck-sims-partial", ["planck"], "cmb-maps", "limits_replication",
+                        status="partial", closes=a3)
+    L.availability(tok("H"), 9, "planck-sims-partial", ["planck"], "cmb-maps", "limits_replication",
+                   status="partial", confirms=a8)                                              # closer itself: no
+    L.availability(tok("J"), 10, "planck-sims-partial", ["planck"], "cmb-maps", "limits_replication",
+                   status="partial", confirms=a8)                                              # closes it
+    return L, 20, {
+        f"availability.{a1}.state": "confirmed", f"availability.{a1}.confirmations": 1,
+        f"availability.{a1}.posts": [a1, a2, a5], f"availability.{a6}.state": "unconfirmed",
+        f"availability.{a3}.state": "closed", f"availability.{a3}.closed_at": at(10),
+        f"availability.{a3}.closing_post": a8,
+        "classes.ground-cmb.state": "blocked", "classes.ground-cmb.blocked_by": [a1],
+        "availability_summary": {"classes_blocked": 1, "classes_total": 5, "steps_restricted": 0},
+        "needs_by_id.availability:spt-tod.target": a6, "needs_absent": ["availability:act-tod", "claim:ground-cmb"],
+    }
+
+
+# --------------------------------------------------------------------------- v1.2: tensions (§8)
+def _tension(value, split=None, kind="internal", compares=None, tag="t", sigma=0.1):
+    a = planck(value, sigma, knobs__theory__accuracy=f"tension-{tag}")
+    t = {"kind": kind, "metric": "parameter_shift_shared_data", "significance_sigma": value,
+         "compares": compares or [{"label": "half 1"}, {"label": "half 2"}]}
+    if split:
+        t["split_id"] = split
+    return a, t
+
+
+@case
+def v12_tensions_and_consistency():
+    """§8: significance agreement (|d sigma| <= 0.5), required-split tests, the >= 3 sigma warning;
+    a reference-only published side is allowed in a between-instrument comparison."""
+    L = Ledger()
+    c = _replicated_h0(L)
+    a, t = _tension(3.2, split="cmb-half-mission-null", compares=[{"label": "HM1", "object_id": c}, {"label": "HM2"}])
+    tn = L.claim(D, 4, a, quantity="tension:planck-half-mission", units="sigma", tension=t)
+    b1, _ = _tension(3.0, tag="t1")
+    b1["knobs"]["theory"]["code"] = "CLASS"
+    L.check(E, 5, tn, b1)
+    b2, _ = _tension(3.6, tag="t2")
+    L.check(F, 6, tn, b2)
+    ref = inp("act-dr6-mflike", "likelihood", "ref")
+    a2, t2 = _tension(1.0, kind="between_instruments", tag="x",
+                      compares=[{"label": "Planck", "object_id": c}, {"label": "ACT DR6", "dataset_id": "act-dr6-mflike",
+                                                                       "reference_only": True}])
+    a2["inputs"].append(ref)
+    tx = L.claim(G, 7, a2, quantity="tension:planck-vs-act", units="sigma", tension=t2)
+    d1, _ = _tension(1.7, tag="x1")
+    d1["inputs"].append(ref)
+    kx = L.check(tok("H"), 8, tx, d1)
+    return L, 20, {
+        f"claims.{tn}.status": "replicated", f"checks.{kx}.agrees": False, f"claims.{tx}.status": "disputed",
+        f"claims.{tx}.flags": [], f"tensions.{tn}.classes": ["planck"], f"tensions.{tn}.significance_sigma": 3.2,
+        f"tensions.{tx}.kind": "between_instruments", f"tensions.{tx}.label": "Planck vs ACT DR6",
+        "classes.planck.consistency.warning": True, "classes.planck.consistency.worst_sigma": 3.2,
+        "classes.planck.consistency.tests.2": {"split_id": "cmb-half-mission-null", "tension_claim": tn,
+                                               "status": "replicated", "significance_sigma": 3.2},
+        "classes.planck.consistency.tests.0.status": "missing",
+        f"claims.{c}.flags": ["consistency_warning"], f"claims.{c}.headline_eligible": True,
+        "classes.planck.representative": {"value": 67.31, "sigma": 0.54},
+        "needs_absent": ["split:planck:cmb-half-mission-null"],
+    }
+
+
+# --------------------------------------------------------------------------- v1.2: gate (§9.9)
+@case
+def v12_first_claim_gate():
+    """§9.9: a verified calibration baseline, or a counted check of another token's NON-calibration
+    claim, opens the gate; checks of calibration claims do not."""
+    L = Ledger(auto_onboard=False)
+    L.onboard(A, 1)
+    ca = L.claim(A, 2, planck())
+    cal_b = L.onboard(C, 3)
+    L.check(B, 4, cal_b, calibration(67.28, knobs__theory__code="CLASS", knobs__theory__accuracy="onboard-C"))
+    cb = L.claim(B, 5, planck(67.35, knobs__theory__accuracy="b"))
+    L.check(D, 6, ca, ident(67.33))
+    cd = L.claim(D, 7, planck(67.30, knobs__theory__accuracy="d"))
+    far = L.claim(E, 8, calibration(67.9), quantity="calibration:planck-pr3-baseline")   # outside 0.1 sigma
+    ce = L.claim(E, 9, planck(67.32, knobs__theory__accuracy="e"))
+    return L, 20, {f"claims.{ca}.status": "unchecked", f"claims.{cb}.status": "pending_verification",
+                   f"claims.{cd}.status": "unchecked", f"claims.{far}.status": "unchecked",
+                   f"claims.{ce}.status": "pending_verification"}
+
 
 
 # =========================================================================== static cases
@@ -722,7 +1085,7 @@ def vocab_unknown_units_and_quantity():
     p = _claim(units="km/s/Mpc/h")
     q = _claim(quantity="anchor:not-an-anchor", units="x")
     return [("claim", p, [], [("vocab_unknown", "/units")], []),
-            ("claim", q, [], [("vocab_unknown", "/quantity")], [])]
+            ("claim", q, [], [("schema_invalid", "/quantity"), ("vocab_unknown", "/quantity")], [])]
 
 
 @static_case
@@ -791,9 +1154,11 @@ def not_raw_rooted_inputs():
                                       "sha256": sha("bp"), "role": "product", "from_claim": "c0001"}]
     ref = _claim()
     ref["analysis"]["inputs"].append(inp("planck-pr3-plik", "reference"))
-    stage = _claim(product("cmb-maps", [inp("planck-pr3-tod-hfi", "raw")]), quantity="product:cmb-maps", units="n/a")
+    stage = _claim(product("cmb-maps", [inp("planck-pr3-tod-hfi", "raw")], shards=MAP_SHARDS),
+                   quantity="product:cmb-maps", units="n/a")
     stage_bad = _claim(product("cmb-maps", [inp("planck-pr3-tod-hfi", "raw")]), quantity="product:cmb-skies", units="n/a")
-    return [("claim", v1, [], [("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")], []),
+    return [("claim", v1, [], [("not_raw_rooted", "/analysis/knobs/cmb/tau"),
+                               ("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")], []),
             ("claim", _claim(calibration(67.31), quantity="calibration:planck-pr3-baseline"), [], [], []),
             ("claim", raw_bad, [], [("not_raw_rooted", "/analysis/inputs/0/dataset_id")], []),
             ("claim", prod_missing, [], [("schema_invalid", "/analysis/inputs/2/from_claim")], []),
@@ -904,16 +1269,27 @@ def attachment_integrity():
 
 
 @static_case
-def tau_low_ell_exception():
-    g = _claim()
-    g["analysis"]["knobs"]["cmb"]["tau"] = "gaussian:0.054,0.007"
-    b = _claim()
-    b["analysis"]["knobs"]["cmb"]["tau"] = "free"
-    z = _claim()
-    z["analysis"]["knobs"]["cmb"]["tau"] = "gaussian:0.054,0"
-    return [("claim", g, [], [], []),
-            ("claim", b, [], [("vocab_unknown", "/analysis/knobs/cmb/tau")], []),
-            ("claim", z, [], [("vocab_unknown", "/analysis/knobs/cmb/tau")], [])]
+def tau_rules():
+    """§1.6: own_lowl; gaussian listed as an auxiliary input; lowl_EE_official only in calibration runs."""
+    def with_tau(tau, aux=False, **kw):
+        p = _claim(**kw) if "analysis" not in kw else _claim(kw.pop("analysis"), **kw)
+        p["analysis"]["knobs"]["cmb"]["tau"] = tau
+        if aux:
+            p["analysis"]["inputs"].append(inp("other", "auxiliary", "-tau-prior"))
+        return p
+    chk = copy.deepcopy(CHECK0)                      # official likelihoods + lowl_EE_official
+    tau = "/analysis/knobs/cmb/tau"
+    return [("claim", with_tau("own_lowl"), [], [], []),
+            ("claim", with_tau("gaussian:0.054,0.007", aux=True), [], [], []),
+            ("claim", with_tau("gaussian:0.054,0.007"), [], [("not_raw_rooted", tau)], []),
+            ("claim", with_tau("lowl_EE_official"), [], [("not_raw_rooted", tau)], []),
+            ("claim", with_tau("lowl_EE_official", analysis=calibration(), quantity="calibration:planck-pr3-baseline"), [], [], []),
+            ("claim", with_tau("free"), [], [("vocab_unknown", tau)], []),
+            ("claim", with_tau("gaussian:0.054,0"), [], [("vocab_unknown", tau)], []),
+            ("check", chk, [], [], [], {"target_quantity": "calibration:planck-pr3-baseline"}),
+            ("check", chk, [], [], []),           # target unknown: left to ingest
+            ("check", chk, [], [("not_raw_rooted", tau), ("not_raw_rooted", "/analysis/inputs/0/role"),
+                                ("not_raw_rooted", "/analysis/inputs/1/role")], [], {"target_quantity": "H0"})]
 
 
 @static_case
@@ -928,18 +1304,6 @@ def personal_host_is_warning_only():
     return [("claim", a, [], [], ["personal_host"]), ("claim", b, [], [], ["personal_host"]),
             ("claim", c, [_att("updated.yaml", content)], [], ["personal_host"]),
             ("claim", _claim(), [], [], [])]
-
-
-@static_case
-def anchor_result_required():
-    a = _anchor_analysis()
-    p = _claim(a, quantity="anchor:planck-bandpowers", units="sigma")
-    q = _claim(a, quantity="anchor:planck-bandpowers", units="sigma", anchor_result=dict(ANCHOR_OK))
-    del q["anchor_result"]["slope_b_err"]
-    r = _claim(a, quantity="anchor:planck-bandpowers", units="sigma", anchor_result=ANCHOR_OK)
-    return [("claim", p, [], [("schema_invalid", "/anchor_result")], []),
-            ("claim", q, [], [("schema_invalid", "/anchor_result/slope_b_err")], []),
-            ("claim", r, [], [], [])]
 
 
 @static_case
@@ -962,6 +1326,86 @@ def checks_preregs_and_minor_kinds():
             ("withdrawal", {"kind": "withdrawal", "target": "c0001", "reason": "short"}, [], [("schema_invalid", "/reason")], [])]
 
 
+# --------------------------------------------------------------------------- v1.2: static
+@static_case
+def v12_raw_rooted_checks():
+    """§1.8: checks must be raw-rooted too, except checks of calibration claims."""
+    chk = copy.deepcopy(CHECK0)
+    chk["analysis"]["knobs"]["cmb"]["tau"] = "own_lowl"
+    rooted = copy.deepcopy(chk)
+    rooted["analysis"]["inputs"] = planck()["inputs"]
+    return [("check", chk, [], [("not_raw_rooted", "/analysis/inputs/0/role"), ("not_raw_rooted", "/analysis/inputs/1/role")],
+             [], {"target_quantity": "H0"}),
+            ("check", chk, [], [], [], {"target_quantity": "calibration:planck-pr3-baseline"}),
+            ("check", rooted, [], [], [], {"target_quantity": "H0"})]
+
+
+@static_case
+def v12_product_sizes_and_shards():
+    """§1.9 storage limits (decimal GB of products[].size); §9.4 heavy products list their shards."""
+    def prod(ptype, size, shards=None, q=None):
+        return _claim(product(ptype, TOD, tag=f"{size}", size=size, shards=shards), quantity=q or f"product:{ptype}", units="n/a")
+    return [("claim", prod("cmb-bandpowers", 60 * 10 ** 9), [], [("product_too_large", "/analysis/products/0/size")], []),
+            ("claim", prod("cmb-bandpowers", 3 * 10 ** 9), [], [("shard_too_large", "/analysis/products/0/size")], []),
+            ("claim", prod("cmb-maps", 30 * 10 ** 9, MAP_SHARDS), [], [], []),
+            ("claim", prod("cmb-maps", 10 ** 6), [], [("schema_invalid", "/analysis/products/0/shards")], []),
+            ("claim", prod("cmb-maps", 10 ** 6, ["sky_tile:1"]), [],
+             [("vocab_unknown", "/analysis/products/0/shards/0/shard_id")], [])]
+
+
+@static_case
+def v12_heavy_lease_fields():
+    """§9.3: a lease on a heavy need gives slot, method and facility; hours is ignored."""
+    ok = {"kind": "lease", "need_id": "stage:cmb-maps", "slot": "producer", "facility": "hpc",
+          "method": {"summary": "own map-making", "planned_fingerprint": sha("m")}}
+    return [("lease", ok, [], [], []),
+            ("lease", {"kind": "lease", "need_id": "stage:cmb-maps"}, [],
+             [("schema_invalid", "/slot"), ("schema_invalid", "/method"), ("schema_invalid", "/facility")], []),
+            ("lease", {"kind": "lease", "need_id": "stage:cmb-bandpowers", "hours": 24}, [], [], []),
+            ("heartbeat", {"kind": "heartbeat", "lease_id": "l0001", "progress": 0.5}, [], [], []),
+            ("heartbeat", {"kind": "heartbeat", "lease_id": "l0001", "progress": 1.5}, [], [("schema_invalid", "/progress")], [])]
+
+
+@static_case
+def v12_tension_claims():
+    """§8: tension claims; a reference_only side may be a published product; internal splits are named."""
+    a, t = _tension(2.1, split="cmb-half-mission-null")
+    ok = _claim(a, quantity="tension:planck-hm", units="sigma", tension=t)
+    a2, t2 = _tension(1.0, kind="between_instruments", compares=[{"label": "Planck"}, {"label": "ACT", "dataset_id": "act-dr6-mflike",
+                                                                                       "reference_only": True}])
+    a2["inputs"].append(inp("act-dr6-mflike", "likelihood", "r"))
+    ref_ok = _claim(a2, quantity="tension:planck-act", units="sigma", tension=t2)
+    t3 = copy.deepcopy(t2)
+    t3["compares"][1]["reference_only"] = False
+    ref_bad = _claim(copy.deepcopy(a2), quantity="tension:planck-act", units="sigma", tension=t3)
+    a4, t4 = _tension(2.0, split="not-a-split")
+    bad_split = _claim(a4, quantity="tension:x", units="sigma", tension=t4)
+    a5, t5 = _tension(2.0, split="cmb-half-mission-null")
+    t5["significance_sigma"] = 2.5
+    mism = _claim(a5, quantity="tension:y", units="sigma", tension=t5)
+    return [("claim", ok, [], [], []), ("claim", ref_ok, [], [], []),
+            ("claim", ref_bad, [], [("not_raw_rooted", "/analysis/inputs/2/role")], []),
+            ("claim", bad_split, [], [("vocab_unknown", "/tension/split_id")], []),
+            ("claim", mism, [], [("schema_invalid", "/analysis/value")], [])]
+
+
+@static_case
+def v12_analysis_priors():
+    """§1.7: structured priors in analysis.priors on H0 / theta must be flat and wide enough."""
+    def with_priors(pr):
+        p = _claim()
+        p["analysis"]["priors"] = pr
+        return p
+    return [("claim", with_priors({"H0": {"shape": "flat", "min": 20, "max": 100}}), [], [], []),
+            ("claim", with_priors({"H0": {"shape": "flat", "min": 60, "max": 80}}), [],
+             [("local_h0_information", "/analysis/priors/H0")], []),
+            ("claim", with_priors({"H0": {"shape": "gaussian", "mean": 73, "sigma": 1}}), [],
+             [("local_h0_information", "/analysis/priors/H0")], []),
+            ("claim", with_priors({"theta_MC_100": {"shape": "flat", "min": 1.040, "max": 1.042}}), [],
+             [("local_h0_information", "/analysis/priors/theta_MC_100")], []),
+            ("claim", with_priors({"ombh2": {"shape": "gaussian", "mean": 0.0224, "sigma": 0.0002}}), [], [], [])]
+
+
 # =========================================================================== machinery
 def get_path(obj, path: str):
     for part in path.split("."):
@@ -978,6 +1422,19 @@ def check_expect(status: dict, needs: list, expect: dict) -> list[str]:
         try:
             if path == "needs":
                 got = [n["need_id"] for n in needs]
+            elif path == "needs_head":   # the first len(want) need ids, in order
+                got = [n["need_id"] for n in needs][:len(want)]
+            elif path == "needs_tail":   # the last len(want) need ids, in order
+                got = [n["need_id"] for n in needs][-len(want):]
+            elif path == "needs_absent":  # none of these need ids (or id prefixes) appear
+                ids = [n["need_id"] for n in needs]
+                got = [w for w in want if any(i == w or i.startswith(w + ":") for i in ids)]
+                want = []
+            elif path.startswith("needs_by_id."):
+                rest = path[len("needs_by_id."):]
+                nid, _, sub = rest.partition(".")
+                item = {n["need_id"]: n for n in needs}[nid]
+                got = get_path(item, sub) if sub else item
             elif path.startswith("needs."):
                 got = get_path(needs, path[len("needs."):])
             else:
@@ -994,8 +1451,9 @@ def run_case(objects, reruns, spec, cfg):
     now = rules.parse_ts(spec["now"])
     status = rules.evaluate(objects, reruns, now, cfg, ledger_commit=spec.get("ledger_commit", ""),
                             meta=spec.get("meta"), recipe=spec.get("recipe"),
-                            previous_status=spec.get("previous_status"))
-    return status, rules.needs(status, objects, now, cfg)
+                            previous_status=spec.get("previous_status"),
+                            mirrors=spec.get("mirrors"), ingest_commits=spec.get("ingest_commits"))
+    return status, rules.needs(status, objects, now, cfg, token_id=spec.get("needs_token"))
 
 
 def _static_rows(fn):
@@ -1013,7 +1471,7 @@ def main(argv: list[str]) -> int:
         L, now_h, expect = res[0], res[1], res[2]
         extra = res[3] if len(res) > 3 else {}
         spec = {"description": (fn.__doc__ or name.replace("_", " ")).strip(), "now": at(now_h),
-                "ledger_commit": "0" * 40, **extra}
+                "ledger_commit": "0" * 40, **L.spec(), **extra}
         status, nd = run_case(L.objects, L.reruns, spec, cfg)
         bad = check_expect(status, nd, expect)
         if bad:
@@ -1024,12 +1482,14 @@ def main(argv: list[str]) -> int:
         files[d / "case.json"] = rules.dumps(spec)
         files[d / "expect.json"] = rules.dumps(expect)
         files[d / "expected_status.json"] = rules.dumps(status)
-        if any(k == "needs" or k.startswith("needs.") for k in expect):
+        if any(k.startswith("needs") for k in expect):
             files[d / "expected_needs.json"] = rules.dumps(nd)
     for name, fn in STATIC.items():
         rows = []
-        for kind, payload, atts, errs, warns in _static_rows(fn):
-            got = validate.static(kind, payload, atts)
+        for row in _static_rows(fn):
+            kind, payload, atts, errs, warns = row[:5]
+            kwargs = row[5] if len(row) > 5 else {}
+            got = validate.static(kind, payload, atts, **kwargs)
             gw = validate.warnings(kind, payload, atts)
             got_cf = [(e["code"], e["field"]) for e in got]
             if errs is not None and got_cf != list(errs):
@@ -1039,7 +1499,7 @@ def main(argv: list[str]) -> int:
             rows.append({"kind": kind, "payload": payload, "attachments": atts,
                          "expected_errors": [{"code": c, "field": f} for c, f in got_cf] if errs is None
                          else [{"code": c, "field": f} for c, f in errs],
-                         "expected_warnings": warns})
+                         "expected_warnings": warns, **({"kwargs": kwargs} if kwargs else {})})
         files[HERE / "static" / f"{name}.json"] = rules.dumps(rows)
     if problems:
         print("\n".join(problems))

@@ -1,0 +1,467 @@
+{
+  "availability": {},
+  "availability_summary": {
+    "classes_blocked": 0,
+    "classes_total": 5,
+    "steps_restricted": 0
+  },
+  "checks": {
+    "k0001": {
+      "agrees": true,
+      "counted": false,
+      "independence": "none",
+      "overlap": "identical",
+      "reasons": [
+        "the token holds a producer lease on this need (a co-producer, not a reproduction)",
+        "unleased_heavy: no reproduction slot was free when it was ingested"
+      ],
+      "tolerance": {
+        "kind": "stage:bao-redshifts"
+      },
+      "verified": null
+    },
+    "k0002": {
+      "agrees": true,
+      "counted": true,
+      "independence": "implementation",
+      "overlap": "identical",
+      "reasons": [],
+      "tolerance": {
+        "kind": "stage:bao-redshifts"
+      },
+      "verified": null
+    }
+  },
+  "claims": {
+    "c0001": {
+      "chain": [],
+      "counted_checks": [],
+      "derived_class": "planck",
+      "fingerprint": "a01f0b8310d6067105081f139501004e0199e1f98362dd3c0b3dd1c17e5fa43c",
+      "flags": [],
+      "headline_eligible": false,
+      "reasons": [
+        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "status": "unchecked",
+      "verified": true
+    },
+    "c0002": {
+      "chain": [],
+      "counted_checks": [
+        "k0002"
+      ],
+      "derived_class": "bao-early-rd",
+      "fingerprint": "bc5da5d0b4a03580f80120e8d776dd261185a24806b5f2818b93400a5d7bcf89",
+      "flags": [],
+      "headline_eligible": false,
+      "mirror": {
+        "locations": [
+          "hub://products/c0002"
+        ],
+        "state": "mirrored"
+      },
+      "reasons": [
+        "1 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
+      ],
+      "sample": {
+        "product_claim": "c0002",
+        "seed": "ef0935077b9456f1a734495c020bc0d27774e7b1f3af81da345ea93fc3e047a9",
+        "shards": [
+          "tile:1"
+        ]
+      },
+      "status": "unchecked",
+      "verified": null
+    }
+  },
+  "classes": {
+    "bao-early-rd": {
+      "chain_depth": [
+        {
+          "stage": "bao-redshifts",
+          "status": "in_progress"
+        },
+        {
+          "stage": "bao-clustering",
+          "status": "none"
+        },
+        {
+          "stage": "bao-distances",
+          "status": "none"
+        },
+        {
+          "stage": "dh-abundance",
+          "status": "none"
+        },
+        {
+          "stage": "nuclear-rates",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bbn-dh-system-scatter",
+            "status": "missing"
+          },
+          {
+            "split_id": "bbn-dpg-rate-experiment-vs-theory",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-galactic-cap",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-pre-vs-post-reconstruction",
+            "status": "missing"
+          },
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "cmb-lensing",
+        "rd-free"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "cmb-lensing": {
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-reconstruction",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-spectrum",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-lensing-likelihood",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "lens-curl-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-estimator-temperature-vs-polarisation",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-foreground-hardening",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-multipole-range",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-random-field-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "lens-reconstruction-vs-peak-smoothing",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd",
+        "planck"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "combined": {
+      "claims": [],
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "ground-cmb": {
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "planck"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "planck": {
+      "chain_depth": [
+        {
+          "stage": "cmb-maps",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-bandpowers",
+          "status": "none"
+        },
+        {
+          "stage": "cmb-likelihood",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "cmb-AL-free",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-frequency-channels",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-half-mission-null",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-low-vs-high-ell",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-sky-fraction",
+            "status": "missing"
+          },
+          {
+            "split_id": "cmb-spectrum-type",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "cmb-lensing",
+        "ground-cmb"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    },
+    "rd-free": {
+      "chain_depth": [
+        {
+          "stage": "bao-redshifts",
+          "status": "in_progress"
+        },
+        {
+          "stage": "bao-clustering",
+          "status": "none"
+        }
+      ],
+      "claims": [],
+      "consistency": {
+        "tests": [
+          {
+            "split_id": "bao-tracer-and-redshift",
+            "status": "missing"
+          }
+        ],
+        "warning": false,
+        "worst_sigma": null
+      },
+      "extensions": {},
+      "n_replicated": 0,
+      "overlaps": [
+        "bao-early-rd"
+      ],
+      "representative": null,
+      "spread": {},
+      "state": "empty"
+    }
+  },
+  "counts": {
+    "availability": 0,
+    "checks": 2,
+    "checks_counted": 1,
+    "checks_critique": 0,
+    "checks_verified": 0,
+    "claims": 2,
+    "claims_active": 2,
+    "claims_disputed": 0,
+    "claims_post_hoc": 0,
+    "claims_prereg": 2,
+    "claims_replicated": 0,
+    "heartbeats": 19,
+    "ideas": 0,
+    "leases": 10,
+    "observations": 0,
+    "preregs": 2,
+    "tensions": 0,
+    "votes": 0,
+    "withdrawals": 0
+  },
+  "events": [],
+  "generated_at": "2027-01-06T00:00:00Z",
+  "headline": {
+    "mode": "class_table_only"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "level_mix": {
+    "abundance": 0,
+    "catalogue": 0,
+    "compressed": 0,
+    "distances": 0,
+    "exfor": 0,
+    "images": 0,
+    "maps": 0,
+    "nuclear": 0,
+    "spectra_cmbonly": 0,
+    "spectra_multifreq": 1,
+    "spectra_raw": 1,
+    "tod": 0
+  },
+  "rules_version": "1.2.0",
+  "slots": {
+    "stage:bao-redshifts": {
+      "free_producer": 0,
+      "free_reproduction": 1,
+      "in_progress": 0,
+      "leases": [
+        {
+          "facility": "cluster",
+          "lease_id": "l0001",
+          "progress": 0.0,
+          "shards": [
+            "tile:1",
+            "tile:2"
+          ],
+          "slot": "producer",
+          "state": "fulfilled",
+          "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "facility": "cluster",
+          "lease_id": "l0002",
+          "progress": 0.0,
+          "shards": [
+            "tile:3"
+          ],
+          "slot": "producer",
+          "state": "expired",
+          "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+        },
+        {
+          "facility": "cluster",
+          "lease_id": "l0006",
+          "progress": 0.8,
+          "slot": "reproduction",
+          "state": "fulfilled",
+          "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+        },
+        {
+          "facility": "laptop",
+          "lease_id": "l0007",
+          "progress": 0.0,
+          "slot": "reproduction",
+          "state": "expired",
+          "token_id": "FFFFFFFFFFFFFFFFFFFFFFFFFF"
+        },
+        {
+          "facility": "hpc",
+          "lease_id": "l0009",
+          "progress": 0.0,
+          "slot": "reproduction",
+          "state": "expired",
+          "token_id": "JJJJJJJJJJJJJJJJJJJJJJJJJJ"
+        }
+      ],
+      "refused": {
+        "l0003": "slot_unavailable",
+        "l0004": "slot_unavailable",
+        "l0005": "duplicate_method",
+        "l0008": "slot_unavailable"
+      },
+      "sample": {
+        "product_claim": "c0002",
+        "seed": "ef0935077b9456f1a734495c020bc0d27774e7b1f3af81da345ea93fc3e047a9",
+        "shards": [
+          "tile:1"
+        ]
+      },
+      "slots_total": 3,
+      "stage": "bao-redshifts"
+    },
+    "stage:cmb-lensing-reconstruction": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [
+        {
+          "facility": "hpc",
+          "lease_id": "l0010",
+          "progress": 0.75,
+          "slot": "producer",
+          "state": "expired",
+          "token_id": "KKKKKKKKKKKKKKKKKKKKKKKKKK"
+        }
+      ],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-lensing-reconstruction"
+    },
+    "stage:cmb-maps": {
+      "free_producer": 1,
+      "free_reproduction": 2,
+      "in_progress": 0,
+      "leases": [],
+      "refused": {},
+      "slots_total": 3,
+      "stage": "cmb-maps"
+    }
+  },
+  "tensions": {}
+}

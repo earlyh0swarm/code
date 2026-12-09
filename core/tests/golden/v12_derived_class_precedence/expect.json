@@ -1,0 +1,20 @@
+{
+  "claims.c0002.derived_class": "planck",
+  "claims.c0004.derived_class": "cmb-lensing",
+  "claims.c0016.chain": [
+    "c0002",
+    "c0004",
+    "c0006",
+    "c0008",
+    "c0014"
+  ],
+  "claims.c0016.derived_class": "cmb-lensing",
+  "claims.c0018.derived_class": "planck",
+  "claims.c0020.derived_class": "combined",
+  "claims.c0020.flags": [
+    "class_mismatch"
+  ],
+  "claims.c0022.derived_class": "bao-early-rd",
+  "claims.c0024.derived_class": "bao-early-rd",
+  "claims.c0026.derived_class": "rd-free"
+}

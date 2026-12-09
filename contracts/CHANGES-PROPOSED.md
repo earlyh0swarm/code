@@ -172,3 +172,30 @@ All additive; every v1 `rerun_result` stays valid. Full proposed schema:
     Replication between independent producers (rules.md §8.3) remains the main check for heavy stages.
 
 **WS1 status after the v1.1.1 integration (coordinator decisions applied):** items 1, 2 and the `sn.calibration` part of 13 are done in this branch. Also fixed here: the relay and the kit now merge `core.validate.warning_items()` with `static()`, and core's `dh-abundance` metric is `dlog_dh_over_sigma`, the kit's name (a test now guards the two lists). Still open, and blocking before M4: 3 (freeze the stage-metric names and say where checkers post them; WS7 bundles depend on it), 5 (the `evaluate`/`needs`/`load_config` signatures in api.md §6, so ingest has a contract for `ledger_commit`/`previous_status`), 6 (recipe format, needed to switch the headline to `recipe` mode) and 4 (`dataset_id` for product inputs, which every chain claim must fill). The rest can wait for v1.2.
+
+## WS1 (core), rules v1.2.0
+
+**Final core signatures** (WS1 item 5; please put these in api.md §6):
+
+```python
+validate.static(kind, payload, attachments, *, target_quantity=None) -> list[Error]
+validate.warning_items(kind, payload, attachments) -> list[dict]
+rules.evaluate(objects, reruns, now, config, *, ledger_commit="", meta=None, recipe=None,
+               previous_status=None, mirrors=None, ingest_commits=None) -> dict
+rules.needs(status, objects, now, config, *, token_id=None) -> list[dict]
+rules.lease_refusal(lease, objects_before, config) -> None | "slot_unavailable" | "duplicate_method"
+rules.load_config(path=None, recipe=None) -> RulesConfig
+```
+
+`mirrors` (§10) and `ingest_commits` (the commit before each object's ingestion, which seeds §9.5) are inputs only ingest has. `target_quantity` is a check's target quantity: checks of calibration claims are exempt from §1.8 and may use `lowl_EE_official`.
+
+1. **Fixture `claim_rejected_release_overlap.json`** predates §1.6. Its H0 claim uses `lowl_EE_official`, so core also returns `not_raw_rooted` at `/analysis/knobs/cmb/tau` (rules order puts it third). Proposal: add that entry to `expected_errors`, or set the fixture's tau to `own_lowl` so it keeps testing §1.2/§1.3/§1.8 only.
+2. **Shard size.** `common.schema.json#/$defs/shard` has no `size`, so `shard_too_large` can fire only for an unsharded product, which counts as one shard. Proposal: an optional `size` (bytes) on shards.
+3. **§1.6 error code.** Core reports τ violations as `not_raw_rooted` (provenance). A dedicated `tau_not_allowed` would read better.
+4. **Class chains and stage home classes** (which stages make up each class's `chain_depth`, and which class a product claim belongs to) are core constants. Proposal: `vocab.class_chains` and `vocab.stage_home`.
+5. **§9.9 wording.** "Checks of calibration claims count only toward this gate" contradicts the bullet that requires a check of a non-calibration claim. Core follows the bullet.
+6. **Facility on preregs.** §9.8 mentions "latest lease or prereg", but the prereg schema has no `facility`. Core uses the latest lease.
+7. **Heavy need ids.** Core uses one need per heavy stage, `stage:<type>`. Several products of one stage share its slots, and the sample is drawn per product. Per-product needs (e.g. `stage:<type>:<n>`) would need an id scheme.
+8. **Checks of tensions** inherit the target's `reference_only` sides in the engine. Static cannot see them, so it skips §1.8 for checks whose `target_quantity` is `tension:*`.
+
+Blocking for M4: 1 (the fixture), 4 (class chains in vocab) and the recipe format (earlier item 6).

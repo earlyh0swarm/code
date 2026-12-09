@@ -1,0 +1,14 @@
+{
+  "needs_by_id.check:c0002.in_progress": 1,
+  "needs_by_id.check:c0002.leased_until": "2026-12-02T10:00:00Z",
+  "needs_by_id.check:c0004.in_progress": 0,
+  "needs_by_id.claim:rd-free.leased_until": "2026-12-04T14:00:00Z",
+  "needs_head": [
+    "check:c0004",
+    "check:c0006"
+  ],
+  "needs_tail": [
+    "check:c0002",
+    "claim:rd-free"
+  ]
+}
