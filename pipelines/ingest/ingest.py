@@ -143,6 +143,9 @@ class Ledger:
         kind = obj["kind"]
         self.next_num[kind] = max(self.next_num.get(kind, 1), int(oid[1:]) + 1)
 
+    def peek(self, kind: str) -> str:
+        return f"{KIND_PREFIX[kind]}{self.next_num.get(kind, 1):04d}"
+
     def allocate(self, kind: str) -> str:
         n = self.next_num.get(kind, 1)
         self.next_num[kind] = n + 1
@@ -384,7 +387,11 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             check_targets(kind, payload, token_id, led)
             # Ingest-time refusals that depend on ledger state (slot_unavailable, duplicate_method, idea_limit).
-            errs = core.admit(kind, payload, token_id, [led.objects[k] for k in sorted(led.objects)], now, config)
+            provisional = {"id": led.peek(kind), "kind": kind, "token_id": token_id, "submission_id": sid,
+                           "received_at": env["received_at"], "ingested_at": iso(now),
+                           "ledger_base_commit": base_commit, "payload": payload}
+            errs = core.admit(kind, payload, token_id, [led.objects[k] for k in sorted(led.objects)], now, config,
+                              obj=provisional)
             if errs:
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
@@ -481,7 +488,8 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
     # Rules engine, then derive each submission's state.
     objects = [led.objects[k] for k in sorted(led.objects)]
     mirrors = load_mirrors(ledger_root)
-    status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit)
+    status_doc = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=base_commit,
+                               meta=led.meta)
     attach_last_digest(status_doc, ledger_root)
     new_events = events_feed.append(ledger_root, status_doc, objects, mirrors, iso(now))
     res.events = len(new_events)

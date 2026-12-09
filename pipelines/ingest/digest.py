@@ -49,7 +49,8 @@ def evaluate(ledger_root: Path, now: datetime, core: Any) -> tuple[dict, list[di
     reruns = {p.stem: read_json(p) for p in sorted((ledger_root / "reruns").glob("*.json"))}
     mirrors = load_mirrors(ledger_root)
     config = core.load_config(recipe_path((led.meta or {}).get("recipe")))
-    status = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=ledger_head(ledger_root))
+    status = core.evaluate(objects, reruns, now, config, mirrors=mirrors, ledger_commit=ledger_head(ledger_root),
+                           meta=led.meta)
     return attach_last_digest(status, ledger_root), objects, mirrors, config
 
 

@@ -125,11 +125,11 @@ class _StubCore:
         return dict(STUB_LIMITS)
 
     def admit(self, kind: str, payload: dict, token_id: str, objects: list[dict], now: datetime,
-              config: Any) -> list[dict]:
+              config: Any, obj: dict | None = None) -> list[dict]:
         return stub_admit(kind, payload, token_id, objects, now)
 
     def evaluate(self, objects: list[dict], reruns: dict[str, dict], now: datetime, config: Any,
-                 mirrors: dict[str, dict] | None = None, ledger_commit: str = "") -> dict:
+                 mirrors: dict[str, dict] | None = None, ledger_commit: str = "", meta: dict | None = None) -> dict:
         mirrors = mirrors or {}
         slots: dict[str, dict] = {}
         withdrawn = {o["payload"].get("target") for o in objects if o["kind"] == "withdrawal"}
@@ -219,6 +219,11 @@ class _RealCore:
         import core.rules as rules
         import core.validate as validate
         self._fp, self._names, self._rules, self._validate = fp, names, rules, validate
+        try:
+            from core.heavy import lease_refusal
+            self._lease_refusal = lease_refusal
+        except ImportError:
+            self._lease_refusal = None
 
     def display_name(self, token_id: str) -> str:
         return self._names.display_name(token_id)
@@ -268,19 +273,32 @@ class _RealCore:
                 out[key] = out[key] if v is None else v
         return out
 
-    def admit(self, kind, payload, token_id, objects, now, config) -> list[dict]:
+    def admit(self, kind, payload, token_id, objects, now, config, obj: dict | None = None) -> list[dict]:
         fn = getattr(self._rules, "admit", None)
-        if fn is None:   # core v1.2 not landed yet: same rules, implemented here
+        if fn is not None:
+            return list(fn(kind, payload, token_id, objects, now, config))
+        if kind == "lease" and obj is not None and self._lease_refusal is not None:
+            # core v1.2: heavy.lease_refusal(new ledger object, earlier objects, config) -> code | None
+            code = self._lease_refusal(obj, objects, config)
+            return [{"code": code, "field": None, "hint": LEASE_HINTS.get(code, code)}] if code else []
+        if kind in ("idea", "vote"):   # rules.md §12: core has no ingest-time hook yet
+            return stub_idea_limit(kind, payload, token_id, objects)
+        if kind == "lease" and self._lease_refusal is None:
             return stub_admit(kind, payload, token_id, objects, now)
-        return list(fn(kind, payload, token_id, objects, now, config))
+        return []
 
-    def evaluate(self, objects, reruns, now, config, mirrors=None, ledger_commit: str = "") -> dict:
+    def evaluate(self, objects, reruns, now, config, mirrors=None, ledger_commit: str = "",
+                 meta: dict | None = None) -> dict:
         params = inspect.signature(self._rules.evaluate).parameters
         kw: dict[str, Any] = {}
         if "ledger_commit" in params:
             kw["ledger_commit"] = ledger_commit
         if "mirrors" in params:
             kw["mirrors"] = mirrors or {}
+        if "meta" in params and meta is not None:
+            kw["meta"] = meta
+        if "ingest_commits" in params:   # core v1.2: the §9.5 seed input, from each object's ledger_base_commit
+            kw["ingest_commits"] = {o["id"]: o["ledger_base_commit"] for o in objects if o.get("ledger_base_commit")}
         status = self._rules.evaluate(objects, reruns, now, config, **kw)
         if "agents" not in status:   # core before v1.2.1: same rules, computed here
             status["agents"] = stub_agents(objects, status)
@@ -326,6 +344,10 @@ def decode_attachment(att: dict) -> bytes:
 STUB_HEAVY = {"slots": 3, "heartbeat_hours": 72, "max_days": 30,
               "sample_fraction": {"bao-redshifts": 0.10, "cmb-lensing-reconstruction": 0.20, "cmb-maps": 0.15}}
 STUB_STORAGE = {"max_shard_gb": 2, "max_product_gb": 50}
+LEASE_HINTS = {
+    "duplicate_method": "an active or fulfilled lease on this need already plans this method",
+    "slot_unavailable": "no free slot of that kind on this heavy need",
+}
 STUB_LIMITS = {"writes_per_minute": 30, "claims_per_day": 20}   # rules_v1.yaml limits.* (rules.md §11)
 STUB_CHECKS_OWED_PER_CLAIM = 2                                   # needs.checks_owed_per_claim
 

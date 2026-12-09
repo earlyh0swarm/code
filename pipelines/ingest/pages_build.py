@@ -51,7 +51,8 @@ def aggregate(ledger: Path, work: Path, commit: str, now: datetime, core=None) -
     core = core or core_bridge.load()
     objects, reruns, meta = load_ledger(ledger)
     config = core.load_config(recipe_path(meta.get("recipe")))
-    status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit)
+    status = core.evaluate(objects, reruns, now, config, mirrors=load_mirrors(ledger), ledger_commit=commit,
+                           meta=meta)
     attach_last_digest(status, ledger)
     status["generated_at"], status["ledger_commit"] = iso(now), commit
     needs = {"generated_at": iso(now), "ledger_commit": commit,
