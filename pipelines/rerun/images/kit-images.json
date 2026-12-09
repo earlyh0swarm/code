@@ -1,0 +1,6 @@
+{
+  "_comment": "Published kit images, pinned by digest. Filled in at first publish (ref = <registry>/<name>:<tag>@sha256:<digest>). Until then environment.yml bundles fail with build_failed; Dockerfile and image: bundles are unaffected.",
+  "cmb": {"ref": null, "dockerfile": "images/cmb/Dockerfile"},
+  "bao": {"ref": null, "dockerfile": "images/bao/Dockerfile"},
+  "bbn": {"ref": null, "dockerfile": "images/bbn/Dockerfile"}
+}

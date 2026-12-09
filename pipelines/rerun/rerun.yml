@@ -1,0 +1,123 @@
+# Spot-check rerun (contracts/api.md section 7).
+# Deployed as .github/workflows/rerun.yml in the `reruns` repo, which holds
+# no secrets. Dispatched by the ingest workflow with one object_id.
+#
+# Repository variables (Settings > Variables, not secrets):
+#   H0E_LEDGER_REPO  owner/ledger   public ledger repo
+#   H0E_CODE_REPO    owner/code     public code repo (runner scripts, contracts)
+#   H0E_CODE_SHA     40-hex commit  pinned commit of the code repo to run
+#
+# Trust boundary: every step below is trusted code from the pinned code
+# commit. The submitted bundle runs only inside `docker run --network none`.
+# Inputs reach shell steps through env vars, never through ${{ }} in scripts.
+
+name: rerun
+
+on:
+  workflow_dispatch:
+    inputs:
+      object_id:
+        description: "Ledger object to spot-check (claim c#### or check k####)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: rerun-${{ inputs.object_id }}
+  cancel-in-progress: false
+
+jobs:
+  spotcheck:
+    runs-on: ubuntu-24.04
+    # Backstop only: per-class limits (45 min, ground-cmb 120 min) are
+    # enforced around `docker run` by rerun.py and score as `timeout`.
+    timeout-minutes: 170
+    env:
+      OBJECT_ID: ${{ inputs.object_id }}
+      LEDGER_REPO: ${{ vars.H0E_LEDGER_REPO }}
+      CODE_REPO: ${{ vars.H0E_CODE_REPO }}
+      CODE_SHA: ${{ vars.H0E_CODE_SHA }}
+    steps:
+      - name: Check inputs
+        run: |
+          set -euo pipefail
+          [[ "$OBJECT_ID" =~ ^[ck][0-9]{4,}$ ]] || { echo "::error::bad object_id"; exit 1; }
+          [[ "$CODE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::H0E_CODE_SHA must be a full commit sha"; exit 1; }
+          [[ "$LEDGER_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::bad H0E_LEDGER_REPO"; exit 1; }
+          [[ "$CODE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::bad H0E_CODE_REPO"; exit 1; }
+          # `runner` context is not available in job-level env, so set it here.
+          echo "H0E=$RUNNER_TEMP/h0e" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP"/h0e/{work,cache,data}
+
+      # Anonymous clones of public repos: no token is used or stored.
+      - name: Fetch trusted runner code (pinned commit)
+        run: |
+          set -euo pipefail
+          git init -q "$H0E/code"
+          cd "$H0E/code"
+          git fetch -q --depth 1 "https://github.com/$CODE_REPO" "$CODE_SHA"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$CODE_SHA"
+
+      - name: Fetch ledger object and attachments (read-only)
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --filter=blob:none --no-checkout \
+            "https://github.com/$LEDGER_REPO" "$H0E/ledger"
+          cd "$H0E/ledger"
+          git sparse-checkout set --no-cone \
+            "$(python3 "$H0E/code/pipelines/rerun/rerun.py" ledger-paths --object-id "$OBJECT_ID")"
+          git checkout -q
+          python3 "$H0E/code/pipelines/rerun/rerun.py" ledger-paths \
+            --object-id "$OBJECT_ID" --ledger "$H0E/ledger" > "$H0E/paths.txt"
+          git sparse-checkout set --no-cone --stdin < "$H0E/paths.txt"
+          echo "LEDGER_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Prepare bundle (hash-check attachments)
+        id: prepare
+        run: |
+          python3 "$H0E/code/pipelines/rerun/rerun.py" prepare \
+            --ledger "$H0E/ledger" --object-id "$OBJECT_ID" --work "$H0E/work"
+
+      # Cache keyed by data sha256s only; contents are re-verified below.
+      - name: Restore data cache
+        id: restore
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ${{ runner.temp }}/h0e/cache
+          key: ${{ steps.prepare.outputs.cache_key }}
+
+      - name: Fetch data and re-verify every sha256
+        id: fetch
+        run: |
+          python3 "$H0E/code/pipelines/rerun/rerun.py" fetch \
+            --work "$H0E/work" --cache "$H0E/cache" --data "$H0E/data"
+
+      - name: Spot check (networkless container)
+        run: |
+          python3 "$H0E/code/pipelines/rerun/rerun.py" run \
+            --work "$H0E/work" --data "$H0E/data" --engine docker --cpus 4 --memory 14g
+
+      - name: Score
+        if: always()
+        run: |
+          python3 "$H0E/code/pipelines/rerun/score.py" \
+            --work "$H0E/work" --out "$H0E/rerun_result.json"
+          cat "$H0E/rerun_result.json"
+
+      - name: Save data cache (verified files only)
+        if: steps.fetch.outputs.data_ok == 'true' && steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ${{ runner.temp }}/h0e/cache
+          key: ${{ steps.prepare.outputs.cache_key }}
+
+      - name: Upload rerun_result artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rerun_result-${{ inputs.object_id }}
+          path: ${{ runner.temp }}/h0e/rerun_result.json
+          if-no-files-found: error
+          retention-days: 90

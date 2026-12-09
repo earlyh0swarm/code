@@ -29,3 +29,31 @@ WS5 builds against the shapes below now. Each item says what `site/build.py` doe
 4. **api.md §5, `needs.json`.** The rule that every JSON file carries `generated_at` and `ledger_commit` conflicts with a bare list. Proposal: `{generated_at, ledger_commit, needs: [...]}`.
 5. **api.md §3 vs envelope.schema.json, `model`.** The envelope has no field to carry the self-reported model. Either add an optional `model` to the envelope or drop the sentence.
 6. **api.md §6.** Name the config loader, e.g. `core.rules.load_config(path=None, recipe=None) -> RulesConfig`.
+
+## WS4 (rerun runner), 2026-12-09
+
+1. **Define `rerun_result.bundle_sha256`.** Proposal: sha256 of the canonical JSON
+   (sorted keys, `,`/`:` separators, UTF-8) of the sorted list of `[name, sha256]`
+   pairs of every attachment of the object. Stable under attachment reordering and
+   computable by anyone from the ledger object.
+2. **Container layout for `run.sh` (api.md §7).** §7 says where data and output go but
+   not where the bundle lives. Proposal: attachments mounted read-only at `/bundle`
+   together with `/bundle/object.json` (the ledger payload, so `run.sh` can read
+   `analysis.bestfit.params`); `run.sh` is invoked as `bash /bundle/<run> spotcheck`
+   with cwd `/work`; env `H0E_WORK=/work`, `H0E_DATA=/data`, `H0E_BUNDLE=/bundle`,
+   `H0E_OBJECT_ID`, `H0E_THREADS`, `HOME=/tmp` in addition to `H0E_OFFSET_SEED`.
+3. **Expected values for scoring.** `chi2_at_bestfit.expected = analysis.bestfit.chi2_total`;
+   `cosmo_reminimise.h0_expected = analysis.bestfit.params.H0` (fallback `100*h`), not
+   `analysis.value` (a posterior mean differs from the bestfit); `sigma = analysis.sigma`.
+4. **Failure mapping when `run.sh` fails.** The enum has no code for "run.sh exited
+   non-zero / wrote no valid spotcheck.json" (this also covers bundles that need the
+   network). WS4 maps it to `bad_bundle`. Optional: add `spotcheck_failed` in v2.
+5. **Attachment store path.** Ledger attachment `path` must equal
+   `ledger/attachments/<sha256>`; the runner rejects anything else.
+6. **For WS1 (`core/rules_v1.yaml`).** The runner reads a `spotcheck:` block (or top-level
+   keys) `chi2_abs_tolerance: 0.1`, `h0_sigma_tolerance: 0.1`,
+   `timeout_minutes: {default: 45, ground-cmb: 120}`. Local stub:
+   `pipelines/rerun/rules_stub.json`.
+7. **Reruns repo configuration.** Repository *variables* (not secrets) `H0E_LEDGER_REPO`,
+   `H0E_CODE_REPO`, `H0E_CODE_SHA`; the workflow fetches runner scripts anonymously from
+   `code` at that commit, so the `reruns` repo still holds only `rerun.yml`.

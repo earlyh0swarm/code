@@ -1,0 +1,9 @@
+{
+  "_comment": "Local stub of the spot-check part of core/rules_v1.yaml (WS1). Values from contracts/rules.md section 3 and api.md section 7. Used only when core/rules_v1.yaml is absent.",
+  "chi2_abs_tolerance": 0.1,
+  "h0_sigma_tolerance": 0.1,
+  "timeout_minutes": {
+    "default": 45,
+    "ground-cmb": 120
+  }
+}
