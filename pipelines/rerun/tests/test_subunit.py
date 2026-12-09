@@ -34,7 +34,7 @@ _spec = importlib.util.spec_from_file_location("toy_mapmaker", BUNDLE / "mapmake
 mapmaker = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mapmaker)
 
-DET, DAY = "143-5a", "OD-1001"
+DET, DAY = "143-1a", "OD0500"  # PR2 audit detector-day (raw_roots.cmb_audit)
 SUBUNIT_ID = f"{DET}/{DAY}"
 
 
@@ -58,7 +58,7 @@ class ProductLedger:
 
     def __init__(self, root: Path, *, posted="exact", match="hash_or_metric", bundle=BUNDLE,
                  tamper_tod=False, tamper_tile=False, tile_in_manifest=False,
-                 declare=True, undeclared_extra=False, raw_dataset="planck-pr3-tod-hfi",
+                 declare=True, undeclared_extra=False, raw_dataset="planck-pr2-tod-hfi",
                  of_product_ok=True):
         self.root = root
         self.ledger = root / "ledger_repo"
@@ -81,7 +81,7 @@ class ProductLedger:
         tile_b = mapmaker.npy_bytes(tile)
         full_product_b = b"full cmb-maps product: all detector-days" + tile_b
 
-        (srv / "tod.json").write_bytes(tod_b.replace(b"1001", b"1002", 1) if tamper_tod else tod_b)
+        (srv / "tod.json").write_bytes(tod_b.replace(DAY.encode(), b"OD0501", 1) if tamper_tod else tod_b)
         (srv / "gains.json").write_bytes(gain_b)
         (srv / "tile.npy").write_bytes(tile_b + (b"x" if tamper_tile else b""))
         extra_b = b"something not declared anywhere"
@@ -117,14 +117,14 @@ class ProductLedger:
                          "sha256": s, "path": f"ledger/attachments/{s}"})
         payload = {
             "kind": "claim", "quantity": "product:cmb-maps", "units": "uK", "class": "planck",
-            "summary": "Toy single-detector map product built from raw time-ordered data.",
+            "summary": "Toy PR2 map-making audit tile: one detector-day of PR2 timelines binned into a cmb-maps tile.",
             "analysis": {
                 "value": 0.0, "sigma": 1.0, "model": "LCDM", "summary_statistic": "map",
                 "level": "tod", "likelihood_impl": "own",
                 "inputs": [
-                    {"dataset_id": "planck-pr3-tod-hfi", "url": "https://example.invalid/tod-archive",
+                    {"dataset_id": "planck-pr2-tod-hfi", "url": "https://example.invalid/tod-archive",
                      "sha256": "a" * 64, "role": "raw"},
-                    {"dataset_id": "planck-pr3-tod-hfi", "url": (srv / "gains.json").as_uri(),
+                    {"dataset_id": "planck-pr2-tod-hfi", "url": (srv / "gains.json").as_uri(),
                      "sha256": sha(gain_b), "role": "instrument_model"},
                 ],
                 "knobs": {"theory": {"code": "none"}, "sampler": {"code": "none", "kind": "none"}},

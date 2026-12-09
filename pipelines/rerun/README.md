@@ -63,13 +63,13 @@ just that unit:
 
 ```json
 {"product_type": "cmb-maps", "kind": "detector-day", "id": "143-5a/OD-1001",
- "raw":  [{"dataset_id": "planck-pr3-tod-hfi", "url": "https://...", "sha256": "..."}],
+ "raw":  [{"dataset_id": "planck-pr2-tod-hfi", "url": "https://...", "sha256": "..."}],
  "tile": {"url": "https://...", "sha256": "<posted tile>", "of_product": "<sha256 of analysis.products[i]>"},
  "output": "tile.npy", "match": "hash_or_metric"}
 ```
 
 1. **Prepare.** The runner checks the declaration:
-   - the raw datasets are listed in `vocab.yaml` `raw_roots`;
+   - the raw datasets are listed in `vocab.yaml` `raw_roots` (for `cmb-maps`, the PR2 timelines of `raw_roots.cmb_audit`);
    - the tile belongs to one of the claim's posted products;
    - every manifest entry is a declared raw file or support input;
    - the posted tile is neither an attachment nor a manifest entry.
