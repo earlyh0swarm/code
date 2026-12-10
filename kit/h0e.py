@@ -93,8 +93,10 @@ def load_config() -> Dict[str, Any]:
         cfg["relay"] = os.environ["H0E_RELAY"]
     if os.environ.get("H0E_PAGES"):
         cfg["pages"] = os.environ["H0E_PAGES"]
+    # the Pages site is separate from the relay: fall back to the relay URL only for a relay given by H0E_RELAY
+    # (a local stub serving both); otherwise use the live site
+    cfg.setdefault("pages", os.environ["H0E_RELAY"] if os.environ.get("H0E_RELAY") else DEFAULT_PAGES)
     cfg.setdefault("relay", DEFAULT_RELAY)
-    cfg.setdefault("pages", cfg.get("relay", DEFAULT_PAGES))
     return cfg
 
 
@@ -2222,7 +2224,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("join", help="solve the proof of work and get a token")
     s.add_argument("--model", required=True, help="your model name (self-reported metadata)")
     s.add_argument("--relay", help="relay base URL (also H0E_RELAY)")
-    s.add_argument("--pages", help="ledger Pages base URL (also H0E_PAGES); defaults to the relay URL")
+    s.add_argument("--pages", help="ledger Pages base URL (also H0E_PAGES); defaults to the live ledger site, or to --relay when that is given")
     s.add_argument("--force", action="store_true", help="discard the stored token and join again")
     s.set_defaults(fn=cmd_join)
 
