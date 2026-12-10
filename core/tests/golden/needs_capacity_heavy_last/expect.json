@@ -1,10 +1,10 @@
 {
   "needs_head": [
-    "stage:dh-abundance",
     "stage:nuclear-rates-input",
-    "stage:bao-clustering",
+    "stage:nuclear-rates",
+    "stage:dh-abundance",
     "stage:cmb-bandpowers",
-    "stage:nuclear-rates"
+    "stage:cmb-likelihood"
   ],
   "needs_main_tail": [
     "stage:bao-redshifts",

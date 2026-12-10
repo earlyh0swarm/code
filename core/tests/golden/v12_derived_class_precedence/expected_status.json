@@ -1679,7 +1679,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.13",
+  "rules_version": "1.3.14",
   "seen_through": [
     "2026-12-01T13:00:00Z",
     "c0022"
@@ -1720,6 +1720,175 @@
       "slots_total": 3,
       "stage": "cmb-maps"
     }
+  },
+  "spine": {
+    "links": [
+      {
+        "also": [
+          "product:nuclear-rates-input"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "rates",
+        "key": "product:nuclear-rates",
+        "label": "Nuclear reaction rates",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "dh",
+        "key": "product:dh-abundance",
+        "label": "Primordial deuterium (D/H)",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "omega_b",
+        "key": "omega_b",
+        "label": "Baryon density from BBN",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0012"
+        ],
+        "values": [
+          {
+            "id": "c0012",
+            "key": true,
+            "quantity": "omega_b",
+            "sigma": 0.0004,
+            "status": "unchecked",
+            "value": 0.02236
+          }
+        ]
+      },
+      {
+        "also": [
+          "product:cmb-likelihood",
+          "theta_star",
+          "omega_c"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "cmb",
+        "key": "product:cmb-bandpowers",
+        "label": "CMB band powers and parameters",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0008"
+        ],
+        "values": [
+          {
+            "id": "c0008",
+            "key": true,
+            "quantity": "product:cmb-bandpowers",
+            "sigma": 1.0,
+            "status": "unchecked",
+            "value": 0.0
+          },
+          {
+            "id": "c0010",
+            "key": false,
+            "quantity": "product:cmb-likelihood",
+            "sigma": 1.0,
+            "status": "unchecked",
+            "value": 0.0
+          }
+        ]
+      },
+      {
+        "also": [
+          "rd_h"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "rd",
+        "key": "rd",
+        "label": "Sound horizon",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": true,
+        "disputed": [],
+        "held": [],
+        "id": "h0",
+        "key": "H0",
+        "label": "Early-universe H0",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0014",
+          "c0016",
+          "c0018",
+          "c0020",
+          "c0022"
+        ],
+        "values": [
+          {
+            "id": "c0014",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.8,
+            "status": "unchecked",
+            "value": 67.5
+          },
+          {
+            "id": "c0016",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.8,
+            "status": "unchecked",
+            "value": 67.5
+          },
+          {
+            "id": "c0018",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.8,
+            "status": "unchecked",
+            "value": 67.5
+          },
+          {
+            "id": "c0020",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.6,
+            "status": "unchecked",
+            "value": 68.5
+          },
+          {
+            "id": "c0022",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 3.0,
+            "status": "unchecked",
+            "value": 66.0
+          }
+        ]
+      }
+    ],
+    "weakest": "rates",
+    "wip_cap": 2
   },
   "tensions": {}
 }

@@ -69,11 +69,13 @@
                 "consistency_warning",
                 "duplicate_fingerprint",
                 "extension_model",
+                "failed_self_test",
                 "local_h0_information",
                 "not_raw_rooted",
                 "personal_host",
                 "post_hoc",
                 "rd_source_cmb",
+                "uninformative",
                 "unleased_heavy",
                 "upstream_superseded"
               ]

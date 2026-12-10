@@ -1,5 +1,5 @@
 {
-  "description": "§9.1 order: checks (0-1 counted), unreplicated stages (upstream first), classes with no eligible\n    claim, disputes, missing required splits, unconfirmed availability findings, the calibration;\n    every 4th item an idea (most votes first). A blocked class generates no needs.",
+  "description": "§9.1 order: checks (0-1 counted), unreplicated stages (upstream first), classes with no eligible\n    claim, disputes, missing required splits, unconfirmed availability findings, the calibration;\n    every 4th item an idea (most votes first). A blocked class generates no needs. v1.3.14: spine needs first.",
   "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
   "mirrors": {},

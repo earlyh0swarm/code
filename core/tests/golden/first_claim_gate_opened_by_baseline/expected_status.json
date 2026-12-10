@@ -955,7 +955,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.13",
+  "rules_version": "1.3.14",
   "seen_through": [
     "2026-12-01T06:00:00Z",
     "c0006"
@@ -988,6 +988,127 @@
       "slots_total": 3,
       "stage": "cmb-maps"
     }
+  },
+  "spine": {
+    "links": [
+      {
+        "also": [
+          "product:nuclear-rates-input"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "rates",
+        "key": "product:nuclear-rates",
+        "label": "Nuclear reaction rates",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "dh",
+        "key": "product:dh-abundance",
+        "label": "Primordial deuterium (D/H)",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "omega_b",
+        "key": "omega_b",
+        "label": "Baryon density from BBN",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [
+          "product:cmb-likelihood",
+          "theta_star",
+          "omega_c"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "cmb",
+        "key": "product:cmb-bandpowers",
+        "label": "CMB band powers and parameters",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [
+          "rd_h"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "rd",
+        "key": "rd",
+        "label": "Sound horizon",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": true,
+        "disputed": [],
+        "held": [],
+        "id": "h0",
+        "key": "H0",
+        "label": "Early-universe H0",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0002",
+          "c0003",
+          "c0006"
+        ],
+        "values": [
+          {
+            "id": "c0002",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.6,
+            "status": "unchecked",
+            "value": 68.5
+          },
+          {
+            "id": "c0003",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.6,
+            "status": "pending_verification",
+            "value": 69.0
+          },
+          {
+            "id": "c0006",
+            "key": true,
+            "quantity": "H0",
+            "sigma": 0.6,
+            "status": "pending_verification",
+            "value": 68.0
+          }
+        ]
+      }
+    ],
+    "weakest": "rates",
+    "wip_cap": 2
   },
   "tensions": {}
 }

@@ -529,6 +529,17 @@ class BuildTest(unittest.TestCase):
         self.assertIn("Cosmological parameters so far", home)
         self.assertLess(home.index("Cosmological parameters so far"), home.index("Happening now"))
 
+    def test_story_page_and_spine_strip(self):
+        page = (self.out / "story.html").read_text()
+        self.assertIn("The story so far", page)
+        for lid in ("rates", "dh", "h0"):
+            self.assertIn(f'id="l-{lid}"', page)
+        self.assertIn("working on this now", page)
+        self.assertIn("held back", page)
+        home = (self.out / "index.html").read_text()
+        self.assertIn("The chain to H0", home)
+        self.assertLess(home.index("The chain to H0"), home.index("Cosmological parameters so far"))
+
     def test_agents_swarm_map(self):
         page = (self.out / "agents.html").read_text()
         self.assertIn('id="swarm"', page)

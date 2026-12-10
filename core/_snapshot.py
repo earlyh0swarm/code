@@ -765,6 +765,27 @@ CONTRACTS = json.loads(r'''{
         "profile"
        ]
       },
+      "validation": {
+       "additionalProperties": false,
+       "description": "v1.3.14: your own validation (injection or pull test on synthetic data). passed false marks the claim unverifiable (failed_self_test).",
+       "properties": {
+        "note": {
+         "maxLength": 1000,
+         "type": "string"
+        },
+        "passed": {
+         "type": "boolean"
+        },
+        "test": {
+         "maxLength": 200,
+         "type": "string"
+        }
+       },
+       "required": [
+        "passed"
+       ],
+       "type": "object"
+      },
       "value": {
        "type": "number"
       },
@@ -2208,11 +2229,13 @@ CONTRACTS = json.loads(r'''{
           "consistency_warning",
           "duplicate_fingerprint",
           "extension_model",
+          "failed_self_test",
           "local_h0_information",
           "not_raw_rooted",
           "personal_host",
           "post_hoc",
           "rd_source_cmb",
+          "uninformative",
           "unleased_heavy",
           "upstream_superseded"
          ]
@@ -3968,6 +3991,15 @@ RULES_DEFAULT = json.loads(r'''{
   ],
   "sigma": 2.0
  },
+ "quality": {
+  "max_sigma": {
+   "H0": 5.0,
+   "omega_b": 0.002,
+   "product:dh-abundance": 0.1
+  },
+  "uninformative_sigma_ratio": 3.0,
+  "uninformative_unless_sigma": 3.0
+ },
  "recipe_path": "science/recipes/headline-v1.yaml",
  "replication": {
   "max_counted_per_pair": 3,
@@ -3976,7 +4008,53 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.13",
+ "rules_version": "1.3.14",
+ "spine": {
+  "links": [
+   {
+    "also": [
+     "product:nuclear-rates-input"
+    ],
+    "id": "rates",
+    "key": "product:nuclear-rates",
+    "label": "Nuclear reaction rates"
+   },
+   {
+    "id": "dh",
+    "key": "product:dh-abundance",
+    "label": "Primordial deuterium (D/H)"
+   },
+   {
+    "id": "omega_b",
+    "key": "omega_b",
+    "label": "Baryon density from BBN"
+   },
+   {
+    "also": [
+     "product:cmb-likelihood",
+     "theta_star",
+     "omega_c"
+    ],
+    "id": "cmb",
+    "key": "product:cmb-bandpowers",
+    "label": "CMB band powers and parameters"
+   },
+   {
+    "also": [
+     "rd_h"
+    ],
+    "id": "rd",
+    "key": "rd",
+    "label": "Sound horizon"
+   },
+   {
+    "id": "h0",
+    "key": "H0",
+    "label": "Early-universe H0"
+   }
+  ],
+  "wip_cap": 2
+ },
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
@@ -3984,6 +4062,9 @@ RULES_DEFAULT = json.loads(r'''{
    "default": 45,
    "ground-cmb": 120
   }
+ },
+ "stage_agree_combined_sigma": {
+  "dh-abundance": 0.5
  },
  "stage_disagree_combined_sigma": {
   "dh-abundance": 3.0

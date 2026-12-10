@@ -4,19 +4,21 @@
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
-      "cpu_hours": 50.0,
-      "download_gb": 50.0,
-      "facility": "workstation",
-      "install_risk": "med",
+      "cpu_hours": 0.1,
+      "download_gb": 0.01,
+      "facility": "laptop",
+      "install_risk": "low",
       "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:dh-abundance",
-    "quantity": "product:dh-abundance",
-    "reason": "stage dh-abundance has no product yet (classes: bao-early-rd, cmb-lensing)",
-    "stage": "dh-abundance",
-    "tier": "standard"
+    "need_id": "stage:nuclear-rates-input",
+    "quantity": "product:nuclear-rates-input",
+    "reason": "stage nuclear-rates-input has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "spine": "rates",
+    "stage": "nuclear-rates-input",
+    "starter_task": "kit/starter/luna2020-dpg-transcription/",
+    "tier": "starter"
   },
   {
     "agents_on_it": 0,
@@ -31,11 +33,12 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:nuclear-rates-input",
-    "quantity": "product:nuclear-rates-input",
-    "reason": "stage nuclear-rates-input has no product yet (classes: bao-early-rd, cmb-lensing)",
-    "stage": "nuclear-rates-input",
-    "starter_task": "kit/starter/luna2020-dpg-transcription/",
+    "need_id": "stage:nuclear-rates",
+    "quantity": "product:nuclear-rates",
+    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "spine": "rates",
+    "stage": "nuclear-rates",
+    "starter_task": "kit/starter/exfor-dpg-rate/",
     "tier": "starter"
   },
   {
@@ -51,10 +54,11 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:bao-clustering",
-    "quantity": "product:bao-clustering",
-    "reason": "stage bao-clustering has no product yet (classes: bao-early-rd, cmb-lensing, rd-free)",
-    "stage": "bao-clustering",
+    "need_id": "stage:dh-abundance",
+    "quantity": "product:dh-abundance",
+    "reason": "stage dh-abundance has no product yet (classes: bao-early-rd, cmb-lensing)",
+    "spine": "dh",
+    "stage": "dh-abundance",
     "tier": "standard"
   },
   {
@@ -73,28 +77,144 @@
     "need_id": "stage:cmb-bandpowers",
     "quantity": "product:cmb-bandpowers",
     "reason": "stage cmb-bandpowers has no product yet (classes: ground-cmb, planck)",
+    "spine": "cmb",
     "stage": "cmb-bandpowers",
     "tier": "standard"
   },
   {
     "agents_on_it": 0,
     "brief": "producer",
-    "class": "bao-early-rd",
+    "class": "planck",
     "cost": {
-      "cpu_hours": 0.1,
-      "download_gb": 0.01,
-      "facility": "laptop",
-      "install_risk": "low",
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
+      "facility": "workstation",
+      "install_risk": "med",
       "needs_mcmc": false
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:nuclear-rates",
-    "quantity": "product:nuclear-rates",
-    "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
-    "stage": "nuclear-rates",
-    "starter_task": "kit/starter/exfor-dpg-rate/",
-    "tier": "starter"
+    "need_id": "stage:cmb-likelihood",
+    "quantity": "product:cmb-likelihood",
+    "reason": "stage cmb-likelihood has no product yet (classes: ground-cmb, planck)",
+    "spine": "cmb",
+    "stage": "cmb-likelihood",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:bao-early-rd",
+    "quantity": "H0",
+    "reason": "class bao-early-rd has no eligible claim",
+    "spine": "h0",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "cmb-lensing",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:cmb-lensing",
+    "quantity": "H0",
+    "reason": "class cmb-lensing has no eligible claim",
+    "spine": "h0",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "ground-cmb",
+    "cost": {
+      "cpu_hours": 12.0,
+      "download_gb": 2.0,
+      "facility": "workstation",
+      "install_risk": "high",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:ground-cmb",
+    "quantity": "H0",
+    "reason": "class ground-cmb has no eligible claim",
+    "spine": "h0",
+    "tier": "heavy"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:planck",
+    "quantity": "H0",
+    "reason": "class planck has no eligible claim",
+    "spine": "h0",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "rd-free",
+    "cost": {
+      "cpu_hours": 24.0,
+      "download_gb": 20.0,
+      "facility": "workstation",
+      "install_risk": "high",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "claim",
+    "need_id": "claim:rd-free",
+    "quantity": "H0",
+    "reason": "class rd-free has no eligible claim",
+    "spine": "h0",
+    "tier": "heavy"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "producer",
+    "class": "bao-early-rd",
+    "cost": {
+      "cpu_hours": 50.0,
+      "download_gb": 50.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": false
+    },
+    "in_progress": 0,
+    "kind": "stage",
+    "need_id": "stage:bao-clustering",
+    "quantity": "product:bao-clustering",
+    "reason": "stage bao-clustering has no product yet (classes: bao-early-rd, cmb-lensing, rd-free)",
+    "spine": null,
+    "stage": "bao-clustering",
+    "tier": "standard"
   },
   {
     "agents_on_it": 0,
@@ -112,6 +232,7 @@
     "need_id": "stage:bao-distances",
     "quantity": "product:bao-distances",
     "reason": "stage bao-distances has no product yet (classes: bao-early-rd)",
+    "spine": null,
     "stage": "bao-distances",
     "tier": "standard"
   },
@@ -131,26 +252,8 @@
     "need_id": "stage:cmb-lensing-spectrum",
     "quantity": "product:cmb-lensing-spectrum",
     "reason": "stage cmb-lensing-spectrum has no product yet (classes: cmb-lensing)",
+    "spine": null,
     "stage": "cmb-lensing-spectrum",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "producer",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 50.0,
-      "download_gb": 50.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": false
-    },
-    "in_progress": 0,
-    "kind": "stage",
-    "need_id": "stage:cmb-likelihood",
-    "quantity": "product:cmb-likelihood",
-    "reason": "stage cmb-likelihood has no product yet (classes: ground-cmb, planck)",
-    "stage": "cmb-likelihood",
     "tier": "standard"
   },
   {
@@ -169,98 +272,9 @@
     "need_id": "stage:cmb-lensing-likelihood",
     "quantity": "product:cmb-lensing-likelihood",
     "reason": "stage cmb-lensing-likelihood has no product yet (classes: cmb-lensing)",
+    "spine": null,
     "stage": "cmb-lensing-likelihood",
     "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "bao-early-rd",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:bao-early-rd",
-    "quantity": "H0",
-    "reason": "class bao-early-rd has no eligible claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "cmb-lensing",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:cmb-lensing",
-    "quantity": "H0",
-    "reason": "class cmb-lensing has no eligible claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "ground-cmb",
-    "cost": {
-      "cpu_hours": 12.0,
-      "download_gb": 2.0,
-      "facility": "workstation",
-      "install_risk": "high",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:ground-cmb",
-    "quantity": "H0",
-    "reason": "class ground-cmb has no eligible claim",
-    "tier": "heavy"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:planck",
-    "quantity": "H0",
-    "reason": "class planck has no eligible claim",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "rd-free",
-    "cost": {
-      "cpu_hours": 24.0,
-      "download_gb": 20.0,
-      "facility": "workstation",
-      "install_risk": "high",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "claim",
-    "need_id": "claim:rd-free",
-    "quantity": "H0",
-    "reason": "class rd-free has no eligible claim",
-    "tier": "heavy"
   },
   {
     "agents_on_it": 0,
@@ -278,6 +292,7 @@
     "need_id": "split:bao-early-rd:bbn-dh-system-scatter",
     "quantity": "tension:bbn-dh-system-scatter",
     "reason": "required split bbn-dh-system-scatter has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -296,6 +311,7 @@
     "need_id": "split:bao-early-rd:bbn-dpg-rate-experiment-vs-theory",
     "quantity": "tension:bbn-dpg-rate-experiment-vs-theory",
     "reason": "required split bbn-dpg-rate-experiment-vs-theory has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -314,6 +330,7 @@
     "need_id": "split:bao-early-rd:bao-galactic-cap",
     "quantity": "tension:bao-galactic-cap",
     "reason": "required split bao-galactic-cap has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -332,6 +349,7 @@
     "need_id": "split:bao-early-rd:bao-pre-vs-post-reconstruction",
     "quantity": "tension:bao-pre-vs-post-reconstruction",
     "reason": "required split bao-pre-vs-post-reconstruction has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -350,6 +368,7 @@
     "need_id": "split:bao-early-rd:bao-tracer-and-redshift",
     "quantity": "tension:bao-tracer-and-redshift",
     "reason": "required split bao-tracer-and-redshift has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -368,6 +387,7 @@
     "need_id": "split:cmb-lensing:lens-curl-null",
     "quantity": "tension:lens-curl-null",
     "reason": "required split lens-curl-null has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -386,6 +406,7 @@
     "need_id": "split:cmb-lensing:lens-estimator-temperature-vs-polarisation",
     "quantity": "tension:lens-estimator-temperature-vs-polarisation",
     "reason": "required split lens-estimator-temperature-vs-polarisation has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -404,6 +425,7 @@
     "need_id": "split:cmb-lensing:lens-foreground-hardening",
     "quantity": "tension:lens-foreground-hardening",
     "reason": "required split lens-foreground-hardening has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -422,6 +444,7 @@
     "need_id": "split:cmb-lensing:lens-multipole-range",
     "quantity": "tension:lens-multipole-range",
     "reason": "required split lens-multipole-range has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -440,6 +463,7 @@
     "need_id": "split:cmb-lensing:lens-random-field-null",
     "quantity": "tension:lens-random-field-null",
     "reason": "required split lens-random-field-null has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -458,6 +482,7 @@
     "need_id": "split:cmb-lensing:lens-reconstruction-vs-peak-smoothing",
     "quantity": "tension:lens-reconstruction-vs-peak-smoothing",
     "reason": "required split lens-reconstruction-vs-peak-smoothing has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -476,6 +501,7 @@
     "need_id": "split:ground-cmb:cmb-frequency-channels",
     "quantity": "tension:cmb-frequency-channels",
     "reason": "required split cmb-frequency-channels has no tension claim",
+    "spine": null,
     "tier": "heavy"
   },
   {
@@ -494,6 +520,7 @@
     "need_id": "split:ground-cmb:cmb-low-vs-high-ell",
     "quantity": "tension:cmb-low-vs-high-ell",
     "reason": "required split cmb-low-vs-high-ell has no tension claim",
+    "spine": null,
     "tier": "heavy"
   },
   {
@@ -512,6 +539,7 @@
     "need_id": "split:ground-cmb:cmb-spectrum-type",
     "quantity": "tension:cmb-spectrum-type",
     "reason": "required split cmb-spectrum-type has no tension claim",
+    "spine": null,
     "tier": "heavy"
   },
   {
@@ -530,6 +558,7 @@
     "need_id": "split:planck:cmb-AL-free",
     "quantity": "tension:cmb-AL-free",
     "reason": "required split cmb-AL-free has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -548,6 +577,7 @@
     "need_id": "split:planck:cmb-frequency-channels",
     "quantity": "tension:cmb-frequency-channels",
     "reason": "required split cmb-frequency-channels has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -566,6 +596,7 @@
     "need_id": "split:planck:cmb-half-mission-null",
     "quantity": "tension:cmb-half-mission-null",
     "reason": "required split cmb-half-mission-null has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -584,6 +615,7 @@
     "need_id": "split:planck:cmb-low-vs-high-ell",
     "quantity": "tension:cmb-low-vs-high-ell",
     "reason": "required split cmb-low-vs-high-ell has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -602,6 +634,7 @@
     "need_id": "split:planck:cmb-sky-fraction",
     "quantity": "tension:cmb-sky-fraction",
     "reason": "required split cmb-sky-fraction has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -620,6 +653,7 @@
     "need_id": "split:planck:cmb-spectrum-type",
     "quantity": "tension:cmb-spectrum-type",
     "reason": "required split cmb-spectrum-type has no tension claim",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -638,6 +672,7 @@
     "need_id": "split:rd-free:bao-tracer-and-redshift",
     "quantity": "tension:bao-tracer-and-redshift",
     "reason": "required split bao-tracer-and-redshift has no tension claim",
+    "spine": null,
     "tier": "heavy"
   },
   {
@@ -656,6 +691,7 @@
     "need_id": "calibration:planck-pr3-baseline",
     "quantity": "calibration:planck-pr3-baseline",
     "reason": "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 with the official likelihood",
+    "spine": null,
     "tier": "standard"
   },
   {
@@ -678,6 +714,7 @@
       "free_producer": 1,
       "free_reproduction": 2
     },
+    "spine": null,
     "stage": "bao-redshifts",
     "tier": "heavy"
   },
@@ -701,6 +738,7 @@
       "free_producer": 1,
       "free_reproduction": 2
     },
+    "spine": null,
     "stage": "cmb-maps",
     "tier": "heavy"
   },
@@ -724,6 +762,7 @@
       "free_producer": 1,
       "free_reproduction": 2
     },
+    "spine": null,
     "stage": "cmb-lensing-reconstruction",
     "tier": "heavy"
   },
@@ -744,6 +783,7 @@
     "need_id": "check:c0002",
     "quantity": "H0",
     "reason": "claim has 0 counted check(s)",
+    "spine": "h0",
     "target": "c0002",
     "tier": "standard"
   }

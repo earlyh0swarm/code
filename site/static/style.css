@@ -360,3 +360,18 @@ p.needs{font-size:13px;color:var(--muted);margin:8px 0 0}
 .tension-box h2{margin-top:0}
 ul.tlist li{padding:4px 0;font-size:13.5px}
 h2.diag-h{margin-top:36px}
+/* v1.3.14: the spine */
+.spine{margin-top:22px}
+.schain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.sarrow{align-self:center;color:var(--unc);font-size:1.1em}
+.slink{flex:1 1 130px;min-width:120px;display:block;text-decoration:none;color:inherit;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;border-left-width:4px}
+.slink.s-open{border-left-color:var(--disp)}
+.slink.s-unreplicated{border-left-color:var(--pend)}
+.slink.s-replicated{border-left-color:var(--rep)}
+.slink.now{box-shadow:0 0 0 2px color-mix(in srgb,var(--pend) 45%,transparent)}
+.slink .sl{font-weight:600;font-size:.92em}
+.slink .sv{font-variant-numeric:tabular-nums;font-size:.9em;margin-top:2px}
+.slink .ss{margin-top:4px;font-size:.8em}
+.slinkcard{margin-top:14px}
+.slinkcard.now{border-color:var(--pend)}
+.slinkcard h2 small{font-size:.6em;color:var(--pend);font-weight:600;margin-left:6px}

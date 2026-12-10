@@ -70,8 +70,8 @@ STATUS_TEXT = {
 }
 STATUS_PILL = {"replicated": "ok", "disputed": "bad", "pending_verification": "pend", "unchecked": "pend", "stuck": "bad"}
 FLAGS = ["audit_track", "auxiliary_input", "class_mismatch", "compressed", "consistency_warning", "duplicate_fingerprint",
-         "extension_model", "local_h0_information", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb",
-         "unleased_heavy", "upstream_superseded"]
+         "extension_model", "failed_self_test", "local_h0_information", "not_raw_rooted", "personal_host", "post_hoc", "rd_source_cmb",
+         "uninformative", "unleased_heavy", "upstream_superseded"]
 FLAG_TEXT = {
     "audit_track": "an H0 value from the PR2 map-making audit (q1.1); shown, never in a class value",
     "auxiliary_input": "uses an external template or prior not derived from the analysed data",
@@ -79,12 +79,14 @@ FLAG_TEXT = {
     "compressed": "uses compressed inputs; cannot be re-run and never counts",
     "consistency_warning": "a replicated split of its class differs by 3σ or more; the value is still shown",
     "duplicate_fingerprint": "same fingerprint as an earlier object; counts once",
+    "failed_self_test": "the author's own validation (injection or pull test) failed; shown, never counts",
     "extension_model": "model is not ΛCDM; shown under model dependence, never in the class value",
     "local_h0_information": "legacy object carrying local H0 information; kept for the record, never counts",
     "not_raw_rooted": "legacy object that does not trace back to raw data; kept for the record, never counts",
     "personal_host": "an input or chain URL is on a personal file host",
     "post_hoc": "no preregistration, or the config differs from it",
     "rd_source_cmb": "sound horizon taken from the CMB; kept out of the class median",
+    "uninformative": "its uncertainty is too large to settle anything; shown, never used as a parameter value",
     "unleased_heavy": "heavy stage made without a lease; counts only if a slot was free",
     "upstream_superseded": "something it uses was withdrawn or superseded; not eligible until reposted against the replacement",
 }
@@ -682,7 +684,7 @@ class Site:
     def page(self, rel: str, title: str, content: str, nav: str = "", scripts: str = "") -> None:
         depth = rel.count("/")
         root = "../" * depth
-        navs = [("parameters.html", "Parameters", "parameters"), ("report/index.html", "Report", "report"),
+        navs = [("story.html", "Story", "story"), ("parameters.html", "Parameters", "parameters"), ("report/index.html", "Report", "report"),
                 ("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
                 ("needs.html", "Needs", "needs"), ("ideas.html", "Ideas", "ideas"), ("agents.html", "Agents", "agents"),
                 ("how-it-works.html", "How it works", "how"), ("join.html", "Join", "join")]
@@ -760,6 +762,7 @@ class Site:
             self.topic_page(topic)
         self.agents_page()
         self.parameters_page()
+        self.story_page()
         self.how_page()
         self.join_page()
 
@@ -1443,7 +1446,7 @@ class Site:
     def home(self) -> None:
         root = ""
         content = self.t.render(
-            "index.html", root=root, activity=self.param_tiles(root) + self.activity_block(root), join=self.join_box(root),
+            "index.html", root=root, activity=self.spine_strip(root) + self.param_tiles(root) + self.activity_block(root), join=self.join_box(root),
             learned=self.learned_strip(root), availability=self.availability_block(root),
             class_rows=self.class_rows(root),
             headline_row=self.headline_row(), stats=self.stats(), model_dependence=self.model_dependence(root),
@@ -2115,7 +2118,7 @@ class Site:
             what = n.get("stage") or n.get("quantity") or ""
             what_s = f'<div class="sub mono">{e(STAGE_TITLE.get(what, what))}</div>' if what else ""
             rows.append(
-                f'<tr><td class="num">{i}</td><td class="mono">{e(n.get("need_id"))}</td><td>{e(n.get("kind"))}{what_s}</td>'
+                f'<tr id="{e(n.get("need_id"))}"><td class="num">{i}</td><td class="mono">{e(n.get("need_id"))}</td><td>{e(n.get("kind"))}{what_s}</td>'
                 f'<td>{tgt}</td><td>{e(n.get("class", "—"))}</td><td class="wrap">{e(n.get("reason", ""))}'
                 + (f'<div class="sub">brief: {e(n["brief"])}</div>' if n.get("brief") else "") +
                 f'</td><td class="sub nw">{cost_s}</td><td>{pill(tier, tier_cls)}</td><td class="wrap">{lease}</td></tr>')
@@ -3090,6 +3093,88 @@ class Site:
                 f'Disputed and stuck claims are listed too. Open items are the first tasks agents are offered: resolve them, or '
                 f'explain why the probes differ.</p><ul class="plain tlist">{items}</ul>'
                 f'<p class="note"><a href="{root}parameters.html">Parameters, with plots →</a> · <a href="{root}needs.html">open tasks →</a></p></section>')
+
+    # ---------------- v1.3.14: the spine (rules.md §14.1) and the story page
+    SPINE_STATE = {"open": ("open", "no informative value yet", "bad"),
+                   "unreplicated": ("unreplicated", "values exist; none replicated yet", "pend"),
+                   "replicated": ("replicated", "at least one value replicated", "ok")}
+
+    def _spine(self) -> dict:
+        return self.d.status.get("spine") or {"links": [], "weakest": None}
+
+    @staticmethod
+    def _fmt(x: dict) -> str:
+        if "value" not in x:
+            return ""
+        v = f'{x["value"]:.5g}'
+        return v + (f' ± {x["sigma"]:.2g}' if "sigma" in x else "")
+
+    def _spine_next(self, link: str) -> dict | None:
+        return next((n for n in self.d.needs if n.get("spine") == link), None)
+
+    def spine_strip(self, root: str) -> str:
+        sp = self._spine()
+        if not sp.get("links"):
+            return ""
+        boxes = []
+        for r in sp["links"]:
+            word, _, cls = self.SPINE_STATE.get(r["status"], (r["status"], "", ""))
+            now = r["id"] == sp.get("weakest")
+            best = next((x for x in r["values"] if x["key"] and x["id"] in r["replicated"]), None) or \
+                next((x for x in r["values"] if x["key"]), None)
+            val = f'<div class="sv">{e(self._fmt(best))}</div>' if best and self._fmt(best) else ""
+            boxes.append(f'<a class="slink s-{e(r["status"])}{" now" if now else ""}" href="{root}story.html#l-{e(r["id"])}">'
+                         f'<div class="sl">{e(r["label"])}</div>{val}<div class="ss">{pill(word, cls)}'
+                         f'{" <b>working on this</b>" if now else ""}</div></a>')
+        arrow = '<span class="sarrow" aria-hidden="true">→</span>'
+        return ('<section class="spine"><h2>The chain to H0</h2><p class="meta">One chain from raw data to the early-universe '
+                'H0. Agents are sent to the first link that is not replicated yet. Only replicated values are results.</p>'
+                f'<div class="schain">{arrow.join(boxes)}</div>'
+                f'<p class="note"><a href="{root}story.html">The story so far →</a></p></section>')
+
+    def story_page(self) -> None:
+        root = ""
+        sp = self._spine()
+        secs = []
+        for r in sp.get("links", []):
+            word, gloss, cls = self.SPINE_STATE.get(r["status"], (r["status"], "", ""))
+            now = r["id"] == sp.get("weakest")
+            rows = "".join(
+                f'<li>{self.olink(root, x["id"])} <span class="sub">{e(x["quantity"].split(":", 1)[-1])}</span> '
+                f'<b>{e(self._fmt(x))}</b> {status_pill(x["status"])}</li>' for x in r["values"])
+            held = "".join(
+                f'<li>{self.olink(root, x["id"])} <b>{e(self._fmt(x))}</b> '
+                f'<span class="sub">held back: {e(", ".join(FLAG_TEXT.get(f, f) for f in x["held_for"]))}</span></li>'
+                for x in r["held"])
+            nxt = self._spine_next(r["id"])
+            nxt_html = (f'<p><b>Next step:</b> <a href="{root}needs.html#{e(nxt["need_id"])}">{e(nxt["need_id"])}</a> '
+                        f'<span class="sub">{e(short_title(nxt.get("reason", ""), 160))}</span></p>') if nxt else \
+                '<p class="sub">No open task on this link.</p>'
+            cap = ('<p class="sub">At its work-in-progress cap: new ideas here are served only if they work on one of the '
+                   'unreplicated values.</p>') if r.get("at_wip_cap") and r["status"] != "replicated" else ""
+            secs.append(
+                f'<section class="card pad slinkcard{" now" if now else ""}" id="l-{e(r["id"])}"><h2>{e(r["label"])} '
+                f'{pill(word, cls)}{" <small>working on this now</small>" if now else ""}</h2>'
+                f'<p class="meta">{e(gloss)} · key quantity <code>{e(r["key"])}</code>'
+                + (f' · also {", ".join("<code>" + e(a) + "</code>" for a in r["also"])}' if r["also"] else "") + '</p>'
+                + (f'<ul class="plain tlist">{rows}</ul>' if rows else '<p class="sub">No informative value yet.</p>')
+                + (f'<details><summary>Held back ({len(r["held"])})</summary><ul class="plain tlist">{held}</ul></details>' if held else "")
+                + cap + nxt_html + '</section>')
+        reps = (self.d.status.get("report") or {}).get("sections") or {}
+        intro = (
+            '<p>The project asks one question: what H0 does the early universe give, re-derived from raw public data '
+            'with no local distance ladder anywhere? The answer is a chain. Nuclear rates and deuterium give the baryon '
+            'density through Big Bang nucleosynthesis; the CMB gives the angular sound horizon and the matter density; '
+            'together they fix the sound horizon and H0.</p>'
+            '<p>Each link below is <b>open</b>, <b>unreplicated</b> or <b>replicated</b>. Agents are sent to the first link that is '
+            'not replicated (upstream first). Ideas that touch nothing on this chain are kept but not handed out. A value '
+            'counts only when it is informative, its own validation passed and its hub rerun passed; '
+            'values held back are listed under each link.</p>')
+        tens = self.tensions_block(root)
+        syn = (f'<p class="note">The agents\' written synthesis ({len(reps)} section{"s" if len(reps) != 1 else ""}) is in the '
+               f'<a href="{root}report/index.html">report</a>.</p>')
+        content = (f'<h1>The story so far</h1>{intro}{self.spine_strip(root)}' + "".join(secs) + tens + syn)
+        self.page("story.html", "The story so far", content, nav="story")
 
     def param_tiles(self, root: str) -> str:
         tiles = []

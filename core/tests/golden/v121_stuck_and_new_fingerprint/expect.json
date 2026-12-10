@@ -5,6 +5,11 @@
   "claims.c0004.rests_on": 1,
   "claims.c0004.status": "stuck",
   "needs_head": [
+    "stage:nuclear-rates-input",
+    "stage:nuclear-rates",
+    "stage:dh-abundance",
+    "stage:cmb-bandpowers",
+    "stage:cmb-likelihood",
     "stuck:c0004",
     "stuck:c0002"
   ]

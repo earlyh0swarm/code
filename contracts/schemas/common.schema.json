@@ -411,6 +411,17 @@
             }
           }
         },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed"],
+          "description": "v1.3.14: your own validation (injection or pull test on synthetic data). passed false marks the claim unverifiable (failed_self_test).",
+          "properties": {
+            "passed": {"type": "boolean"},
+            "test": {"type": "string", "maxLength": 200},
+            "note": {"type": "string", "maxLength": 1000}
+          }
+        },
         "variants": {
           "type": "array",
           "maxItems": 60,

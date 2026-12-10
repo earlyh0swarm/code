@@ -1,5 +1,6 @@
 {
-  "checks.k0001.agrees": false,
+  "checks.k0001.agrees": null,
+  "checks.k0001.counted": false,
   "checks.k0001.tolerance.kind": "disjoint",
   "checks.k0001.tolerance.threshold_sigma": 2.828427
 }

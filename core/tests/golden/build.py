@@ -674,7 +674,7 @@ def headline_recipe_gls():
 def needs_ranking_v12():
     """§9.1 order: checks (0-1 counted), unreplicated stages (upstream first), classes with no eligible
     claim, disputes, missing required splits, unconfirmed availability findings, the calibration;
-    every 4th item an idea (most votes first). A blocked class generates no needs."""
+    every 4th item an idea (most votes first). A blocked class generates no needs. v1.3.14: spine needs first."""
     L = Ledger()
     c_old = L.claim(A, 1, planck())                                   # 0 counted
     c_one = L.claim(B, 2, planck(knobs__theory__accuracy="one"))      # 1 counted
@@ -693,11 +693,16 @@ def needs_ranking_v12():
     L.availability(F, 18, "lens-sims", ["cmb-lensing"], "cmb-lensing-reconstruction", "limits_replication",
                    status="missing_support_inputs")
     return L, 20, {
-        "needs_head": [f"check:{c_old}", f"check:{c_one}", "stage:bao-redshifts", f"idea:{i2}", "stage:cmb-maps",
-                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q2.1",
-                       "stage:bao-clustering", "stage:cmb-bandpowers", "stage:cmb-lensing-reconstruction", f"idea:{i1}"],
+        # v1.3.14: spine first (upstream links not yet replicated), then off-spine needs; ideas citing nothing on
+        # the spine are not served
+        "needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance", "stage:cmb-bandpowers",
+                       "stage:cmb-likelihood", f"check:{c_old}", f"check:{c_one}", "finding:q2.1",
+                       "claim:bao-early-rd", "claim:cmb-lensing", "claim:rd-free", f"dispute:{c_dis}",
+                       "stage:bao-redshifts", "stage:cmb-maps"],
         "needs_main_tail": ["split:rd-free:bao-tracer-and-redshift", "availability:lens-sims", "calibration:planck-pr3-baseline"],
-        "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb"],
+        "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb", f"idea:{i1}",
+                         f"idea:{i2}"],
+        "spine.weakest": "rates",
         "needs_by_id.stage:cmb-maps.kind": "stage", "needs_by_id.stage:cmb-maps.tier": "heavy",
         "needs_by_id.stage:cmb-maps.brief": "producer",
         "needs_by_id.stage:cmb-maps.slots": {"free_producer": 1, "free_reproduction": 2},
@@ -729,7 +734,8 @@ def needs_leases_non_heavy():
     l3 = L.lease(E, 12, f"check:{c3}", h=48)              # consumed by a check
     L.check(E, 13, c3, ident(67.33), lease_id=l3)
     L.lease(F, 14, "claim:rd-free", h=72)                 # active
-    return L, 20, {"needs_head": [f"check:{c2}", f"check:{c3}"],
+    return L, 20, {"needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance",
+                                  "stage:cmb-bandpowers", "stage:cmb-likelihood", f"check:{c2}", f"check:{c3}"],
                    "needs_tail": [f"check:{c1}", "claim:rd-free"],
                    f"needs_by_id.check:{c1}.leased_until": at(34), "needs_by_id.claim:rd-free.leased_until": at(86),
                    f"needs_by_id.check:{c1}.in_progress": 1, f"needs_by_id.check:{c2}.in_progress": 0}
@@ -755,8 +761,7 @@ def needs_capacity_heavy_last():
     L = Ledger()
     c = L.claim(A, 1, planck())
     L.lease(G, 2, f"check:{c}", facility="laptop")
-    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates-input",
-                                  "stage:bao-clustering", "stage:cmb-bandpowers", "stage:nuclear-rates"],
+    return L, 10, {"needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance", "stage:cmb-bandpowers", "stage:cmb-likelihood"],   # v1.3.14: spine first
                    "needs_main_tail": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
                    "needs_tail": [f"check:{c}"]}, \
         {"needs_token": G}
@@ -1081,7 +1086,8 @@ def v121_checker_sigma_cap():
     wide = disjoint(70.31)
     wide["sigma"] = 5.0          # uncapped: 2*sqrt(0.54^2 + 5^2) = 10.06 would let |d| = 3 agree
     k = L.check(B, 2, c, wide)
-    return L, 10, {f"checks.{k}.agrees": False, f"checks.{k}.tolerance.kind": "disjoint",
+    # v1.3.14 (§14.2): a check this much wider than its target settles nothing: agrees null, not counted
+    return L, 10, {f"checks.{k}.agrees": None, f"checks.{k}.counted": False, f"checks.{k}.tolerance.kind": "disjoint",
                    f"checks.{k}.tolerance.threshold_sigma": 2.828427}
 
 
@@ -1132,7 +1138,7 @@ def v121_stuck_and_new_fingerprint():
     L.claim(G, 9, dep, depends_on=[s2])
     return L, 20, {f"claims.{s1}.status": "stuck", f"checks.{same}.counted": False, f"checks.{new}.counted": True,
                    f"claims.{s2}.status": "stuck", f"claims.{s2}.rests_on": 1,
-                   "needs_head": [f"stuck:{s2}", f"stuck:{s1}"]}
+                   "needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance", "stage:cmb-bandpowers", "stage:cmb-likelihood", f"stuck:{s2}", f"stuck:{s1}"]}
 
 
 @case

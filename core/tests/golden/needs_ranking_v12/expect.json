@@ -6,7 +6,9 @@
     "claim:ground-cmb",
     "check:c0006",
     "check:c0008",
-    "split:ground-cmb"
+    "split:ground-cmb",
+    "idea:i0001",
+    "idea:i0002"
   ],
   "needs_by_id.availability:lens-sims.brief": "scout",
   "needs_by_id.claim:bao-early-rd.quantity": "H0",
@@ -20,22 +22,25 @@
   },
   "needs_by_id.stage:cmb-maps.tier": "heavy",
   "needs_head": [
+    "stage:nuclear-rates-input",
+    "stage:nuclear-rates",
+    "stage:dh-abundance",
+    "stage:cmb-bandpowers",
+    "stage:cmb-likelihood",
     "check:c0002",
     "check:c0004",
-    "stage:bao-redshifts",
-    "idea:i0002",
-    "stage:cmb-maps",
-    "stage:dh-abundance",
-    "stage:nuclear-rates-input",
     "finding:q2.1",
-    "stage:bao-clustering",
-    "stage:cmb-bandpowers",
-    "stage:cmb-lensing-reconstruction",
-    "idea:i0001"
+    "claim:bao-early-rd",
+    "claim:cmb-lensing",
+    "claim:rd-free",
+    "dispute:c0008",
+    "stage:bao-redshifts",
+    "stage:cmb-maps"
   ],
   "needs_main_tail": [
     "split:rd-free:bao-tracer-and-redshift",
     "availability:lens-sims",
     "calibration:planck-pr3-baseline"
-  ]
+  ],
+  "spine.weakest": "rates"
 }

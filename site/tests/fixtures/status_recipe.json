@@ -1309,7 +1309,9 @@
    "flags": [
     "class_mismatch",
     "compressed",
-    "post_hoc"
+    "failed_self_test",
+    "post_hoc",
+    "uninformative"
    ],
    "headline_eligible": false,
    "mirror": {
@@ -2933,6 +2935,85 @@
    "slots_total": 3,
    "stage": "bao-redshifts"
   }
+ },
+ "spine": {
+  "links": [
+   {
+    "also": [],
+    "at_wip_cap": false,
+    "disputed": [],
+    "held": [],
+    "id": "rates",
+    "key": "product:nuclear-rates",
+    "label": "Nuclear reaction rates",
+    "replicated": [
+     "c0001"
+    ],
+    "status": "replicated",
+    "unreplicated": [],
+    "values": [
+     {
+      "id": "c0001",
+      "key": true,
+      "quantity": "product:nuclear-rates",
+      "sigma": 0.0084,
+      "status": "replicated",
+      "value": 0.1861
+     }
+    ]
+   },
+   {
+    "also": [],
+    "at_wip_cap": false,
+    "disputed": [],
+    "held": [
+     {
+      "held_for": [
+       "uninformative"
+      ],
+      "id": "c0015",
+      "key": true,
+      "quantity": "product:dh-abundance",
+      "sigma": 0.67,
+      "status": "unverifiable",
+      "value": -4.72
+     }
+    ],
+    "id": "dh",
+    "key": "product:dh-abundance",
+    "label": "Primordial deuterium (D/H)",
+    "replicated": [],
+    "status": "unreplicated",
+    "unreplicated": [
+     "c0002"
+    ],
+    "values": [
+     {
+      "id": "c0002",
+      "key": true,
+      "quantity": "product:dh-abundance",
+      "sigma": 0.0198,
+      "status": "unchecked",
+      "value": -4.6405
+     }
+    ]
+   },
+   {
+    "also": [],
+    "at_wip_cap": false,
+    "disputed": [],
+    "held": [],
+    "id": "h0",
+    "key": "H0",
+    "label": "Early-universe H0",
+    "replicated": [],
+    "status": "open",
+    "unreplicated": [],
+    "values": []
+   }
+  ],
+  "weakest": "dh",
+  "wip_cap": 2
  },
  "tensions": {
   "c0030": {

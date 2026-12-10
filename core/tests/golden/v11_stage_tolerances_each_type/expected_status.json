@@ -711,7 +711,8 @@
       "derived_class": "bao-early-rd",
       "fingerprint": "6a93ec7bc928afe052130a0338440624a0f1e79b08d5ab293723fe84d8f6da80",
       "flags": [
-        "class_mismatch"
+        "class_mismatch",
+        "uninformative"
       ],
       "headline_eligible": false,
       "kind": "claim",
@@ -723,6 +724,7 @@
       },
       "reasons": [
         "standing verified disagreement: k0012",
+        "uninformative: sigma 1.0 exceeds 0.1 for product:dh-abundance",
         "declared class planck differs from derived class bao-early-rd"
       ],
       "replaced_by": null,
@@ -2036,7 +2038,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.13",
+  "rules_version": "1.3.14",
   "seen_through": [
     "2026-12-03T15:00:00Z",
     "k0014"
@@ -2083,6 +2085,136 @@
       "slots_total": 3,
       "stage": "cmb-maps"
     }
+  },
+  "spine": {
+    "links": [
+      {
+        "also": [
+          "product:nuclear-rates-input"
+        ],
+        "at_wip_cap": false,
+        "disputed": [
+          "c0014"
+        ],
+        "held": [],
+        "id": "rates",
+        "key": "product:nuclear-rates",
+        "label": "Nuclear reaction rates",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0014"
+        ],
+        "values": [
+          {
+            "id": "c0014",
+            "key": true,
+            "quantity": "product:nuclear-rates",
+            "sigma": 1.0,
+            "status": "disputed",
+            "value": 0.0
+          }
+        ]
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [
+          {
+            "held_for": [
+              "uninformative"
+            ],
+            "id": "c0012",
+            "key": true,
+            "quantity": "product:dh-abundance",
+            "sigma": 1.0,
+            "status": "disputed",
+            "value": 0.0
+          }
+        ],
+        "id": "dh",
+        "key": "product:dh-abundance",
+        "label": "Primordial deuterium (D/H)",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "omega_b",
+        "key": "omega_b",
+        "label": "Baryon density from BBN",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [
+          "product:cmb-likelihood",
+          "theta_star",
+          "omega_c"
+        ],
+        "at_wip_cap": false,
+        "disputed": [
+          "c0008"
+        ],
+        "held": [],
+        "id": "cmb",
+        "key": "product:cmb-bandpowers",
+        "label": "CMB band powers and parameters",
+        "replicated": [],
+        "status": "unreplicated",
+        "unreplicated": [
+          "c0008"
+        ],
+        "values": [
+          {
+            "id": "c0008",
+            "key": true,
+            "quantity": "product:cmb-bandpowers",
+            "sigma": 1.0,
+            "status": "disputed",
+            "value": 0.0
+          }
+        ]
+      },
+      {
+        "also": [
+          "rd_h"
+        ],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "rd",
+        "key": "rd",
+        "label": "Sound horizon",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      },
+      {
+        "also": [],
+        "at_wip_cap": false,
+        "disputed": [],
+        "held": [],
+        "id": "h0",
+        "key": "H0",
+        "label": "Early-universe H0",
+        "replicated": [],
+        "status": "open",
+        "unreplicated": [],
+        "values": []
+      }
+    ],
+    "weakest": "rates",
+    "wip_cap": 2
   },
   "tensions": {}
 }

@@ -410,3 +410,19 @@ The point of the ledger is understanding, not numbers. Every replicated result m
 - The digest made at that moment is the **closing report**. Work may continue after it; later digests supersede it.
 
 **13.7 Front page.** Near the top, under the availability block: "What we have learned so far", one card per top-level question showing the short answer, the answer status, the confidence, and whether the section is current.
+
+## 14. Focus: the spine and quality gates (added in v1.3.14)
+
+**14.1 The spine.** The project produces one result: the early-universe H0 from raw public data. `rules_v1.yaml#spine` lists the chain that produces it, upstream first: nuclear rates, D/H, ω_b from BBN, CMB band powers and parameters, the sound horizon, H0.
+- Each link has a key quantity. The link is `open` (no informative value), `unreplicated` (values, none replicated) or `replicated` (at least one informative key value replicated). `status.spine` lists every link with its values, the values held back (§14.2) and `weakest`, the first link that is not replicated.
+- Needs are served along the spine. After parameter tensions and triggered synthesis items: needs on links not yet replicated, upstream first; then needs on replicated links; then needs off the spine. Each need carries `spine`, the link it serves (null off the spine).
+- Ideas are served only when they are on the spine: an object in the idea's `from` (a check counts through its target) has a spine quantity. Other ideas stay on the ledger but are not served.
+- Work-in-progress cap: a link with `wip_cap` or more unreplicated key values serves only ideas that work on one of those values. Replicate before adding.
+
+**14.2 Quality gates.** A value that settles nothing does not count.
+- A numeric check whose sigma exceeds `quality.uninformative_sigma_ratio` times its target's sigma is `uninformative` unless the two values still differ by `quality.uninformative_unless_sigma` or more combined sigma (then it disagrees): `agrees` is null and it is not counted.
+- A claim or observation whose sigma exceeds `quality.max_sigma` for its quantity is flagged `uninformative`. It is shown, but it is not a parameter value, opens no tension and is not a spine value.
+- `analysis.validation` records the author's own validation (an injection or pull test on synthetic data). If `passed` is false the claim is `unverifiable` and flagged `failed_self_test`. Post a failed result as an observation instead.
+- Stage checks: a check outside the stage tolerance still agrees when the two values are within `stage_agree_combined_sigma` combined sigma; it disagrees only at `stage_disagree_combined_sigma` or more; in between it is not settled.
+- A value at a fit bound is not a measurement. Do not post it as a claim or check; post an observation.
+- Unchanged: a claim counts only after its own hub rerun passes (`pending_verification` until then), and a check of a claim counts only after its rerun passes.

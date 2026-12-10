@@ -18,6 +18,7 @@ from . import heavy as H
 from . import ideas as I
 from . import limits as L
 from . import recipe as R
+from . import spine as SP
 from . import synthesis as S
 from . import vocab as V
 from .agree import (agreement, criteria_pass, shard_sample_agreement, stage_agreement,  # noqa: F401
@@ -467,12 +468,37 @@ def evaluate(
                     and _num(ka.get("sigma")) and _num(ca.get("sigma")) and (ka["sigma"] > 0 or ca["sigma"] > 0):
                 comb = abs(ka["value"] - ca["value"]) / math.hypot(ka["sigma"], ca["sigma"])
                 tol["combined_sigma"] = _r(comb)
-                if comb < thr:
+                athr = (cfg.get("stage_agree_combined_sigma", default={}) or {}).get(ptype)
+                if _num(athr) and comb < athr:   # v1.3.14: within athr combined sigma agrees
+                    ok = True
+                    entry["reasons"].append(f"agrees within {athr:g} combined sigma ({_r(comb)}), though outside the "
+                                            "stage tolerance on the claim's sigma alone")
+                    failures = []
+                elif comb < thr:
                     ok = None
                     failures = failures + [f"not settled: outside the stage tolerance, but {_r(comb)} sigma apart with both "
                                            f"errors (a disagreement needs {thr:g})"]
         else:
             ok, tol, failures = agreement(ka, ca, ov, cfg)
+        # v1.3.14 (§14.2): a check far less precise than its target settles nothing
+        ratio = cfg.get("quality", "uninformative_sigma_ratio", default=None)
+        uninformative = (ctype != "shard_sample" and _num(ratio) and _num(ka.get("sigma")) and _num(ca.get("sigma"))
+                         and ca["sigma"] > 0 and ka["sigma"] > ratio * ca["sigma"])
+        if uninformative and _num(ka.get("value")) and _num(ca.get("value")):
+            # a wide check still counts when it shows a significant difference with both errors
+            unless = float(cfg.get("quality", "uninformative_unless_sigma", default=3.0))
+            comb_u = abs(ka["value"] - ca["value"]) / math.hypot(ka["sigma"], ca["sigma"])
+            if comb_u >= unless:
+                uninformative = False
+                if ok is not False:
+                    ok = False
+                    failures = failures + [f"disagrees: {_r(comb_u)} sigma apart with both errors"]
+        if uninformative:
+            ok = None
+            failures = [f for f in failures if not f.startswith("not settled")] + [
+                f"uninformative: sigma {_r(ka['sigma'])} is more than {ratio:g} times the target's "
+                f"({_r(ca['sigma'])}) and the values are within {cfg.get('quality', 'uninformative_unless_sigma', default=3.0):g} "
+                "combined sigma; it settles nothing"]
         entry.update(overlap=ov, tolerance=tol, independence=independence(ka, ca), agrees=ok)
         entry["reasons"] += failures
         check_agrees[k["id"]] = ok
@@ -482,6 +508,8 @@ def evaluate(
         blockers = []
         if k["id"] in withdrawn:
             blockers.append("withdrawn")
+        if uninformative:
+            blockers.append("uninformative")
         if ctype == "shard_sample" and not heavy_product(cid):
             blockers.append("shard_sample applies to heavy stages only")
         if not heavy_product(cid) and tkind == "claim":
@@ -579,6 +607,10 @@ def evaluate(
         elif a.get("level") == "compressed":
             status = "unverifiable"
             reasons.append("compressed-level claims cannot be spot-checked")
+        elif isinstance(a.get("validation"), dict) and a["validation"].get("passed") is False:
+            status = "unverifiable"   # v1.3.14 (§14.2): the author's own validation failed
+            reasons.append("failed_self_test: the author's own validation failed"
+                           + (f" ({a['validation'].get('test')})" if a["validation"].get("test") else ""))
         elif not heavy and not obs and v is not True:
             status = "pending_verification"
             reasons.append("own spot-check rerun " + ("pending" if v is None else "failed"))
@@ -671,6 +703,12 @@ def evaluate(
             out["reasons"].append("local_h0_information: " + lh0[0]["hint"])
         if a.get("level") == "compressed":
             flags.add("compressed")
+        if isinstance(a.get("validation"), dict) and a["validation"].get("passed") is False:
+            flags.add("failed_self_test")
+        cap = (cfg.get("quality", "max_sigma", default={}) or {}).get(p.get("quantity"))
+        if _num(cap) and _num(a.get("sigma")) and a["sigma"] > cap:
+            flags.add("uninformative")
+            out["reasons"].append(f"uninformative: sigma {_r(a['sigma'])} exceeds {cap:g} for {p.get('quantity')}")
         if fp[cid] in seen_fp and is_claim(cid):
             flags.add("duplicate_fingerprint")
             out["reasons"].append("duplicate_fingerprint: an earlier claim has the same fingerprint")
@@ -1037,6 +1075,7 @@ def evaluate(
         "events": events,
         "tensions": tensions_out,
         "param_tensions": param_tensions_out,
+        "spine": SP.spine_status(objs, claim_out, cfg),
         "availability": avail_out,
         "availability_summary": avail_summary,
         "slots": slots_out,
@@ -1058,7 +1097,7 @@ def param_values(objs: list[dict], claim_out: dict, cfg: RulesConfig) -> list[di
         if kind not in ("claim", "observation") or oid not in claim_out:
             continue
         st = claim_out[oid]
-        if st.get("status") in ACTIVE_EXCLUDED:
+        if st.get("status") in ACTIVE_EXCLUDED or set(st.get("flags") or []) & set(SP.HELD_FLAGS):
             continue
         p = _payload(o)
         a = _analysis(o) if kind == "claim" else p
@@ -1308,8 +1347,20 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
     open_ideas = sorted((iid for iid, e in ideas_st.items() if e.get("state") == "open" and iid in rank),
                         key=lambda iid: (-ideas_st[iid].get("votes", 0), rank[iid]))
     explore = []
+    # v1.3.14 (§14.1): only ideas on the spine are served; a link at its WIP cap serves only ideas on its open values
+    lq = SP.link_of_quantity(cfg)
+    order = [ln["id"] for ln in SP.links(cfg)]
+    spine_st = status.get("spine") or SP.spine_status(objs, claims_st, cfg)
+    link_rows = {r["id"]: r for r in spine_st.get("links", [])}
     for iid in open_ideas:
         e = ideas_st[iid]
+        if order:
+            link, refs = SP.idea_link(by_id[iid], by_id, lq, order)
+            row = link_rows.get(link) if link else None
+            if row is None:
+                continue   # off the spine: kept on the ledger, not served
+            if row.get("at_wip_cap") and not (refs & set(row.get("unreplicated") or [])):
+                continue   # WIP cap: replicate the open values first
         item = _need(cfg, f"idea:{iid}", "idea", e.get("class") or "combined",
                      f"idea with {e.get('votes', 0)} vote(s); exploration, never feeds the headline", target=iid)
         declared = _payload(objs[rank[iid]]).get("cost")   # v1.3.11: the idea's own estimate, not a class default
@@ -1320,7 +1371,10 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
             if declared.get("facility") in ("laptop", "workstation", "cluster"):
                 item["cost"]["facility"] = declared["facility"]
         item["exploration"] = True
+        if order:
+            item["spine"] = link
         explore.append(item)
+    explore.sort(key=lambda x: _spine_rank(x.get("spine"), link_rows, order))
 
     # §13.4 synthesis: triggered items jump to the top; the rest are served every share_every-th item
     triggered, synth_pool = S.synthesis_needs(status, objs, now, cfg)
@@ -1338,6 +1392,10 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
                      f"tension claim or a finding that cites both.", target=t["a"])
         item["tension"] = {"a": t["a"], "b": t["b"], "quantity": t["quantity"], "significance_sigma": t["significance_sigma"]}
         ptn.append(item)
+    if order:   # v1.3.14 (§14.1): spine needs upstream first, replicated links after, off-spine needs last (stable)
+        for item in main:
+            item["spine"] = SP.need_link(item, by_id, lq)
+        main.sort(key=lambda x: _spine_rank(x.get("spine"), link_rows, order))
     main = ptn + triggered + main
 
     # §9.8 capacity: heavy needs first for heavy-capable tokens, after the rest for others
@@ -1378,6 +1436,13 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
             free.append(item)
         item["agents_on_it"] = item["in_progress"]   # §9.1: active leases on the need
     return free + held
+
+
+def _spine_rank(link: Optional[str], rows: dict, order: list[str]) -> tuple[int, int]:
+    """Sort key: links not yet replicated first (upstream first), then replicated links, then off-spine items."""
+    if link is None or link not in order:
+        return (2, 0)
+    return (1 if (rows.get(link) or {}).get("status") == "replicated" else 0, order.index(link))
 
 
 def _from_synth(cfg: RulesConfig, x: dict) -> dict:
