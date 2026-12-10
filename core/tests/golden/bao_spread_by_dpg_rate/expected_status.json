@@ -985,6 +985,40 @@
     "spectra_raw": 4,
     "tod": 0
   },
+  "param_tensions": {
+    "H0:c0004:c0008": {
+      "a": "c0004",
+      "a_class": "bao-early-rd",
+      "a_sigma": 0.6,
+      "a_value": 68.6,
+      "a_via": "value",
+      "b": "c0008",
+      "b_class": "bao-early-rd",
+      "b_sigma": 0.5,
+      "b_value": 67.0,
+      "b_via": "value",
+      "explained_by": null,
+      "quantity": "H0",
+      "significance_sigma": 2.04859,
+      "state": "open"
+    },
+    "H0:c0006:c0008": {
+      "a": "c0006",
+      "a_class": "bao-early-rd",
+      "a_sigma": 0.6,
+      "a_value": 69.4,
+      "a_via": "value",
+      "b": "c0008",
+      "b_class": "bao-early-rd",
+      "b_sigma": 0.5,
+      "b_value": 67.0,
+      "b_via": "value",
+      "explained_by": null,
+      "quantity": "H0",
+      "significance_sigma": 3.072885,
+      "state": "open"
+    }
+  },
   "questions": {
     "q0": {
       "answer_status": "no_section",
@@ -1287,7 +1321,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.12",
+  "rules_version": "1.3.13",
   "seen_through": [
     "2026-12-02T16:00:00Z",
     "c0008"

@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.12"
+rules_version: "1.3.13"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -74,6 +74,14 @@ heavy:
 tensions:
   agree_sigma: 0.5
   warning_sigma: 3.0
+
+# v1.3.13: parameter tensions. Two independent values of the same parameter on the ledger (claims, observations, and the
+# required intermediates of H0 claims; never checks, which compare against their own target) that differ by at least
+# `sigma` (combined 1-sigma) open a parameter tension. Open tensions are the first needs served until a finding, a
+# tension claim or an observation cites both values (an explanation), or either value is superseded or withdrawn.
+param_tensions:
+  sigma: 2.0
+  quantities: [H0, omega_b, omega_c, theta_star, rd, rd_h, Omega_m, "product:dh-abundance"]
 
 # rules.md §1.7: flat prior on H0 (or implied by a theta_star prior) must span at least this
 h0_prior:

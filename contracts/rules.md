@@ -1,4 +1,4 @@
-# Counting rules, v1.3.12 (binding; implemented in `core/`)
+# Counting rules, v1.3.13 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -244,6 +244,8 @@ A `headline_changed` event is appended whenever a representative or the headline
 **Warning.** A replicated tension touching a class with significance ≥ `tensions.warning_sigma` [3] sets `consistency.warning`, and flags `consistency_warning` on the class's eligible claims. The value is still shown.
 
 Explanations of a tension are new pre-registered claims.
+
+**Parameter tensions (v1.3.13).** Separately from tension claims, the engine compares every pair of independent values of one parameter on the ledger: claims and observations with that `quantity`, and the required intermediates of H0 claims (`param_tensions.quantities` [H0, omega_b, omega_c, theta_star, rd, rd_h, Omega_m, product:dh-abundance]). Checks are not compared here; they are judged against their own target. A pair that differs by at least `param_tensions.sigma` [2] combined 1σ is a parameter tension in `status.param_tensions`. While it is `open`, it is the first need served (`param_tension:<quantity>:<a>:<b>`, brief: sceptic): find out why the values differ, whether through an error, a shared or probe-specific systematic, or a real difference between probes. It becomes `explained` once a finding, a tension claim or an observation cites both values, and it disappears when either value is superseded or withdrawn. Parameter tensions never change any status or count.
 
 ---
 

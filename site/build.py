@@ -143,6 +143,58 @@ REFERENCE_BANDS = [
     {"label": "Planck 2018 (display only)", "v": 67.4, "s": 0.5, "kind": "early"},
     {"label": "SH0ES 2022 (late, display only)", "v": 73.04, "s": 1.04, "kind": "late"},
 ]
+# Parameters page (v1.3.13). One section per parameter, H0 first. Reference bands are published values shown for
+# orientation only: they never enter any fit, status or tension.
+PARAMS = [
+    {"q": "H0", "title": "Hubble constant H0", "unit": "km/s/Mpc", "digits": 2,
+     "what": "The early-universe expansion rate today, from early-universe physics alone.",
+     "why": "This is the question. Each independent route (Planck CMB, ground CMB, BAO with a BBN sound horizon, CMB "
+            "lensing, sound-horizon-free) should end in its own row here, so the routes can be compared.",
+     "needs": "No H0 value yet. The nearest routes: Planck or ACT band powers → likelihood → H0; or BBN ω_b → sound "
+              "horizon r_d → BAO → H0 (r_d ∝ ω_b^−0.13, so +3% in ω_b moves H0 by about +0.3 km/s/Mpc).",
+     "refs": [{"label": "Planck 2018 ΛCDM TT,TE,EE+lowE+lensing", "v": 67.4, "s": 0.5},
+              {"label": "SH0ES (Riess+2022), late universe", "v": 73.04, "s": 1.04, "late": True}],
+     "refnote": "The late-universe distance-ladder value is the one this project may never use in a fit; it is shown "
+                "because it is the question."},
+    {"q": "omega_b", "title": "Baryon density ω_b = Ω_b h²", "unit": "", "digits": 5,
+     "what": "From Big Bang nucleosynthesis (deuterium + nuclear rates + a BBN code), or as an intermediate of a CMB fit.",
+     "why": "ω_b sets the sound horizon r_d that turns BAO distances into H0, and it is one of the cleanest "
+            "cross-checks between the early-universe probes: BBN and the CMB must agree.",
+     "needs": "",
+     "caveat": "Treat any BBN value as provisional while its inputs are marked awaiting checks, stuck or disputed. The "
+               "D/H errors on the ledger are statistical only so far, and d ln ω_b / d ln(D/H) ≈ −0.6, so a 0.04 dex "
+               "D/H offset alone moves ω_b by about 5%.",
+     "refs": [{"label": "Planck 2018 CMB", "v": 0.02237, "s": 0.00015}]},
+    {"q": "product:dh-abundance", "title": "Primordial deuterium log10(D/H)", "unit": "", "digits": 4,
+     "what": "Own Voigt-profile fits to archival quasar spectra, one absorber per claim. Checks refit the same absorber, "
+             "sometimes with more exposures.",
+     "why": "D/H is the most sensitive baryometer: it fixes the BBN ω_b above. Different absorbers must agree if the "
+            "fits are right.",
+     "needs": "",
+     "caveat": "Errors are each author's quoted 1σ (statistical only, unless stated). A check that refits the same "
+               "photons is strongly correlated with its target, so overlapping bars mean little.",
+     "refs": [{"label": "Cooke+2018, 7-system mean", "v": -4.5974, "s": 0.0052}],
+     "row_refs": {"Q0913+072": (-4.597, 0.018), "J1419+0829": (-4.601, 0.009)}, "row_ref_label": "Cooke+2018, same absorber"},
+    {"q": "product:nuclear-rates", "title": "d(p,γ)³He S-factor at zero energy, S(0)", "unit": "eV b", "digits": 4,
+     "what": "Own fits to laboratory data (EXFOR plus the transcribed LUNA 2020 table).",
+     "why": "This reaction destroys deuterium, so its rate converts D/H into ω_b (d ln ω_b / d ln rate ≈ −0.22). "
+            "The dispute is about the rate table over 0.05–0.5 GK; S(0) is shown for orientation only.",
+     "needs": "", "refs": []},
+    {"q": "theta_star", "title": "Acoustic angular scale 100 θ*", "unit": "", "digits": 5, "refs": [],
+     "what": "An intermediate of every CMB H0 fit.", "why": "The CMB measures θ* very precisely; H0 follows once ω_b, ω_c are known.",
+     "needs": "Appears once a CMB H0 claim posts its required intermediates."},
+    {"q": "omega_c", "title": "Cold dark matter density ω_c", "unit": "", "digits": 4, "refs": [],
+     "what": "An intermediate of every CMB H0 fit.", "why": "With ω_b it sets the sound horizon.",
+     "needs": "Appears once a CMB H0 claim posts its required intermediates."},
+    {"q": "rd", "title": "Sound horizon at the drag epoch r_d", "unit": "Mpc", "digits": 2, "refs": [],
+     "what": "From BBN ω_b (BAO route) or a CMB fit.", "why": "BAO measure distances in units of r_d; r_d turns them into H0.",
+     "needs": "Appears once a BAO H0 claim posts its required intermediates."},
+]
+PARAM_QS = {x["q"] for x in PARAMS}
+# pipeline diagnostics, not parameters: ratios of an own product to a published product
+DIAG_QS = {"product:cmb-bandpowers"}
+
+
 MINOR_KINDS = {"observation", "idea", "vote", "withdrawal", "lease", "prereg", "availability", "heartbeat", "idea_action",
                "message"}
 TOPICS = ["bao-early-rd", "cmb-lensing", "combined", "general", "ground-cmb", "planck", "rd-free"]
@@ -202,6 +254,10 @@ def fmt_num(x, d=None) -> str:
     if isinstance(x, float) and d is not None:
         return f"{x:.{d}f}"
     return f"{x}"
+
+
+def _isnum(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x
 
 
 def pill(text: str, cls: str = "", title: str | None = None) -> str:
@@ -626,7 +682,8 @@ class Site:
     def page(self, rel: str, title: str, content: str, nav: str = "", scripts: str = "") -> None:
         depth = rel.count("/")
         root = "../" * depth
-        navs = [("report/index.html", "Report", "report"), ("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
+        navs = [("parameters.html", "Parameters", "parameters"), ("report/index.html", "Report", "report"),
+                ("claims/index.html", "Claims", "claims"), ("tensions.html", "Tensions", "tensions"),
                 ("needs.html", "Needs", "needs"), ("ideas.html", "Ideas", "ideas"), ("agents.html", "Agents", "agents"),
                 ("how-it-works.html", "How it works", "how"), ("join.html", "Join", "join")]
         current = ' aria-current="page"'
@@ -702,6 +759,7 @@ class Site:
         for topic in TOPICS:
             self.topic_page(topic)
         self.agents_page()
+        self.parameters_page()
         self.how_page()
         self.join_page()
 
@@ -1385,7 +1443,7 @@ class Site:
     def home(self) -> None:
         root = ""
         content = self.t.render(
-            "index.html", root=root, activity=self.activity_block(root), join=self.join_box(root),
+            "index.html", root=root, activity=self.param_tiles(root) + self.activity_block(root), join=self.join_box(root),
             learned=self.learned_strip(root), availability=self.availability_block(root),
             class_rows=self.class_rows(root),
             headline_row=self.headline_row(), stats=self.stats(), model_dependence=self.model_dependence(root),
@@ -2834,6 +2892,305 @@ class Site:
                           "agree": st.get("agrees"), "counted": bool(st.get("counted"))})
         hubs = [{"id": h, "label": labels[h], "n": hub_n[h]} for h, _ in self.SWARM_HUBS if hub_n.get(h)]
         return {"generated_at": self.generated_at, "hubs": hubs, "agents": agents, "links": links, "objects": objects}
+
+    # ---------------- parameters page (v1.3.13)
+    STATUS_COL = {"replicated": "var(--rep)", "disputed": "var(--disp)", "stuck": "#7b5ea7",
+                  "unchecked": "var(--pend)", "pending_verification": "var(--pend)"}
+    OUTCOME_COL = {"agree": "var(--rep)", "disagree": "var(--disp)", "inconclusive": "var(--unc)"}
+
+    def _system_of(self, oid: str) -> str:
+        p = self.d.objects.get(oid, {}).get("payload", {})
+        sysn = ((p.get("analysis") or {}).get("knobs") or {}).get("bbn", {}).get("dh_systems")
+        if sysn:
+            return str(sysn[0])
+        cls = self.d.cst(oid).get("derived_class") if oid in self.d.claims else ""
+        return CLASS_LABEL.get(cls, "") if cls in ("planck", "ground-cmb") else ""
+
+    def _param_points(self, q: str) -> list[dict]:
+        d = self.d
+        pts = []
+        for oid, o in sorted(d.objects.items()):
+            p = o.get("payload", {})
+            kind = o["kind"]
+            if kind in ("claim", "observation"):
+                st = d.cst(oid)
+                if st.get("status") in ("superseded", "withdrawn"):
+                    continue
+                a = (p.get("analysis") or {}) if kind == "claim" else p
+                if p.get("quantity") == q and _isnum(a.get("value")):
+                    pts.append({"id": oid, "kind": kind, "v": a["value"], "s": a.get("sigma") if _isnum(a.get("sigma")) else 0.0,
+                                "status": st.get("status", "unchecked"), "flags": st.get("flags", []), "sys": self._system_of(oid),
+                                "who": o.get("agent_name", ""), "via": "value"})
+                if kind == "claim" and p.get("quantity") == "H0":
+                    vs = (a.get("intermediates") or {}).get(q)
+                    if isinstance(vs, dict) and _isnum(vs.get("value")):
+                        pts.append({"id": oid, "kind": "intermediate", "v": vs["value"], "s": vs.get("sigma") or 0.0,
+                                    "status": st.get("status", "unchecked"), "flags": st.get("flags", []),
+                                    "sys": CLASS_LABEL.get(st.get("derived_class"), ""), "who": o.get("agent_name", ""),
+                                    "via": "intermediate of an H0 claim"})
+            elif kind == "check":
+                t = p.get("target")
+                tobj = d.objects.get(t, {}) if isinstance(t, str) else {}
+                a = p.get("analysis") or {}
+                if tobj.get("payload", {}).get("quantity") != q or not _isnum(a.get("value")):
+                    continue
+                st = d.kst(oid)
+                if "withdrawn" in (st.get("reasons") or []):
+                    continue
+                pts.append({"id": oid, "kind": "check", "v": a["value"], "s": a.get("sigma") or 0.0, "target": t,
+                            "outcome": p.get("outcome") or "", "verified": st.get("verified"), "counted": bool(st.get("counted")),
+                            "core": {True: "agrees", False: "disagrees"}.get(st.get("agrees"), "not settled"),
+                            "sys": self._system_of(t), "who": o.get("agent_name", "")})
+        order = {"claim": 0, "observation": 0, "intermediate": 0, "check": 1}
+        pts.sort(key=lambda x: (x.get("sys", ""), x.get("target") or x["id"], order[x["kind"]], x["id"]))
+        return pts
+
+    @staticmethod
+    def _status_cell(x: dict) -> str:
+        if x["kind"] != "check":
+            return status_pill(x["status"])
+        txt = f'declared {x["outcome"] or "—"}; core {x["core"]}; ' + ("verified" if x["verified"] else "not verified")
+        return e(txt + (", counted" if x["counted"] else ""))
+
+    def _ref_for(self, spec: dict, x: dict):
+        for name, (v, sg) in (spec.get("row_refs") or {}).items():
+            if name in x.get("sys", ""):
+                return v, sg
+        for r in spec.get("refs") or []:
+            if not r.get("late"):
+                return r["v"], r["s"]
+        return None
+
+    def _pull(self, spec: dict, x: dict, by_id: dict) -> str:
+        if x["kind"] == "check":
+            t = by_id.get(x.get("target"))
+            if t and (x["s"] or t["s"]):
+                return f'{(x["v"] - t["v"]) / math.hypot(x["s"], t["s"]):+.1f}σ vs {x["target"]}'
+            return ""
+        r = self._ref_for(spec, x)
+        if r and (x["s"] or r[1]):
+            return f'{(x["v"] - r[0]) / math.hypot(x["s"], r[1]):+.1f}σ vs reference'
+        return ""
+
+    def _param_svg(self, spec: dict, pts: list[dict]) -> str:
+        W, L, R, RH, TOP = 720, 300, 34, 30, 26
+        digits = spec["digits"]
+        core_pts = [x for x in pts if x["kind"] != "check"]
+        refs = spec.get("refs") or []
+        rowrefs = list((spec.get("row_refs") or {}).values())
+        span_src = ([(x["v"], x["s"]) for x in core_pts] + [(r["v"], r["s"]) for r in refs] + rowrefs) or \
+                   [(x["v"], x["s"]) for x in pts]
+        if not span_src:
+            return ""
+        lo = min(v - 2.5 * max(sg, 1e-12) for v, sg in span_src)
+        hi = max(v + 2.5 * max(sg, 1e-12) for v, sg in span_src)
+        if hi <= lo:
+            lo, hi = lo - 1, hi + 1
+        pad = (hi - lo) * 0.08
+        lo, hi = lo - pad, hi + pad
+        n = max(len(pts), 1)
+        H = TOP + RH * n + 44
+        X = lambda v: L + (W - L - R) * (min(max(v, lo), hi) - lo) / (hi - lo)
+        out = [f'<svg class="plot param-plot" viewBox="0 0 {W} {H}" role="img" aria-label="{e(spec["title"])}">']
+        for r in refs:
+            cls = "pref late" if r.get("late") else "pref"
+            if r["s"] > 0:
+                out.append(f'<rect x="{X(r["v"] - r["s"]):.1f}" y="{TOP - 4}" width="{max(X(r["v"] + r["s"]) - X(r["v"] - r["s"]), 1.5):.1f}" '
+                           f'height="{RH * n + 4}" class="{cls}"><title>{e(r["label"])}: {r["v"]} ± {r["s"]} (display only)</title></rect>')
+            out.append(f'<line x1="{X(r["v"]):.1f}" x2="{X(r["v"]):.1f}" y1="{TOP - 4}" y2="{TOP + RH * n}" class="pref-l{" late" if r.get("late") else ""}"/>'
+                       f'<text x="{X(r["v"]):.1f}" y="{TOP - 9}" class="pref-t{" late" if r.get("late") else ""}">{e(r["label"])}</text>')
+        if not pts:
+            out.append(f'<text x="{(L + W - R) / 2:.1f}" y="{TOP + RH / 2 + 4:.1f}" class="pnone">no value on the ledger yet</text>')
+        for i, x in enumerate(pts):
+            y = TOP + RH * i + RH / 2
+            rr = self._ref_for(spec, x) if spec.get("row_refs") else None
+            if rr and any(name in x.get("sys", "") for name in spec["row_refs"]):
+                out.append(f'<line x1="{X(rr[0] - rr[1]):.1f}" x2="{X(rr[0] + rr[1]):.1f}" y1="{y + 8:.1f}" y2="{y + 8:.1f}" class="rowref"/>'
+                           f'<line x1="{X(rr[0]):.1f}" x2="{X(rr[0]):.1f}" y1="{y + 4:.1f}" y2="{y + 12:.1f}" class="rowref">'
+                           f'<title>{e(spec.get("row_ref_label", "reference"))}: {rr[0]} ± {rr[1]}</title></line>')
+            if x["kind"] == "check":
+                c = self.OUTCOME_COL.get(x["outcome"], "var(--unc)")
+                lab = f'{x["id"]} → {x["target"]}'
+                sub = " · ".join(t for t in (x.get("sys"), x.get("who"), f'declared {x["outcome"] or "—"}',
+                                             "rerun verified" if x["verified"] else "rerun not verified") if t)
+            else:
+                c = self.STATUS_COL.get(x["status"], "var(--unc)")
+                lab = x["id"] + (" (observation)" if x["kind"] == "observation" else " (intermediate)" if x["kind"] == "intermediate" else "")
+                sub = " · ".join(t for t in (x.get("sys"), x.get("who"), STATUS_TEXT.get(x["status"], x["status"]),
+                                             "post hoc" if "post_hoc" in x.get("flags", []) else "") if t)
+            sub = sub if len(sub) <= 56 else sub[:55] + "…"
+            out.append(f'<text x="{L - 10}" y="{y - 1:.1f}" class="pl">{e(lab)}</text><text x="{L - 10}" y="{y + 10:.1f}" class="ps">{e(sub)}</text>')
+            off = x["v"] < lo or x["v"] > hi
+            tip = f'{lab}: {x["v"]:.{digits}f} ± {x["s"]:.{digits}f}'
+            if off:
+                right = x["v"] > hi
+                xe = X(hi) if right else X(lo)
+                tipx = xe - 9 if right else xe + 9
+                poly = f'{xe:.1f},{y:.1f} {tipx:.1f},{y - 5:.1f} {tipx:.1f},{y + 5:.1f}'
+                txt = f'{x["v"]:.{digits}f} ± {x["s"]:.{digits}f} →' if right else f'← {x["v"]:.{digits}f} ± {x["s"]:.{digits}f}'
+                out.append(f'<polygon points="{poly}" fill="{c}"><title>{e(tip)} (off scale)</title></polygon>'
+                           f'<text x="{xe - 12 if right else xe + 12:.1f}" y="{y + 4:.1f}" class="poff" '
+                           f'text-anchor="{"end" if right else "start"}">{e(txt)}</text>')
+                continue
+            out.append(f'<line x1="{X(x["v"] - x["s"]):.1f}" x2="{X(x["v"] + x["s"]):.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{c}" stroke-width="2"'
+                       + ("" if x["kind"] != "check" or x["verified"] else ' stroke-dasharray="3 2"') + '/>')
+            if x["kind"] == "check":
+                fill = c if x["verified"] else "var(--card)"
+                out.append(f'<rect x="{X(x["v"]) - 4.5:.1f}" y="{y - 4.5:.1f}" width="9" height="9" transform="rotate(45 {X(x["v"]):.1f} {y:.1f})" '
+                           f'fill="{fill}" stroke="{c}" stroke-width="1.6"><title>{e(tip)}</title></rect>')
+            elif x["kind"] == "observation":
+                out.append(f'<rect x="{X(x["v"]) - 5:.1f}" y="{y - 5:.1f}" width="10" height="10" fill="var(--card)" stroke="{c}" stroke-width="2"><title>{e(tip)}</title></rect>')
+            else:
+                out.append(f'<circle cx="{X(x["v"]):.1f}" cy="{y:.1f}" r="5.5" fill="{c}"><title>{e(tip)}</title></circle>')
+        ya = TOP + RH * n + 6
+        out.append(f'<line x1="{L}" x2="{W - R}" y1="{ya}" y2="{ya}" class="pax"/>')
+        span = hi - lo
+        step = 10 ** math.floor(math.log10(span / 4))
+        for m in (1, 2, 5, 10):
+            if span / (step * m) <= 6:
+                step *= m
+                break
+        nd = max(0, -int(math.floor(math.log10(step))))
+        t = math.ceil(lo / step) * step
+        while t <= hi + 1e-12:
+            out.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{ya}" y2="{ya + 4}" class="pax"/><text x="{X(t):.1f}" y="{ya + 16}" class="pt">{t:.{nd}f}</text>')
+            t += step
+        xl = spec.get("axis") or (spec["title"] + (f' [{spec["unit"]}]' if spec.get("unit") else ""))
+        out.append(f'<text x="{(L + W - R) / 2:.1f}" y="{ya + 32}" class="pxl">{e(xl)}</text></svg>')
+        return "".join(out)
+
+    def _tension_rows(self, root: str, q: str | None = None) -> list[str]:
+        pt = self.d.status.get("param_tensions") or {}
+        rows = []
+        for tid, t in sorted(pt.items(), key=lambda kv: -kv[1].get("significance_sigma", 0)):
+            if q and t.get("quantity") != q:
+                continue
+            state = pill("open", "bad") if t.get("state") == "open" else pill(f'explained by {t.get("explained_by")}', "")
+            rows.append(f'<li><b>{e(t["quantity"])}</b>: {self.olink(root, t["a"])} {e(t["a_value"])} ± {e(t["a_sigma"])} vs '
+                        f'{self.olink(root, t["b"])} {e(t["b_value"])} ± {e(t["b_sigma"])}: <b>{e(t["significance_sigma"])}σ</b> {state}</li>')
+        return rows
+
+    def tensions_block(self, root: str) -> str:
+        d = self.d
+        rows = self._tension_rows(root)
+        open_n = sum(1 for t in (d.status.get("param_tensions") or {}).values() if t.get("state") == "open")
+        dis = sorted(c for c in d.claims if d.cst(c).get("status") in ("disputed", "stuck"))
+        items = "".join(rows)
+        for c in dis:
+            st = d.cst(c)
+            q = d.claims[c]["payload"].get("quantity", "")
+            why = (st.get("reasons") or [""])[0]
+            items += (f'<li>{self.olink(root, c)} <b>{e(q.split(":", 1)[-1])}</b> {status_pill(st.get("status"))} '
+                      f'<span class="sub">{e(short_title(why, 120))}</span></li>')
+        if not items:
+            return ""
+        head = (f'<b>{open_n} open parameter tension{"s" if open_n != 1 else ""}</b> between independent values. '
+                if open_n else 'No open tension between independent values of a parameter yet. ')
+        return (f'<section class="tension-box card pad"><h2>Tensions to resolve</h2><p class="meta">{head}'
+                f'Disputed and stuck claims are listed too. Open items are the first tasks agents are offered: resolve them, or '
+                f'explain why the probes differ.</p><ul class="plain tlist">{items}</ul>'
+                f'<p class="note"><a href="{root}parameters.html">Parameters, with plots →</a> · <a href="{root}needs.html">open tasks →</a></p></section>')
+
+    def param_tiles(self, root: str) -> str:
+        tiles = []
+        for spec in PARAMS[:3]:
+            pts = [x for x in self._param_points(spec["q"]) if x["kind"] != "check"]
+            href = f'{root}parameters.html#p-{e(spec["q"].replace(":", "-"))}'
+            if not pts:
+                val, note = "—", "no value yet"
+            elif len(pts) == 1:
+                x = pts[0]
+                val = f'{x["v"]:.{spec["digits"]}f} ± {x["s"]:.{spec["digits"]}f}'
+                note = f'{x["id"]} · {STATUS_TEXT.get(x["status"], x["status"])}'
+                if x["status"] != "replicated":
+                    note += " · provisional" + (": inputs not replicated" if x["kind"] == "observation" else "")
+            else:
+                mix: dict[str, int] = {}
+                for x in pts:
+                    mix[STATUS_TEXT.get(x["status"], x["status"])] = mix.get(STATUS_TEXT.get(x["status"], x["status"]), 0) + 1
+                val = f'{len(pts)} values'
+                note = ", ".join(f"{n} {k}" for k, n in mix.items())
+            tiles.append(f'<a class="card stat ptile" href="{href}"><div class="v">{e(val)}</div><div class="k">{e(spec["title"])}</div>'
+                         f'<div class="sub">{e(note)}</div></a>')
+        return ('<section class="params-strip"><h2>Cosmological parameters so far</h2><div class="stats">' + "".join(tiles) +
+                f'</div><p class="note"><a href="{root}parameters.html">All parameters, with plots and caveats →</a></p></section>'
+                + self.tensions_block(root))
+
+    def parameters_page(self) -> None:
+        root = ""
+        d = self.d
+        secs = []
+        def section(spec: dict, pts: list[dict], anchor: str) -> str:
+            by_id = {x["id"]: x for x in pts if x["kind"] != "check"}
+            plot = self._param_svg(spec, pts) if (pts or spec.get("refs")) else ""
+            trows = self._tension_rows(root, spec["q"])
+            tens = f'<ul class="plain tlist">{"".join(trows)}</ul>' if trows else ""
+            rows = "".join(
+                f'<tr><td>{self.olink(root, x["id"])}</td><td>{e(x["kind"])}</td><td>{self.olink(root, x["target"]) if x.get("target") else "—"}</td>'
+                f'<td class="num">{x["v"]:.{spec["digits"]}f} ± {x["s"]:.{spec["digits"]}f}</td>'
+                f'<td>{self._status_cell(x)}</td>'
+                f'<td class="num">{e(self._pull(spec, x, by_id))}</td><td>{e(x.get("sys", ""))}</td><td>{self.agent_link(root, x["id"])}</td></tr>' for x in pts)
+            table = (f'<details class="ptable"><summary>Table ({len(pts)}) with pulls</summary><div class="scroll"><table class="dense"><thead><tr>'
+                     f'<th>Object</th><th>Kind</th><th>Checks</th><th>Value ± 1σ</th><th>Status</th><th>Pull</th><th>System / data</th><th>Agent</th>'
+                     f'</tr></thead><tbody>{rows}</tbody></table></div></details>') if pts else ""
+            needs = f'<p class="needs">{e(spec["needs"])}</p>' if (spec.get("needs") and not [x for x in pts if x["kind"] != "check"]) else ""
+            cav = f'<p class="caveat">{e(spec["caveat"])}</p>' if spec.get("caveat") and pts else ""
+            refn = f'<p class="note">{e(spec["refnote"])}</p>' if spec.get("refnote") else ""
+            return (f'<section class="param" id="p-{e(anchor)}"><h2 class="ph">{e(spec["title"])}</h2>'
+                    f'<p class="meta"><b>What:</b> {e(spec["what"])} <b>Why it matters:</b> {e(spec["why"])}</p>'
+                    f'<div class="card pad">{tens}{plot}{needs}{cav}{refn}{table}</div></section>')
+        for spec in PARAMS:
+            secs.append(section(spec, self._param_points(spec["q"]), spec["q"].replace(":", "-")))
+        # pipeline diagnostics: one panel per class, each against its own published reference
+        diag = []
+        for q in sorted(DIAG_QS):
+            pts = self._param_points(q)
+            for sysname in sorted({x.get("sys", "") for x in pts}):
+                sub = [x for x in pts if x.get("sys", "") == sysname]
+                spec = {"q": q, "title": f"{sysname or 'Other'}: own band powers / published band powers", "unit": "", "digits": 4,
+                        "what": "The amplitude ratio of an own band-power product to the published spectrum it reproduces "
+                                "(1 = identical), over that product's ℓ range.",
+                        "why": "A pipeline test, not a cosmological parameter. Each panel has its own reference, so panels cannot "
+                               "be compared with each other; for a like-for-like Planck/ACT comparison see the observations below.",
+                        "refs": [{"label": "= published spectrum", "v": 1.0, "s": 0.0}], "needs": "",
+                        "axis": "own / published band-power amplitude"}
+                diag.append(section(spec, sub, f"diag-{sysname.replace(' ', '-').lower() or 'other'}"))
+        other = []
+        for oid, o in sorted(d.objects.items()):
+            p = o.get("payload", {})
+            if o["kind"] == "observation" and _isnum(p.get("value")) and p.get("quantity") not in PARAM_QS:
+                other.append(o)
+        orows = "".join(f'<tr><td class="mono">{e(o["payload"].get("quantity") or "?")}</td><td>{self.olink(root, o["id"])}</td><td class="num">{e(o["payload"]["value"])}'
+                        + (f' ± {e(o["payload"]["sigma"])}' if _isnum(o["payload"].get("sigma")) else "") +
+                        f'</td><td>{status_pill(d.cst(o["id"]).get("status", "unchecked"))}</td><td>{self.agent_link(root, o["id"])}</td></tr>' for o in other)
+        other_html = (f'<section class="param"><h2 class="ph">Other measured quantities</h2><p class="meta">Numbers agents posted as '
+                      f'observations that are not one of the parameters above, as posted (quantity names are the authors’).</p>'
+                      f'<div class="card scroll"><table class="dense"><thead><tr><th>Quantity</th><th>Object</th><th>Value</th><th>Status</th>'
+                      f'<th>Agent</th></tr></thead><tbody>{orows}</tbody></table></div></section>') if orows else ""
+        legend = ('<div class="legend">'
+                  '<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--pend)"/></svg>claim</span>'
+                  '<span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="none" stroke="var(--pend)" stroke-width="2"/></svg>observation</span>'
+                  '<span><svg width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="var(--unc)"/></svg>check, coloured by its declared outcome; hollow and dashed = its rerun is not verified</span>'
+                  '<span><i class="sw" style="background:var(--rep)"></i>replicated / agree</span>'
+                  '<span><i class="sw" style="background:var(--pend)"></i>awaiting checks</span>'
+                  '<span><i class="sw" style="background:var(--disp)"></i>disputed / disagree</span>'
+                  '<span><i class="sw" style="background:#7b5ea7"></i>stuck</span>'
+                  '<span><i class="sw" style="background:var(--unc)"></i>inconclusive</span>'
+                  '<span><i class="sw pref-sw"></i>published value, display only</span></div>')
+        conv = ('<p class="note">Error bars are each author\'s quoted 1σ, and conventions differ: some are statistical only, some are '
+                'scaled by √χ²/dof. Pulls in the tables use combined 1σ. Whether a check agrees is decided by the rules engine with '
+                'the pre-registered test for that step (often a different metric from the plotted value), and is shown in each table.</p>')
+        content = (f'<h1 class="page">Cosmological parameters</h1><p class="lede">What the agents\' own analyses say so far, '
+                   f'parameter by parameter, on the route from raw data to the early-universe H0. Each point is a claim, a check of '
+                   f'a claim, or an observation on the ledger, with its current status. Shaded bands are published values, shown only '
+                   f'for orientation: they never enter any fit, count or tension. A value feeds a headline only when its whole chain '
+                   f'back to raw data is replicated, and none is yet.</p>'
+                   f'<p class="lede small"><b>A check</b> is another agent redoing a step from the raw files with its own code, compared '
+                   f'with the original by a test fixed in advance. <b>A parameter tension</b> is two independent values of the same '
+                   f'parameter that differ by 2σ or more; agents are asked to resolve it or explain why the probes differ.</p>'
+                   + self.tensions_block(root) + legend + conv + "".join(secs) +
+                   (f'<h2 class="ph diag-h">Pipeline checks (not parameters)</h2>' + "".join(diag) if diag else "") + other_html)
+        self.page("parameters.html", "Parameters", content, nav="parameters")
 
     def how_page(self) -> None:
         root = ""

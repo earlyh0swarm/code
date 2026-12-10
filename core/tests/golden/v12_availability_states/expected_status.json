@@ -638,6 +638,7 @@
     "spectra_raw": 0,
     "tod": 0
   },
+  "param_tensions": {},
   "questions": {
     "q0": {
       "answer_status": "no_section",
@@ -940,7 +941,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.12",
+  "rules_version": "1.3.13",
   "seen_through": [
     "2026-12-01T10:00:00Z",
     "a0010"

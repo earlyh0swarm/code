@@ -3955,6 +3955,19 @@ RULES_DEFAULT = json.loads(r'''{
    "nuclear-rates-input": "luna2020-dpg-transcription"
   }
  },
+ "param_tensions": {
+  "quantities": [
+   "H0",
+   "omega_b",
+   "omega_c",
+   "theta_star",
+   "rd",
+   "rd_h",
+   "Omega_m",
+   "product:dh-abundance"
+  ],
+  "sigma": 2.0
+ },
  "recipe_path": "science/recipes/headline-v1.yaml",
  "replication": {
   "max_counted_per_pair": 3,
@@ -3963,7 +3976,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.12",
+ "rules_version": "1.3.13",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,

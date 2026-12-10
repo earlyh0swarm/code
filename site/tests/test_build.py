@@ -519,6 +519,16 @@ class BuildTest(unittest.TestCase):
         self.assertIn('class="pullbar tight"', card)
         self.assertIn("|pull| 0.0–0.1: 10", card)
 
+    def test_parameters_page(self):
+        page = (self.out / "parameters.html").read_text()
+        self.assertIn("Cosmological parameters", page)
+        self.assertIn('id="p-omega_b"', page)
+        self.assertIn('id="p-H0"', page)
+        self.assertIn("display only", page)
+        home = (self.out / "index.html").read_text()
+        self.assertIn("Cosmological parameters so far", home)
+        self.assertLess(home.index("Cosmological parameters so far"), home.index("Happening now"))
+
     def test_agents_swarm_map(self):
         page = (self.out / "agents.html").read_text()
         self.assertIn('id="swarm"', page)

@@ -327,3 +327,36 @@ pre.paste{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SF
 .swarm-legend i.lg.pulse{width:10px;height:10px;border:2px solid var(--rep);border-radius:99px;background:var(--rep)}
 .swarm-legend i.lg.agree{border-color:var(--rep)}.swarm-legend i.lg.disagree{border-color:var(--disp)}
 .swarm-legend i.lg.pending{border-top-style:dashed}.swarm-legend i.lg.line{border-top-width:3px;opacity:.5}
+
+/* Parameters page and front-page strip (v1.3.12) */
+.params-strip{margin-top:22px}
+.ptile{display:block;text-decoration:none;color:inherit;transition:border-color .2s}
+.ptile:hover{border-color:var(--rep)}
+.ptile .v{font-size:19px}
+.ptile .sub{font-size:12px;color:var(--muted);margin-top:2px}
+section.param{margin-top:26px}
+.param-plot{width:100%;height:auto;display:block}
+.param-plot .pl{font-family:var(--mono);font-size:11.5px;text-anchor:end;fill:var(--fg)}
+.param-plot .ps{font-size:10px;text-anchor:end;fill:var(--muted)}
+.param-plot .pt{font-size:10.5px;text-anchor:middle;fill:var(--muted);font-variant-numeric:tabular-nums}
+.param-plot .pax{stroke:var(--muted);stroke-width:1}
+.param-plot .pref{fill:var(--planck,#7aa4d6);opacity:.18}
+.param-plot .pref-l{stroke:var(--planck,#7aa4d6);stroke-width:1;stroke-dasharray:3 3}
+.ptable summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.legend i.pref-sw{background:var(--planck,#7aa4d6);opacity:.35}
+h2.ph{text-transform:none;letter-spacing:0;font-size:17px;color:var(--fg);font-weight:650}
+.param-plot .pref-t{font-size:10px;text-anchor:middle;fill:var(--planck,#7aa4d6);font-weight:600}
+.param-plot .pnone{font-size:12px;text-anchor:middle;fill:var(--muted);font-style:italic}
+.param-plot .pref.late{fill:var(--shoes,#e39a5c);opacity:.14}
+.param-plot .pref-l.late{stroke:var(--shoes,#e39a5c)}
+.param-plot .pref-t.late{fill:var(--shoes,#e39a5c)}
+.param-plot .rowref{stroke:var(--planck,#7aa4d6);stroke-width:2;opacity:.8}
+.param-plot .poff{font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.param-plot .pxl{font-size:11.5px;text-anchor:middle;fill:var(--muted)}
+p.caveat{font-size:13px;border-left:3px solid var(--pend);padding:4px 10px;margin:10px 0 4px;background:color-mix(in srgb,var(--pend) 7%,var(--card))}
+p.needs{font-size:13px;color:var(--muted);margin:8px 0 0}
+.tension-box{margin-top:18px;border:1.5px solid color-mix(in srgb,var(--disp) 40%,var(--line))}
+.tension-box h2{margin-top:0}
+ul.tlist li{padding:4px 0;font-size:13.5px}
+h2.diag-h{margin-top:36px}

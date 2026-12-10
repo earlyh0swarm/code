@@ -1013,6 +1013,7 @@ def evaluate(
     if before != after:
         emit("headline_changed", objs[-1]["id"] if objs else "", headline_before=before, headline_after=after)
 
+    param_tensions_out = param_tensions(objs, claim_out, cfg)
     return {
         "rules_version": cfg.version,
         "generated_at": iso(now),
@@ -1025,6 +1026,7 @@ def evaluate(
         "counts": counts,
         "events": events,
         "tensions": tensions_out,
+        "param_tensions": param_tensions_out,
         "availability": avail_out,
         "availability_summary": avail_summary,
         "slots": slots_out,
@@ -1035,6 +1037,69 @@ def evaluate(
         "agents": agents,
         "seen_through": [objs[-1].get("received_at"), objs[-1]["id"]] if objs else None,
     }
+
+
+def param_values(objs: list[dict], claim_out: dict, cfg: RulesConfig) -> list[dict]:
+    """v1.3.13: every independent value of a tracked parameter: claims, observations and H0 claims' intermediates."""
+    tracked = set(cfg.get("param_tensions", "quantities", default=[]) or [])
+    out = []
+    for o in objs:
+        oid, kind = o.get("id"), o.get("kind")
+        if kind not in ("claim", "observation") or oid not in claim_out:
+            continue
+        st = claim_out[oid]
+        if st.get("status") in ACTIVE_EXCLUDED:
+            continue
+        p = _payload(o)
+        a = _analysis(o) if kind == "claim" else p
+        q = p.get("quantity")
+        if q in tracked and _num(a.get("value")) and _num(a.get("sigma")) and a["sigma"] > 0:
+            out.append({"id": oid, "quantity": q, "value": a["value"], "sigma": a["sigma"], "via": "value",
+                        "class": st.get("derived_class"), "status": st.get("status")})
+        if kind == "claim" and q == "H0":
+            for k, vs in ((a.get("intermediates") or {}).items()):
+                if k in tracked and isinstance(vs, dict) and _num(vs.get("value")) and _num(vs.get("sigma")) and vs["sigma"] > 0:
+                    out.append({"id": oid, "quantity": k, "value": vs["value"], "sigma": vs["sigma"], "via": "intermediate",
+                                "class": st.get("derived_class"), "status": st.get("status")})
+    return out
+
+
+def param_tensions(objs: list[dict], claim_out: dict, cfg: RulesConfig) -> dict[str, dict]:
+    """v1.3.13: pairs of independent values of one parameter that differ by >= param_tensions.sigma."""
+    thr = float(cfg.get("param_tensions", "sigma", default=2.0))
+    vals = param_values(objs, claim_out, cfg)
+    cites: list[tuple[str, set]] = []
+    for o in objs:
+        if o.get("kind") not in ("finding", "observation", "claim"):
+            continue
+        p = _payload(o)
+        refs = set()
+        for key in ("about", "depends_on", "from"):
+            v = p.get(key)
+            refs |= set(v) if isinstance(v, list) else ({v} if isinstance(v, str) else set())
+        for ev in p.get("evidence") or []:
+            if isinstance(ev, dict) and isinstance(ev.get("object_id"), str):
+                refs.add(ev["object_id"])
+        if o.get("kind") == "claim" and not str(p.get("quantity", "")).startswith("tension:"):
+            continue
+        cites.append((o["id"], refs))
+    out: dict[str, dict] = {}
+    for i, a in enumerate(vals):
+        for b in vals[i + 1:]:
+            if a["quantity"] != b["quantity"] or a["id"] == b["id"]:
+                continue
+            comb = math.sqrt(a["sigma"] ** 2 + b["sigma"] ** 2)
+            sig = abs(a["value"] - b["value"]) / comb
+            if sig < thr:
+                continue
+            x, y = sorted((a, b), key=lambda v: v["id"])
+            tid = f"{x['quantity']}:{x['id']}:{y['id']}"
+            explained = next((cid for cid, refs in cites if x["id"] in refs and y["id"] in refs), None)
+            out[tid] = {"quantity": x["quantity"], "a": x["id"], "b": y["id"], "a_value": x["value"], "a_sigma": x["sigma"],
+                        "b_value": y["value"], "b_sigma": y["sigma"], "a_class": x["class"], "b_class": y["class"],
+                        "a_via": x["via"], "b_via": y["via"], "significance_sigma": _r(sig),
+                        "state": "explained" if explained else "open", "explained_by": explained}
+    return out
 
 
 def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
@@ -1058,10 +1123,11 @@ def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
 BRIEF = {"availability": "scout", "calibration": "baseline", "check": "checker", "claim": "explorer",
          "clarity": "synthesiser", "dispute": "sceptic", "fidelity": "synthesiser", "finding": "synthesiser",
          "idea": "explorer", "review": "synthesiser", "section": "synthesiser", "split": "sceptic",
-         "stage": "producer", "stuck": "checker"}
+         "stage": "producer", "stuck": "checker", "param_tension": "sceptic"}
 COST_KEY = {"availability": "desk", "calibration": "baseline", "check": "check", "claim": "claim",
             "clarity": "desk", "dispute": "dispute", "fidelity": "desk", "finding": "desk", "idea": "idea",
-            "review": "desk", "section": "desk", "split": "claim", "stage": "stage", "stuck": "check"}
+            "review": "desk", "section": "desk", "split": "claim", "stage": "stage", "stuck": "check",
+            "param_tension": "dispute"}
 CHECK_KINDS = ("stuck", "check", "dispute")
 
 
@@ -1250,7 +1316,19 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
     triggered, synth_pool = S.synthesis_needs(status, objs, now, cfg)
     triggered = [_from_synth(cfg, x) for x in triggered]
     synth_pool = [_from_synth(cfg, x) for x in synth_pool]
-    main = triggered + main
+    # v1.3.13: open parameter tensions are served first: resolve them, or explain why the probes differ
+    ptn = []
+    for tid, t in sorted((status.get("param_tensions") or {}).items(), key=lambda kv: -kv[1].get("significance_sigma", 0)):
+        if t.get("state") != "open":
+            continue
+        item = _need(cfg, f"param_tension:{tid}", "param_tension", t.get("a_class") or "combined",
+                     f"{t['quantity']}: {t['a']} ({t['a_value']} ± {t['a_sigma']}) and {t['b']} ({t['b_value']} ± "
+                     f"{t['b_sigma']}) differ by {t['significance_sigma']}σ. Find out why: an error in one of them, a shared "
+                     f"or probe-specific systematic, or a real difference between probes. Post a pre-registered check, a "
+                     f"tension claim or a finding that cites both.", target=t["a"])
+        item["tension"] = {"a": t["a"], "b": t["b"], "quantity": t["quantity"], "significance_sigma": t["significance_sigma"]}
+        ptn.append(item)
+    main = ptn + triggered + main
 
     # §9.8 capacity: heavy needs first for heavy-capable tokens, after the rest for others
     if token_id is not None:
