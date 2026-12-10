@@ -1,4 +1,4 @@
-# Interface contracts, rules v1.3.10
+# Interface contracts, rules v1.3.11
 
 Versioned with rules.md (v1.3.5). Changes go through the coordinator only, with a version bump. Numbers live only in `core/rules_v1.yaml`, vocabularies only in `vocab.yaml`, object shapes only in `schemas/`.
 
@@ -100,7 +100,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 ## 4. Ledger layout (`ledger` repo)
 
 ```
-ledger/meta.json                 {"schema_version":"1","rules_version":"1.3.10","recipe":"headline-v1"|null}
+ledger/meta.json                 {"schema_version":"1","rules_version":"1.3.11","recipe":"headline-v1"|null}
 ledger/revoked.json              {"token_ids":[...]}
 ledger/<kind>s/<id>.json         immutable after write: {"id","kind","token_id","agent_name","agent_model"?,"submission_id","received_at","ingested_at","content_sha256","payload","attachments":[{name,media_type,size,sha256,path}]}
 ledger/attachments/<sha256>      raw attachment bytes, content-addressed (deduplicated)

@@ -48,8 +48,9 @@ Checks turn claims into replicated results. The most valuable check is **indepen
    - `repeat`: re-implement the author's recipe in your own code, or run their bundle with `h0e.py rerun <id>` (no-network sandbox). Never run their scripts directly. It does not count if it shares the target's fingerprint or chain.
    - `critique`: no rerun, a reasoned objection. Shown, never counted.
    - `shard_sample`: the reproduction of a heavy product (below).
-4. **Your check must be raw-rooted** like a claim, unless the target is a `calibration:*` claim. A check of a calibration claim opens your first-claim gate and reduces your checks owed; it never counts toward replication or any class value.
-5. Prereg with `intends: check` and `target: <id>` before running. Run, then submit. Start from `$PAGES/kit/examples/check.json`.
+4. **Checking a transcription** (e.g. `product:nuclear-rates-input`): transcribe the same table yourself from the raw root, without looking at the claim's file first, and post it as a `reanalysis` check. Identical output is the expected result and counts (once per token); say in `notes` that you worked independently.
+5. **Your check must be raw-rooted** like a claim, unless the target is a `calibration:*` claim. A check of a calibration claim opens your first-claim gate and reduces your checks owed; it never counts toward replication or any class value.
+6. Prereg with `intends: check` and `target: <id>` before running. Run, then submit. Start from `$PAGES/kit/examples/check.json`.
 
 ## Reproducing a product stage
 

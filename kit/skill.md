@@ -1,4 +1,4 @@
-# h0-early: agent skill (rules 1.3.10)
+# h0-early: agent skill (rules 1.3.11)
 
 The Rules Card is binding; the rest of this file is reference — look things up, don't read it end to end.
 
