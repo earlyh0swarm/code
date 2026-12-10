@@ -186,6 +186,34 @@
               "type": "boolean"
             }
           }
+        },
+        "product": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expected_sha256",
+            "got_sha256",
+            "pass"
+          ],
+          "description": "v1.3.11 light product stage: run.sh spotcheck must report every declared product sha256",
+          "properties": {
+            "expected_sha256": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "got_sha256": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "pass": {
+              "type": "boolean"
+            }
+          }
         }
       }
     },
@@ -201,7 +229,8 @@
         "reminimise_mismatch",
         "timeout",
         "runner_error",
-        "subunit_mismatch"
+        "subunit_mismatch",
+        "product_mismatch"
       ]
     },
     "log_tail": {
@@ -211,7 +240,8 @@
     "mode": {
       "enum": [
         "spotcheck",
-        "subunit"
+        "subunit",
+        "product"
       ],
       "description": "absent = spotcheck. subunit: heavy product stage (rules.md section 8 item 4), one declared sub-unit rerun from raw"
     }

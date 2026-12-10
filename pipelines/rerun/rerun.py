@@ -174,6 +174,9 @@ def ledger_paths(object_id: str, ledger: Path | None) -> list[str]:
         rec = load_object(ledger, object_id)
         for att in rec.get("attachments", []):
             paths.append(f"ledger/attachments/{att['sha256']}")
+        tgt = (rec.get("payload") or {}).get("target")   # v1.3.11: a check's mode follows its target's quantity
+        if isinstance(tgt, str) and OBJECT_ID_RE.match(tgt):
+            paths.append(object_path(tgt))
     return paths
 
 
@@ -325,6 +328,12 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
             f"{object_id}:{job['bundle_sha256']}".encode()).hexdigest()[:8], 16)
 
         quantity = payload.get("quantity", "")
+        if not quantity and isinstance(payload.get("target"), str):   # a check: its target's quantity
+            try:
+                quantity = (load_object(ledger, payload["target"]).get("payload") or {}).get("quantity", "") or ""
+            except (BundleError, OSError, ValueError):
+                quantity = ""
+        quantity = quantity if isinstance(quantity, str) else ""
         ptype = quantity[len("product:"):] if quantity.startswith("product:") else None
         decl_name = bundle.get("subunit") or ("subunit.json" if "subunit.json" in names else None)
         if ptype in subunit.HEAVY_STAGES or decl_name:
@@ -339,6 +348,17 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
             job["mode"] = "subunit"
             job["subunit"] = decl
             job["timeout_s"] = int(60 * min(class_timeout, rules["subunit_timeout_minutes"]))
+            write_job(work, job)
+            return job
+
+        if ptype:   # v1.3.11: a light product stage: run.sh spotcheck must reproduce the declared product bytes
+            shas = sorted({p.get("sha256") for p in analysis.get("products") or []
+                           if isinstance(p, dict) and isinstance(p.get("sha256"), str)})
+            if not shas:
+                raise BundleError(f"{quantity} declares no analysis.products[].sha256")
+            job["mode"] = "product"
+            job["expected_products"] = shas
+            job["timeout_s"] = int(60 * class_timeout)
             write_job(work, job)
             return job
 
