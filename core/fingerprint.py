@@ -129,13 +129,13 @@ def independence(a: dict, b: dict) -> Independence:
 def class_from_signals(signals: set[str], rd_source: Any = None) -> str:
     """rules.md §2 precedence over the class signals of a chain's likelihood-level inputs.
 
-    Signals: planck, ground (primary CMB), lensing, lss, bbn, sn. TOD or maps that only
+    Signals: planck, ground (primary CMB), lensing, lss, bbn. TOD or maps that only
     feed a lensing reconstruction never become a primary-CMB signal (the engine stops at the
     lensing product), so they cannot make a lensing claim `planck`.
     """
     primary = signals & {"planck", "ground"}
     if "lensing" in signals and not primary:
-        return "cmb-lensing"            # lensing + BBN omega_b + uncalibrated BAO/SN shapes
+        return "cmb-lensing"            # lensing + BBN omega_b + uncalibrated BAO shape
     if "planck" in signals:
         return "combined" if signals - {"planck"} else "planck"
     if "ground" in signals:
@@ -143,7 +143,7 @@ def class_from_signals(signals: set[str], rd_source: Any = None) -> str:
     if "lss" in signals:
         return "bao-early-rd" if ("bbn" in signals or rd_source is not None) else "rd-free"
     if "bbn" in signals:
-        return "bao-early-rd"           # BBN leg (omega_b); inverse ladder with uncalibrated SNe
+        return "bao-early-rd"           # BBN leg (omega_b)
     return "combined"
 
 

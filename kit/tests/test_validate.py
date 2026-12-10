@@ -373,8 +373,7 @@ class LocalH0Tests(unittest.TestCase):
         errs = h0e.static_validate("claim", load(EX / "chain" / "rejected_local_h0.json"),
                                    [h0e.make_attachment(EX / "chain" / n) for n in
                                     ("h0_local_prior.yaml", "Dockerfile", "run.sh", "data_manifest.json")])
-        self.assertEqual(self.lh0(errs), ["/analysis/inputs/2", "/analysis/knobs/sn/calibration",
-                                          "/analysis/config"])
+        self.assertEqual(self.lh0(errs), ["/analysis/inputs/2", "/analysis/config"])
         self.assertEqual([e for e in errs if e["severity"] == "error" and e["code"] != "local_h0_information"], [])
 
     def test_forbidden_patterns(self):
@@ -386,15 +385,18 @@ class LocalH0Tests(unittest.TestCase):
             with self.subTest(note):
                 self.assertIn("/analysis/inputs/2", self.lh0(h0e.static_validate("claim", c, None)))
 
-    def test_sn_must_be_uncalibrated(self):
+    def test_no_supernova_data(self):
+        """rules.md 1.7 (v1.3.7): no supernova data at all, calibrated or not."""
         c = copy.deepcopy(self.h0)
-        c["analysis"]["knobs"]["sn"] = {"sample": "des-sn5yr", "version": "dovekie"}
-        self.assertEqual(self.lh0(h0e.static_validate("claim", c, None)), [])   # rules.md 1.2: no SN input, ignored
-        c["analysis"]["inputs"].append({"dataset_id": "sn-survey-images", "url": "https://example.org/img",
-                                        "sha256": "6" * 64, "role": "raw"})
-        self.assertIn("/analysis/knobs/sn/calibration", self.lh0(h0e.static_validate("claim", c, None)))
-        c["analysis"]["knobs"]["sn"]["calibration"] = "uncalibrated"
-        self.assertEqual(self.lh0(h0e.static_validate("claim", c, None)), [])
+        c["analysis"]["knobs"]["sn"] = {"calibration": "uncalibrated"}
+        self.assertIn("/analysis/knobs/sn", self.lh0(h0e.static_validate("claim", c, None)))
+        c = copy.deepcopy(self.h0)
+        for ds, note in (("sn-survey-images", ""), ("other", "uncalibrated supernova distances"), ("pantheon-plus", "")):
+            d = copy.deepcopy(c)
+            d["analysis"]["inputs"].append({"dataset_id": ds, "url": "https://example.org/x", "sha256": "6" * 64,
+                                            "role": "auxiliary", "note": note})
+            with self.subTest(ds):
+                self.assertIn("/analysis/inputs/2", self.lh0(h0e.static_validate("claim", d, None)))
 
     def test_h0_prior_width_and_shape(self):
         ok = "params:\n  H0: {prior: {min: 20, max: 100}}\n"
@@ -425,9 +427,9 @@ class LocalH0Tests(unittest.TestCase):
         k["analysis"]["knobs"]["sn"] = {"sample": "union3"}
         self.assertTrue(self.lh0(h0e.static_validate("check", k, None, "calibration:planck-pr3-baseline")))
         p = load(EX / "prereg.json")
-        p["knobs"]["sn"] = {"sample": "union3", "calibration": "sh0es"}
+        p["knobs"]["sn"] = {"calibration": "uncalibrated"}
         self.assertEqual([e["field"] for e in h0e.static_validate("prereg", p, []) if e["code"] == "local_h0_information"],
-                         ["/knobs/sn/calibration"])
+                         ["/knobs/sn"])
 
     def test_examples_clean(self):
         for name, cfg in [("claim.json", "updated.yaml")]:

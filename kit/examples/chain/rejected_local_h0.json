@@ -3,7 +3,7 @@
   "quantity": "H0",
   "units": "km/s/Mpc",
   "class": "planck",
-  "summary": "REJECTED example. The headline H0 claim with two forbidden additions: a Gaussian prior on H0 centred on a distance-ladder value in the config, and supernova distances whose absolute magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. Illustrative numbers.",
+  "summary": "REJECTED example. The headline H0 claim with two forbidden additions: a Gaussian prior on H0 centred on a distance-ladder value in the config, and supernova distances. Supernova data are never allowed, calibrated or not. Either one alone is rejected with local_h0_information. Illustrative numbers.",
   "analysis": {
     "value": 70.9,
     "sigma": 0.8,
@@ -27,11 +27,11 @@
         "note": "Gaussian tau prior 0.054 +- 0.007 (rules.md 1.6: a gaussian tau must also be an auxiliary input)"
       },
       {
-        "dataset_id": "pantheon-plus",
-        "url": "https://zenodo.org/records/0000000/files/pantheon_plus_distances.txt",
+        "dataset_id": "other",
+        "url": "https://zenodo.org/records/0000000/files/sn_distances.txt",
         "sha256": "8018905ed80335c190a7417bf9ff073ed6176b85843a09fcae1f2f49c6674a84",
         "role": "auxiliary",
-        "note": "Pantheon+ distances, Cepheid-calibrated absolute magnitude"
+        "note": "supernova distances (any supernova data is forbidden)"
       }
     ],
     "knobs": {
@@ -77,11 +77,6 @@
         "A_L": "fixed1",
         "lensing_reconstruction": false,
         "calibration_priors": "plik-default"
-      },
-      "sn": {
-        "sample": "pantheon-plus",
-        "version": "2022",
-        "calibration": "cepheid"
       }
     },
     "config": {

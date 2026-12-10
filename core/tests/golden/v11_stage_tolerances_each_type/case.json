@@ -7,9 +7,7 @@
     "c0008": "d45327829017bf9de9c0ffbc1991051b02ff20d823b236a7bfb91663c9bb4d17",
     "c0010": "0260b57fa01c3e55b54f0627d999d79fe7488640ec2a0fa7d04da9d43962382a",
     "c0012": "8052358e8febd19cea4e4c2d373a60e3d8f7b202efdfb67b63876a8c5db0a060",
-    "c0014": "7a28e30d1a43559ee2642bf3863e9953d08eca513c201ff684ca6ecda9dd2633",
-    "c0016": "20efbf4c156d296d986213d4976be79fe920cfd04c1d8a3674a6e9e5c0b0cecb",
-    "c0018": "ffb8076a20ddeb460f61256eb7c9ea686a42de46b7282d3f9fcf2888f24f90b8"
+    "c0014": "7a28e30d1a43559ee2642bf3863e9953d08eca513c201ff684ca6ecda9dd2633"
   },
   "ledger_commit": "0000000000000000000000000000000000000000",
   "mirrors": {
@@ -52,18 +50,6 @@
     "c0014": {
       "locations": [
         "hub://products/c0014"
-      ],
-      "state": "mirrored"
-    },
-    "c0016": {
-      "locations": [
-        "hub://products/c0016"
-      ],
-      "state": "mirrored"
-    },
-    "c0018": {
-      "locations": [
-        "hub://products/c0018"
       ],
       "state": "mirrored"
     }

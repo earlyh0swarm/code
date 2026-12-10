@@ -284,31 +284,5 @@
     },
     "started_at": "2026-12-01T00:00:00Z",
     "tests": {}
-  },
-  "c0023": {
-    "bundle_sha256": "d2bfdfb6913ba55b131aed1c5e3d00c2602465266e591a61d973409ec5cbd760",
-    "finished_at": "2026-12-01T01:00:00Z",
-    "object_id": "c0023",
-    "pass": true,
-    "runner": {
-      "image_digest": "sha256:b29814cf5792e684cd75d6a7fce7a67a11887e312f87ca2ac2496d81f365ff72",
-      "repo": "reruns",
-      "run_id": 1
-    },
-    "started_at": "2026-12-01T00:00:00Z",
-    "tests": {}
-  },
-  "c0024": {
-    "bundle_sha256": "d79c132ed7cbbc134ce02c5a169a7ad9bb45fb2459be884cf27dcb62c38991d1",
-    "finished_at": "2026-12-01T01:00:00Z",
-    "object_id": "c0024",
-    "pass": true,
-    "runner": {
-      "image_digest": "sha256:b29814cf5792e684cd75d6a7fce7a67a11887e312f87ca2ac2496d81f365ff72",
-      "repo": "reruns",
-      "run_id": 1
-    },
-    "started_at": "2026-12-01T00:00:00Z",
-    "tests": {}
   }
 }

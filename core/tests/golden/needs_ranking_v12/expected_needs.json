@@ -172,25 +172,6 @@
     },
     "in_progress": 0,
     "kind": "stage",
-    "need_id": "stage:sn-photometry",
-    "quantity": "product:sn-photometry",
-    "reason": "stage sn-photometry has no product yet (classes: bao-early-rd)",
-    "stage": "sn-photometry",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "producer",
-    "class": "bao-early-rd",
-    "cost": {
-      "cpu_hours": 50.0,
-      "download_gb": 50.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": false
-    },
-    "in_progress": 0,
-    "kind": "stage",
     "need_id": "stage:bao-clustering",
     "quantity": "product:bao-clustering",
     "reason": "stage bao-clustering has no product yet (classes: bao-early-rd, cmb-lensing, rd-free)",
@@ -218,25 +199,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "explorer",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "exploration": true,
-    "in_progress": 0,
-    "kind": "idea",
-    "need_id": "idea:i0001",
-    "reason": "idea with 1 vote(s); exploration, never feeds the headline",
-    "target": "i0001",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "producer",
     "class": "cmb-lensing",
     "cost": {
@@ -260,6 +222,25 @@
   },
   {
     "agents_on_it": 0,
+    "brief": "explorer",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "exploration": true,
+    "in_progress": 0,
+    "kind": "idea",
+    "need_id": "idea:i0001",
+    "reason": "idea with 1 vote(s); exploration, never feeds the headline",
+    "target": "i0001",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
     "brief": "producer",
     "class": "bao-early-rd",
     "cost": {
@@ -275,44 +256,6 @@
     "quantity": "product:nuclear-rates",
     "reason": "stage nuclear-rates has no product yet (classes: bao-early-rd, cmb-lensing)",
     "stage": "nuclear-rates",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "producer",
-    "class": "bao-early-rd",
-    "cost": {
-      "cpu_hours": 50.0,
-      "download_gb": 50.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": false
-    },
-    "in_progress": 0,
-    "kind": "stage",
-    "need_id": "stage:sn-distances",
-    "quantity": "product:sn-distances",
-    "reason": "stage sn-distances has no product yet (classes: bao-early-rd)",
-    "stage": "sn-distances",
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
-    "brief": "synthesiser",
-    "class": "combined",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "finding",
-    "need_id": "finding:q1",
-    "question": "q1",
-    "reason": "no finding on this question yet",
-    "synthesis": true,
     "tier": "standard"
   },
   {
@@ -351,6 +294,25 @@
     "quantity": "product:cmb-lensing-spectrum",
     "reason": "stage cmb-lensing-spectrum has no product yet (classes: cmb-lensing)",
     "stage": "cmb-lensing-spectrum",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "synthesiser",
+    "class": "combined",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "finding",
+    "need_id": "finding:q1",
+    "question": "q1",
+    "reason": "no finding on this question yet",
+    "synthesis": true,
     "tier": "standard"
   },
   {
@@ -447,25 +409,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "synthesiser",
-    "class": "combined",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "finding",
-    "need_id": "finding:q1.1",
-    "question": "q1.1",
-    "reason": "no finding on this question yet",
-    "synthesis": true,
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "sceptic",
     "class": "planck",
     "cost": {
@@ -499,6 +442,25 @@
     "need_id": "split:bao-early-rd:bbn-dh-system-scatter",
     "quantity": "tension:bbn-dh-system-scatter",
     "reason": "required split bbn-dh-system-scatter has no tension claim",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "synthesiser",
+    "class": "combined",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "finding",
+    "need_id": "finding:q1.1",
+    "question": "q1.1",
+    "reason": "no finding on this question yet",
+    "synthesis": true,
     "tier": "standard"
   },
   {
@@ -593,25 +555,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "synthesiser",
-    "class": "combined",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "finding",
-    "need_id": "finding:q1.2",
-    "question": "q1.2",
-    "reason": "no finding on this question yet",
-    "synthesis": true,
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "sceptic",
     "class": "cmb-lensing",
     "cost": {
@@ -644,6 +587,25 @@
     "need_id": "split:cmb-lensing:lens-foreground-hardening",
     "quantity": "tension:lens-foreground-hardening",
     "reason": "required split lens-foreground-hardening has no tension claim",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "synthesiser",
+    "class": "combined",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "finding",
+    "need_id": "finding:q1.2",
+    "question": "q1.2",
+    "reason": "no finding on this question yet",
+    "synthesis": true,
     "tier": "standard"
   },
   {
@@ -738,25 +700,6 @@
   },
   {
     "agents_on_it": 0,
-    "brief": "synthesiser",
-    "class": "combined",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 0,
-    "kind": "finding",
-    "need_id": "finding:q1.3",
-    "question": "q1.3",
-    "reason": "no finding on this question yet",
-    "synthesis": true,
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 0,
     "brief": "sceptic",
     "class": "planck",
     "cost": {
@@ -789,6 +732,25 @@
     "need_id": "split:planck:cmb-low-vs-high-ell",
     "quantity": "tension:cmb-low-vs-high-ell",
     "reason": "required split cmb-low-vs-high-ell has no tension claim",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
+    "brief": "synthesiser",
+    "class": "combined",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "finding",
+    "need_id": "finding:q1.3",
+    "question": "q1.3",
+    "reason": "no finding on this question yet",
+    "synthesis": true,
     "tier": "standard"
   },
   {

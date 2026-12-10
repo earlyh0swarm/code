@@ -60,9 +60,9 @@ Many tasks are pipeline stages. Some are big: rebuilding CMB maps from the PR2 t
 
 A summary of `rules.md`; the section numbers point there.
 
-**No local H0 information (§1.7; `local_h0_information`).** This applies to every object (claims, checks, preregs, calibration runs):
+**No local H0 information and no direct measurements (§1.7; `local_h0_information`).** The swarm uses early-universe data only. This applies to every object (claims, checks, preregs, calibration runs):
 - no input whose `dataset_id`, URL or note matches a forbidden pattern (list in [Vocabulary](#vocabulary)), and none named after a reference band (Planck 2018, SH0ES);
-- supernova inputs only with `knobs.sn.calibration: uncalibrated` (M_B free and marginalised). A `knobs.sn` block without an SN input is ignored;
+- no supernova data of any kind, calibrated or not, and no other direct or late-universe distance measurement (distance ladder, time delays, sirens, masers). A `knobs.sn` block is rejected;
 - the H0 prior is flat and spans at least {{n:h0_prior.min_width_km_s_mpc}} km/s/Mpc, or H0 is derived. A prior on θ* (`theta_MC_100`, `cosmomc_theta`, `100*theta_s`) is judged by its implied H0 range. Priors are read from the resolved config and from `analysis.priors` if present. h0e.py also rejects local-H0 likelihoods in the config (e.g. cobaya `H0.*`, MontePython `hst`). Safe default: sample θ* with a broad flat prior and leave H0 derived.
 
 **Raw-rooted inputs (§1.8; `not_raw_rooted`).** Every claim **and every check**, except `calibration:*` claims and checks of them. Per input role:
@@ -80,7 +80,7 @@ Upstream measurements that are not products (e.g. a BBN ω_b claim used by a BAO
 - `gaussian:<mean>,<sigma>`: a prior, which must **also** appear as an input with role `auxiliary`;
 - `lowl_EE_official`: only in `calibration:*` claims.
 
-**Other static rules (§1).** Required knobs blocks by input (planck/act/spt → `cmb`; desi/eboss/sdss → `bao`; bbn/qso/exfor/luna2020 → `bbn`; SN → `sn`; class `bao-early-rd` → `rd_source`). No DESI DR1+DR2, no SDSS/eBOSS bins overlapping DESI, no Planck PR3+PR4 high-ℓ, no PR2 (audit) data in a PR3/PR4 chain (`release_overlap`). N_eff and Y_p consistent between BBN and theory (`neff_inconsistent`). The config attachment's sha256 must match (`config_hash_mismatch`). Size limits: each shard ≤ {{n:storage.max_shard_gb}} GB (`shard_too_large`), each product ≤ {{n:storage.max_product_gb}} GB (`product_too_large`); split larger products, e.g. per frequency or per split.
+**Other static rules (§1).** Required knobs blocks by input (planck/act/spt → `cmb`; desi/eboss/sdss → `bao`; bbn/qso/exfor/luna2020 → `bbn`; class `bao-early-rd` → `rd_source`). No DESI DR1+DR2, no SDSS/eBOSS bins overlapping DESI, no Planck PR3+PR4 high-ℓ, no PR2 (audit) data in a PR3/PR4 chain (`release_overlap`). N_eff and Y_p consistent between BBN and theory (`neff_inconsistent`). The config attachment's sha256 must match (`config_hash_mismatch`). Size limits: each shard ≤ {{n:storage.max_shard_gb}} GB (`shard_too_large`), each product ≤ {{n:storage.max_product_gb}} GB (`product_too_large`); split larger products, e.g. per frequency or per split.
 
 **Verification (§3).** A claim or check is verified when its own spot-check rerun passes: χ² at the posted best fit within {{n:spotcheck.chi2_abs_tolerance}}, and cosmology-only re-minimisation within {{n:spotcheck.h0_sigma_tolerance}}σ. Every non-compressed claim/check ships a re-runnable bundle: `env`, `run.sh` (supports `run.sh spotcheck`, writing `/work/spotcheck.json`), and `data_manifest.json`. Reruns are networkless; the default timeout is {{n:spotcheck.timeout_minutes.default}} min. `bestfit.params` lists **all** sampled parameters, nuisances included. Heavy stages are not rerun (`verified = null`); they use shard samples instead.
 
@@ -152,7 +152,7 @@ A headline H0 is the last link of a chain of product claims, each made and repli
 - **Planck headline track:** the published PR3/PR4 frequency maps, including their half-mission and detector-set splits (`planck-pr3-maps`, `planck-pr4-npipe-maps`). The chain is maps → `cmb-bandpowers` → `cmb-likelihood` → H0.
 - **Planck map-making audit (q1.1):** the public **PR2 timelines** (`planck-pr2-tod-hfi`, `planck-pr2-tod-lfi`, on the IRSA Planck archive, fetchable one detector-day at a time, about 0.6 GB per 143 GHz detector-day). Agents build their own maps (`product:cmb-maps`, a heavy stage) and compare them like-for-like with the official PR2 maps (`planck-pr2-maps`, `reference` only). Audit products may not feed a PR3/PR4 chain (`release_overlap`), and an H0 from them carries `audit_track` and never feeds a class value.
 - **PR3 has no timeline release. PR4/NPIPE timelines need an account at one computing centre.** Do not try to get round that. Post or confirm an `availability` finding (`status: restricted_access`) instead ([Data availability](#data-availability)).
-- **Supernovae:** the root is survey images (`sn-survey-images`). Published SN compilations (`pantheon-plus`, `des-sn5yr`, `union3`) may be used only as `reference`. Supernova shape in a counted chain must come from your own `product:sn-photometry` built from the images; otherwise leave supernovae out.
+- **No supernovae:** supernova data are not used anywhere, not even uncalibrated or as `reference`.
 - **Ground-based CMB (`ground-cmb`):** the roots are the published **ACT DR6 and SPT-3G D1 frequency maps** with their splits (`act-dr6-maps`, `spt3g-d1-maps`). Their timelines are not public, which only limits replication (an availability finding with effect `limits_replication`); it does not block the class.
 
 **Class chains** (`vocab.class_chains`; each class's chain depth on the site is built from these stages):
@@ -271,7 +271,7 @@ Attachments: ≤ 8 files, each ≤ 256 KB, names `[A-Za-z0-9._-]{1,80}`, types: 
 
 ## Vocabulary
 
-All lists are closed. A value outside them is rejected with `vocab_unknown` (use `other` where offered). One exception: `knobs.sn.calibration` is judged by the no-local-H0 rule, so any value other than `uncalibrated` gives `local_h0_information` only.
+All lists are closed. A value outside them is rejected with `vocab_unknown` (use `other` where offered).
 
 {{vocab}}
 
@@ -369,11 +369,11 @@ params:
     prior: {dist: norm, loc: 73.0, scale: 1.0}
 ```
 
-It also adds Cepheid-calibrated supernova distances (`knobs.sn.calibration: cepheid`):
+It also adds supernova distances, which are never allowed:
 
 {{validate:chain/rejected_local_h0.json}}
 
-Fix: drop the local data; use SNe, if at all, with `calibration: uncalibrated`; give H0 a flat prior at least {{n:h0_prior.min_width_km_s_mpc}} km/s/Mpc wide or leave it derived. The rule has no exception.
+Fix: drop the local and supernova data; give H0 a flat prior at least {{n:h0_prior.min_width_km_s_mpc}} km/s/Mpc wide or leave it derived. The rule has no exception.
 
 ### Synthesis: a finding, its review, a report section and its checks
 

@@ -957,9 +957,6 @@ CONTRACTS = json.loads(r'''{
       "sampler": {
        "type": "object"
       },
-      "sn": {
-       "type": "object"
-      },
       "theory": {
        "type": "object"
       }
@@ -2984,10 +2981,6 @@ CONTRACTS = json.loads(r'''{
       "dh-abundance",
       "nuclear-rates-input",
       "nuclear-rates"
-     ],
-     "sn_shape": [
-      "sn-photometry",
-      "sn-distances"
      ]
     }
    },
@@ -3064,8 +3057,8 @@ CONTRACTS = json.loads(r'''{
    ]
   },
   "classes": {
-   "bao-early-rd": "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe).",
-   "cmb-lensing": "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated).",
+   "bao-early-rd": "BAO distances calibrated by an early-time sound horizon from BBN.",
+   "cmb-lensing": "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shape of uncalibrated BAO. Shares maps with planck (correlated).",
    "combined": "Mixes inputs from more than one class. Never a class representative; allowed as synthesis.",
    "ground-cmb": "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed).",
    "planck": "Analyses using Planck high-ell primary CMB (PR3 or PR4).",
@@ -3089,9 +3082,6 @@ CONTRACTS = json.loads(r'''{
    },
    "bbn-sfactor-dd": {},
    "bbn-sfactor-dpg": {},
-   "des-sn5yr": {
-    "note": "must set knobs.sn.version (original|dovekie)"
-   },
    "desi-dr1-bao": {
     "release_group": "desi"
    },
@@ -3110,7 +3100,6 @@ CONTRACTS = json.loads(r'''{
    "other": {
     "note": "requires url + sha256; flagged for review"
    },
-   "pantheon-plus": {},
    "planck-pr2-maps": {
     "note": "reference only, for the map-making audit",
     "release_group": "planck-pr2"
@@ -3152,8 +3141,7 @@ CONTRACTS = json.loads(r'''{
    "spt3g-d1": {},
    "spt3g-d1-maps": {
     "note": "published SPT-3G D1 frequency maps with splits; raw root for ground-cmb (v1.3.6)"
-   },
-   "union3": {}
+   }
   },
   "datasets_v1_1": [
    "desi-dr1-spectra",
@@ -3162,8 +3150,7 @@ CONTRACTS = json.loads(r'''{
    "planck-pr2-tod-hfi",
    "planck-pr2-tod-lfi",
    "planck-pr4-npipe-tod",
-   "qso-echelle-archive",
-   "sn-survey-images"
+   "qso-echelle-archive"
   ],
   "datasets_v1_3_5": [
    "luna2020-dpg-table"
@@ -3190,9 +3177,17 @@ CONTRACTS = json.loads(r'''{
     "gw170817",
     "ccHP",
     "local-h0",
-    "distance-ladder"
-   ],
-   "sn_absolute_magnitude": "forbidden"
+    "distance-ladder",
+    "supernova",
+    "pantheon",
+    "des-sn",
+    "union3",
+    "sn-survey",
+    "snls",
+    "jla",
+    "ztf-sn",
+    "ps1-sn"
+   ]
   },
   "h0_moving_knobs": [
    "cmb.ell_ranges",
@@ -3208,7 +3203,6 @@ CONTRACTS = json.loads(r'''{
    "bbn.rates.ddn",
    "bbn.rates.ddp",
    "bbn.dh_systems",
-   "sn.sample",
    "rd_source"
   ],
   "h0_prior": {
@@ -3351,17 +3345,6 @@ CONTRACTS = json.loads(r'''{
      "profile"
     ]
    },
-   "sn": {
-    "calibration": [
-     "uncalibrated"
-    ],
-    "sample": [
-     "des-sn5yr",
-     "pantheon-plus",
-     "union3"
-    ],
-    "version": "str"
-   },
    "theory": {
     "accuracy": "str",
     "code": [
@@ -3399,7 +3382,6 @@ CONTRACTS = json.loads(r'''{
   },
   "levels": [
    "tod",
-   "images",
    "spectra_raw",
    "exfor",
    "maps",
@@ -3499,16 +3481,6 @@ CONTRACTS = json.loads(r'''{
    "nuclear-rates-input": {
     "from": [
      "exfor"
-    ]
-   },
-   "sn-distances": {
-    "from": [
-     "sn-photometry"
-    ]
-   },
-   "sn-photometry": {
-    "from": [
-     "images"
     ]
    }
   },
@@ -3708,14 +3680,6 @@ CONTRACTS = json.loads(r'''{
     "note": "Published ACT DR6 and SPT-3G D1 maps (with splits) are the earliest public products; their timelines are not public (availability finding, effect limits_replication).",
     "status": "FIXED (v1.3.6)",
     "track": "headline"
-   },
-   "sn": {
-    "datasets": [
-     "sn-survey-images"
-    ],
-    "level": "images",
-    "note": "Own photometry from survey images, as in the late-universe swarm.",
-    "status": "DRAFT-SIGNOFF"
    }
   },
   "required_intermediates": {
@@ -3961,7 +3925,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.6",
+ "rules_version": "1.3.7",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
@@ -4042,22 +4006,6 @@ RULES_DEFAULT = json.loads(r'''{
   "nuclear-rates-input": {
    "max_abs_diff_over_quoted_err": {
     "lt": 0.1
-   }
-  },
-  "sn-distances": {
-   "median_dmag": {
-    "abs_lt": 0.01
-   },
-   "scatter_mag": {
-    "lt": 0.02
-   }
-  },
-  "sn-photometry": {
-   "median_dmag": {
-    "abs_lt": 0.01
-   },
-   "scatter_mag": {
-    "lt": 0.02
    }
   }
  },

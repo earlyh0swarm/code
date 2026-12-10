@@ -1,10 +1,10 @@
-# Closed vocabularies, rules v1.3.5. Lists are alphabetical (anonymity: no editorial weighting).
+# Closed vocabularies, rules v1.3.7. Lists are alphabetical (anonymity: no editorial weighting).
 # Vocabularies only: every NUMBER lives in core/rules_v1.yaml. Semantics: rules.md.
 # The validator rejects values outside these lists unless the field says `other` is allowed.
 
 classes:            # independence classes; the headline table has one row per class
-  bao-early-rd:  "BAO distances calibrated by an early-time sound horizon from BBN. Includes the inverse distance ladder (uncalibrated SNe)."
-  cmb-lensing:   "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shapes of uncalibrated BAO/SN. Shares maps with planck (correlated)."
+  bao-early-rd:  "BAO distances calibrated by an early-time sound horizon from BBN."
+  cmb-lensing:   "CMB lensing reconstruction from the published PR3/PR4 frequency maps, combined with BBN omega_b and Omega_m from the shape of uncalibrated BAO. Shares maps with planck (correlated)."
   planck:        "Analyses using Planck high-ell primary CMB (PR3 or PR4)."
   ground-cmb:    "ACT and/or SPT primary CMB without Planck high-ell (Planck low-ell / tau allowed)."
   rd-free:       "Sound-horizon-free H0 (k_eq / full-shape)."
@@ -12,7 +12,6 @@ classes:            # independence classes; the headline table has one row per c
 
 levels:             # rawest first. v1.1: a headline claim must have a provenance chain rooted ONLY in raw roots (see raw_roots)
   - tod                 # CMB time-ordered detector data -> own maps
-  - images              # survey / SN images -> own photometry
   - spectra_raw         # raw spectroscopic data (galaxy survey spectra, quasar echelle spectra)
   - exfor               # raw experimental nuclear cross-section data
   - maps                # CMB frequency maps -> own spectra
@@ -21,7 +20,7 @@ levels:             # rawest first. v1.1: a headline claim must have a provenanc
   - abundance           # per-system D/H (or Yp) values -> own BBN inference
   - spectra_multifreq   # multi-frequency band powers, agent models foregrounds
   - spectra_cmbonly     # foreground-marginalised band powers (plik_lite, ACT-lite, SPT candl)
-  - distances           # published BAO D_M/r_d, D_H/r_d, D_V/r_d (+cov), or published SN distances
+  - distances           # published BAO D_M/r_d, D_H/r_d, D_V/r_d (+cov)
   - compressed          # derived parameters/priors: omega_b prior, theta* prior, distance priors, chains
 
 likelihood_impl: [mixed, official, own]
@@ -49,13 +48,11 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   bbn-dh-other: {note: "list systems in knobs.bbn.dh_systems"}
   bbn-sfactor-dpg: {}
   bbn-sfactor-dd: {}
-  des-sn5yr: {note: "must set knobs.sn.version (original|dovekie)"}
   desi-dr1-bao: {release_group: desi}
   desi-dr1-lss-catalogues: {release_group: desi}
   desi-dr2-bao: {release_group: desi}
   eboss-dr16-bao: {release_group: sdss}
   luna2020-dpg-table: {note: "S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)"}
-  pantheon-plus: {}
   planck-pr3-maps: {release_group: planck}
   planck-pr3-plik: {release_group: planck}
   planck-pr3-plik-lite: {release_group: planck}
@@ -70,7 +67,6 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   sdss-dr12-bao: {release_group: sdss}
   spt3g-d1: {}
   spt3g-d1-maps: {note: "published SPT-3G D1 frequency maps with splits; raw root for ground-cmb (v1.3.6)"}
-  union3: {}
   other: {note: "requires url + sha256; flagged for review"}
 
 knobs:              # structured fields; validator requires the block(s) relevant to the inputs used
@@ -86,7 +82,6 @@ knobs:              # structured fields; validator requires the block(s) relevan
              rates: {dpg: [LUNA2020, Marcucci-theory, other], ddn: str, ddp: str},
              dh_systems: [str], dh_combination: str, tau_n: num, n_eff: num,
              yp_handling: [fixed, free, predicted], rate_error_propagation: [ignored, marginalised, monte-carlo]}
-  sn:       {sample: [des-sn5yr, pantheon-plus, union3], version: str, calibration: [uncalibrated]}   # calibration: rules.md §1.7; any other value is local_h0_information
   rd_source: [bbn, cmb, free]     # required when class is bao-early-rd
 
 h0_moving_knobs:    # differences in any of these make a check `analysis`-independent
@@ -103,7 +98,6 @@ h0_moving_knobs:    # differences in any of these make a check `analysis`-indepe
   - bbn.rates.ddn
   - bbn.rates.ddp
   - bbn.dh_systems
-  - sn.sample
   - rd_source
 
 implementation_knobs: [theory.code, sampler.code, likelihood_impl, cmb.likelihood, bbn.code]
@@ -128,8 +122,6 @@ raw_roots:
          note: "Own Voigt-profile fits to archival quasar spectra (e.g. KOA/ESO raw or reduced frames)."}
   bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd, luna2020-dpg-table],
          note: "Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input)."}
-  sn:   {level: images, status: DRAFT-SIGNOFF, datasets: [sn-survey-images],
-         note: "Own photometry from survey images, as in the late-universe swarm."}
 
 support_roles:      # published inputs allowed in a raw-rooted chain; each is listed on the claim page
   instrument_model: "pointing, beams, bandpasses, detector response, calibration models, focal-plane data"
@@ -149,11 +141,9 @@ product_types:      # stages of a chain; each is its own claim and must be repli
   dh-abundance:      {from: [spectra_raw]}
   nuclear-rates-input: {from: [exfor]}                   # v1.3.5: transcription of a published S-factor table (e.g. luna2020-dpg-table)
   nuclear-rates:     {from: [exfor, nuclear-rates-input]}
-  sn-photometry:     {from: [images]}
-  sn-distances:      {from: [sn-photometry]}
 
 # v1.1 dataset additions (raw roots)
-datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive, sn-survey-images]
+datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planck-pr2-tod-lfi, planck-pr4-npipe-tod, qso-echelle-archive]
 # v1.3.5: S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that
 # measurement (raw root under bbn_nuclear). A transcription of it is a product:nuclear-rates-input claim, replicated by an
 # independent transcriber (rules_v1.yaml#stages.nuclear-rates-input). Without it, EXFOR-only d(p,gamma) rates come out 6-15% low.
@@ -164,8 +154,8 @@ datasets_v1_3_5: [luna2020-dpg-table]
 
 # ---- v1.1.1: no local H0 information (operator rule) -------------------------------
 forbidden_inputs:   # any input whose dataset_id or note matches is rejected (local_h0_information)
-  dataset_patterns: [sh0es, cepheid, trgb, jagb, maser, megamaser, h0licow, tdcosmo, time-delay, siren, gw170817, ccHP, local-h0, distance-ladder]
-  sn_absolute_magnitude: forbidden   # SN samples allowed only with M_B free/marginalised (knobs.sn.calibration == uncalibrated)
+  dataset_patterns: [sh0es, cepheid, trgb, jagb, maser, megamaser, h0licow, tdcosmo, time-delay, siren, gw170817, ccHP, local-h0, distance-ladder, supernova, pantheon, des-sn, union3, sn-survey, snls, jla, ztf-sn, ps1-sn]
+  # v1.3.7: no supernova data of any kind (calibrated or not), and no other direct or late-universe distance measurement.
 h0_prior:           # number (minimum width) lives in core/rules_v1.yaml#h0_prior
   allowed_shapes: [flat]
 
@@ -236,7 +226,7 @@ banned_report_phrases: ["confirms the tension", "definitively", "proves", "resol
 
 # ---- added in v1.3.2: the stages that make up each class's chain (status.classes.<c>.chain_depth) ----
 class_chains:        # root = how deep the chain starts (shown as "from maps" / "from timelines" / ...); main = primary stages; support via depends_on
-  bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], sn_shape: [sn-photometry, sn-distances]}}
+  bao-early-rd: {root: spectra, main: [bao-redshifts, bao-clustering, bao-distances], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates]}}
   cmb-lensing:  {root: maps, main: [cmb-lensing-reconstruction, cmb-lensing-spectrum, cmb-lensing-likelihood], support: {omega_b: [dh-abundance, nuclear-rates-input, nuclear-rates], omega_m_shape: [bao-redshifts, bao-clustering]}}
   ground-cmb:   {root: maps, main: [cmb-bandpowers, cmb-likelihood]}
   planck:       {root: maps, main: [cmb-bandpowers, cmb-likelihood], audit: {map_making: {root: timelines, release: pr2, stages: [cmb-maps, cmb-bandpowers, cmb-likelihood]}}}
