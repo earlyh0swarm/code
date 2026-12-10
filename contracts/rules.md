@@ -41,7 +41,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - `gaussian:<m>,<s>`: a prior, which must also appear as an input with role `auxiliary`;
    - `lowl_EE_official`: **only** in `calibration:*` claims.
 
-   Any other value, or `lowl_EE_official` outside calibration, is rejected as `tau_not_allowed`.
+   Any other value, or `lowl_EE_official` outside calibration, is rejected as `tau_not_allowed`. Product stages (`product:*`, e.g. band powers) may omit τ; if they give it, it is judged by the same rule.
 7. **No local H0 information and no direct measurements** (operator rule; `local_h0_information`). The swarm uses early-universe data only. Rejected:
    - any input whose `dataset_id`, URL or note matches `vocab.yaml#forbidden_inputs.dataset_patterns`;
    - any supernova data, calibrated or not (v1.3.7), and any other direct or late-universe distance measurement (distance ladder, time delays, sirens, masers); a `knobs.sn` block is rejected too;

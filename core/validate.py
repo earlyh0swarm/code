@@ -144,7 +144,8 @@ def _knob_vocab(knobs: dict, base: str) -> list[Error]:
     return out
 
 
-def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Optional[list]) -> list[Error]:
+def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Optional[list],
+              stage: bool = False) -> list[Error]:
     """§1.6: own_lowl; gaussian:<m>,<s> listed as an auxiliary input; lowl_EE_official in calibration only.
 
     calibration_ok: True for calibration runs (and checks of them), False otherwise, None when
@@ -155,6 +156,8 @@ def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Op
         return []
     tau = cmb.get("tau")
     ptr = f"{base}/cmb/tau"
+    if tau is None and stage:   # a product stage (e.g. band powers) has no tau; if given, it is still judged
+        return []
     if tau is None:
         return [_err("knobs_missing_block", ptr,
                      "knobs.cmb.tau is required: own_lowl, gaussian:<m>,<s>, or lowl_EE_official (calibration only)")]
@@ -558,7 +561,8 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         q = payload.get("quantity")
         if isinstance(knobs, dict):
             errors += _knob_vocab(knobs, "/knobs")
-            errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None)
+            errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None,
+                                stage=V.product_type(q) is not None)
             errors += _bbn_required_fields(knobs, "/knobs", set())
             if "sn" in knobs:
                 errors.append(_err("local_h0_information", "/knobs/sn",
@@ -589,7 +593,8 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         if calibration_ok is False and not tension_target:  # a tension's reference sides are known to ingest/engine
             errors += _raw_rooted(analysis, _reference_only_datasets(payload))  # §1.8
         # §1.6 is reported after §1.8: the order contracts/fixtures/claim_rejected_release_overlap.json fixes
-        errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []))
+        errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []),
+                            stage=V.product_type(payload.get("quantity") if kind == "claim" else target_quantity) is not None)
         errors += _products(analysis, payload.get("quantity"))            # §1.9, §9.4
         errors += _attached_products(analysis, attachments)               # §10 (v1.3.9)
         if (kind == "claim" and payload.get("quantity") == "H0") or (kind == "check" and target_quantity == "H0"):

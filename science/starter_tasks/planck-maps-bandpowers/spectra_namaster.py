@@ -85,9 +85,14 @@ def main(argv=None):
     wEE = (bE * pix[1]) ** 2
     wTE = bT * bE * pix[0] * pix[1]
 
+    # NmtBin.from_lmax_linear(lmax, 1) starts at ell = 2, so element i of a decoupled spectrum is at
+    # ell = ells[i], not ell = i. (Found by an overnight seed agent: placing element i at ell = i shifted
+    # every spectrum by 2 multipoles and biased it ~3% low on synthetic maps.)
+    ells = np.rint(unbinned.get_effective_ells()).astype(int)
+
     def pad(c):
         out = np.zeros(lmax + 1)
-        out[: len(c)] = c
+        out[ells] = c[: len(ells)]
         return out
 
     cl_tt = pad(decoupled(fT1, fT2)[0]) / wTT

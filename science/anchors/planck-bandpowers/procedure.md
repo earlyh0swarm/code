@@ -64,7 +64,7 @@ workspaces fill most of 16 GB.
    - Record H0 and θ* (`thetastar`) from each run in `swap_published.json` and `swap_own.json`,
      with σ_H0 and σ_θ* from the baseline posterior.
 5. **Post** a claim with:
-   - `quantity: anchor:planck-bandpowers`, `level: maps`, `likelihood_impl: mixed`;
+   - `quantity: product:cmb-bandpowers`, class `planck`, `level: maps`, `likelihood_impl: own` (the stage claim; see the starter README);
    - the anchor_result;
    - the per-pair diagnostics as an attachment.
 
