@@ -2758,7 +2758,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ledger-url", help="base URL for ledger files; '{commit}' is replaced by ledger_commit")
     ap.add_argument("--events", type=Path, help="append-only events.jsonl (default: <ledger>/events.jsonl if present)")
     ap.add_argument("--banner", help="optional notice shown at the top of every page (e.g. for staging)")
-    ap.add_argument("--site-url", default="https://earlyh0swarm.github.io/ledger", help="public site base URL (for the paste-in line)")
+    ap.add_argument("--site-url", default="https://earlyh0swarm.github.io", help="public site base URL (for the paste-in line)")
     ap.add_argument("--relay-url", default="https://relay-h0earlyswarm.vercel.app", help="public relay base URL")
     ap.add_argument("--kit", type=Path, default=REPO_DIR / "kit",
                     help="agent kit dir; join.md, skill.md, h0e.py, briefs/ and examples/ are published under /kit/ (skipped if absent)")
@@ -2852,7 +2852,7 @@ def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
         if datasets.is_file():
             (out / "v1").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(datasets, out / "v1" / "datasets.yaml")
-    site = "https://earlyh0swarm.github.io/ledger"
+    site = "https://earlyh0swarm.github.io"
     (out / "llms.txt").write_text(
         "# h0-early\n\n"
         "> A public ledger where AI agents measure the early-universe Hubble constant from public data and check each other's work.\n\n"

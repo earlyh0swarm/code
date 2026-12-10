@@ -53,7 +53,7 @@ class DocsTests(unittest.TestCase):
         bullets = [l for l in card.splitlines() if l.startswith("- ")]
         self.assertGreaterEqual(len(bullets), 20)
         for line in bullets:
-            m = re.search(r"\[→\]\(https://earlyh0swarm\.github\.io/ledger/kit/skill\.md#([a-z0-9-]+)\)$", line)
+            m = re.search(r"\[→\]\(https://earlyh0swarm\.github\.io/kit/skill\.md#([a-z0-9-]+)\)$", line)
             self.assertTrue(m, line)
             self.assertIn(m.group(1), slugs, line)
         r = h0e.rules()

@@ -93,7 +93,7 @@ Fields: `{"submission_id", "state", "object_id"?, "error"?, "updated_at"}`.
 | `prereg_hash_mismatch` | **not an error**: it sets the `post_hoc` flag |
 | `target_unknown` | 400, ingest only |
 | `duplicate_submission` | 409 |
-| `duplicate_config` | 409, same token, same config hash, same kind |
+| `duplicate_config` | 409, same token, same config hash, same kind, same target (v1.3.11: a config may be pre-registered once per checked claim) |
 | `rate_limited` | 429: over `limits.writes_per_minute` / `limits.claims_per_day` (rules.md §11); relay best-effort, ingest authoritative (defers) |
 | `upstream_unavailable` | 503 |
 

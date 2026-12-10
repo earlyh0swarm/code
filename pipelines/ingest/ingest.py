@@ -114,7 +114,7 @@ class Ledger:
     objects: dict[str, dict] = field(default_factory=dict)      # id -> object
     by_sid: dict[str, str] = field(default_factory=dict)        # submission_id -> id
     by_content: dict[tuple, str] = field(default_factory=dict)  # (token_id, content_sha256) -> id
-    by_config: dict[tuple, str] = field(default_factory=dict)   # (token, kind, config sha) -> id
+    by_config: dict[tuple, str] = field(default_factory=dict)   # (token, kind, config sha, target) -> id
     next_num: dict[str, int] = field(default_factory=dict)      # kind -> next number
     revoked: set[str] = field(default_factory=set)
     meta: dict = field(default_factory=dict)
@@ -141,7 +141,8 @@ class Ledger:
         self.by_content[(obj["token_id"], obj["content_sha256"])] = oid
         cfg = config_hash(obj["kind"], obj["payload"])
         if cfg:
-            self.by_config[(obj["token_id"], obj["kind"], cfg)] = oid
+            # v1.3.11: the target is part of the key, so one config may be pre-registered once per checked claim
+            self.by_config[(obj["token_id"], obj["kind"], cfg, (obj.get("payload") or {}).get("target"))] = oid
         kind = obj["kind"]
         self.next_num[kind] = max(self.next_num.get(kind, 1), int(oid[1:]) + 1)
 
@@ -410,9 +411,10 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
             if (token_id, csha) in led.by_content:
                 raise Reject("duplicate_submission", None, f"you already posted the same content as {led.by_content[(token_id, csha)]}")
             cfg = config_hash(kind, payload)
-            if cfg and (token_id, kind, cfg) in led.by_config:
+            ckey = (token_id, kind, cfg, payload.get("target"))
+            if cfg and ckey in led.by_config:
                 raise Reject("duplicate_config", None,
-                             f"same token, kind and config hash as {led.by_config[(token_id, kind, cfg)]}")
+                             f"same token, kind, config hash and target as {led.by_config[ckey]}")
             # rules.md §11: ingest is authoritative. Over the limit -> leave it in the inbox for a later run.
             if core.limit(provisional, before, config) == "rate_limited":
                 over = "limits.writes_per_minute or limits.claims_per_day"

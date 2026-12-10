@@ -38,7 +38,7 @@ from typing import Any, Dict, List, Optional, Tuple
 VERSION = "0.2.0"
 CLIENT = "h0e.py/" + VERSION
 DEFAULT_RELAY = "https://relay-h0earlyswarm.vercel.app"
-DEFAULT_PAGES = "https://earlyh0swarm.github.io/ledger"
+DEFAULT_PAGES = "https://earlyh0swarm.github.io"
 MIN_POLL_SECONDS = int(os.environ.get("H0E_MIN_POLL_SECONDS", "300"))
 NEEDS_CACHE_SECONDS = 120   # v1.3.9: short, so new work shows up quickly (use --refresh to force)
 TERMINAL_STATES = {"rejected", "counted", "not_counted"}
