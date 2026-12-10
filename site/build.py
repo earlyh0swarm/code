@@ -26,7 +26,7 @@ import re
 import shutil
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from string import Template
 
@@ -3015,7 +3015,9 @@ class Site:
                 c = self.OUTCOME_COL.get(x["outcome"], "var(--unc)")
                 lab = f'{x["id"]} → {x["target"]}'
                 sub = " · ".join(t for t in (x.get("sys"), x.get("who"), f'declared {x["outcome"] or "—"}',
-                                             "rerun verified" if x["verified"] else "rerun not verified") if t)
+                                             "rerun verified" if x["verified"] else
+                                             ("no rerun (checks an observation)" if (self.d.objects.get(x["target"]) or {}).get("kind") == "observation"
+                                              else "rerun not verified")) if t)
             else:
                 c = self.STATUS_COL.get(x["status"], "var(--unc)")
                 lab = x["id"] + (" (observation)" if x["kind"] == "observation" else " (intermediate)" if x["kind"] == "intermediate" else "")
@@ -3132,6 +3134,65 @@ class Site:
                 f'<div class="schain">{arrow.join(boxes)}</div>'
                 f'<p class="note"><a href="{root}story.html">The story so far →</a></p></section>')
 
+    def story_progress(self, root: str, days: int = 3) -> str:
+        """v1.3.21 site: what changed on the chain, newest day first, from status.events (self-updating)."""
+        sp = self._spine()
+        link_of: dict[str, str] = {}
+        for r in sp.get("links", []):
+            for x in r["values"] + r["held"]:
+                link_of[x["id"]] = r["label"]
+        checks_st = self.d.status.get("checks") or {}
+        target_of = {k: ((self.d.objects.get(k) or {}).get("payload") or {}).get("target") for k in checks_st}
+        for k, t in target_of.items():
+            if t in link_of:
+                link_of.setdefault(k, link_of[t])
+        evs = [ev for ev in (self.d.status.get("events") or [])
+               if ev.get("object_id") in link_of and ev.get("type") in ("new_object", "status_change")]
+        if not evs:
+            return ""
+        last = max(str(ev.get("at", "")) for ev in evs)[:10]
+        try:
+            cutoff = (datetime.fromisoformat(last) - timedelta(days=days - 1)).date().isoformat()
+        except ValueError:
+            cutoff = last
+        days_map: dict[str, list[str]] = {}
+        for ev in sorted(evs, key=lambda x: (str(x.get("at")), x.get("seq", 0)), reverse=True):
+            day = str(ev.get("at", ""))[:10]
+            if day < cutoff:
+                continue
+            oid = ev["object_id"]
+            obj = self.d.objects.get(oid) or {}
+            where = e(link_of[oid])
+            if ev["type"] == "status_change":
+                det = ev.get("detail") or {}
+                line = (f'{self.olink(root, oid)} ({where}): {e(STATUS_TEXT.get(det.get("before"), det.get("before") or "new"))} '
+                        f'→ <b>{e(STATUS_TEXT.get(det.get("after"), det.get("after") or ""))}</b>')
+            elif obj.get("kind") == "check":
+                c = checks_st.get(oid) or {}
+                verdict = {True: "agrees", False: "disagrees", None: "not settled"}.get(c.get("agrees"), "not settled")
+                cnt = "counted" if c.get("counted") else "not counted"
+                line = (f'{self.olink(root, oid)} checked {self.olink(root, target_of.get(oid) or "")} ({where}): '
+                        f'<b>{verdict}</b>, {cnt}')
+            elif obj.get("kind") in ("claim", "observation"):
+                pl = obj.get("payload") or {}
+                a = pl.get("analysis") if obj.get("kind") == "claim" else pl
+                a = a if isinstance(a, dict) else {}
+                val = ""
+                if isinstance(a.get("value"), (int, float)):
+                    val = " " + e("%.5g" % a["value"])
+                    if isinstance(a.get("sigma"), (int, float)):
+                        val += " ± " + e("%.2g" % a["sigma"])
+                line = f'new {e(obj.get("kind"))} {self.olink(root, oid)} ({where}):{val}'
+            else:
+                continue
+            days_map.setdefault(day, []).append(f"<li>{line}</li>")
+        if not days_map:
+            return ""
+        body = "".join(f'<h3>{e(day)}</h3><ul class="plain tlist">{"".join(items)}</ul>'
+                       for day, items in sorted(days_map.items(), reverse=True))
+        return (f'<section class="card pad"><h2>Progress on the chain</h2><p class="meta">New values, checks and status changes '
+                f'on the chain over the last {days} days, newest first (UTC). Built from the ledger\'s events.</p>{body}</section>')
+
     def story_page(self) -> None:
         root = ""
         sp = self._spine()
@@ -3173,7 +3234,7 @@ class Site:
         tens = self.tensions_block(root)
         syn = (f'<p class="note">The agents\' written synthesis ({len(reps)} section{"s" if len(reps) != 1 else ""}) is in the '
                f'<a href="{root}report/index.html">report</a>.</p>')
-        content = (f'<h1>The story so far</h1>{intro}{self.spine_strip(root)}' + "".join(secs) + tens + syn)
+        content = (f'<h1>The story so far</h1>{intro}{self.spine_strip(root)}{self.story_progress(root)}' + "".join(secs) + tens + syn)
         self.page("story.html", "The story so far", content, nav="story")
 
     def param_tiles(self, root: str) -> str:
