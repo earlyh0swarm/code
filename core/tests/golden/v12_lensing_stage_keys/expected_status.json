@@ -137,7 +137,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for cmb-lensing-reconstruction fail the stage tolerances (curl_null_pte, rms_frac_diff_L_8_400)",
+        "stage_metrics for cmb-lensing-reconstruction fail the stage tolerances (curl_null_pte)",
         "unleased_heavy: accepted into a free reproduction slot"
       ],
       "tolerance": {

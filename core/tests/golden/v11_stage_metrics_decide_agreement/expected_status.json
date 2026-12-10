@@ -52,7 +52,7 @@
       "independence": "implementation",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for cmb-bandpowers fail the stage tolerances (rms_dev_over_sigma, slope_a, slope_b)"
+        "stage_metrics for cmb-bandpowers fail the stage tolerances (rms_dev_over_sigma)"
       ],
       "tolerance": {
         "kind": "stage:cmb-bandpowers"

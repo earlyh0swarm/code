@@ -98,8 +98,12 @@ def stage_agreement(ptype: str, check_a: dict, cfg: RulesConfig) -> tuple[bool, 
     metrics = [x.get("stage_metrics") for x in prods if isinstance(x.get("stage_metrics"), dict)]
     if not metrics:
         return False, [f"stage_metrics for {ptype} missing"]
-    failures = [f"stage_metrics for {ptype} fail the stage tolerances ({', '.join(sorted(crit))})"
-                for m in metrics if not criteria_pass(crit, m)]
+    failures = []
+    for m in metrics:
+        if criteria_pass(crit, m):
+            continue
+        bad = [k for k in sorted(crit) if not criteria_pass({k: crit[k]}, m)] if isinstance(crit, dict) else []
+        failures.append(f"stage_metrics for {ptype} fail the stage tolerances ({', '.join(bad or sorted(crit))})")
     return not failures, failures
 
 

@@ -291,7 +291,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for bao-clustering fail the stage tolerances (dalpha_ap_over_sigma, dalpha_iso_over_sigma)"
+        "stage_metrics for bao-clustering fail the stage tolerances (dalpha_ap_over_sigma)"
       ],
       "tolerance": {
         "kind": "stage:bao-clustering"
@@ -315,7 +315,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for bao-distances fail the stage tolerances (dalpha_ap_over_sigma, dalpha_iso_over_sigma)"
+        "stage_metrics for bao-distances fail the stage tolerances (dalpha_iso_over_sigma)"
       ],
       "tolerance": {
         "kind": "stage:bao-distances"
@@ -341,7 +341,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for bao-redshifts fail the stage tolerances (catastrophic_fraction, match_fraction)",
+        "stage_metrics for bao-redshifts fail the stage tolerances (match_fraction)",
         "unleased_heavy: accepted into a free reproduction slot"
       ],
       "tolerance": {
@@ -366,7 +366,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for cmb-bandpowers fail the stage tolerances (rms_dev_over_sigma, slope_a, slope_b)"
+        "stage_metrics for cmb-bandpowers fail the stage tolerances (slope_b)"
       ],
       "tolerance": {
         "kind": "stage:cmb-bandpowers"
@@ -392,7 +392,7 @@
       "independence": "none",
       "overlap": "identical",
       "reasons": [
-        "stage_metrics for cmb-maps fail the stage tolerances (null_chi2_pte, rms_frac_diff_ell_30_2000)",
+        "stage_metrics for cmb-maps fail the stage tolerances (null_chi2_pte)",
         "unleased_heavy: accepted into a free reproduction slot"
       ],
       "tolerance": {
