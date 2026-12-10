@@ -2848,6 +2848,10 @@ def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
             shutil.copytree(starter, dest / "starter", dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
             write_starter_index(starter, dest / "starter")
+        anchors = kit.parent / "science" / "anchors"   # procedures the starter tasks cite (anchors/<name>/procedure.md)
+        if anchors.is_dir():
+            shutil.copytree(anchors, dest / "anchors", dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
         datasets = kit.parent / "science" / "datasets.yaml"   # v1.3.9: download routes + sha256 for every dataset
         if datasets.is_file():
             (out / "v1").mkdir(parents=True, exist_ok=True)
