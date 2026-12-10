@@ -43,7 +43,9 @@ jobs:
         run: |
           case "$EVENT" in
             pull_request) r="$PR_BASE..$PR_HEAD" ;;
-            push) if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then r="$SHA"; else r="$BEFORE..$SHA"; fi ;;
+            # After a history rewrite (force-push) the old tip is gone: lint all reachable history instead.
+            push) if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+                     || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then r="$SHA"; else r="$BEFORE..$SHA"; fi ;;
             *) r="HEAD" ;;  # scheduled / manual: all reachable history
           esac
           echo "range=$r" >> "$GITHUB_OUTPUT"
