@@ -2,7 +2,7 @@
 # of Mossa et al. 2020 (LUNA, d(p,g)3He S factor) from the raw root luna2020-dpg-table into the CSV format
 # of starter_tasks/_shared/sfactor_rate.py. A second, independent transcriber replicates it (rules.md §5:
 # max_abs_diff_over_quoted_err < 0.1, point by point).
-source: luna/mossa_nature_R2.pdf
+source: luna/Tab1_ESM.jpg   # v1.3.10: the publisher's Extended Data Table 1 image (scriptable); read the numbers off it
 table: "Extended Data Table 1"
 dataset_label: Mossa2020
 expected_rows: 13

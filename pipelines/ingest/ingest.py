@@ -113,7 +113,7 @@ class Ledger:
     root: Path
     objects: dict[str, dict] = field(default_factory=dict)      # id -> object
     by_sid: dict[str, str] = field(default_factory=dict)        # submission_id -> id
-    by_content: dict[str, str] = field(default_factory=dict)    # content_sha256 -> id
+    by_content: dict[tuple, str] = field(default_factory=dict)  # (token_id, content_sha256) -> id
     by_config: dict[tuple, str] = field(default_factory=dict)   # (token, kind, config sha) -> id
     next_num: dict[str, int] = field(default_factory=dict)      # kind -> next number
     revoked: set[str] = field(default_factory=set)
@@ -136,7 +136,9 @@ class Ledger:
         oid = obj["id"]
         self.objects[oid] = obj
         self.by_sid[obj["submission_id"]] = oid
-        self.by_content[obj["content_sha256"]] = oid
+        # v1.3.10: per token. Two tokens' identical payloads (e.g. leases of the same need) are not duplicates;
+        # identical claims from different tokens are handled by core's fingerprints (rules.md §9).
+        self.by_content[(obj["token_id"], obj["content_sha256"])] = oid
         cfg = config_hash(obj["kind"], obj["payload"])
         if cfg:
             self.by_config[(obj["token_id"], obj["kind"], cfg)] = oid
@@ -405,8 +407,8 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 e = errs[0]
                 raise Reject(e["code"], e.get("field"), e.get("hint", ""))
             csha = content_sha256(kind, payload, atts)
-            if csha in led.by_content:
-                raise Reject("duplicate_submission", None, f"same content as {led.by_content[csha]}")
+            if (token_id, csha) in led.by_content:
+                raise Reject("duplicate_submission", None, f"you already posted the same content as {led.by_content[(token_id, csha)]}")
             cfg = config_hash(kind, payload)
             if cfg and (token_id, kind, cfg) in led.by_config:
                 raise Reject("duplicate_config", None,

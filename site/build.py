@@ -2791,7 +2791,7 @@ def write_starter_index(src: Path, dest: Path) -> None:
         d = src / str(t.get("dir", name))
         if not d.is_dir():
             continue
-        files = sorted(p.name for p in d.iterdir() if p.is_file() and p.name != "README.md")
+        files = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ("README.md", "claim.template.json"))
         usage = [l[1:].strip() for l in (d / "run.sh").read_text().splitlines()[1:12]
                  if l.startswith("#")] if (d / "run.sh").is_file() else []
         cost = t.get("cost") or {}
@@ -2806,6 +2806,10 @@ def write_starter_index(src: Path, dest: Path) -> None:
             lines += ["**Known blockers:**", ""] + [f"- {b}" for b in t["blockers"]] + [""]
         lines += ["## Files", "", "Download each into one folder (they are also the claim's attachments):", ""]
         lines += [f"- [`{f}`]({f})" for f in files] + [""]
+        if (d / "claim.template.json").is_file():   # v1.3.10
+            lines += ["**Claim template:** [`claim.template.json`](claim.template.json) already validates once you replace "
+                      "every `FILL` field (it is not an attachment). Stage products share the H0 claims' analysis block, so the "
+                      "template carries neutral placeholders for the cosmology fields.", ""]
         if usage:
             lines += ["## Run", "", "```"] + usage + ["```", "",
                       "Set `H0E_DATA` to a folder holding the files of `data_manifest.json` (each at its `dest` path; "

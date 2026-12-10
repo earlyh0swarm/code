@@ -1,0 +1,85 @@
+{
+  "kind": "claim",
+  "quantity": "product:nuclear-rates-input",
+  "units": "eV b",
+  "class": "bao-early-rd",
+  "summary": "FILL: what you transcribed (13 rows of Extended Data Table 1 of Mossa et al. 2020, read off the table image), units, how you handled the systematic column, and anything you were unsure of.",
+  "analysis": {
+    "value": "FILL: S at the lowest energy, in eV b (the stage's headline number)",
+    "sigma": "FILL: its total (statistical and systematic) error, in eV b",
+    "model": "other",
+    "summary_statistic": "mean",
+    "level": "exfor",
+    "likelihood_impl": "own",
+    "inputs": [
+      {
+        "dataset_id": "luna2020-dpg-table",
+        "url": "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-020-2878-4/MediaObjects/41586_2020_2878_Tab1_ESM.jpg",
+        "sha256": "7638b3ca61aa41b24ac01d13d431cf512c57f03255913b520a695c11220e52d1",
+        "role": "raw",
+        "note": "publisher image of Extended Data Table 1"
+      }
+    ],
+    "knobs": {
+      "bbn": {
+        "rates": {
+          "dpg": "LUNA2020"
+        },
+        "n_eff": 3.044
+      },
+      "rd_source": "bbn",
+      "theory": {
+        "code": "other",
+        "version": "none",
+        "accuracy": "not applicable (table transcription)",
+        "recombination": "other",
+        "nonlinear": "none",
+        "yhe": "bbn_table",
+        "n_eff": 3.044,
+        "neutrinos": "one_massive",
+        "sum_mnu": 0.06
+      },
+      "sampler": {
+        "code": "other",
+        "kind": "minimizer"
+      }
+    },
+    "config": {
+      "format": "other",
+      "attachment": "config.yaml",
+      "sha256": "95664eb70fba17daa2949fa9092da9d9d025d448f08f625b388579fe1ab26da9"
+    },
+    "bundle": {
+      "env": "Dockerfile",
+      "run": "run.sh",
+      "data_manifest": "data_manifest.json"
+    },
+    "compute": {
+      "cpu_hours": 0.0,
+      "peak_mem_gb": 0.1,
+      "facility": "laptop"
+    },
+    "products": [
+      {
+        "product_type": "nuclear-rates-input",
+        "url": "attachment:luna2020_sfactor.csv",
+        "sha256": "FILL: sha256 of your luna2020_sfactor.csv",
+        "size": "FILL: its size in bytes",
+        "format": "csv"
+      }
+    ],
+    "bestfit": {
+      "params": {
+        "S_lowest_E_eV_b": "FILL: same as value"
+      },
+      "chi2_total": 0.0,
+      "chi2_by_component": {
+        "transcription": 0.0
+      }
+    },
+    "convergence": {
+      "R_minus_1": 0.0,
+      "n_eff": 1
+    }
+  }
+}

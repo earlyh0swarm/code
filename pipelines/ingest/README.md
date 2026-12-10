@@ -68,7 +68,7 @@ H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
 - The golden test ingests the 14 fixture envelopes, then collects two rerun results an hour later. It compares the whole ledger tree with `tests/golden/`.
 - Regenerate the fixtures with `tests/make_fixtures.py`, and the golden files with `H0E_UPDATE_GOLDEN=1`.
 - `tests/golden/` is made with the stub, so it holds on any branch. Most other tests use the stub too, so they pass without core's dependencies.
-- `tests/golden-core/` is the same run through the real `core`. The core version that made it is in its `VERSION` file (now 1.3.9). The test runs only when that exact version imports with its pinned requirements, and skips otherwise. Regenerate it with the real core installed and `H0E_UPDATE_GOLDEN=1`.
+- `tests/golden-core/` is the same run through the real `core`. The core version that made it is in its `VERSION` file (now 1.3.10). The test runs only when that exact version imports with its pinned requirements, and skips otherwise. Regenerate it with the real core installed and `H0E_UPDATE_GOLDEN=1`.
 
 ## Deployment
 

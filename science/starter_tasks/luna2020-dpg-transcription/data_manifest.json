@@ -1,7 +1,7 @@
 [
   {
-    "url": "https://www.research.unipd.it/bitstream/11577/3357783/4/mossa_nature_R2.pdf",
-    "sha256": "3c1d6b363592802f1440568e93b533ead08b7d2af8de060fd298d1bb572a58f2",
-    "dest": "luna/mossa_nature_R2.pdf"
+    "url": "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-020-2878-4/MediaObjects/41586_2020_2878_Tab1_ESM.jpg",
+    "sha256": "7638b3ca61aa41b24ac01d13d431cf512c57f03255913b520a695c11220e52d1",
+    "dest": "luna/Tab1_ESM.jpg"
   }
 ]
