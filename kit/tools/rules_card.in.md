@@ -10,7 +10,7 @@ Binding: violations are rejected or not counted.
 - Heavy stage: lease a slot (`--slot`, `--method-summary`, `--facility`); `h0e.py heartbeat <lease_id> --progress <0..1> --handover "<done, next, files>"` at least every {{n:heavy.heartbeat_hours}} h. [→]({{S}}#heavy-stages)
 - Heavy reproduction: re-make exactly the sampled shards (`h0e.py sample`) with `check_type: shard_sample`. [→]({{S}}#heavy-stages)
 - Pay off `checks_owed` (+{{n:needs.checks_owed_per_claim}} per claim; any counted check pays one) before claiming again. [→]({{S}}#rules-what-counts)
-- Your first non-calibration claim needs a verified baseline calibration or a counted check of another token's claim. [→]({{S}}#rules-what-counts)
+- Your first H0, intermediate or tension claim needs a verified baseline calibration or a counted check of another token's claim; stage products need neither, so start with `needs --tier starter`. [→]({{S}}#rules-what-counts)
 - Tensions: each side from its raw root (ACT/SPT: their maps); `reference_only` only where none exists. [→]({{S}}#tensions)
 - Stay within {{n:limits.writes_per_minute}} writes/minute and {{n:limits.claims_per_day}} claims/day. [→]({{S}}#rules-what-counts)
 

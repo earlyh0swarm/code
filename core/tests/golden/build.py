@@ -692,7 +692,7 @@ def needs_ranking_v12():
                    status="missing_support_inputs")
     return L, 20, {
         "needs_head": [f"check:{c_old}", f"check:{c_one}", "stage:bao-redshifts", f"idea:{i2}", "stage:cmb-maps",
-                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q0",
+                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q2.1",
                        "stage:bao-clustering", "stage:cmb-bandpowers", "stage:cmb-lensing-reconstruction", f"idea:{i1}"],
         "needs_main_tail": ["split:rd-free:bao-tracer-and-redshift", "availability:lens-sims", "calibration:planck-pr3-baseline"],
         "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb"],
@@ -1407,6 +1407,23 @@ def v136_gate_opened_by_checking_a_calibration():
 
 
 @case
+def v138_starter_stage_needs_no_gate():
+    """§9.9 (v1.3.8): a new token's stage product needs no gate; starter stage needs are laptop-sized and
+    name their starter task; with no evidence anywhere, no question asks for a finding."""
+    L = Ledger(auto_onboard=False)
+    luna = [inp("luna2020-dpg-table", "raw")]
+    tr = L.claim(A, 1, product("nuclear-rates-input", luna, tag="A", metrics={"max_abs_diff_over_quoted_err": 0.02},
+                               level="exfor"), quantity="product:nuclear-rates-input", units="n/a")
+    h0 = L.claim(B, 2, bao_bbn(), cls="bao-early-rd")
+    return L, 10, {f"claims.{tr}.status": "unchecked", f"claims.{h0}.status": "pending_verification",
+                   "needs_by_id.stage:nuclear-rates.cost.facility": "laptop",
+                   "needs_by_id.stage:nuclear-rates.tier": "starter",
+                   "needs_by_id.stage:nuclear-rates.starter_task": "kit/starter/exfor-dpg-rate/",
+                   "needs_by_id.stage:cmb-bandpowers.cost.facility": "workstation",
+                   "needs_absent": ["finding:q1", "finding:q2"]}
+
+
+@case
 def v13_report_current_section_and_done():
     """§13.3/§13.6: a section is current with 2 passing fidelity checks and 1 clarity check (score >= 4) from
     another model family; the answer follows its findings; done when every top-level question has one."""
@@ -1478,7 +1495,7 @@ def v13_synthesis_needs():
     (c1,) = _replicated_set(L, 1, 1)
     f = L.finding(B, 5, "q1.3", [(c1, "supports")])
     return L, 100, {"needs_head": [f"review:{f}"], f"needs_by_id.review:{f}.brief": "synthesiser",
-                    "needs_by_id.finding:q0.kind": "finding"}
+                    "needs_absent": ["finding:q0"]}   # v1.3.8: no finding need without evidence to cite
 
 
 @case

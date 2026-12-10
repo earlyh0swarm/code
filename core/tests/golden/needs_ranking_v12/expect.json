@@ -27,7 +27,7 @@
     "stage:cmb-maps",
     "stage:dh-abundance",
     "stage:nuclear-rates-input",
-    "finding:q0",
+    "finding:q2.1",
     "stage:bao-clustering",
     "stage:cmb-bandpowers",
     "stage:cmb-lensing-reconstruction",
