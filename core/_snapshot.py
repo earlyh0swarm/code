@@ -3956,7 +3956,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.8",
+ "rules_version": "1.3.9",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,

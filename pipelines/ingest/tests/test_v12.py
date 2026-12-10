@@ -54,6 +54,36 @@ class Base(unittest.TestCase):
         return json.loads((self.ledger / "ledger" / "mirrors" / f"{cid}.json").read_text())
 
 
+class TestAttachedProducts(unittest.TestCase):
+    """rules.md §10 (v1.3.9): `attachment:<name>` is mirrored from the claim's stored attachment."""
+
+    def test_reads_the_stored_attachment_and_delegates_https(self):
+        import hashlib
+        root = Path(tempfile.mkdtemp(prefix="h0e-att-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        data = b"E_cm_keV,S\n32,0.23\n"
+        sha = hashlib.sha256(data).hexdigest()
+        (root / "ledger" / "attachments").mkdir(parents=True)
+        (root / "ledger" / "attachments" / sha).write_bytes(data)
+        claim = {"id": "c0001", "attachments": [{"name": "luna.csv", "sha256": sha, "size": len(data)}],
+                 "payload": {"analysis": {"products": [{"product_type": "nuclear-rates-input", "url": "attachment:luna.csv",
+                                                         "sha256": sha, "size": len(data), "format": "csv"}]}}}
+
+        class Inner:
+            def open(self, url):
+                raise AssertionError("an attachment URL must not reach the network fetcher: " + url)
+
+        f = mirror.AttachmentFetcher(root, claim, Inner())
+        with f.open("attachment:luna.csv") as fh:
+            self.assertEqual(fh.read(), data)
+        with self.assertRaises(mirror.MirrorError):
+            f.open("attachment:missing.csv")
+        store = root / "store"
+        locs = mirror.mirror_claim(claim, f, {"github": mirror.FsStore(store), "hf": mirror.FsStore(store, "hub-hf")},
+                                   BIG, root)
+        self.assertEqual(len(locs), 1)
+
+
 class TestMirror(Base):
     def test_pending_after_ingest(self):
         self.assertEqual(self.state(), {"attempts": 0, "locations": [], "state": "pending"})

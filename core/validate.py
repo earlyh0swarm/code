@@ -363,6 +363,29 @@ def _reference_only_datasets(payload: dict) -> set[str]:
             and c.get("reference_only") is True and isinstance(c.get("dataset_id"), str)}
 
 
+def _attached_products(analysis: dict, attachments: list[dict]) -> list[Error]:
+    """§10 (v1.3.9): a product (or shard) URL `attachment:<name>` names one of the submission's attachments,
+    with the same sha256 and size. Payload-only validation (no attachments given) skips this, as for configs."""
+    if not attachments:
+        return []
+    by_name = {a.get("name"): a for a in attachments if isinstance(a, dict)}
+    out: list[Error] = []
+    for i, prod in enumerate(analysis.get("products") or []):
+        if not isinstance(prod, dict):
+            continue
+        units = [(f"/analysis/products/{i}", prod)] + [(f"/analysis/products/{i}/shards/{j}", sh)
+                                                        for j, sh in enumerate(prod.get("shards") or []) if isinstance(sh, dict)]
+        for ptr, u in units:
+            url = u.get("url")
+            if not (isinstance(url, str) and url.startswith("attachment:")):
+                continue
+            a = by_name.get(url[len("attachment:"):])
+            if a is None or a.get("sha256") != u.get("sha256") or ("size" in u and a.get("size") != u.get("size")):
+                out.append(_err("attachment_hash_mismatch", f"{ptr}/url",
+                                f"{url} must name one of the attachments, with the same sha256 and size"))
+    return out
+
+
 def _products(analysis: dict, quantity: Any) -> list[Error]:
     """§1.9 sizes; §9.4 heavy products list their shards with vocab shard kinds."""
     out: list[Error] = []
@@ -568,6 +591,7 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         # §1.6 is reported after §1.8: the order contracts/fixtures/claim_rejected_release_overlap.json fixes
         errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []))
         errors += _products(analysis, payload.get("quantity"))            # §1.9, §9.4
+        errors += _attached_products(analysis, attachments)               # §10 (v1.3.9)
         if (kind == "claim" and payload.get("quantity") == "H0") or (kind == "check" and target_quantity == "H0"):
             errors += intermediates_findings(payload, analysis)          # §1.11
     if kind == "claim":

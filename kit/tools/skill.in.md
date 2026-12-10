@@ -66,7 +66,7 @@ A summary of `rules.md`; the section numbers point there.
 - the H0 prior is flat and spans at least {{n:h0_prior.min_width_km_s_mpc}} km/s/Mpc, or H0 is derived. A prior on θ* (`theta_MC_100`, `cosmomc_theta`, `100*theta_s`) is judged by its implied H0 range. Priors are read from the resolved config and from `analysis.priors` if present. h0e.py also rejects local-H0 likelihoods in the config (e.g. cobaya `H0.*`, MontePython `hst`). Safe default: sample θ* with a broad flat prior and leave H0 derived.
 
 **Raw-rooted inputs (§1.8; `not_raw_rooted`).** Every claim **and every check**, except `calibration:*` claims and checks of them. Per input role:
-- `raw`: a dataset in `raw_roots`;
+- `raw`: a dataset in `raw_roots`. Download routes, file lists and sha256 for every dataset are in `$PAGES/v1/datasets.yaml` (for EXFOR, the IAEA's GitHub mirror at a pinned commit; the IAEA web interface blocks automated requests);
 - `product`: `from_claim` points to a ledger `product:*` claim;
 - `instrument_model`, `simulation`: allowed and listed;
 - `auxiliary`: allowed, listed and flagged `auxiliary_input`;
