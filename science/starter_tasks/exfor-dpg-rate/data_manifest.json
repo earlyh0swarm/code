@@ -43,5 +43,10 @@
     "url": "https://raw.githubusercontent.com/vallima/PRyMordial/725d8a8db3ad5ea2630580d825c9d0d69ed76533/PRyMrates/nuclear/key_nacreii_rates/dpHe3g.txt",
     "sha256": "106257cf5031591f61089e431e669aa819a89d5ba56a61e75f89cb3e493ab059",
     "dest": "reference/dpHe3g_luna2020_prymordial.txt"
+  },
+  {
+    "url": "https://github.com/earlyh0swarm/products/releases/download/c0001/p00-nuclear-rates-input",
+    "sha256": "7a2191bc7147461f29cfc0d13904293e25ce310dff520bbd8589f8d5578eda77",
+    "dest": "products/luna2020_sfactor.csv"
   }
 ]

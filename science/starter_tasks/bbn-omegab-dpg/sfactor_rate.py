@@ -22,6 +22,7 @@ import csv
 import math
 
 import numpy as np
+_trapz = getattr(np, "trapezoid", None) or np.trapz   # numpy 1.x (Python 3.8) has only trapz
 
 # d + p -> 3He + gamma, nuclear masses in amu (CODATA/AME; electrons removed)
 M_P = 1.007276467
@@ -48,7 +49,7 @@ def rate_from_sfactor(s_of_e, t9, z1: int = 1, z2: int = 1, mu: float = MU_DP):
     for i, t in enumerate(t9):
         e, b = _grid(t, z1, z2, mu)
         integrand = s_of_e(e) * np.exp(-11.605 * e / t - b / np.sqrt(e))
-        out[i] = 3.7318e10 / math.sqrt(mu) * t ** -1.5 * np.trapezoid(integrand, e)
+        out[i] = 3.7318e10 / math.sqrt(mu) * t ** -1.5 * _trapz(integrand, e)
     return out
 
 

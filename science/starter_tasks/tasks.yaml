@@ -108,7 +108,7 @@ tasks:
       result: "S(0) = 0.213 +/- 0.010 eV b; chi2 = 136/83; rate 6-15% below the LUNA-2020-based PRyMordial table over 0.05-0.5 GK (max deviation 5.9x its quoted error)"
       note: "Measured in EXFOR-only mode. LUNA 2020 is not in EXFOR; the deficit matches the known pre-LUNA vs LUNA difference. The full task adds the transcribed LUNA table."
       spotcheck_result: "deterministic: identical rate-table sha256 on repeat"
-    blockers: ["needs a replicated luna2020-dpg-transcription product (its hub URL and sha256 go into data_manifest.json)",
+    blockers: [
                "KNOWN ISSUES, under review (two independent ledger checks k0006 and k0007 of c0005): the starter fit scales each dataset's systematic with the MEASURED values in its covariance (D'Agostini/Peelle bias; about -7% on the rate); config.yaml reads Schmid 1997 (C0405) EN-MIN/EN-MAX as centre-of-mass although EXFOR EN-MIN/EN-MAX are lab-frame beam energies; Turkat ERR-1 is used as statistical although it is a per-target systematic; the two Turkat angles enter as independent datasets. Read k0006 and k0007 before using this task; do not reproduce these choices silently."]
 
   luna2020-dpg-transcription:

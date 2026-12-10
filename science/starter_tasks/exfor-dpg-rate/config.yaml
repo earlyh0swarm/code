@@ -10,8 +10,8 @@ fit:
 products:                    # ledger product inputs (role product, from_claim); v1.3.6
   - type: nuclear-rates-input
     dataset: Mossa2020
-    from_claim: "<id of the replicated luna2020-dpg-transcription product claim>"
-    file: products/luna2020_sfactor.csv   # add its hub URL + sha256 to data_manifest.json once replicated
+    from_claim: c0001             # replicated LUNA 2020 transcription (k0002, k0003)
+    file: products/luna2020_sfactor.csv   # fetched by data_manifest.json from the c0001 mirror
     required: true                        # H0E_EXFOR_ONLY=1 runs the EXFOR-only comparison instead
 reference:                   # comparison only (role reference); never enters the fit
   table: reference/dpHe3g_luna2020_prymordial.txt
