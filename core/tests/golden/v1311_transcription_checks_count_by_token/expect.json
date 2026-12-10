@@ -1,0 +1,6 @@
+{
+  "checks.k0001.counted": true,
+  "checks.k0002.counted": false,
+  "checks.k0003.counted": true,
+  "claims.c0002.status": "replicated"
+}

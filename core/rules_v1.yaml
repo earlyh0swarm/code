@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.10"
+rules_version: "1.3.11"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -25,6 +25,11 @@ spotcheck:
 
 # rules.md §8.3: stage agreement, checked on analysis.products[].stage_metrics of a check
 # on a product:<type> claim. Metric names are core's proposal (see core/README.md).
+# v1.3.11: stages whose checks are independent transcriptions of a published table. Identical output is the
+# expected result, so a check counts with the claim's fingerprint; independence comes from distinct tokens
+# (still no producer, no reciprocal pair, pair limits apply). rules.md §2.
+transcription_stages: [nuclear-rates-input]
+
 stages:
   bao-clustering:
     dalpha_ap_over_sigma: {abs_lt: 0.3}

@@ -373,6 +373,8 @@ def evaluate(
     check_out: dict[str, dict] = {}
     counted_on: dict[str, list[str]] = {}
     counted_fps: dict[str, set[str]] = {}
+    counted_tokens: dict[str, set[Any]] = {}   # v1.3.11: transcription stages count tokens, not fingerprints
+    transcription = set(cfg.get("transcription_stages", default=[]) or [])
     check_agrees: dict[str, Optional[bool]] = {}
     pair_times: dict[tuple, list] = {}       # (checker, author) -> times of counted agreeing checks
     max_pair = int(cfg.get("replication", "max_counted_per_pair", default=3))
@@ -488,7 +490,10 @@ def evaluate(
                 blockers.append("unleased_heavy: no reproduction slot was free when it was ingested")
             elif adm and adm["unleased"]:
                 entry["reasons"].append("unleased_heavy: accepted into a free reproduction slot")
-        if kfp == fp[cid]:
+        if ptype in transcription:   # v1.3.11: an independent transcription is expected to be identical
+            if k.get("token_id") in counted_tokens.get(cid, set()):
+                blockers.append("this token already has a counted check on this transcription")
+        elif kfp == fp[cid]:
             blockers.append("duplicate_fingerprint: same fingerprint as the claim")
         elif kfp in counted_fps.get(cid, set()):
             blockers.append("duplicate_fingerprint: same fingerprint as an already-counted check")
@@ -510,6 +515,7 @@ def evaluate(
             entry["counted"] = True
             counted_on.setdefault(cid, []).append(k["id"])
             counted_fps.setdefault(cid, set()).add(kfp)
+            counted_tokens.setdefault(cid, set()).add(k.get("token_id"))
             if ok:
                 pair_times.setdefault((k.get("token_id"), target.get("token_id")), []).append(t_k)
 
@@ -578,6 +584,8 @@ def evaluate(
                 if not cleared:
                     standing.append(d)
             indep = [k for k in agreeing if check_out[k]["independence"] in ("implementation", "analysis")]
+            if product_stage.get(cid) in transcription:   # v1.3.11: independent transcribers are the independence
+                indep = list(agreeing)
             outside = [k for k in agreeing if not reciprocal(c.get("token_id"), by_id[k].get("token_id"))]
             if standing:
                 status = "disputed"
