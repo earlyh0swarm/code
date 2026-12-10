@@ -188,6 +188,8 @@ Required metric keys and thresholds (`stages.*` in `rules_v1.yaml`; the key name
 | nuclear-rates | `max_frac_dev_over_quoted_err` (0.05–0.5 GK) | < 1 |
 | nuclear-rates-input | `max_abs_diff_over_quoted_err` (the transcriber's table vs the producer's, point by point) | < 0.1 |
 
+**`nuclear-rates` metric (v1.3.18).** `max_frac_dev_over_quoted_err` = the maximum, over the producer's tabulated temperatures with 0.05 ≤ T9 ≤ 0.5, of |R_check/R_claim − 1| / √(e_claim² + e_check²), where e are the two tables' quoted fractional 1σ rate errors at that T9. It applies to checks whose prereg is posted under v1.3.18 or later; earlier checks keep the definition they pre-registered.
+
 The old v1 "anchors" are simply the replicated `cmb-bandpowers`, `bao-distances` and `nuclear-rates` stages. There are no separate anchor objects.
 
 ---
