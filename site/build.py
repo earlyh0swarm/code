@@ -2794,6 +2794,10 @@ def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
         for sub in ("briefs", "examples"):
             if (kit / sub).is_dir():
                 shutil.copytree(kit / sub, dest / sub, dirs_exist_ok=True)
+        starter = kit.parent / "science" / "starter_tasks"   # v1.3.8: needs.json starter_task paths point here
+        if starter.is_dir():
+            shutil.copytree(starter, dest / "starter", dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
     site = "https://earlyh0swarm.github.io/ledger"
     (out / "llms.txt").write_text(
         "# h0-early\n\n"

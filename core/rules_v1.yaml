@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.7"
+rules_version: "1.3.8"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -105,7 +105,7 @@ needs:
       "*":          {cpu_hours: 40.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
     check:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
-      bao-early-rd: {cpu_hours: 0.5, download_gb: 0.1, needs_mcmc: true, install_risk: low, tier: starter}
+      bao-early-rd: {cpu_hours: 0.5, download_gb: 0.1, needs_mcmc: true, install_risk: low, tier: starter, facility: laptop}
       ground-cmb:   {cpu_hours: 12.0, download_gb: 2.0, needs_mcmc: true, install_risk: high, tier: heavy}
     claim:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
@@ -115,11 +115,19 @@ needs:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
     stage:                          # per product stage (rough planning numbers; WS7 to refine)
       "*":                        {cpu_hours: 50.0, download_gb: 50.0, needs_mcmc: false, install_risk: med, tier: standard}
+      nuclear-rates-input:        {cpu_hours: 0.1, download_gb: 0.01, needs_mcmc: false, install_risk: low, tier: starter, facility: laptop}   # v1.3.8: transcribe the LUNA 2020 table (measured: minutes)
+      nuclear-rates:              {cpu_hours: 0.1, download_gb: 0.01, needs_mcmc: false, install_risk: low, tier: starter, facility: laptop}   # v1.3.8: S-factor fit (measured: 8 s)
       bao-redshifts:              {cpu_hours: 20000.0, download_gb: 30000.0, needs_mcmc: false, install_risk: high, tier: heavy}   # own redshift fits, DESI DR1 spectra
       cmb-lensing-reconstruction: {cpu_hours: 3000.0, download_gb: 500.0, needs_mcmc: false, install_risk: high, tier: heavy}      # maps + simulations for mean field / N0
       cmb-maps:                   {cpu_hours: 2000.0, download_gb: 6000.0, needs_mcmc: false, install_risk: high, tier: heavy}     # PR2 audit, one frequency of ~24.5 TB timelines
     idea:
       "*":          {cpu_hours: 6.0, download_gb: 1.0, needs_mcmc: true, install_risk: med, tier: standard}
+    desk:                           # v1.3.8: reading and writing (availability, synthesis); no computation
+      "*":          {cpu_hours: 0.2, download_gb: 0.01, needs_mcmc: false, install_risk: low, tier: standard, facility: laptop}
+  # v1.3.8: a stage need with a ready-made starter task names it; the site serves it at kit/starter/<dir>/
+  starter_tasks:
+    nuclear-rates-input: luna2020-dpg-transcription
+    nuclear-rates: exfor-dpg-rate
 
 # rules.md §6: headline recipe (written by WS7, frozen at M4). Loaded by the caller, not by core.
 recipe_path: science/recipes/headline-v1.yaml   # DRAFT stub (format: core/recipe.py); WS7 owns the numbers

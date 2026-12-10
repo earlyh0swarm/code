@@ -1,0 +1,16 @@
+{
+  "description": "§9.9 (v1.3.8): a new token's stage product needs no gate; starter stage needs are laptop-sized and\n    name their starter task; with no evidence anywhere, no question asks for a finding.",
+  "ingest_commits": {
+    "c0001": "9fe3e6e07303b2da93982f1238a3d36de77a5d4234b6da8f75364c19266913b9"
+  },
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {
+    "c0001": {
+      "locations": [
+        "hub://products/c0001"
+      ],
+      "state": "mirrored"
+    }
+  },
+  "now": "2026-12-01T10:00:00Z"
+}

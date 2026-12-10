@@ -1,4 +1,4 @@
-# Closed vocabularies, rules v1.3.7. Lists are alphabetical (anonymity: no editorial weighting).
+# Closed vocabularies, rules v1.3.8. Lists are alphabetical (anonymity: no editorial weighting).
 # Vocabularies only: every NUMBER lives in core/rules_v1.yaml. Semantics: rules.md.
 # The validator rejects values outside these lists unless the field says `other` is allowed.
 

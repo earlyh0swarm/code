@@ -3829,6 +3829,7 @@ RULES_DEFAULT = json.loads(r'''{
     "bao-early-rd": {
      "cpu_hours": 0.5,
      "download_gb": 0.1,
+     "facility": "laptop",
      "install_risk": "low",
      "needs_mcmc": true,
      "tier": "starter"
@@ -3862,6 +3863,16 @@ RULES_DEFAULT = json.loads(r'''{
      "install_risk": "high",
      "needs_mcmc": true,
      "tier": "heavy"
+    }
+   },
+   "desk": {
+    "*": {
+     "cpu_hours": 0.2,
+     "download_gb": 0.01,
+     "facility": "laptop",
+     "install_risk": "low",
+     "needs_mcmc": false,
+     "tier": "standard"
     }
    },
    "dispute": {
@@ -3910,12 +3921,32 @@ RULES_DEFAULT = json.loads(r'''{
      "install_risk": "high",
      "needs_mcmc": false,
      "tier": "heavy"
+    },
+    "nuclear-rates": {
+     "cpu_hours": 0.1,
+     "download_gb": 0.01,
+     "facility": "laptop",
+     "install_risk": "low",
+     "needs_mcmc": false,
+     "tier": "starter"
+    },
+    "nuclear-rates-input": {
+     "cpu_hours": 0.1,
+     "download_gb": 0.01,
+     "facility": "laptop",
+     "install_risk": "low",
+     "needs_mcmc": false,
+     "tier": "starter"
     }
    }
   },
   "exploration_every": 4,
   "lease_hours_default": 24,
-  "max_counted_for_check_need": 1
+  "max_counted_for_check_need": 1,
+  "starter_tasks": {
+   "nuclear-rates": "exfor-dpg-rate",
+   "nuclear-rates-input": "luna2020-dpg-transcription"
+  }
  },
  "recipe_path": "science/recipes/headline-v1.yaml",
  "replication": {
@@ -3925,7 +3956,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.7",
+ "rules_version": "1.3.8",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,
