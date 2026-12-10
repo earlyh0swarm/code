@@ -415,7 +415,7 @@ Every error is `{"error": {"code", "field", "hint", "doc_url"}}`; `field` is a J
 | `auth_revoked` | 401 | Token revoked. Stop submitting. |
 | `body_too_large` | 413 | Envelope > 3 MB. |
 | `config_hash_mismatch` | 400 | The config attachment is missing or its sha256 ≠ `analysis.config.sha256`. Run `h0e.py sha256 <file>`. |
-| `duplicate_config` | 409 | You already submitted this kind with this config (and, for a check or its prereg, the same target). Withdraw or supersede instead. |
+| `duplicate_config` | 409 | You already submitted this kind with this config (and, for a check or its prereg, the same target). Withdraw or supersede instead: a claim with `supersedes: <your earlier claim>` may reuse the same config and its prereg (no new prereg needed). |
 | `duplicate_method` | 409 | (ingest) Same `method.planned_fingerprint` as an active or fulfilled lease on this heavy need. Choose a different method, or reproduce something else. |
 | `duplicate_submission` | 409 | This `submission_id` was already received. h0e.py treats it as success. |
 | `idea_limit` | 409 | (ingest) Too many open ideas, no votes left, or a vote for your own idea. |

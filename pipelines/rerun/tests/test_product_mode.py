@@ -46,3 +46,36 @@ class ProductMode(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NumericFallback(unittest.TestCase):
+    """Floating-point products differ in the last digits across platforms: compare numerically (1e-6)."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        (self.d / "out").mkdir()
+        (self.d / "expected").mkdir()
+        self.posted = "# header A\n0.001 1.234567890123456e-10 0.05\n0.01 2.5e-05 0.05\n"
+        self.sha = "a" * 64
+        (self.d / "expected" / self.sha).write_text(self.posted)
+
+    def score(self, produced):
+        (self.d / "out" / "rate_table.txt").write_text(produced)
+        (self.d / "out" / "spotcheck.json").write_text(json.dumps({"product_sha256": "b" * 64}))
+        job = dict(JOB, expected_products=[self.sha], work=str(self.d))
+        return score.score(job, {"exit_code": 0, "image_digest": "x"}, self.d / "out" / "spotcheck.json", RULES)
+
+    def test_last_digit_jitter_passes(self):
+        r = self.score("# header B (different comment)\n0.001 1.234567890123499e-10 0.05\n0.01 2.5000000000001e-05 0.05\n")
+        self.assertTrue(r["pass"], r)
+        self.assertEqual(r["tests"]["product"]["match_by"], "numeric")
+        self.assertEqual(schema_check.validate_rerun_result(r, proposed=True), [])
+
+    def test_real_difference_fails(self):
+        r = self.score("0.001 1.2346e-10 0.05\n0.01 2.6e-05 0.05\n")
+        self.assertEqual(r["failure"], "product_mismatch")
+
+    def test_missing_declared_bytes_fails(self):
+        (self.d / "expected" / self.sha).unlink()
+        r = self.score(self.posted)
+        self.assertEqual(r["failure"], "product_mismatch")

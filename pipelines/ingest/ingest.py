@@ -418,7 +418,11 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                 raise Reject("duplicate_submission", None, f"you already posted the same content as {led.by_content[(token_id, csha)]}")
             cfg = config_hash(kind, payload)
             ckey = (token_id, kind, cfg, payload.get("target"))
-            if cfg and ckey in led.by_config:
+            # A claim that supersedes this token's own earlier claim may reuse its config (and its prereg):
+            # e.g. a code fix that leaves the config unchanged (overnight seed run).
+            superseding = kind == "claim" and isinstance(payload.get("supersedes"), str) \
+                and led.by_config.get(ckey) == payload.get("supersedes")
+            if cfg and ckey in led.by_config and not superseding:
                 raise Reject("duplicate_config", None,
                              f"same token, kind, config hash and target as {led.by_config[ckey]}")
             # rules.md §11: ingest is authoritative. Over the limit -> leave it in the inbox for a later run.

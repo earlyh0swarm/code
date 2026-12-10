@@ -358,6 +358,18 @@ def prepare(ledger: Path, object_id: str, work: Path, rules: dict,
                 raise BundleError(f"{quantity} declares no analysis.products[].sha256")
             job["mode"] = "product"
             job["expected_products"] = shas
+            # Where the declared bytes come from, for the numeric fallback (score.py): an attachment already
+            # in the bundle, or the declared https URL (fetched and sha-checked; never mounted in the container).
+            refs = []
+            for p in analysis.get("products") or []:
+                if not (isinstance(p, dict) and isinstance(p.get("sha256"), str)):
+                    continue
+                url = p.get("url") if isinstance(p.get("url"), str) else ""
+                if url.startswith("attachment:") and url[len("attachment:"):] in names:
+                    refs.append({"sha256": p["sha256"], "bundle": url[len("attachment:"):]})
+                elif url.startswith("https://"):
+                    refs.append({"sha256": p["sha256"], "url": url})
+            job["product_refs"] = refs
             job["timeout_s"] = int(60 * class_timeout)
             write_job(work, job)
             return job
@@ -498,6 +510,24 @@ def fetch(work: Path, cache: Path, data: Path) -> dict:
                 exp = work / "expected"
                 exp.mkdir(exist_ok=True)
                 shutil.copyfile(cpath, exp / ("posted" + Path(job["subunit"]["output"]).suffix))
+        if job.get("mode") == "product":
+            # Declared product bytes for the numeric fallback; <work>/expected is never mounted in the container.
+            exp = work / "expected"
+            exp.mkdir(exist_ok=True)
+            for ref in job.get("product_refs") or []:
+                dest = exp / ref["sha256"]
+                try:
+                    if "bundle" in ref:
+                        shutil.copyfile(work / "bundle" / ref["bundle"], dest)
+                    else:
+                        _download(ref["url"], dest, MAX_DATA_BYTES)
+                except (BundleError, OSError) as e:   # no fallback for this product; the hash test still applies
+                    job["log"].append(f"fetch: declared product {ref['sha256'][:12]} unavailable ({e})")
+                    dest.unlink(missing_ok=True)
+                    continue
+                if sha256_file(dest) != ref["sha256"]:
+                    job["log"].append(f"fetch: declared product {ref['sha256'][:12]} sha256 mismatch; no numeric fallback")
+                    dest.unlink()
         job["data_hashes"] = {"pass": not mismatches, "mismatches": mismatches}
         if mismatches:
             job["failure"] = "data_hash_mismatch"

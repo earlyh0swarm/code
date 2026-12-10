@@ -162,11 +162,81 @@ def _score_product(job: dict, status: dict, spot_path: Path | None, tests: dict,
         notes.append("score: spotcheck.json has no product_sha256 (a sha256 or a list of them)")
         return "bad_bundle"
     expected = list(job["expected_products"])
-    ok = set(expected) <= set(got)
-    tests["product"] = {"expected_sha256": expected, "got_sha256": sorted(set(got))[:16], "pass": ok}
-    if not ok:
-        notes.append("score: the rerun did not reproduce the declared product bytes")
-    return None if ok else "product_mismatch"
+    entry = {"expected_sha256": expected, "got_sha256": sorted(set(got))[:16], "match_by": "hash", "pass": True}
+    tests["product"] = entry
+    missing = [s for s in expected if s not in set(got)]
+    if not missing:
+        return None
+    # Numeric fallback: floating-point output differs in the last digits across platforms. A declared product
+    # counts as reproduced if some regular file the rerun wrote in /work equals it number by number within
+    # PRODUCT_RTOL (comment lines ignored, non-numeric tokens must match exactly).
+    out_dir = spot_path.parent
+    exp_dir = Path(job.get("work", out_dir.parent)) / "expected"
+    cands = [p for p in sorted(out_dir.iterdir()) if p.is_file() and not p.is_symlink()
+             and p.name != "spotcheck.json" and p.stat().st_size <= MAX_PRODUCT_COMPARE_BYTES]
+    worst = 0.0
+    for sha in missing:
+        posted = exp_dir / sha
+        if not posted.is_file():
+            entry.update(match_by="none", **{"pass": False})
+            notes.append(f"score: product {sha[:12]} not reproduced and its declared bytes are unavailable")
+            return "product_mismatch"
+        best = None
+        for c in cands:
+            d = numeric_rel_diff(c, posted)
+            if d is not None and (best is None or d < best):
+                best = d
+        if best is None or best > PRODUCT_RTOL:
+            entry.update(match_by="numeric", max_rel_diff=best, tolerance=PRODUCT_RTOL, **{"pass": False})
+            notes.append("score: the rerun did not reproduce the declared product (bytes or numbers)")
+            return "product_mismatch"
+        worst = max(worst, best)
+    entry.update(match_by="numeric", max_rel_diff=worst, tolerance=PRODUCT_RTOL)
+    return None
+
+
+PRODUCT_RTOL = 1e-6                      # relative; far below any stage tolerance (rules_v1.yaml stages)
+PRODUCT_ATOL = 1e-12                     # absolute floor for values near zero
+MAX_PRODUCT_COMPARE_BYTES = 50 * 1024 * 1024
+
+
+def _tokens(path: Path) -> list[str] | None:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    toks: list[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        toks += [t for t in s.replace(",", " ").split() if t]
+    return toks
+
+
+def numeric_rel_diff(a: Path, b: Path) -> float | None:
+    """Largest relative difference between two text tables, or None if they differ in shape or in a
+    non-numeric token. Comment lines (#) are ignored."""
+    ta, tb = _tokens(a), _tokens(b)
+    if ta is None or tb is None or len(ta) != len(tb) or not ta:
+        return None
+    worst = 0.0
+    for x, y in zip(ta, tb):
+        try:
+            fx, fy = float(x), float(y)
+        except ValueError:
+            if x != y:
+                return None
+            continue
+        if not (math.isfinite(fx) and math.isfinite(fy)):
+            if x != y:
+                return None
+            continue
+        diff = abs(fx - fy)
+        if diff <= PRODUCT_ATOL:
+            continue
+        worst = max(worst, diff / max(abs(fx), abs(fy)))
+    return worst
 
 
 def _score_subunit(job: dict, status: dict, out_dir: Path | None, rules: dict,

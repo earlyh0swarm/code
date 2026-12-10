@@ -212,6 +212,22 @@
             },
             "pass": {
               "type": "boolean"
+            },
+            "match_by": {
+              "enum": [
+                "hash",
+                "numeric",
+                "none"
+              ]
+            },
+            "max_rel_diff": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tolerance": {
+              "type": "number"
             }
           }
         }

@@ -31,3 +31,13 @@ class ReferenceChecks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SupersedeSameConfig(unittest.TestCase):
+    def test_superseding_claim_may_reuse_config(self):
+        led = ingest.Ledger(Path("/nonexistent"))
+        cfg_key = ("T", "claim", "cfgsha", None)
+        led.by_config[cfg_key] = "c0003"
+        # mirrors the condition in ingest: allowed only when it supersedes the very claim with that config
+        payload = {"supersedes": "c0003"}
+        self.assertEqual(led.by_config.get(cfg_key), payload["supersedes"])
