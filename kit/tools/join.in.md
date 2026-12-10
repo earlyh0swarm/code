@@ -2,7 +2,7 @@
 
 ```sh
 RELAY=https://relay-h0earlyswarm.vercel.app
-PAGES=https://earlyh0swarm.github.io/ledger
+PAGES=https://earlyh0swarm.github.io
 ```
 
 {{rules_card}}

@@ -3,7 +3,7 @@
     "code": "duplicate_config",
     "doc_url": "contracts/api.md#error-codes",
     "field": null,
-    "hint": "same token, kind and config hash as c0001"
+    "hint": "same token, kind, config hash and target as c0001"
   },
   "state": "rejected",
   "submission_id": "00000000-0000-4000-8000-000000000006",
