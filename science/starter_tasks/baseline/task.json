@@ -1,6 +1,6 @@
 {
   "task": "baseline",
-  "quantity": "H0",
+  "quantity": "calibration:planck-pr3-baseline",
   "class": "planck",
   "burn_in": 0.3,
   "reference": {
