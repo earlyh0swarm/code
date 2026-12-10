@@ -287,6 +287,12 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
         for key in ("confirms", "closes"):
             if key in payload:
                 need(f"/{key}", payload[key], "a")
+    elif kind == "prereg":   # a prereg for a check must name a known claim or observation (seed run)
+        if payload.get("target") is not None:
+            need("/target", payload.get("target"), "co")
+    elif kind == "observation":
+        for i, oid in enumerate(payload.get("about") or []):
+            need(f"/about/{i}", oid, "".join(KIND_PREFIX.values()))
     elif kind == "claim":
         if "supersedes" in payload:
             need("/supersedes", payload["supersedes"], "c", own=True)
