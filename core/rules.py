@@ -1221,6 +1221,7 @@ def active_leases(objects: list[dict], now: datetime, config: Any) -> dict[str, 
     consumed = {_payload(o).get("lease_id") for o in objs if o.get("kind") in ("claim", "check")}
     withdrawn = {_payload(o).get("target") for o in objs if o.get("kind") == "withdrawal"}
     granted: dict[str, dict] = {}
+    by_lease = {o["id"]: o for o in objs if o.get("kind") == "lease"}
     for o in objs:
         if o.get("kind") != "lease" or need_stage(_payload(o).get("need_id")) in V.HEAVY_STAGES:
             continue
@@ -1234,6 +1235,17 @@ def active_leases(objects: list[dict], now: datetime, config: Any) -> dict[str, 
         granted[need_id] = {"lease_id": o["id"], "token_id": o.get("token_id"), "_end": end,
                             "_released": o["id"] in consumed or o["id"] in withdrawn}
     now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    # v1.3.17 (§9.2): an idle timer. A lease also ends `needs.lease_idle_hours` after the holder's last post of any kind
+    idle_h = cfg.get("needs", "lease_idle_hours", default=None)
+    if _num(idle_h):
+        posts: dict[Any, list[datetime]] = {}
+        for o in objs:
+            if o.get("token_id"):
+                posts.setdefault(o["token_id"], []).append(parse_ts(o.get("received_at")))
+        for g in granted.values():
+            start = parse_ts(by_lease[g["lease_id"]].get("received_at"))
+            last = max([t for t in posts.get(g["token_id"], []) if t >= start] or [start])
+            g["_end"] = min(g["_end"], last + timedelta(hours=float(idle_h)))
     return {n: {"lease_id": g["lease_id"], "token_id": g["token_id"], "leased_until": iso(g["_end"])}
             for n, g in sorted(granted.items(), key=lambda kv: str(kv[0])) if g["_end"] > now and not g["_released"]}
 

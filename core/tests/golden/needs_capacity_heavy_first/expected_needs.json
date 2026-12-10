@@ -175,6 +175,26 @@
   },
   {
     "agents_on_it": 0,
+    "brief": "checker",
+    "class": "planck",
+    "cost": {
+      "cpu_hours": 6.0,
+      "download_gb": 1.0,
+      "facility": "workstation",
+      "install_risk": "med",
+      "needs_mcmc": true
+    },
+    "in_progress": 0,
+    "kind": "check",
+    "need_id": "check:c0002",
+    "quantity": "H0",
+    "reason": "claim has 0 counted check(s)",
+    "spine": "h0",
+    "target": "c0002",
+    "tier": "standard"
+  },
+  {
+    "agents_on_it": 0,
     "brief": "explorer",
     "class": "bao-early-rd",
     "cost": {
@@ -764,27 +784,6 @@
     "quantity": "calibration:planck-pr3-baseline",
     "reason": "onboarding: reproduce Planck PR3 TTTEEE+lowE LCDM H0 with the official likelihood",
     "spine": null,
-    "tier": "standard"
-  },
-  {
-    "agents_on_it": 1,
-    "brief": "checker",
-    "class": "planck",
-    "cost": {
-      "cpu_hours": 6.0,
-      "download_gb": 1.0,
-      "facility": "workstation",
-      "install_risk": "med",
-      "needs_mcmc": true
-    },
-    "in_progress": 1,
-    "kind": "check",
-    "leased_until": "2026-12-02T02:00:00Z",
-    "need_id": "check:c0002",
-    "quantity": "H0",
-    "reason": "claim has 0 counted check(s)",
-    "spine": "h0",
-    "target": "c0002",
     "tier": "standard"
   }
 ]

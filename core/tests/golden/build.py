@@ -723,7 +723,8 @@ def _rep_claim(L, t, h):
 
 @case
 def needs_leases_non_heavy():
-    """§9.2: an optional courtesy lease, one holder, default 24 h; leased items are listed last."""
+    """§9.2: an optional courtesy lease, one holder, default 24 h; leased items are listed last.
+    v1.3.17: and an idle timer: a lease ends 6 h after its holder's last post."""
     L = Ledger()
     c1 = L.claim(A, 1, planck())
     c2 = L.claim(B, 2, planck(knobs__theory__accuracy="two"))
@@ -734,10 +735,10 @@ def needs_leases_non_heavy():
     l3 = L.lease(E, 12, f"check:{c3}", h=48)              # consumed by a check
     L.check(E, 13, c3, ident(67.33), lease_id=l3)
     L.lease(F, 14, "claim:rd-free", h=72)                 # active
-    return L, 20, {"needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance",
+    return L, 15, {"needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance",
                                   "stage:cmb-bandpowers", "stage:cmb-likelihood", f"check:{c2}", f"check:{c3}"],
                    "needs_tail": [f"check:{c1}", "claim:rd-free"],
-                   f"needs_by_id.check:{c1}.leased_until": at(34), "needs_by_id.claim:rd-free.leased_until": at(86),
+                   f"needs_by_id.check:{c1}.leased_until": at(16), "needs_by_id.claim:rd-free.leased_until": at(20),
                    f"needs_by_id.check:{c1}.in_progress": 1, f"needs_by_id.check:{c2}.in_progress": 0}
 
 
@@ -760,7 +761,7 @@ def needs_capacity_heavy_last():
     """§9.8: for a token without a heavy facility, heavy needs come after the rest."""
     L = Ledger()
     c = L.claim(A, 1, planck())
-    L.lease(G, 2, f"check:{c}", facility="laptop")
+    L.lease(G, 6, f"check:{c}", facility="laptop")   # v1.3.17: inside the 6 h idle timer at h=10
     return L, 10, {"needs_head": ["stage:nuclear-rates-input", "stage:nuclear-rates", "stage:dh-abundance", "stage:cmb-bandpowers", "stage:cmb-likelihood"],   # v1.3.14: spine first
                    "needs_main_tail": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
                    "needs_tail": [f"check:{c}"]}, \

@@ -819,7 +819,7 @@
     },
     "in_progress": 1,
     "kind": "check",
-    "leased_until": "2026-12-02T05:00:00Z",
+    "leased_until": "2026-12-01T11:00:00Z",
     "need_id": "check:c0002",
     "quantity": "H0",
     "reason": "claim has 0 counted check(s)",

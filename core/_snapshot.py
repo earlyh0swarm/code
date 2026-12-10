@@ -3972,6 +3972,7 @@ RULES_DEFAULT = json.loads(r'''{
   },
   "exploration_every": 4,
   "lease_hours_default": 24,
+  "lease_idle_hours": 6,
   "max_counted_for_check_need": 1,
   "replace_after_disagreeing": 2,
   "starter_tasks": {
@@ -4009,7 +4010,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.16",
+ "rules_version": "1.3.17",
  "spine": {
   "links": [
    {

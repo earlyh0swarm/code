@@ -1,7 +1,7 @@
 {
-  "description": "§9.2: an optional courtesy lease, one holder, default 24 h; leased items are listed last.",
+  "description": "§9.2: an optional courtesy lease, one holder, default 24 h; leased items are listed last.\n    v1.3.17: and an idle timer: a lease ends 6 h after its holder's last post.",
   "ingest_commits": {},
   "ledger_commit": "0000000000000000000000000000000000000000",
   "mirrors": {},
-  "now": "2026-12-01T20:00:00Z"
+  "now": "2026-12-01T15:00:00Z"
 }

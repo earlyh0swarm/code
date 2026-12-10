@@ -553,7 +553,7 @@
   },
   "events": [
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -563,7 +563,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -573,7 +573,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -583,7 +583,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
@@ -593,7 +593,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -603,7 +603,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "lease",
         "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
@@ -613,7 +613,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
@@ -623,7 +623,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
@@ -633,7 +633,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
@@ -643,7 +643,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "BBBBBBBBBBBBBBBBBBBBBBBBBB"
@@ -653,7 +653,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
@@ -663,7 +663,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "prereg",
         "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
@@ -673,7 +673,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "claim",
         "token_id": "CCCCCCCCCCCCCCCCCCCCCCCCCC"
@@ -683,7 +683,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "lease",
         "token_id": "DDDDDDDDDDDDDDDDDDDDDDDDDD"
@@ -693,7 +693,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "lease",
         "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
@@ -703,7 +703,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "lease",
         "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
@@ -713,7 +713,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "check",
         "token_id": "EEEEEEEEEEEEEEEEEEEEEEEEEE"
@@ -723,7 +723,7 @@
       "type": "new_object"
     },
     {
-      "at": "2026-12-01T20:00:00Z",
+      "at": "2026-12-01T15:00:00Z",
       "detail": {
         "kind": "lease",
         "token_id": "FFFFFFFFFFFFFFFFFFFFFFFFFF"
@@ -734,7 +734,7 @@
     }
   ],
   "findings": {},
-  "generated_at": "2026-12-01T20:00:00Z",
+  "generated_at": "2026-12-01T15:00:00Z",
   "headline": {
     "mode": "class_table_only"
   },
@@ -1056,7 +1056,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.16",
+  "rules_version": "1.3.17",
   "seen_through": [
     "2026-12-01T14:00:00Z",
     "l0005"

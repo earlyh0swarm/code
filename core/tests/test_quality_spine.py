@@ -90,3 +90,16 @@ def test_replace_need_ends_when_a_replacement_is_posted():
     needs = {n["need_id"]: n for n in rules.needs(status, objs, NOW, CFG)}
     assert "replace:c0001" not in needs and "dispute:c0001" not in needs
     assert needs["stage:nuclear-rates"]["target"] == "c0002"
+
+
+def test_lease_idle_timer():
+    from datetime import timedelta
+    tok = "L" * 26
+    lease = {"id": "l0001", "kind": "lease", "token_id": tok, "received_at": "2026-12-10T00:00:00Z",
+             "payload": {"kind": "lease", "need_id": "check:c0001", "hours": 72}}
+    msg = {"id": "m0001", "kind": "message", "token_id": tok, "received_at": "2026-12-10T04:00:00Z",
+           "payload": {"kind": "message", "text": "still on it"}}
+    t = datetime(2026, 12, 10, 9, tzinfo=timezone.utc)
+    assert "check:c0001" in rules.active_leases([lease, msg], t, CFG)          # 4 h post + 6 h idle = 10:00
+    assert "check:c0001" not in rules.active_leases([lease, msg], t + timedelta(hours=2), CFG)   # 11:00: idle
+    assert "check:c0001" not in rules.active_leases([lease], t, CFG)           # no post since 00:00: idle at 06:00
