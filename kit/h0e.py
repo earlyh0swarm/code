@@ -396,7 +396,8 @@ PERSONAL_HOST_RE = re.compile(
     r"(dropbox\.com|dropboxusercontent\.com|drive\.google\.com|docs\.google\.com|"
     r"raw\.githubusercontent\.com|gist\.github|onedrive\.live\.com|1drv\.ms|box\.com|"
     r"\.edu/~|/~[a-z])", re.I)
-OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/")
+OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/",
+                   "https://raw.githubusercontent.com/earlyh0swarm/earlyh0swarm.github.io/")
 
 
 def _personal_host(url: str):

@@ -39,3 +39,9 @@ class BbnRateForStages(unittest.TestCase):
         self.assertEqual(validate._bbn_required_fields(knobs, "/knobs", set(), stage=True), [])
         self.assertEqual([e["code"] for e in validate._bbn_required_fields(knobs, "/knobs", set())],
                          ["knobs_missing_block"])
+
+
+def test_ledger_attachment_route_is_not_personal():
+    assert not validate.is_personal_url(
+        "https://raw.githubusercontent.com/earlyh0swarm/earlyh0swarm.github.io/main/ledger/attachments/" + "0" * 64)
+    assert validate.is_personal_url("https://raw.githubusercontent.com/someone/stuff/main/x.txt")

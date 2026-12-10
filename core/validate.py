@@ -697,7 +697,8 @@ def _urls(payload: dict) -> list[str]:
 
 # Official routes the project itself prescribes (science/datasets.yaml; the hub's product store) are never
 # "personal hosts", even though they live on GitHub (overnight seed run: the warning fired on them).
-OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/")
+OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/",
+                   "https://raw.githubusercontent.com/earlyh0swarm/earlyh0swarm.github.io/")
 
 
 def is_personal_url(url: str) -> bool:
