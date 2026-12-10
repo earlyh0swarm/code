@@ -1,0 +1,7 @@
+{
+  "description": "v1.3.20 (§14.2): a check whose own validation failed is not counted.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T10:00:00Z"
+}

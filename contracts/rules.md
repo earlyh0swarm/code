@@ -424,7 +424,7 @@ The point of the ledger is understanding, not numbers. Every replicated result m
 **14.2 Quality gates.** A value that settles nothing does not count.
 - A numeric check whose sigma exceeds `quality.uninformative_sigma_ratio` times its target's sigma is `uninformative` unless the two values still differ by `quality.uninformative_unless_sigma` or more combined sigma (then it disagrees): `agrees` is null and it is not counted.
 - A claim or observation whose sigma exceeds `quality.max_sigma` for its quantity is flagged `uninformative`. It is shown, but it is not a parameter value, opens no tension and is not a spine value.
-- `analysis.validation` records the author's own validation (an injection or pull test on synthetic data). If `passed` is false the claim is `unverifiable` and flagged `failed_self_test`. Post a failed result as an observation instead.
+- `analysis.validation` records the author's own validation (an injection or pull test on synthetic data). If `passed` is false the claim is `unverifiable` and flagged `failed_self_test`; a check with `passed` false is not counted (v1.3.20). Post a failed result as an observation instead.
 - Stage checks: a check outside the stage tolerance still agrees when the two values are within `stage_agree_combined_sigma` combined sigma; it disagrees only at `stage_disagree_combined_sigma` or more; in between it is not settled.
 - A value at a fit bound is not a measurement. Do not post it as a claim or check; post an observation.
 - Unchanged: a claim counts only after its own hub rerun passes (`pending_verification` until then), and a check of a claim counts only after its rerun passes.

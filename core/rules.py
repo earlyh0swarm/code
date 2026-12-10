@@ -510,6 +510,8 @@ def evaluate(
             blockers.append("withdrawn")
         if uninformative:
             blockers.append("uninformative")
+        if isinstance(ka.get("validation"), dict) and ka["validation"].get("passed") is False:
+            blockers.append("failed_self_test: the checker's own validation failed")   # v1.3.20 (§14.2)
         if ctype == "shard_sample" and not heavy_product(cid):
             blockers.append("shard_sample applies to heavy stages only")
         if not heavy_product(cid) and tkind == "claim":

@@ -1080,6 +1080,17 @@ def v12_first_claim_gate():
 
 # --------------------------------------------------------------------------- v1.2.1: counting (§2, §4)
 @case
+def v1320_check_failed_self_test_not_counted():
+    """v1.3.20 (§14.2): a check whose own validation failed is not counted."""
+    L = Ledger()
+    c = L.claim(A, 1, planck())
+    bad = ident(67.33)
+    bad["validation"] = {"passed": False, "test": "pull test"}
+    k = L.check(B, 2, c, bad)
+    return L, 10, {f"checks.{k}.counted": False}
+
+
+@case
 def v121_checker_sigma_cap():
     """§2: the checker's sigma is min(sigma_K, sigma_C); a wide uncertainty cannot buy agreement."""
     L = Ledger()

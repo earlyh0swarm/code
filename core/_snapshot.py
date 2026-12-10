@@ -4010,7 +4010,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.19",
+ "rules_version": "1.3.20",
  "spine": {
   "links": [
    {
