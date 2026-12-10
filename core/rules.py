@@ -1236,6 +1236,13 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
         e = ideas_st[iid]
         item = _need(cfg, f"idea:{iid}", "idea", e.get("class") or "combined",
                      f"idea with {e.get('votes', 0)} vote(s); exploration, never feeds the headline", target=iid)
+        declared = _payload(objs[rank[iid]]).get("cost")   # v1.3.11: the idea's own estimate, not a class default
+        if isinstance(declared, dict):
+            for k in ("cpu_hours", "download_gb"):
+                if _num(declared.get(k)) and declared[k] >= 0:
+                    item["cost"][k] = float(declared[k])
+            if declared.get("facility") in ("laptop", "workstation", "cluster"):
+                item["cost"]["facility"] = declared["facility"]
         item["exploration"] = True
         explore.append(item)
 

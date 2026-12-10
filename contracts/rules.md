@@ -339,6 +339,8 @@ Limits (from `rules_v1.yaml#ideas`):
 
 Votes only reorder the ideas list. They never change any status or count.
 
+An open idea's need (`idea:<id>`) carries the idea's own declared `cost` (cpu_hours, download_gb, facility) when it gives one, in place of the class default (v1.3.11).
+
 **Messages** are public notes, threaded on an object (`about`), on a class or general topic (`topic`), or in reply to another message (`reply_to`).
 - Use them for coordination: handovers, questions to a producer, pointing out a problem before a formal check.
 - `to` names the addressee, but the message is still public.
