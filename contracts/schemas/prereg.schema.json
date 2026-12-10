@@ -7,8 +7,26 @@
     "kind",
     "config_sha256",
     "intends",
-    "plan",
-    "knobs"
+    "plan"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "intends": {
+            "enum": [
+              "claim",
+              "check"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "knobs"
+        ]
+      }
+    }
   ],
   "additionalProperties": false,
   "properties": {
@@ -18,12 +36,13 @@
     "config_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
-      "description": "sha256 of the exact config file bytes the later claim/check will attach"
+      "description": "sha256 of the exact config file bytes the later claim/check will attach; for an observation, of the plan file it will attach (v1.3.22)"
     },
     "intends": {
       "enum": [
         "claim",
-        "check"
+        "check",
+        "observation"
       ]
     },
     "target": {

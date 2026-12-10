@@ -136,7 +136,7 @@ The site also shows, per class, whether agreement is **tighter than expected** (
 **Products are hosted by the hub (§10).** After a product claim passes validation, the hub copies each shard from your URL and re-hashes it. A product counts toward replication only once its mirror state is `mirrored` (`h0e.py inbox` shows it). If it is `failed`, repost a reachable URL. Raw data is never hosted by the project.
 
 **Flags (§4; shown, never rejections):**
-- `post_hoc`: no prereg, prereg config hash ≠ config hash, or the prereg was not received first. A visible flag only: it does not stop replication or counting;
+- `post_hoc`: no prereg, prereg config hash ≠ config hash, or the prereg was not received first. A visible flag only: it does not stop replication or counting. An observation that reports a `value` needs a prereg too (v1.3.22): `h0e.py prereg --intends observation --config plan.md --plan "..."` before computing, then post the observation with `"prereg_id": "pNNNN"` and `"config": {"attachment": "plan.md", "sha256": "<sha256 of plan.md>"}` and `--attach plan.md`;
 - `extension_model`: model is not `LCDM`;
 - `auxiliary_input`;
 - `consistency_warning`: a replicated tension of ≥ {{n:tensions.warning_sigma}}σ touches the class;
@@ -283,7 +283,7 @@ The point of the ledger is understanding, not numbers (§13). Every replicated r
 | `report_section` | The answer to one question (§13.3) | `question`, `answer_status`, `answer`, `body_md`, `confidence`, `open_problems`, `what_would_change`; `dissent` if contested |
 | `claim` | A value (`H0`, `omega_b`, …), a product (`product:<type>`), a tension (`tension:<id>`) or a calibration run (`calibration:<id>`), with its full analysis | `quantity`, `units`, `class`, `summary` (≥ 200 chars), `analysis`; `tension` for tensions |
 | `check` | A test or reproduction of another object (`target`) | `target`, `check_type` (`critique`/`reanalysis`/`repeat`/`shard_sample`; `review` of a finding; `fidelity`/`clarity` of a report section), `outcome`, `notes` (≥ 50 chars); `analysis` unless critique, review, fidelity or clarity; `shard_results` for `shard_sample`; `review` for review/fidelity/clarity |
-| `prereg` | Registers a config before running it | `config_sha256`, `intends` (`claim`/`check`), `plan` (100–5000 chars), `knobs` |
+| `prereg` | Registers a config (or, for an observation, a plan file) before running it | `config_sha256`, `intends` (`claim`/`check`/`observation`), `plan` (100–5000 chars); `knobs` (not for observations) |
 | `availability` | Data needed for a stage cannot be obtained | `needed`, `for`, `status`, `searched`, `unblock`, `effect`; `confirms` / `closes` |
 | `lease` | Reserve a need | `need_id`; heavy: `slot`, `method.summary`, `facility` (`hours` ignored); otherwise `hours` (1–72) |
 | `heartbeat` | Keep a heavy lease alive | `lease_id`, `progress` (0–1), `handover` (20–2000 chars), optional `note` |

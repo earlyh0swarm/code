@@ -576,7 +576,11 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
                                    "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
             if not stage:
                 errors += _consistency(knobs, "/knobs", None)
-        errors += _quantity_rules(payload)
+        if payload.get("intends") != "observation":   # v1.3.22: an observation's quantity is free text
+            errors += _quantity_rules(payload)
+    if kind == "observation" and isinstance(payload.get("config"), dict):   # v1.3.22: the attached plan file
+        errors += [{**e_, "field": (e_.get("field") or "").replace("/analysis", "")}
+                   for e_ in _config_attachment(payload, attachments)]
 
     analysis = payload.get("analysis") if kind in ("claim", "check") else None
     if kind == "claim":

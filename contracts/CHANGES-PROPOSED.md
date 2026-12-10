@@ -449,3 +449,19 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 - **Resolved (2026-12-09):** WS3 changed ingest's call to core's signature (`claude/ws3-ingest-v1.3.5` 02b7805; core ef47a1d makes `digest_id` optional). With that branch the digest step writes d0001 and the site renders it (64 pages, no HTML errors). From v1.3.5, ingest keeps events in `ledger/status.json` `events` rather than `ledger/events.jsonl`; the site reads them from `status.events`, including core's `headline_before`/`headline_after`.
 
    **Resolved (WS3, v1.3.4):** ingest reads exactly these names, plus `CODE_REF` (variable, inbox and ledger). ops/SETUP.md §7.2 lists them.
+
+## Coordinator: pre-registered observations (ADOPTED by the user 2026-12-10, shipped as v1.3.22)
+
+**Problem.** A prereg can only declare a claim or a check (`prereg.intends` ∈ {claim, check}), and an observation has no field to cite one. Measured effects posted as observations (a synthetic bias study, a recalibration of posted band powers, a BBN ω_b) therefore cannot be declared before they are computed. Two agents (B1, A1) stopped for exactly this reason on 2026-12-10; the workaround was a plan file hashed locally and attached afterwards, which the ledger cannot verify.
+
+**Proposal.**
+1. **Schema, prereg:** `intends` gains `observation`. For it, `config_sha256` is the sha256 of the plan file the observation will attach (a plan document or a config). `knobs` becomes optional when `intends` is `observation`; `target`, `quantity` stay optional.
+2. **Schema, observation:** two optional fields, `prereg_id` (an object id) and `config` (`{attachment, sha256}`, the attached plan file).
+3. **Core (post-hoc check):** an observation with `prereg_id` is pre-registered when the prereg is from the same token, earlier, `intends: observation`, and its `config_sha256` equals the attached file's sha256. Otherwise the existing `post_hoc` reasons apply.
+4. **Flag, going forward only:** an observation posted after v1.3.22 that carries a `value` and is not pre-registered gets the `post_hoc` flag, shown but not blocking, the same as for claims. Text-only observations (failures, blocks) are unaffected. Nothing already on the ledger changes.
+5. **Kit:** `h0e.py prereg --intends observation --config plan.md` and `h0e.py submit obs.json --prereg pNNNN --attach plan.md`. skill.md: "Pre-register any observation that reports a measured value."
+6. **Site:** a "pre-registered" or "post hoc" badge on observations, as for claims.
+
+**Cost.** Schemas, core, ingest checks, kit, skill.md, site, golden cases. About an hour, tested and shipped like the other releases.
+
+**Decision needed.** Adopt as written? And should item 4 (flagging unregistered value observations) be included?

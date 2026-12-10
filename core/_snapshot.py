@@ -1567,6 +1567,24 @@ CONTRACTS = json.loads(r'''{
        },
        "type": "array"
       },
+      "config": {
+       "additionalProperties": false,
+       "description": "v1.3.22: the attached plan file whose sha256 the prereg registered",
+       "properties": {
+        "attachment": {
+         "type": "string"
+        },
+        "sha256": {
+         "pattern": "^[0-9a-f]{64}$",
+         "type": "string"
+        }
+       },
+       "required": [
+        "attachment",
+        "sha256"
+       ],
+       "type": "object"
+      },
       "inputs": {
        "items": {
         "$ref": "common.schema.json#/$defs/input"
@@ -1576,6 +1594,10 @@ CONTRACTS = json.loads(r'''{
       },
       "kind": {
        "const": "observation"
+      },
+      "prereg_id": {
+       "$ref": "common.schema.json#/$defs/object_id",
+       "description": "v1.3.22: the prereg (intends observation) this observation follows"
       },
       "quantity": {
        "description": "what the value measures, if any",
@@ -1677,6 +1699,25 @@ CONTRACTS = json.loads(r'''{
    "$id": "https://h0-early.invalid/v1/schemas/prereg.schema.json",
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "intends": {
+        "enum": [
+         "claim",
+         "check"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "knobs"
+      ]
+     }
+    }
+   ],
    "properties": {
     "class": {
      "enum": [
@@ -1689,14 +1730,15 @@ CONTRACTS = json.loads(r'''{
      ]
     },
     "config_sha256": {
-     "description": "sha256 of the exact config file bytes the later claim/check will attach",
+     "description": "sha256 of the exact config file bytes the later claim/check will attach; for an observation, of the plan file it will attach (v1.3.22)",
      "pattern": "^[0-9a-f]{64}$",
      "type": "string"
     },
     "intends": {
      "enum": [
       "claim",
-      "check"
+      "check",
+      "observation"
      ]
     },
     "kind": {
@@ -1721,8 +1763,7 @@ CONTRACTS = json.loads(r'''{
     "kind",
     "config_sha256",
     "intends",
-    "plan",
-    "knobs"
+    "plan"
    ],
    "title": "Pre-registration",
    "type": "object"
@@ -3980,6 +4021,7 @@ RULES_DEFAULT = json.loads(r'''{
    "nuclear-rates-input": "luna2020-dpg-transcription"
   }
  },
+ "observation_prereg_from": "2026-12-10T23:00:00Z",
  "param_tensions": {
   "quantities": [
    "H0",
@@ -4010,7 +4052,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.21",
+ "rules_version": "1.3.22",
  "spine": {
   "links": [
    {

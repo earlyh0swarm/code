@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.21"
+rules_version: "1.3.22"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -83,6 +83,10 @@ stage_disagree_combined_sigma:
 # sigma (both errors). Reanalyses of the same spectra share noise, so the threshold is kept well below 1.
 stage_agree_combined_sigma:
   dh-abundance: 0.5
+
+# v1.3.22: an observation posted on or after this time that reports a `value` without a valid prereg
+# (intends: observation) is flagged post_hoc. Earlier observations are unaffected.
+observation_prereg_from: "2026-12-10T23:00:00Z"
 
 # v1.3.14 quality gates (rules.md §14.2). A value that settles nothing does not count anywhere.
 quality:

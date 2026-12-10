@@ -727,6 +727,16 @@ def evaluate(
             if ph:
                 flags.add("post_hoc")
                 out["reasons"].append("post_hoc: " + ph)
+        elif c.get("kind") == "observation":
+            # v1.3.22 (§12): an observation that cites a prereg is checked like a claim; one reporting a value
+            # without a prereg is post hoc when posted on or after `observation_prereg_from`
+            since = cfg.get("observation_prereg_from", default=None)
+            late = isinstance(since, str) and parse_ts(c.get("received_at")) >= parse_ts(since)
+            if p.get("prereg_id") or (late and _num(p.get("value"))):
+                ph = _post_hoc_reason(c, preregs)
+                if ph:
+                    flags.add("post_hoc")
+                    out["reasons"].append("post_hoc: " + ph)
         if cls == "bao-early-rd" and (a.get("knobs") or {}).get("rd_source") == "cmb":
             flags.add("rd_source_cmb")
         if "personal_host" in static_warnings("claim", p, []) or "personal_host" in (c.get("warnings") or []):
@@ -1155,7 +1165,8 @@ def param_tensions(objs: list[dict], claim_out: dict, cfg: RulesConfig) -> dict[
 
 
 def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
-    p, a = _payload(c), _analysis(c)
+    p = _payload(c)
+    a = p if c.get("kind") == "observation" else _analysis(c)   # v1.3.22: an observation's plan is payload.config
     pid = p.get("prereg_id")
     if not pid:
         return "no prereg_id"
@@ -1168,6 +1179,8 @@ def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
         return "config sha256 differs from the prereg"
     if not parse_ts(pr.get("received_at")) < parse_ts(c.get("received_at")):
         return "prereg not received before the claim"
+    if c.get("kind") == "observation" and _payload(pr).get("intends") != "observation":
+        return f"prereg {pid} does not intend an observation"
     return None
 
 

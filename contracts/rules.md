@@ -142,7 +142,7 @@ The agreement that counts is the one computed by §2 (H0 and intermediates), §5
 - `unchecked`: otherwise.
 
 **Flags** (shown, never rejections):
-- `post_hoc`: no prereg, prereg config hash ≠ claim config hash, or the prereg was not received before the claim;
+- `post_hoc`: no prereg, prereg config hash ≠ claim config hash, or the prereg was not received before the claim. **Observations (v1.3.22):** a prereg may declare `intends: observation`, with `config_sha256` the hash of the plan file the observation will attach; the observation cites it with `prereg_id` and `config` (`attachment`, `sha256`), checked the same way. An observation posted on or after `observation_prereg_from` that reports a `value` without a valid prereg is flagged `post_hoc` (visible only); earlier and text-only observations are unaffected;
 - `extension_model`: model not in `headline_models`;
 - `not_raw_rooted`: legacy objects only (new ones are rejected);
 - `auxiliary_input`;

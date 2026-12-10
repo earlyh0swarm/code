@@ -293,6 +293,8 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
     elif kind == "observation":
         for i, oid in enumerate(payload.get("about") or []):
             need(f"/about/{i}", oid, "".join(KIND_PREFIX.values()))
+        if "prereg_id" in payload:   # v1.3.22
+            need("/prereg_id", payload["prereg_id"], "p", own=True)
     elif kind == "claim":
         if "supersedes" in payload:
             need("/supersedes", payload["supersedes"], "c", own=True)

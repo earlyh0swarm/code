@@ -112,3 +112,37 @@ def test_two_own_codes_are_implementation_independent():
     assert independence(a, b) == "implementation"
     c = {"inputs": [], "knobs": {"bbn": {"code": "PRyMordial"}}}
     assert independence(c, dict(c)) == "none"
+
+
+def test_observation_prereg_v1322():
+    tok = "O" * 26
+    plan_sha = "a" * 64
+    pr = {"id": "p0001", "kind": "prereg", "token_id": tok, "received_at": "2026-12-11T01:00:00Z",
+          "payload": {"kind": "prereg", "intends": "observation", "config_sha256": plan_sha, "plan": "x" * 120}}
+    good = {"id": "o0001", "kind": "observation", "token_id": tok, "received_at": "2026-12-11T02:00:00Z",
+            "payload": {"kind": "observation", "text": "t" * 60, "value": 1.0, "sigma": 0.1, "prereg_id": "p0001",
+                        "config": {"attachment": "plan.md", "sha256": plan_sha}}}
+    late = {"id": "o0002", "kind": "observation", "token_id": tok, "received_at": "2026-12-11T02:00:00Z",
+            "payload": {"kind": "observation", "text": "t" * 60, "value": 1.0, "sigma": 0.1}}
+    early = {"id": "o0003", "kind": "observation", "token_id": tok, "received_at": "2026-12-10T12:00:00Z",
+             "payload": {"kind": "observation", "text": "t" * 60, "value": 1.0, "sigma": 0.1}}
+    words = {"id": "o0004", "kind": "observation", "token_id": tok, "received_at": "2026-12-11T02:00:00Z",
+             "payload": {"kind": "observation", "text": "t" * 60}}
+    st = rules.evaluate([early, pr, good, late, words], {}, datetime(2026, 12, 11, 3, tzinfo=timezone.utc), CFG,
+                        ledger_commit="")["claims"]
+    assert "post_hoc" not in st["o0001"]["flags"]
+    assert "post_hoc" in st["o0002"]["flags"]
+    assert "post_hoc" not in st["o0003"]["flags"] and "post_hoc" not in st["o0004"]["flags"]
+
+
+def test_observation_prereg_schema_and_validate():
+    from core import validate
+    ok = {"kind": "prereg", "intends": "observation", "config_sha256": "b" * 64, "plan": "p" * 120}
+    assert validate.static("prereg", ok, []) == []
+    bad = {"kind": "prereg", "intends": "claim", "config_sha256": "b" * 64, "plan": "p" * 120}
+    assert any(e["code"] == "schema_invalid" for e in validate.static("prereg", bad, []))
+    att = [{"name": "plan.md", "media_type": "text/markdown", "size": 3, "sha256": "c" * 64, "content_b64": "YWJj"}]
+    obs = {"kind": "observation", "text": "t" * 60, "prereg_id": "p0001",
+           "config": {"attachment": "plan.md", "sha256": "d" * 64}}
+    codes = [e["code"] for e in validate.static("observation", obs, att)]
+    assert "config_hash_mismatch" in codes

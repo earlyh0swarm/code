@@ -43,6 +43,28 @@
           "type": "string",
           "maxLength": 80,
           "description": "what the value measures, if any"
+        },
+        "prereg_id": {
+          "$ref": "common.schema.json#/$defs/object_id",
+          "description": "v1.3.22: the prereg (intends observation) this observation follows"
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attachment",
+            "sha256"
+          ],
+          "description": "v1.3.22: the attached plan file whose sha256 the prereg registered",
+          "properties": {
+            "attachment": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },
