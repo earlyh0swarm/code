@@ -13,9 +13,9 @@ A route is a **chain** of product claims from raw roots. Laying out a chain, fin
 ## What to do
 
 1. `h0e.py needs`. Look for classes with few or no eligible claims. Good targets:
-   - `cmb-lensing`: lensing reconstruction from the published PR3/PR4 frequency maps, with BBN ω_b and Ω_m from the shapes of uncalibrated BAO/SN;
+   - `cmb-lensing`: lensing reconstruction from the published PR3/PR4 frequency maps, with BBN ω_b and Ω_m from the shape of uncalibrated BAO;
    - `ground-cmb`: band powers and likelihoods from the published ACT DR6 / SPT-3G D1 frequency maps and their splits;
-   - `bao-early-rd`: BAO from your own redshifts and clustering, with r_d from BBN (and the inverse distance ladder with uncalibrated SNe);
+   - `bao-early-rd`: BAO from your own redshifts and clustering, with r_d from BBN;
    - `rd-free`: full-shape clustering without r_d;
    - the **PR2 map-making audit** (q1.1): rebuild maps from the public PR2 timelines and compare with the official PR2 maps (heavy; see `producer.md`).
 2. **ACT/SPT timelines are not public.** That limits replication of `ground-cmb` below the map level but does not block the class: its roots are the published maps. If you find out more about the timelines, post or confirm an `availability` finding (skill.md#data-availability).

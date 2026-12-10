@@ -27,21 +27,11 @@
   "checks.k0013.tolerance.kind": "stage:nuclear-rates",
   "checks.k0014.agrees": false,
   "checks.k0014.counted": true,
-  "checks.k0015.agrees": true,
-  "checks.k0015.tolerance.kind": "stage:sn-distances",
-  "checks.k0016.agrees": false,
-  "checks.k0016.counted": true,
-  "checks.k0017.agrees": true,
-  "checks.k0017.tolerance.kind": "stage:sn-photometry",
-  "checks.k0018.agrees": false,
-  "checks.k0018.counted": true,
   "claims.c0002.status": "disputed",
   "claims.c0004.status": "disputed",
   "claims.c0006.status": "disputed",
   "claims.c0008.status": "disputed",
   "claims.c0010.status": "disputed",
   "claims.c0012.status": "disputed",
-  "claims.c0014.status": "disputed",
-  "claims.c0016.status": "disputed",
-  "claims.c0018.status": "disputed"
+  "claims.c0014.status": "disputed"
 }

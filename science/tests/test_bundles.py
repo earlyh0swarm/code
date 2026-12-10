@@ -20,7 +20,6 @@ SHARED_COPIES = {
     "luna2020-dpg-transcription": ["Dockerfile:Dockerfile.light"],
     "planck-maps-bandpowers": [],
     "pr2-detday-map": ["Dockerfile:Dockerfile.light"],
-    "ztf-sn-photometry": ["Dockerfile:Dockerfile.light"],
 }
 TRACKS = {"audit", "calibration", "headline", "legacy"}
 

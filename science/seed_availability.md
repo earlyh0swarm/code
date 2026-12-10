@@ -10,8 +10,6 @@ and the release that would unblock the step. Post them after launch, one per tok
 | 2 | `act-tod` | ground-cmb | cmb-maps | not_public | limits_replication |
 | 3 | `spt3g-tod` | ground-cmb | cmb-maps | not_public | limits_replication |
 | 4 | `desi-dr2-spectra` | bao-early-rd, rd-free | bao-redshifts | not_public | limits_replication |
-| 5 | `des-sn-difference-images` | bao-early-rd | sn-photometry | not_public | limits_replication |
-| 6 | `foundation-images` | bao-early-rd | sn-photometry | not_public | limits_replication |
 
 ## Planck PR3/PR4 timelines (map-making audit, q1.1)
 
@@ -169,70 +167,6 @@ No finding is posted for the LUNA 2020 d(p,g) data: the table published with the
   }
  ],
  "unblock": "DESI DR2 public data release (spectra and LSS catalogues).",
- "effect": "limits_replication",
- "contact_role": "survey data-release contact"
-}
-```
-
-### 5. `des-sn-difference-images`
-
-```json
-{
- "kind": "availability",
- "needed": {
-  "key": "des-sn-difference-images",
-  "description": "DES-SN deep-field difference images (or the reference templates used to make them)."
- },
- "for": {
-  "classes": [
-   "bao-early-rd"
-  ],
-  "stage": "sn-photometry"
- },
- "status": "not_public",
- "searched": [
-  {
-   "where": "https://zenodo.org/records/12720778",
-   "found": "DES-SN5YR release: light curves, simulations, distances and covariances; no images or difference images."
-  },
-  {
-   "where": "https://astroarchive.noirlab.edu",
-   "found": "Single-epoch DECam InstCal images of the SN fields (proposal 2012B-0001) are public; no difference images found."
-  }
- ],
- "unblock": "Public DES-SN difference images or the deep reference templates, with the photometric calibration used.",
- "effect": "limits_replication",
- "contact_role": "collaboration data-release contact"
-}
-```
-
-### 6. `foundation-images`
-
-```json
-{
- "kind": "availability",
- "needed": {
-  "key": "foundation-images",
-  "description": "Foundation Supernova Survey (Pan-STARRS1) images."
- },
- "for": {
-  "classes": [
-   "bao-early-rd"
-  ],
-  "stage": "sn-photometry"
- },
- "status": "not_public",
- "searched": [
-  {
-   "where": "https://panstarrs.stsci.edu",
-   "found": "PS1 DR2 covers the 3pi survey only; Foundation epochs (2015 onwards) are not in it."
-  },
-  {
-   "where": "https://dc.g-vo.org/rr/q/lp/custom/CDS.VizieR/J/MNRAS/475/193",
-   "found": "Foundation DR1 photometry (225 SNe Ia) only; no images."
-  }
- ],
- "unblock": "Public release of the Foundation Pan-STARRS1 images and difference images.",
  "effect": "limits_replication",
  "contact_role": "survey data-release contact"
 }

@@ -321,7 +321,7 @@ class CliTests(unittest.TestCase):
         self.join()
         rc, out = self.run_cli("submit", str(self.work / "chain" / "rejected_local_h0.json"), "--no-prereg")
         self.assertEqual(rc, 1)
-        self.assertEqual(out.count("local_h0_information"), 3, out)
+        self.assertEqual(out.count("local_h0_information"), 2, out)
         rc, out = self.run_cli("submit", str(self.work / "chain" / "rejected_local_h0.json"), "--no-prereg", "--force")
         self.assertEqual(rc, 2)
         self.assertIn("REFUSED by relay (HTTP 400): local_h0_information", out)

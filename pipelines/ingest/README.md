@@ -68,7 +68,7 @@ H0E_CORE=stub python3.11 -m unittest discover -s pipelines/ingest/tests
 - The golden test ingests the 14 fixture envelopes, then collects two rerun results an hour later. It compares the whole ledger tree with `tests/golden/`.
 - Regenerate the fixtures with `tests/make_fixtures.py`, and the golden files with `H0E_UPDATE_GOLDEN=1`.
 - `tests/golden/` is made with the stub, so it holds on any branch. Most other tests use the stub too, so they pass without core's dependencies.
-- `tests/golden-core/` is the same run through the real `core`. The core version that made it is in its `VERSION` file (now 1.3.6). The test runs only when that exact version imports with its pinned requirements, and skips otherwise. Regenerate it with the real core installed and `H0E_UPDATE_GOLDEN=1`.
+- `tests/golden-core/` is the same run through the real `core`. The core version that made it is in its `VERSION` file (now 1.3.7). The test runs only when that exact version imports with its pinned requirements, and skips otherwise. Regenerate it with the real core installed and `H0E_UPDATE_GOLDEN=1`.
 
 ## Deployment
 
@@ -198,3 +198,7 @@ Open questions for v1.2 are in `contracts/CHANGES-PROPOSED.md` under "WS3 (inges
 - The ledger's `meta.json` `rules_version` (written by `init-ledger` and dry runs) is read from `core/rules_v1.yaml`, now 1.3.6, so it follows the rules version instead of a hard-coded label. A test ties the two together.
 - `tests/golden-core/` is regenerated with core 1.3.6. The only status changes are core's v1.3.6 rules: ground-cmb's chain root is now `maps`, and its split tests are listed. Ingest's verdicts are unchanged.
 
+
+## Contracts v1.3.7
+
+- Supernovae are removed from the swarm (no SN datasets, stages, knobs or raw root; any supernova input is `local_h0_information`). `tests/golden-core/` is regenerated with core 1.3.7; the only status changes are the removed `sn-*` stages. Ingest's verdicts are unchanged.

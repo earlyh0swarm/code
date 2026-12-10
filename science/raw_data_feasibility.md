@@ -105,11 +105,3 @@ Caveats:
   - plus Raiola and others
 - **sha256:** recorded for 37 entry files; see the hand-over note.
 
-## SN images
-- **ZTF:** public through DR24, with science and difference images. https://irsa.ipac.caltech.edu/Missions/ztf.html
-  - Difference-image quadrant: 6.8 MB. A 64-pixel cutout: about 43 KB.
-  - Sub-unit: one SN light curve from cutouts, about 15–30 MB; fits 45 min.
-- **DES-SN:** single-epoch InstCal images are public in the NOIRLab Astro Data Archive (proposal 2012B-0001, about 320 MB per exposure, 5 MB per CCD). No public difference images were found.
-- **Foundation:** photometry only (VizieR J/MNRAS/475/193). No public images found.
-- **PS1 Medium Deep:** not released.
-- **ATLAS:** forced photometry service only.

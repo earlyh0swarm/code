@@ -161,21 +161,3 @@ tasks:
       reference_comparison: "301 pixels: correlation 0.52, gain 0.93 against the official PR2 143 GHz map"
       whole_detector_day: "about 0.6 GB by byte range (estimate; same code)"
 
-  ztf-sn-photometry:
-    dir: ztf-sn-photometry
-    track: headline
-    kind: claim
-    quantity: "product:sn-photometry"
-    class: bao-early-rd
-    level: images
-    likelihood_impl: own
-    summary: "Forced PSF photometry of SN 2020jfo on 38 ZTF g/r difference-image cutouts (IRSA IBE; byte-stable). Light curve on zero point 25."
-    inputs: [sn-survey-images]
-    cost: {cpu_hours: 0.01, download_gb: 0.002, needs_mcmc: false, install_risk: low}
-    tier: starter
-    measured:
-      fetch: "74 s for 76 files (2 MB)"
-      run: "3 s"
-      result: "peak r = 14.44 mag (MJD 58981.25); repeat epochs agree to 0.002-0.03 mag"
-      caveat: "errors come from background noise only (no source Poisson term), so SNR is overstated"
-      spotcheck_result: "deterministic light-curve sha256"

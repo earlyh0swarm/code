@@ -13,7 +13,7 @@ Items that need human sign-off are marked **DRAFT**.
 datasets.yaml             every dataset_id in contracts/vocab.yaml (incl. datasets_v1_1): URLs, sha256, sizes,
                           licences, install recipes; raw roots marked; checked on the web 2026-12-09
 raw_data_feasibility.md   what raw data is public, sizes, compute, the smallest spot-checkable sub-units
-seed_availability.md/.json  6 availability findings, schema-valid, ready to post after launch
+seed_availability.md/.json  4 availability findings, schema-valid, ready to post after launch
 question_tree_review.md   critique of vocab.yaml#questions (rules.md §13)
 starter_tasks/            10 bundles + tasks.yaml (cost tags, track, measured or estimated runtimes, blockers)
 anchors/                  stage procedures for cmb-bandpowers, bao-distances and nuclear-rates replications
@@ -30,7 +30,6 @@ tests/                    offline unit tests (42)
 | headline | `exfor-dpg-rate` | run on real EXFOR data; deterministic |
 | headline | `luna2020-dpg-transcription` | template + validator + comparison metric; the transcription itself is the task |
 | headline | `planck-maps-bandpowers` | written; beams extracted from the real RIMO tarball; maps not downloaded |
-| headline | `ztf-sn-photometry` | run on real ZTF cutouts (SN 2020jfo); deterministic |
 | audit, heavy (sub-unit rehearsal) | `pr2-detday-map` | run on real PR2 timelines (HTTP byte ranges); tile reproducible; compared with the official PR2 map |
 | calibration | `baseline` (calibration:planck-pr3-baseline), `class-vs-camb` | written; low-ℓ path run; PLA tarball hash pending |
 | legacy | `bao-bbn`, `bbn-omegab-dpg` | run end to end; not raw-rooted under v1.3.6 |

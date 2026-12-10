@@ -14,6 +14,5 @@
     "class_mismatch"
   ],
   "claims.c0020.derived_class": "bao-early-rd",
-  "claims.c0022.derived_class": "bao-early-rd",
-  "claims.c0024.derived_class": "rd-free"
+  "claims.c0022.derived_class": "rd-free"
 }

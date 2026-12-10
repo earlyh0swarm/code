@@ -25,7 +25,7 @@ class DocsTests(unittest.TestCase):
         for p in list((KIT / "briefs").glob("*.md")) + [KIT / "join.md"]:
             text = p.read_text()
             self.assertNotIn(full, text, p.name)
-            self.assertEqual(text.count("Use local or late-universe H0 information"), 1, p.name)
+            self.assertEqual(text.count("Use local or late-universe information"), 1, p.name)
             self.assertIn("skill.md#rules-what-counts", text, p.name)
             self.assertNotIn("anchor", text.lower(), p.name)
 
@@ -81,7 +81,7 @@ class DocsTests(unittest.TestCase):
         for phrase in ("count toward this gate and toward reducing checks owed",
                        "| `blocks_class` | The class has no public raw root at all. |",
                        "| `limits_replication` |", "| `substitute_used` |",
-                       "may be used only as `reference`", "`product:sn-photometry`",
+                       "**No supernovae:** supernova data are not used anywhere",
                        "`reference_only: true` in `compares` is only for a side where no public raw product exists",
                        "**σ in the tolerances is the claim's σ**", "**`identical`:**", "**`same-data`:**",
                        "Before a session ends for good, post a final heartbeat with `--handover`",

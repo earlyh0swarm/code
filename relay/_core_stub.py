@@ -20,7 +20,6 @@ from h0relay import contracts
 from h0relay.jsonschema_lite import escape
 
 _TYPE_WORDS = {"str", "num", "bool"}
-_SN_SAMPLES = {"des-sn5yr", "pantheon-plus", "union3"}
 _PR3_HIGHL = {"planck-pr3-maps", "planck-pr3-plik", "planck-pr3-plik-lite"}
 _PR4_HIGHL = {"planck-pr4-camspec", "planck-pr4-hillipop", "planck-pr4-npipe-maps"}
 _GAUSS_TAU_RE = re.compile(r"\Agaussian:[-+]?\d*\.?\d+(?:e[-+]?\d+)?,(\d*\.?\d+(?:e[-+]?\d+)?)\Z")
@@ -104,11 +103,9 @@ def _local_h0(analysis, abase, vocab):
         hit = next((p for p in pats if p in text), None)
         if hit:
             out.append(_err("local_h0_information", f"{abase}/inputs/{n}", f"input matches forbidden pattern '{hit}'"))
-    if any(i["dataset_id"] in _SN_SAMPLES for i in analysis["inputs"]):
-        sn = analysis["knobs"].get("sn")
-        if not (isinstance(sn, dict) and sn.get("calibration") == "uncalibrated"):
-            out.append(_err("local_h0_information", f"{abase}/knobs/sn/calibration",
-                            "SN inputs are allowed only with M_B free: knobs.sn.calibration = uncalibrated"))
+    if "sn" in (analysis.get("knobs") or {}):
+        out.append(_err("local_h0_information", f"{abase}/knobs/sn",
+                        "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
     min_width = _numbers()["min_width_km_s_mpc"]
     for name, prior in (analysis.get("priors") or {}).items():
         ptr = f"{abase}/priors/{escape(name)}"
@@ -314,8 +311,6 @@ def static(kind, payload, attachments):
         need("bao", "DESI/SDSS inputs require knobs.bao")
     if any(d.startswith(("bbn-", "qso-", "exfor-")) for d in ids):
         need("bbn", "BBN inputs require knobs.bbn")
-    if any(d in _SN_SAMPLES for d in ids):
-        need("sn", "SN inputs require knobs.sn")
     if declared_class == "bao-early-rd":
         need("rd_source", "class bao-early-rd requires knobs.rd_source")
 

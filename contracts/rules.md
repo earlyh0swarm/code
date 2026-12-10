@@ -1,4 +1,4 @@
-# Counting rules, v1.3.6 (binding; implemented in `core/`)
+# Counting rules, v1.3.7 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -27,10 +27,8 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - any `planck-*`, `act-*` or `spt*` input → `knobs.cmb`;
    - `desi-*`, `eboss-*` or `sdss-*` → `knobs.bao`;
    - `bbn-*`, `qso-*`, `exfor-*` or `luna2020-*` → `knobs.bbn`;
-   - an SN input → `knobs.sn`;
    - class `bao-early-rd` → `rd_source`.
 
-   A `knobs.sn` block with no SN input is allowed and ignored.
 3. **Release overlaps are rejected** (`release_overlap`):
    - DESI DR1 and DR2 together;
    - SDSS/eBOSS together with DESI, unless `knobs.bao.tracers` declares only non-overlapping redshift bins;
@@ -44,9 +42,9 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - `lowl_EE_official`: **only** in `calibration:*` claims.
 
    Any other value, or `lowl_EE_official` outside calibration, is rejected as `tau_not_allowed`.
-7. **No local H0 information** (operator rule; `local_h0_information`). Rejected:
+7. **No local H0 information and no direct measurements** (operator rule; `local_h0_information`). The swarm uses early-universe data only. Rejected:
    - any input whose `dataset_id`, URL or note matches `vocab.yaml#forbidden_inputs.dataset_patterns`;
-   - any SN input unless `knobs.sn.calibration == uncalibrated` (M_B free and marginalised);
+   - any supernova data, calibrated or not (v1.3.7), and any other direct or late-universe distance measurement (distance ladder, time delays, sirens, masers); a `knobs.sn` block is rejected too;
    - any prior on H0 (or on `theta_star`/`100*theta_s`, through its implied H0 range) that is not flat or is narrower than `h0_prior.min_width_km_s_mpc` [40]. The prior is read from the resolved config and from `analysis.priors` if present;
    - any prior or input named after a reference band (Planck 2018, SH0ES).
 
@@ -78,7 +76,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
 **derived_class**, applied in this order. Only **likelihood-level** inputs decide the class; TOD or maps used only to build a lensing reconstruction do not count as primary CMB.
 1. The chain contains a `cmb-lensing-spectrum` product and no primary-CMB likelihood → `cmb-lensing`.
 2. A Planck primary-CMB likelihood → `planck`. ACT/SPT primary CMB without Planck high-ℓ → `ground-cmb`.
-3. BAO with r_d from BBN, and no CMB likelihood → `bao-early-rd`. The inverse distance ladder with uncalibrated SNe belongs here.
+3. BAO with r_d from BBN, and no CMB likelihood → `bao-early-rd`.
 4. Full-shape clustering with no r_d → `rd-free`.
 5. Likelihood inputs from more than one of the above → `combined`. This is never a class representative.
 
@@ -187,7 +185,6 @@ Required metric keys and thresholds (`stages.*` in `rules_v1.yaml`; the key name
 | dh-abundance | `dlog_dh_over_sigma` (worst system) | \|·\| < 0.5 |
 | nuclear-rates | `max_frac_dev_over_quoted_err` (0.05–0.5 GK) | < 1 |
 | nuclear-rates-input | `max_abs_diff_over_quoted_err` (the transcriber's table vs the producer's, point by point) | < 0.1 |
-| sn-photometry, sn-distances | `median_dmag`, `scatter_mag` | \|·\| < 0.01; < 0.02 |
 
 The old v1 "anchors" are simply the replicated `cmb-bandpowers`, `bao-distances` and `nuclear-rates` stages. There are no separate anchor objects.
 

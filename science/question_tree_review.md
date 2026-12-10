@@ -1,3 +1,5 @@
+> v1.3.7: supernovae were removed from the swarm; the SN items below (q1.6, sn-photometry) are withdrawn.
+
 # Review of the question tree (`vocab.yaml#questions`, rules.md §13). WS7, 2026-12-09
 
 This is a scientific review of the tree in contracts v1.3.6, for the operator. For each question it

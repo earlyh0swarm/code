@@ -80,14 +80,6 @@
       "notices": [],
       "writes_last_minute": 0
     },
-    "NNNNNNNNNNNNNNNNNNNNNNNNNN": {
-      "checks_owed": 4,
-      "claims": 2,
-      "claims_last_day": 2,
-      "counted_checks": 0,
-      "notices": [],
-      "writes_last_minute": 0
-    },
     "PPPPPPPPPPPPPPPPPPPPPPPPPP": {
       "checks_owed": 4,
       "claims": 2,
@@ -351,7 +343,7 @@
         "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
       ],
       "replaced_by": null,
-      "rests_on": 3,
+      "rests_on": 2,
       "status": "unchecked",
       "verified": true
     },
@@ -506,40 +498,6 @@
       "chain": [],
       "counted_checks": [],
       "derived_class": "planck",
-      "fingerprint": "6449950a50dc5fc7222b924ac04175bbe392852af5ed20cd6e0f31a435118c8c",
-      "flags": [],
-      "headline_eligible": false,
-      "kind": "claim",
-      "reasons": [
-        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
-      ],
-      "replaced_by": null,
-      "rests_on": 0,
-      "status": "unchecked",
-      "verified": true
-    },
-    "c0022": {
-      "chain": [
-        "c0012"
-      ],
-      "counted_checks": [],
-      "derived_class": "bao-early-rd",
-      "fingerprint": "2276274e902064c263e04c19e4bfbbfbbd78c9f3b3b7f837393079863862d550",
-      "flags": [],
-      "headline_eligible": false,
-      "kind": "claim",
-      "reasons": [
-        "0 counted agreeing check(s) besides the producer; 2 needed with at least one independent"
-      ],
-      "replaced_by": null,
-      "rests_on": 0,
-      "status": "unchecked",
-      "verified": true
-    },
-    "c0023": {
-      "chain": [],
-      "counted_checks": [],
-      "derived_class": "planck",
       "fingerprint": "95234fd3e714008728006b5a815a02d2d31979f5da57a57584be7b9f37216d90",
       "flags": [],
       "headline_eligible": false,
@@ -552,7 +510,7 @@
       "status": "unchecked",
       "verified": true
     },
-    "c0024": {
+    "c0022": {
       "chain": [],
       "counted_checks": [],
       "derived_class": "rd-free",
@@ -607,23 +565,12 @@
           "chain": "omega_b",
           "stage": "nuclear-rates",
           "status": "none"
-        },
-        {
-          "chain": "sn_shape",
-          "stage": "sn-photometry",
-          "status": "none"
-        },
-        {
-          "chain": "sn_shape",
-          "stage": "sn-distances",
-          "status": "none"
         }
       ],
       "chain_root": "spectra",
       "claims": [
         "c0012",
-        "c0020",
-        "c0022"
+        "c0020"
       ],
       "consistency": {
         "tests": [
@@ -919,7 +866,7 @@
       ],
       "chain_root": "spectra",
       "claims": [
-        "c0024"
+        "c0022"
       ],
       "consistency": {
         "tests": [
@@ -947,11 +894,11 @@
     "checks_counted": 0,
     "checks_critique": 0,
     "checks_verified": 0,
-    "claims": 24,
-    "claims_active": 24,
+    "claims": 22,
+    "claims_active": 22,
     "claims_disputed": 0,
     "claims_post_hoc": 0,
-    "claims_prereg": 24,
+    "claims_prereg": 22,
     "claims_replicated": 0,
     "claims_stuck": 0,
     "findings": 0,
@@ -961,7 +908,7 @@
     "leases": 0,
     "messages": 0,
     "observations": 0,
-    "preregs": 24,
+    "preregs": 22,
     "report_sections": 0,
     "tensions": 0,
     "votes": 0,
@@ -1361,20 +1308,20 @@
     {
       "at": "2026-12-01T20:00:00Z",
       "detail": {
-        "kind": "prereg",
-        "token_id": "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+        "kind": "claim",
+        "token_id": "MMMMMMMMMMMMMMMMMMMMMMMMMM"
       },
-      "object_id": "p0021",
+      "object_id": "c0020",
       "seq": 40,
       "type": "new_object"
     },
     {
       "at": "2026-12-01T20:00:00Z",
       "detail": {
-        "kind": "claim",
-        "token_id": "MMMMMMMMMMMMMMMMMMMMMMMMMM"
+        "kind": "prereg",
+        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
       },
-      "object_id": "c0020",
+      "object_id": "p0021",
       "seq": 41,
       "type": "new_object"
     },
@@ -1382,7 +1329,7 @@
       "at": "2026-12-01T20:00:00Z",
       "detail": {
         "kind": "claim",
-        "token_id": "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
       },
       "object_id": "c0021",
       "seq": 42,
@@ -1392,7 +1339,7 @@
       "at": "2026-12-01T20:00:00Z",
       "detail": {
         "kind": "prereg",
-        "token_id": "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
       },
       "object_id": "p0022",
       "seq": 43,
@@ -1401,51 +1348,11 @@
     {
       "at": "2026-12-01T20:00:00Z",
       "detail": {
-        "kind": "prereg",
-        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
-      },
-      "object_id": "p0023",
-      "seq": 44,
-      "type": "new_object"
-    },
-    {
-      "at": "2026-12-01T20:00:00Z",
-      "detail": {
         "kind": "claim",
-        "token_id": "NNNNNNNNNNNNNNNNNNNNNNNNNN"
+        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
       },
       "object_id": "c0022",
-      "seq": 45,
-      "type": "new_object"
-    },
-    {
-      "at": "2026-12-01T20:00:00Z",
-      "detail": {
-        "kind": "claim",
-        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
-      },
-      "object_id": "c0023",
-      "seq": 46,
-      "type": "new_object"
-    },
-    {
-      "at": "2026-12-01T20:00:00Z",
-      "detail": {
-        "kind": "prereg",
-        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
-      },
-      "object_id": "p0024",
-      "seq": 47,
-      "type": "new_object"
-    },
-    {
-      "at": "2026-12-01T20:00:00Z",
-      "detail": {
-        "kind": "claim",
-        "token_id": "PPPPPPPPPPPPPPPPPPPPPPPPPP"
-      },
-      "object_id": "c0024",
-      "seq": 48,
+      "seq": 44,
       "type": "new_object"
     }
   ],
@@ -1462,12 +1369,11 @@
     "compressed": 0,
     "distances": 0,
     "exfor": 0,
-    "images": 0,
     "maps": 0,
     "nuclear": 0,
     "spectra_cmbonly": 0,
-    "spectra_multifreq": 12,
-    "spectra_raw": 4,
+    "spectra_multifreq": 11,
+    "spectra_raw": 3,
     "tod": 8
   },
   "questions": {
@@ -1772,10 +1678,10 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.6",
+  "rules_version": "1.3.7",
   "seen_through": [
     "2026-12-01T13:00:00Z",
-    "c0024"
+    "c0022"
   ],
   "slots": {
     "stage:bao-redshifts": {

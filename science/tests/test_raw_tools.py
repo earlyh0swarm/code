@@ -8,7 +8,7 @@ import numpy as np
 
 from _paths import TASKS
 
-for d in ("pr2-detday-map", "exfor-dpg-rate", "ztf-sn-photometry"):
+for d in ("pr2-detday-map", "exfor-dpg-rate"):
     p = os.path.join(TASKS, d)
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -78,21 +78,6 @@ ENDSUBENT            9
         self.assertAlmostEqual(rows[0]["S"], 0.4e-6 * e * np.exp(exfor.two_pi_eta(e)))
         self.assertAlmostEqual(rows[0]["sys_frac"], 0.05)
         self.assertAlmostEqual(rows[0]["stat"] / rows[0]["S"], 0.1)
-
-
-class TestZtfPhot(unittest.TestCase):
-    def test_psf_fit_recovers_flux(self):
-        import ztf_phot as z
-        yy, xx = np.mgrid[0:25, 0:25]
-        psf = np.exp(-((xx - 12) ** 2 + (yy - 12) ** 2) / (2 * 2.0 ** 2))
-        img = np.random.default_rng(1).normal(0, 1.0, (65, 65))
-        y0, x0 = 32.3, 31.6
-        Y, X = np.mgrid[0:65, 0:65]
-        star = np.exp(-((X - x0) ** 2 + (Y - y0) ** 2) / (2 * 2.0 ** 2))
-        img += 500 * star / star.sum()
-        f, ef = z.fit_flux(img, psf, x0, y0)
-        self.assertAlmostEqual(f, 500, delta=4 * ef)
-        self.assertGreater(ef, 0)
 
 
 if __name__ == "__main__":
