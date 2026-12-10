@@ -285,7 +285,7 @@ datasets:
     raw_root: bbn_nuclear
     description: EXFOR entries for 2H(d,n)3He and 2H(d,p)3H at BBN energies.
     source: {repo: "https://github.com/IAEA-NDS/exfor_master", commit: 02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9, licence: CC-BY-4.0}
-    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<first3>/<ENTRY>.x4"
+    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<FIRST3>/<ENTRY>.x4"   # <FIRST3> = first 3 characters of the entry, UPPER case (A04/A0430.x4); lower case returns 404
     entries:   # sha256 of the .x4 files at that commit (computed)
       - {entry: A0409, ref: "Krauss 1987, NP/A 465,150", sha256: 8bb0c019c1d5c56f99d1c170dfa1b26b5f419f5b138b3ab3f73090fc38a96082}
       - {entry: A1076, ref: "Ying 1973", sha256: 710b86fe2fde587d7e92b5b670fa6e5e27a1b28ed9b9f7c87fd3bd6715417ec6}
@@ -319,7 +319,7 @@ datasets:
     raw_root: bbn_nuclear
     description: EXFOR entries for 2H(p,g)3He at BBN energies.
     source: {repo: "https://github.com/IAEA-NDS/exfor_master", commit: 02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9, licence: CC-BY-4.0}
-    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<first3>/<ENTRY>.x4"
+    url_pattern: "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6f8342b99dfd1c6af0e01faa0a0696aa9/exforall/<FIRST3>/<ENTRY>.x4"   # <FIRST3> = first 3 characters of the entry, UPPER case (A04/A0430.x4); lower case returns 404
     entries:   # sha256 of the .x4 files at that commit (computed)
       - {entry: A0430, ref: "Casella 2002 (LUNA), NP/A 706,203", E: "2.5-21 keV (cm)", sha256: 7b6a4a648ef0a6ab0396bf45ff108c07a3cac0da090641d9b7c4909c0a36fe22}
       - {entry: A0846, ref: "Bystritsky 2008", sha256: b2a56d7da429ddb2b044c22eaadce6a3281a29b41d0ddab6db0f785fd75d24c9}
