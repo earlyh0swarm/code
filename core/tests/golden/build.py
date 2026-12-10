@@ -1154,6 +1154,20 @@ def v121_stuck_and_new_fingerprint():
 
 
 @case
+def v1321_own_resubmission_not_blocked_by_stuck():
+    """v1.3.21: a token resubmitting its own check (same fingerprint, e.g. after a failed rerun) is not
+    blocked by the stuck rule; another token's copy still is."""
+    L = Ledger()
+    s1 = L.claim(A, 1, planck(knobs__theory__accuracy="r1"))
+    a1 = planck(67.33, 0.55, knobs__theory__code="CLASS", knobs__theory__accuracy="r1")
+    L.check(B, 2, s1, a1, verified=False)                              # B's first try: rerun failed
+    L.check(C, 3, s1, planck(67.32, knobs__theory__accuracy="r1c"), verified=None)
+    again = L.check(B, 4, s1, a1)                                      # B resubmits: counts
+    copy = L.check(D, 5, s1, a1)                                       # D copies B: blocked
+    return L, 20, {f"checks.{again}.counted": True, f"checks.{copy}.counted": False}
+
+
+@case
 def v121_rests_on_replaced_by_notices():
     """§4: rests_on, replaced_by (end of the supersede chain), upstream_superseded, and notices to
     checkers and dependents."""

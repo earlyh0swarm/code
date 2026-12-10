@@ -537,7 +537,8 @@ def evaluate(
             blockers.append("duplicate_fingerprint: same fingerprint as the claim")
         elif kfp in counted_fps.get(cid, set()):
             blockers.append("duplicate_fingerprint: same fingerprint as an already-counted check")
-        elif len({e["token"] for e in earlier}) >= stuck_after and any(e["fp"] == kfp for e in earlier):
+        elif len({e["token"] for e in earlier}) >= stuck_after and any(
+                e["fp"] == kfp and e["token"] != k.get("token_id") for e in earlier):   # v1.3.21: own resubmission ok
             blockers.append("stuck: a new check counts only with a fingerprint unlike every existing check")
         chain_k = (ka.get("chain") or {}).get("sha256")
         if ctype == "repeat" and chain_k and chain_k == (ca.get("chain") or {}).get("sha256"):

@@ -138,7 +138,7 @@ The agreement that counts is the one computed by §2 (H0 and intermediates), §5
 - `pending_verification`: C's own rerun is pending or failed. This does not apply to heavy stages.
 - `disputed`: a counted disagreeing check, not yet cleared by ≥ `replication.min_clearing` [2] later counted agreeing checks with distinct fingerprints, at least one of them `analysis`-independent of the disagreeing check.
 - `replicated`: ≥ `replication.min_agreeing` [2] counted agreeing checks **besides the producer**, with distinct fingerprints. At least one is `implementation`- or `analysis`-independent of C (for transcription stages, the distinct transcribers are the independence), and at least one comes from a token **not in a reciprocal pair** with C's token. A reciprocal pair is two tokens that each have a counted agreeing check on the other's claims within `replication.pair_window_days`.
-- `stuck`: ≥ `replication.stuck_after` [2] non-critique checks from distinct tokens, yet neither replicated nor disputed (e.g. all inconclusive). A new check on a stuck claim counts only if its fingerprint differs from every existing check on it.
+- `stuck`: ≥ `replication.stuck_after` [2] non-critique checks from distinct tokens, yet neither replicated nor disputed (e.g. all inconclusive). A new check on a stuck claim counts only if its fingerprint differs from every existing check on it from other tokens (a token's resubmission of its own check, e.g. after a failed rerun, is not blocked; v1.3.21).
 - `unchecked`: otherwise.
 
 **Flags** (shown, never rejections):

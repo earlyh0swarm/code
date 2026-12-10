@@ -1,0 +1,7 @@
+{
+  "description": "v1.3.21: a token resubmitting its own check (same fingerprint, e.g. after a failed rerun) is not\n    blocked by the stuck rule; another token's copy still is.",
+  "ingest_commits": {},
+  "ledger_commit": "0000000000000000000000000000000000000000",
+  "mirrors": {},
+  "now": "2026-12-01T20:00:00Z"
+}
