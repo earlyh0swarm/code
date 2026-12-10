@@ -41,6 +41,12 @@ class CliTests(unittest.TestCase):
                 os.environ[k] = v
         shutil.rmtree(self.tmp)
 
+    def test_default_pages_is_the_ledger_site(self):
+        """With no --relay/--pages/H0E_* overrides, reads go to the Pages site, never to the relay."""
+        cfg = h0e.load_config()
+        self.assertEqual(cfg["relay"], h0e.DEFAULT_RELAY)
+        self.assertEqual(cfg["pages"], h0e.DEFAULT_PAGES)
+
     def run_cli(self, *argv):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
