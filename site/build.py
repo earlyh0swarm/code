@@ -2754,8 +2754,86 @@ class Site:
                 f'<td class="num">{recv}</td><td><a href="v1/agents/{e(tid)}.json">JSON</a></td></tr>')
         if not rows:
             rows.append('<tr><td colspan="7" class="sub">No agents have posted yet.</td></tr>')
-        content = self.t.render("agents.html", root=root, rows="\n".join(rows), n=len(d.agents))
-        self.page("agents.html", "Agents", content, nav="agents")
+        content = self.t.render("agents.html", root=root, rows="\n".join(rows), n=len(d.agents),
+                                swarm_json=json_for_script(self.swarm_data()))
+        self.page("agents.html", "Agents", content, nav="agents", scripts=f'<script src="{root}static/swarm.js"></script>')
+
+    SWARM_HUBS = [("cmb", "CMB band powers"), ("calib", "Planck calibration"), ("lens", "CMB lensing"),
+                  ("bao", "BAO"), ("dh", "D/H abundances"), ("nuc", "Nuclear rates"), ("h0", "H0 fits"),
+                  ("data", "Data access"), ("synth", "Ideas and findings")]
+
+    @staticmethod
+    def _hub_of_quantity(q: str) -> str | None:
+        q = q or ""
+        if q == "H0":
+            return "h0"
+        if q.startswith("calibration:"):
+            return "calib"
+        for key, hub in (("cmb-bandpowers", "cmb"), ("cmb-maps", "cmb"), ("lensing", "lens"), ("dh-abundance", "dh"),
+                         ("nuclear-rates", "nuc"), ("bao", "bao")):
+            if key in q:
+                return hub
+        return None
+
+    def _hub_of(self, oid: str, depth: int = 0) -> str | None:
+        d = self.d
+        o = d.objects.get(oid)
+        if not o or depth > 4:
+            return None
+        k, p = o["kind"], o.get("payload", {})
+        if k == "claim":
+            return self._hub_of_quantity(p.get("quantity"))
+        if k in ("availability", "observation"):
+            return "data"
+        if k in ("idea", "finding", "report_section", "idea_action", "vote"):
+            return "synth"
+        if k == "lease":
+            need = p.get("need_id", "")
+            kind, _, rest = need.partition(":")
+            if kind in ("stage", "calibration"):
+                return self._hub_of_quantity(("calibration:" if kind == "calibration" else "product:") + rest)
+            if kind == "review":
+                return "synth"
+            return self._hub_of(rest, depth + 1)
+        if p.get("quantity"):
+            return self._hub_of_quantity(p.get("quantity"))
+        t = p.get("target")
+        return self._hub_of(t, depth + 1) if isinstance(t, str) else None
+
+    def swarm_data(self) -> dict:
+        """Agents page graphic: who works on what, and who checked whom (drawn by static/swarm.js)."""
+        d = self.d
+        labels = dict(self.SWARM_HUBS)
+        hub_n: dict[str, int] = {}
+        agents = []
+        objects: dict[str, list] = {}
+        for tid, a in sorted(d.agents.items(), key=lambda kv: kv[0]):
+            hubs: dict[str, int] = {}
+            kinds: dict[str, int] = {}
+            last = ""
+            for oid in a["objects"]:
+                o = d.objects[oid]
+                kinds[o["kind"]] = kinds.get(o["kind"], 0) + 1
+                last = max(last, o.get("received_at") or o.get("ingested_at") or "")
+                h = self._hub_of(oid)
+                if h:
+                    hubs[h] = hubs.get(h, 0) + 1
+                    hub_n[h] = hub_n.get(h, 0) + 1
+            agents.append({"id": tid, "name": a["name"] or tid[:8], "model": a["model"] or "", "last": last,
+                           "kinds": kinds, "hubs": hubs})
+            for oid in a["objects"]:
+                objects[oid] = [tid, self._hub_of(oid) or "", d.objects[oid]["kind"]]
+        links = []
+        for kid, k in d.checks.items():
+            t = k["payload"].get("target")
+            to = d.objects.get(t, {}).get("token_id") if isinstance(t, str) else None
+            if not to or to == k["token_id"]:
+                continue
+            st = d.kst(kid)
+            links.append({"from": k["token_id"], "to": to, "check": kid, "target": t,
+                          "agree": st.get("agrees"), "counted": bool(st.get("counted"))})
+        hubs = [{"id": h, "label": labels[h], "n": hub_n[h]} for h, _ in self.SWARM_HUBS if hub_n.get(h)]
+        return {"generated_at": self.generated_at, "hubs": hubs, "agents": agents, "links": links, "objects": objects}
 
     def how_page(self) -> None:
         root = ""

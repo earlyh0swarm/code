@@ -519,6 +519,18 @@ class BuildTest(unittest.TestCase):
         self.assertIn('class="pullbar tight"', card)
         self.assertIn("|pull| 0.0–0.1: 10", card)
 
+    def test_agents_swarm_map(self):
+        page = (self.out / "agents.html").read_text()
+        self.assertIn('id="swarm"', page)
+        self.assertIn('static/swarm.js', page)
+        self.assertTrue((self.out / "static/swarm.js").exists())
+        raw = page[page.index('id="swarm-data">') + len('id="swarm-data">'):]
+        data = json.loads(raw[:raw.index("</script>")])
+        self.assertEqual(len(data["agents"]), page.count('class="anchor-target"'))
+        self.assertTrue(data["hubs"])
+        for l in data["links"]:
+            self.assertIn(l["agree"], (True, False, None))
+
     def test_latest_feed_from_events(self):
         home = (self.out / "index.html").read_text()
         feed = home[home.index('<ul class="feed">'):home.index("</ul>", home.index('<ul class="feed">'))]
