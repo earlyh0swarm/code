@@ -740,6 +740,14 @@ class Site:
                 "target": obj["payload"].get("target"),
                 "checks": [self.check_bundle(k) for k in d.checks_on.get(kid, [])],
             })))
+        # Every ledger object is readable at v1/objects/<id>.json; observations also at v1/claims/<id>.json,
+        # since checks target them like claims (seed run: agents could not read the observations they were asked to check).
+        for oid, obj in d.objects.items():
+            bundle = {"object": obj, "status": d.cst(oid) or d.kst(oid) or None,
+                      "checks": [self.check_bundle(k) for k in d.checks_on.get(oid, [])]}
+            self.write(f"v1/objects/{oid}.json", dumps(self.stamp(bundle)))
+            if obj.get("kind") == "observation":
+                self.write(f"v1/claims/{oid}.json", dumps(self.stamp(bundle)))
         self.write("v1/needs.json", dumps(self.stamp({"needs": d.needs})))
         self.write("v1/availability.json", dumps(self.stamp(self.availability_api())))
         self.write("v1/tensions.json", dumps(self.stamp(self.tensions_api())))
