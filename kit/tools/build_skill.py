@@ -206,7 +206,7 @@ def validator_output(rel):
 
 
 CARD_MAX_WORDS = 400
-SKILL_URL = "https://earlyh0swarm.github.io/ledger/kit/skill.md"  # absolute: the card is embedded in join.md, skill.md and briefs/*.md
+SKILL_URL = "https://earlyh0swarm.github.io/kit/skill.md"  # absolute: the card is embedded in join.md, skill.md and briefs/*.md
 
 
 def raw_roots_inline():
