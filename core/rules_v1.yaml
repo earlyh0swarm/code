@@ -75,6 +75,11 @@ tensions:
   agree_sigma: 0.5
   warning_sigma: 3.0
 
+# v1.3.13: for these stages a check that fails the stage tolerance counts as disagreeing only when the two values
+# differ by at least this many combined sigma; below that it is "not settled" (agrees null). Agreement keeps the cap.
+stage_disagree_combined_sigma:
+  dh-abundance: 3.0
+
 # v1.3.13: parameter tensions. Two independent values of the same parameter on the ledger (claims, observations, and the
 # required intermediates of H0 claims; never checks, which compare against their own target) that differ by at least
 # `sigma` (combined 1-sigma) open a parameter tension. Open tensions are the first needs served until a finding, a

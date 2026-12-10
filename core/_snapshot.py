@@ -3985,6 +3985,9 @@ RULES_DEFAULT = json.loads(r'''{
    "ground-cmb": 120
   }
  },
+ "stage_disagree_combined_sigma": {
+  "dh-abundance": 3.0
+ },
  "stages": {
   "bao-clustering": {
    "dalpha_ap_over_sigma": {

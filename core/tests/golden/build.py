@@ -502,6 +502,8 @@ def v11_stage_tolerances_each_type():
             b = product(ptype, inputs, tag=f"{n}-{i}", metrics=m, level=level)
             b["knobs"].update(copy.deepcopy(knobs))
             b["knobs"]["theory"]["accuracy"] = f"producer-{i}"
+            if i == 1 and isinstance(b.get("value"), (int, float)) and isinstance(b.get("sigma"), (int, float)):
+                b["value"] = b["value"] + 5 * b["sigma"]   # v1.3.13: a real disagreement is also significant with both errors
             ks.append(L.check(tok("KMNPQRSTX"[n]) if i == 0 else tok("YZ0123456"[n]), 10 * n + 2 + i, c, b,
                               verified=None if heavy else True))
         expect.update({f"checks.{ks[0]}.agrees": True, f"checks.{ks[1]}.agrees": False,

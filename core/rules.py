@@ -461,6 +461,16 @@ def evaluate(
         elif ptype is not None and cfg.get("stages", ptype) is not None:
             ok, failures = stage_agreement(ptype, ka, cfg)
             tol = {"kind": f"stage:{ptype}"}
+            # v1.3.13: agreement stays strict (the sigma cap), but a disagreement must be significant with both errors
+            thr = (cfg.get("stage_disagree_combined_sigma", default={}) or {}).get(ptype)
+            if ok is False and _num(thr) and _num(ka.get("value")) and _num(ca.get("value")) \
+                    and _num(ka.get("sigma")) and _num(ca.get("sigma")) and (ka["sigma"] > 0 or ca["sigma"] > 0):
+                comb = abs(ka["value"] - ca["value"]) / math.hypot(ka["sigma"], ca["sigma"])
+                tol["combined_sigma"] = _r(comb)
+                if comb < thr:
+                    ok = None
+                    failures = failures + [f"not settled: outside the stage tolerance, but {_r(comb)} sigma apart with both "
+                                           f"errors (a disagreement needs {thr:g})"]
         else:
             ok, tol, failures = agreement(ka, ca, ov, cfg)
         entry.update(overlap=ov, tolerance=tol, independence=independence(ka, ca), agrees=ok)

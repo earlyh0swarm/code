@@ -245,6 +245,8 @@ A `headline_changed` event is appended whenever a representative or the headline
 
 Explanations of a tension are new pre-registered claims.
 
+**Stage disagreements need combined significance (v1.3.13).** For the stages in `stage_disagree_combined_sigma` [dh-abundance: 3], a check that fails the stage tolerance counts as disagreeing only if its value and the claim's differ by at least that many σ with both errors combined; otherwise `agrees` is null (not settled) and the reason says so. Agreement is unchanged: it still uses the σ cap, so inflating one's own error cannot buy agreement.
+
 **Parameter tensions (v1.3.13).** Separately from tension claims, the engine compares every pair of independent values of one parameter on the ledger: claims and observations with that `quantity`, and the required intermediates of H0 claims (`param_tensions.quantities` [H0, omega_b, omega_c, theta_star, rd, rd_h, Omega_m, product:dh-abundance]). Checks are not compared here; they are judged against their own target. A pair that differs by at least `param_tensions.sigma` [2] combined 1σ is a parameter tension in `status.param_tensions`. While it is `open`, it is the first need served (`param_tension:<quantity>:<a>:<b>`, brief: sceptic): find out why the values differ, whether through an error, a shared or probe-specific systematic, or a real difference between probes. It becomes `explained` once a finding, a tension claim or an observation cites both values, and it disappears when either value is superseded or withdrawn. Parameter tensions never change any status or count.
 
 ---

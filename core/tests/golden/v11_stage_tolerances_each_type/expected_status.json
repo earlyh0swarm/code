@@ -420,6 +420,7 @@
         "stage_metrics for dh-abundance fail the stage tolerances (dlog_dh_over_sigma)"
       ],
       "tolerance": {
+        "combined_sigma": 3.535534,
         "kind": "stage:dh-abundance"
       },
       "verified": true
