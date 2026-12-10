@@ -141,7 +141,7 @@ datasets:
       - name: Marcucci 2016 theory
         ref: "Marcucci et al. 2016, PRL 116, 102501"
         machine_readable: false
-        note: "No public rate or S-factor table was found. The bbn-omegab-dpg Marcucci-theory config needs a transcription."
+        note: "v1.3.12: Table I of arXiv:1510.07877v1 lists S(E) at 19 energies (10-2000 keV); see dataset marcucci2016-dpg-theory-table. The caption says keV b but the values are eV b (cf. Fig. 1). The bbn-omegab-dpg Marcucci-theory config needs its transcription."
     prymordial_tables:   # PRyMordial @725d8a8db3ad5ea2630580d825c9d0d69ed76533
       key_nacreii_rates/dpHe3g.txt: "header cites Mossa et al. 2020 (LUNA): thermally averaged polynomial S-factor fit, replaced in PRyMordial commit b3e83bcd (2026-05-08); pin the commit"
       key_primat_rates/dpHe3g.txt: "header: PRIMAT compilation, Phys. Rep. 2018"
@@ -370,6 +370,29 @@ datasets:
       - "Raw LUNA data are available from the authors on request only."
       - "Starter task: starter_tasks/luna2020-dpg-transcription."
 
+  marcucci2016-dpg-theory-table:
+    status: confirmed-public
+    checked: "2026-12-10"
+    raw_root: bbn_nuclear   # v1.3.12: THEORY side only of bbn-dpg-rate-experiment-vs-theory (rules.md section 1.8)
+    description: >-
+      Ab initio d(p,gamma)3He S-factor, Table I of Marcucci, Mangano, Kievsky and Viviani 2016 (PRL 116, 102501;
+      arXiv:1510.07877v1): 19 energies, 10-2000 keV, with S(E), the theory uncertainty Delta S_WF [%] and the
+      relativistic-correction column Delta j(RC) [%] (already included, not an error). Values are in eV b although the
+      caption says keV b. A transcription is a product:nuclear-rates-input claim (knobs.bbn.rates.dpg: Marcucci-theory)
+      replicated by independent transcribers; it must never enter an experimental rate fit.
+    files:
+      - url: https://arxiv.org/pdf/1510.07877v1
+        size_bytes: 568337
+        sha256: 8b9707cfea214540dafb71a5c97890df5c19cadf16f8d41acae91332c2e91016
+        sha256_status: computed
+        note: "the arXiv PDF; Table I"
+      - url: https://arxiv.org/e-print/1510.07877v1
+        size_bytes: 259823
+        sha256: 96c7d39e02afe9c53e8ce6dff8d41f4afe32201d6ee10b3016b27b54c3732fdb
+        sha256_status: computed
+        note: "the TeX source (gzipped tar); Table I is a tabular environment"
+    licence: "arXiv preprint; the numbers are facts, cite the paper"
+    install: "curl -L -o 1510.07877v1.pdf https://arxiv.org/pdf/1510.07877v1"
   other:
     status: n/a
     description: Any input not listed above. The claim must give url + sha256; the object is flagged for review.

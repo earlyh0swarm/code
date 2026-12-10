@@ -53,6 +53,7 @@ datasets:           # dataset_id values for inputs[]; extend via a contracts cha
   desi-dr2-bao: {release_group: desi}
   eboss-dr16-bao: {release_group: sdss}
   luna2020-dpg-table: {note: "S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)"}
+  marcucci2016-dpg-theory-table: {note: "ab initio d(p,gamma)3He S(E), Table I of Marcucci et al. 2016 (arXiv:1510.07877v1); raw root for the THEORY side only (v1.3.12)"}
   planck-pr3-maps: {release_group: planck}
   planck-pr3-plik: {release_group: planck}
   planck-pr3-plik-lite: {release_group: planck}
@@ -120,7 +121,7 @@ raw_roots:
          note: "Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`."}
   bbn_abundance: {level: spectra_raw, status: DRAFT-SIGNOFF, datasets: [qso-echelle-archive],
          note: "Own Voigt-profile fits to archival quasar spectra (e.g. KOA/ESO raw or reduced frames)."}
-  bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd, luna2020-dpg-table],
+  bbn_nuclear:   {level: exfor, status: DRAFT-SIGNOFF, datasets: [exfor-dpg, exfor-dd, luna2020-dpg-table, marcucci2016-dpg-theory-table],
          note: "Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input)."}
 
 support_roles:      # published inputs allowed in a raw-rooted chain; each is listed on the claim page
@@ -148,6 +149,11 @@ datasets_v1_1: [desi-dr1-spectra, exfor-dd, exfor-dpg, planck-pr2-tod-hfi, planc
 # measurement (raw root under bbn_nuclear). A transcription of it is a product:nuclear-rates-input claim, replicated by an
 # independent transcriber (rules_v1.yaml#stages.nuclear-rates-input). Without it, EXFOR-only d(p,gamma) rates come out 6-15% low.
 datasets_v1_3_5: [luna2020-dpg-table]
+# v1.3.12: the theory side of the required split bbn-dpg-rate-experiment-vs-theory needs a public ab initio S(E). Table I of
+# Marcucci et al. 2016 (arXiv:1510.07877v1, also TeX in the e-print) is that product. It is a raw root for the theory side
+# only: a transcription is a product:nuclear-rates-input claim with knobs.bbn.rates.dpg = Marcucci-theory; it must never
+# enter an experimental rate fit (that is a misstated input, open to a disagreeing check).
+datasets_v1_3_12: [marcucci2016-dpg-theory-table]
 # v1.3.1 (verified), v1.3.4 decision: the only PUBLIC Planck time-ordered data are the PR2 (2015) timelines on IRSA (~24.5 TB in total;
 # one 143 GHz detector-day ~0.6 GB, fetchable by byte range). There is no PR3 TOD release. PR4/NPIPE TOD require an
 # account at one computing centre (restricted_access: report it as an availability finding).

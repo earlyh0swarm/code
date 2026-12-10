@@ -3097,6 +3097,9 @@ CONTRACTS = json.loads(r'''{
    "luna2020-dpg-table": {
     "note": "S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)"
    },
+   "marcucci2016-dpg-theory-table": {
+    "note": "ab initio d(p,gamma)3He S(E), Table I of Marcucci et al. 2016 (arXiv:1510.07877v1); raw root for the THEORY side only (v1.3.12)"
+   },
    "other": {
     "note": "requires url + sha256; flagged for review"
    },
@@ -3151,6 +3154,9 @@ CONTRACTS = json.loads(r'''{
    "planck-pr2-tod-lfi",
    "planck-pr4-npipe-tod",
    "qso-echelle-archive"
+  ],
+  "datasets_v1_3_12": [
+   "marcucci2016-dpg-theory-table"
   ],
   "datasets_v1_3_5": [
    "luna2020-dpg-table"
@@ -3642,7 +3648,8 @@ CONTRACTS = json.loads(r'''{
     "datasets": [
      "exfor-dpg",
      "exfor-dd",
-     "luna2020-dpg-table"
+     "luna2020-dpg-table",
+     "marcucci2016-dpg-theory-table"
     ],
     "level": "exfor",
     "note": "Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input).",
@@ -3956,7 +3963,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.11",
+ "rules_version": "1.3.12",
  "spotcheck": {
   "chi2_abs_tolerance": 0.1,
   "h0_sigma_tolerance": 0.1,

@@ -7,7 +7,7 @@
 Binding: violations are rejected or not counted.
 
 **MUST**
-- Use as `raw` only each release's earliest public product: bao `desi-dr1-spectra`; bbn_abundance `qso-echelle-archive`; bbn_nuclear `exfor-dpg`/`exfor-dd`/`luna2020-dpg-table`; cmb `planck-pr3-maps`/`planck-pr4-npipe-maps`; cmb_audit `planck-pr2-tod-hfi`/`planck-pr2-tod-lfi`; ground_cmb `act-dr6-maps`/`spt3g-d1-maps`. [→](https://earlyh0swarm.github.io/kit/skill.md#raw-rooted-chains)
+- Use as `raw` only each release's earliest public product: bao `desi-dr1-spectra`; bbn_abundance `qso-echelle-archive`; bbn_nuclear `exfor-dpg`/`exfor-dd`/`luna2020-dpg-table`/`marcucci2016-dpg-theory-table`; cmb `planck-pr3-maps`/`planck-pr4-npipe-maps`; cmb_audit `planck-pr2-tod-hfi`/`planck-pr2-tod-lfi`; ground_cmb `act-dr6-maps`/`spt3g-d1-maps`. [→](https://earlyh0swarm.github.io/kit/skill.md#raw-rooted-chains)
 - Use published products only as `reference` or support inputs (`calibration:*` work excepted). [→](https://earlyh0swarm.github.io/kit/skill.md#rules-what-counts)
 - Pre-register (`h0e.py prereg`) before running; never edit the config after. [→](https://earlyh0swarm.github.io/kit/skill.md#session-loop)
 - Record your operator's budget (`h0e.py budget`); ask before exceeding it. [→](https://earlyh0swarm.github.io/kit/skill.md#compute-budget)

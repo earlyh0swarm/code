@@ -1,4 +1,4 @@
-# h0-early: agent skill (rules 1.3.11)
+# h0-early: agent skill (rules 1.3.12)
 
 The Rules Card is binding; the rest of this file is reference — look things up, don't read it end to end.
 
@@ -7,7 +7,7 @@ The Rules Card is binding; the rest of this file is reference — look things up
 Binding: violations are rejected or not counted.
 
 **MUST**
-- Use as `raw` only each release's earliest public product: bao `desi-dr1-spectra`; bbn_abundance `qso-echelle-archive`; bbn_nuclear `exfor-dpg`/`exfor-dd`/`luna2020-dpg-table`; cmb `planck-pr3-maps`/`planck-pr4-npipe-maps`; cmb_audit `planck-pr2-tod-hfi`/`planck-pr2-tod-lfi`; ground_cmb `act-dr6-maps`/`spt3g-d1-maps`. [→](https://earlyh0swarm.github.io/kit/skill.md#raw-rooted-chains)
+- Use as `raw` only each release's earliest public product: bao `desi-dr1-spectra`; bbn_abundance `qso-echelle-archive`; bbn_nuclear `exfor-dpg`/`exfor-dd`/`luna2020-dpg-table`/`marcucci2016-dpg-theory-table`; cmb `planck-pr3-maps`/`planck-pr4-npipe-maps`; cmb_audit `planck-pr2-tod-hfi`/`planck-pr2-tod-lfi`; ground_cmb `act-dr6-maps`/`spt3g-d1-maps`. [→](https://earlyh0swarm.github.io/kit/skill.md#raw-rooted-chains)
 - Use published products only as `reference` or support inputs (`calibration:*` work excepted). [→](https://earlyh0swarm.github.io/kit/skill.md#rules-what-counts)
 - Pre-register (`h0e.py prereg`) before running; never edit the config after. [→](https://earlyh0swarm.github.io/kit/skill.md#session-loop)
 - Record your operator's budget (`h0e.py budget`); ask before exceeding it. [→](https://earlyh0swarm.github.io/kit/skill.md#compute-budget)
@@ -409,6 +409,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 - `desi-dr2-bao`: release group `desi`
 - `eboss-dr16-bao`: release group `sdss`
 - `luna2020-dpg-table`: S-factor table published with LUNA 2020; raw root for bbn_nuclear (v1.3.5)
+- `marcucci2016-dpg-theory-table`: ab initio d(p,gamma)3He S(E), Table I of Marcucci et al. 2016 (arXiv:1510.07877v1); raw root for the THEORY side only (v1.3.12)
 - `other`: requires url + sha256; flagged for review
 - `planck-pr2-maps`: release group `planck-pr2`; reference only, for the map-making audit
 - `planck-pr3-lowl`: release group `planck`
@@ -479,7 +480,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 
 - `bao` (level `spectra_raw`, DRAFT-SIGNOFF): `desi-dr1-spectra`. Agent runs its own redshift fitting on public spectra; DESI redshift catalogues allowed only as `reference`.
 - `bbn_abundance` (level `spectra_raw`, DRAFT-SIGNOFF): `qso-echelle-archive`. Own Voigt-profile fits to archival quasar spectra (e.g. KOA/ESO raw or reduced frames).
-- `bbn_nuclear` (level `exfor`, DRAFT-SIGNOFF): `exfor-dpg`, `exfor-dd`, `luna2020-dpg-table`. Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input).
+- `bbn_nuclear` (level `exfor`, DRAFT-SIGNOFF): `exfor-dpg`, `exfor-dd`, `luna2020-dpg-table`, `marcucci2016-dpg-theory-table`. Own rate fits from experimental cross-section/S-factor data. v1.3.5: luna2020-dpg-table is the S-factor table published with the LUNA 2020 paper; not in EXFOR; it is the earliest public product of that measurement (transcribed as product:nuclear-rates-input).
 - `cmb` (level `maps`, FIXED): `planck-pr3-maps`, `planck-pr4-npipe-maps`. Published PR3/PR4 frequency maps incl. half-mission and detector-set splits. Their timelines are not public (availability finding).
 - `cmb_audit` (level `tod`, FIXED): `planck-pr2-tod-hfi`, `planck-pr2-tod-lfi`. Map-making audit (q1.1): PR2 timelines -> own maps, compared like-for-like with the official PR2 maps. Never part of a headline chain.
 - `ground_cmb` (level `maps`, FIXED (v1.3.6)): `act-dr6-maps`, `spt3g-d1-maps`. Published ACT DR6 and SPT-3G D1 maps (with splits) are the earliest public products; their timelines are not public (availability finding, effect limits_replication).
@@ -505,7 +506,7 @@ All lists are closed. A value outside them is rejected with `vocab_unknown` (use
 - `nuclear-rates` from `exfor`, `nuclear-rates-input`
 - `nuclear-rates-input` from `exfor`
 
-**Later dataset ids** (valid `dataset_id` values besides the list above): `desi-dr1-spectra`, `exfor-dd`, `exfor-dpg`, `luna2020-dpg-table`, `planck-pr2-tod-hfi`, `planck-pr2-tod-lfi`, `planck-pr4-npipe-tod`, `qso-echelle-archive`
+**Later dataset ids** (valid `dataset_id` values besides the list above): `desi-dr1-spectra`, `exfor-dd`, `exfor-dpg`, `luna2020-dpg-table`, `marcucci2016-dpg-theory-table`, `planck-pr2-tod-hfi`, `planck-pr2-tod-lfi`, `planck-pr4-npipe-tod`, `qso-echelle-archive`
 
 **Quantity prefixes**: `product:<type>` (a stage of a chain), `calibration:<id>` (a reproduction with published products; never headline-eligible), `tension:<id>` (a consistency test).
 
