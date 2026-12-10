@@ -47,7 +47,7 @@ CLASS_LABEL = {
     "combined": "Combined (not a class)",
 }
 CLASS_SHORT = {
-    "bao-early-rd": "BAO with r_d from BBN; inverse distance ladder",
+    "bao-early-rd": "BAO with r_d from BBN",
     "cmb-lensing": "lensing reconstruction + BBN ω_b, Ω_m from BAO/SN shape",
     "ground-cmb": "ACT, SPT",
     "planck": "temperature + polarisation",
@@ -94,19 +94,19 @@ STAGE_LABEL = {
     "cmb-lensing-reconstruction": "reconstruction", "cmb-lensing-spectrum": "lensing spectrum",
     "cmb-lensing-likelihood": "likelihood", "bao-redshifts": "redshifts", "bao-clustering": "clustering",
     "bao-distances": "BAO fit", "dh-abundance": "D/H", "nuclear-rates": "rates",
-    "sn-photometry": "SN photometry", "sn-distances": "SN distances",
+   
 }
 STAGE_TITLE = {
     "cmb-maps": "Maps", "cmb-bandpowers": "Band powers", "cmb-likelihood": "Likelihood",
     "cmb-lensing-reconstruction": "Lensing reconstruction", "cmb-lensing-spectrum": "Lensing power spectrum",
     "cmb-lensing-likelihood": "Lensing likelihood", "bao-redshifts": "Redshifts", "bao-clustering": "Clustering",
     "bao-distances": "BAO distances", "dh-abundance": "D/H abundances", "nuclear-rates": "Nuclear rates",
-    "sn-photometry": "SN photometry", "sn-distances": "SN distances",
+   
 }
 # Which raw root starts each line of a chain, keyed by the first stage of the line.
 ROOT_LABEL = {"maps": "from maps", "timelines": "from timelines", "spectra": "from spectra",
               "none_public": "no public raw data"}
-LINE_ROOT = {"cmb": "maps", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections", "sn": "images"}
+LINE_ROOT = {"cmb": "maps", "bao": "spectra", "dh": "QSO spectra", "nuclear": "cross sections"}
 CHAIN_PILL = {"replicated": "ok", "in_progress": "pend", "none": "no"}
 CHAIN_TEXT = {"replicated": "replicated", "in_progress": "in progress", "none": "not started"}
 MIRROR_TEXT = {"mirrored": ("ok", "hub copy complete"), "pending": ("pend", "hub copy in progress"),
@@ -135,7 +135,7 @@ STAGE_KEY = {"cmb-maps": "rms_frac_diff_ell_30_2000", "cmb-bandpowers": "rms_dev
              "cmb-lensing-reconstruction": "rms_frac_diff_L_8_400", "cmb-lensing-spectrum": "rms_dev_over_sigma",
              "bao-redshifts": "match_fraction", "bao-clustering": "dalpha_iso_over_sigma",
              "bao-distances": "dalpha_iso_over_sigma", "dh-abundance": "dlog_dh_over_sigma",
-             "nuclear-rates": "max_frac_dev_over_quoted_err", "sn-photometry": "median_dmag", "sn-distances": "median_dmag"}
+             "nuclear-rates": "max_frac_dev_over_quoted_err"}
 HIST_LABEL = {"bao-early-rd": "BAO + r_d", "cmb-lensing": "CMB lensing", "ground-cmb": "Ground CMB",
               "planck": "Planck CMB", "rd-free": "r_d-free"}
 HEAVY_STAGES = {"bao-redshifts", "cmb-lensing-reconstruction", "cmb-maps"}

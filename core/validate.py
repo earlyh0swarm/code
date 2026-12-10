@@ -53,7 +53,6 @@ HINTS = {
     "cmb": "Planck/ACT/SPT inputs require knobs.cmb",
     "bao": "DESI/SDSS inputs require knobs.bao",
     "bbn": "BBN inputs require knobs.bbn",
-    "sn": "SN inputs require knobs.sn",
     "rd_source": "class bao-early-rd requires knobs.rd_source",
     "desi_dr1_dr2": "DESI DR1 and DR2 cannot be combined; DR2 contains DR1",
     "sdss_desi": ("SDSS/eBOSS cannot be combined with DESI unless knobs.bao.tracers declares only "
@@ -66,7 +65,6 @@ _CITE = re.compile(r"\[([a-z])(\d{4,})\]")
 
 _TAU = re.compile(r"^gaussian:(-?\d+(?:\.\d+)?(?:[eE]-?\d+)?),(\d+(?:\.\d+)?(?:[eE]-?\d+)?)$")
 _TRACER = re.compile(r"^(desi|sdss):[A-Za-z0-9_+.-]+:z(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$")
-_DES_SN_VERSIONS = ("dovekie", "original")
 
 _PERSONAL_HOSTS = re.compile(
     r"^[a-z][a-z0-9+.-]*://([^/]*\.)?(dropbox\.com|dropboxusercontent\.com|drive\.google\.com|"
@@ -175,7 +173,7 @@ def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Op
     return []
 
 
-def _bbn_sn_required_fields(knobs: dict, base: str, ids: set[str]) -> list[Error]:
+def _bbn_required_fields(knobs: dict, base: str, ids: set[str]) -> list[Error]:
     out: list[Error] = []
     bbn = knobs.get("bbn")
     if isinstance(bbn, dict):
@@ -183,11 +181,6 @@ def _bbn_sn_required_fields(knobs: dict, base: str, ids: set[str]) -> list[Error
         if not (isinstance(rates, dict) and "dpg" in rates):
             out.append(_err("knobs_missing_block", f"{base}/bbn/rates/dpg",
                             "the d(p,gamma)3He rate must be recorded in knobs.bbn.rates.dpg"))
-    sn = knobs.get("sn")
-    if "des-sn5yr" in ids and isinstance(sn, dict):
-        if sn.get("version") not in _DES_SN_VERSIONS:
-            out.append(_err("vocab_unknown", f"{base}/sn/version",
-                            "des-sn5yr requires knobs.sn.version: original or dovekie"))
     return out
 
 
@@ -228,8 +221,6 @@ def _required_blocks(analysis: dict, declared_class: Optional[str], quantity: An
         need.append("bao")
     if any(V.is_bbn(d) for d in ids):  # bbn-*, qso-*, exfor-*
         need.append("bbn")
-    if any(V.is_sn(d) for d in ids):
-        need.append("sn")
     if "bao-early-rd" in (declared_class, derived_class(analysis)):
         need.append("rd_source")
     return [_err("knobs_missing_block", f"/analysis/knobs/{b}", HINTS[b]) for b in need if b not in knobs]
@@ -545,7 +536,10 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         if isinstance(knobs, dict):
             errors += _knob_vocab(knobs, "/knobs")
             errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None)
-            errors += _bbn_sn_required_fields(knobs, "/knobs", set())
+            errors += _bbn_required_fields(knobs, "/knobs", set())
+            if "sn" in knobs:
+                errors.append(_err("local_h0_information", "/knobs/sn",
+                                   "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
             errors += _consistency(knobs, "/knobs", None)
         errors += _quantity_rules(payload)
 
@@ -565,7 +559,7 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         errors += _release_overlap(analysis)                              # §1.3
         errors += _consistency(knobs, "/analysis/knobs", analysis.get("model"))  # §1.4
         errors += _config_attachment(analysis, attachments)               # §1.5
-        errors += _bbn_sn_required_fields(knobs, "/analysis/knobs", ids)
+        errors += _bbn_required_fields(knobs, "/analysis/knobs", ids)
         errors += _local_h0(analysis, attachments)                       # §1.7
         errors += _priors(analysis)                                       # §1.7 (analysis.priors)
         tension_target = kind == "check" and V.tension_id(target_quantity) is not None
@@ -589,7 +583,7 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
 
 
 def _local_h0(analysis: dict, attachments: list[dict]) -> list[Error]:
-    """rules.md §1.7 (v1.1.1): no local/late-universe H0 information anywhere."""
+    """rules.md §1.7 (v1.1.1, v1.3.7): no local/late-universe H0 information or supernova data anywhere."""
     out: list[Error] = []
     pats = [p.lower() for p in V.FORBIDDEN_PATTERNS] + ["sh0es", "riess"]
     for i, inp in enumerate(analysis.get("inputs", [])):
@@ -599,13 +593,10 @@ def _local_h0(analysis: dict, attachments: list[dict]) -> list[Error]:
         hit = next((p for p in pats if p in text), None)
         if hit:
             out.append(_err("local_h0_information", f"/analysis/inputs/{i}",
-                            f"input matches forbidden pattern {hit!r} (local H0 information)"))
-    ids = [i.get("dataset_id") for i in analysis.get("inputs", []) if isinstance(i, dict)]
-    if any(isinstance(d, str) and V.is_sn(d) for d in ids):
-        sn = (analysis.get("knobs") or {}).get("sn")
-        if not (isinstance(sn, dict) and sn.get("calibration") == "uncalibrated"):
-            out.append(_err("local_h0_information", "/analysis/knobs/sn/calibration",
-                            "SN inputs are allowed only with M_B free: knobs.sn.calibration = uncalibrated"))
+                            f"input matches forbidden pattern {hit!r} (local, late-universe or supernova data; rules.md §1.7)"))
+    if isinstance(analysis.get("knobs"), dict) and "sn" in analysis["knobs"]:
+        out.append(_err("local_h0_information", "/analysis/knobs/sn",
+                        "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
     cfg = analysis.get("config")
     if isinstance(cfg, dict) and attachments:
         att = next((a for a in attachments if isinstance(a, dict) and a.get("name") == cfg.get("attachment")), None)

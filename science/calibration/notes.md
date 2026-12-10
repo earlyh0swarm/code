@@ -111,7 +111,7 @@ alphabetical order, including `cmb-lensing` (added in contracts v1.2):
 | **rd-free** | 0.08 | 0.05 | 0 | 0 | 1 |
 
 **cmb-lensing rows are assumed, not modelled.** The class combines lensing reconstructed from the
-Planck maps with BBN ω_b and an Ω_m taken from the shapes of uncalibrated BAO/SN. It therefore
+Planck maps with BBN ω_b and an Ω_m taken from the shape of uncalibrated BAO. It therefore
 shares the BBN prior and the BAO Ω_m information with bao-early-rd (0.35, range 0.2–0.5), and the
 maps with planck (0.15, range 0.05–0.3). Plan step C5.3 should replace these with a mock
 propagation once the cmb-lensing chain exists.

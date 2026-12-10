@@ -16,15 +16,7 @@
       },
       {
         "code": "knobs_missing_block",
-        "field": "/analysis/knobs/sn"
-      },
-      {
-        "code": "knobs_missing_block",
         "field": "/analysis/knobs/rd_source"
-      },
-      {
-        "code": "local_h0_information",
-        "field": "/analysis/knobs/sn/calibration"
       }
     ],
     "expected_warnings": [],
@@ -74,12 +66,6 @@
             "role": "data",
             "sha256": "6660758435a78bbfb8e2020d69ce3914a67d4eab29e8cd66fd563dd6a0fcf3b4",
             "url": "https://data.example.org/bbn-dh-cooke2018"
-          },
-          {
-            "dataset_id": "pantheon-plus",
-            "role": "data",
-            "sha256": "23302abac417f35a3318b7d51f64683a18f2ab719e3bf4b26695eca1fb363e9c",
-            "url": "https://data.example.org/pantheon-plus"
           },
           {
             "dataset_id": "act-dr6-lensing",

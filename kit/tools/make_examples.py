@@ -177,12 +177,11 @@ def chain():
     # v1.1.1 rejected example: local H0 information in a prior and an input (local_h0_information)
     bad = copy.deepcopy(out["3_h0.json"])
     bad["summary"] = ("REJECTED example. The headline H0 claim with two forbidden additions: a Gaussian prior on H0 "
-                      "centred on a distance-ladder value in the config, and supernova distances whose absolute "
-                      "magnitude is calibrated with Cepheids. Either one alone is rejected with local_h0_information. "
+                      "centred on a distance-ladder value in the config, and supernova distances. Supernova data are "
+                      "never allowed, calibrated or not. Either one alone is rejected with local_h0_information. "
                       "Illustrative numbers.")
-    bad["analysis"]["inputs"].append(inp("pantheon-plus", ZEN + "pantheon_plus_distances.txt", "pp", "auxiliary",
-                                         note="Pantheon+ distances, Cepheid-calibrated absolute magnitude"))
-    bad["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "2022", "calibration": "cepheid"}
+    bad["analysis"]["inputs"].append(inp("other", ZEN + "sn_distances.txt", "pp", "auxiliary",
+                                         note="supernova distances (any supernova data is forbidden)"))
     bad["analysis"]["config"]["attachment"] = "h0_local_prior.yaml"
     bad["analysis"]["config"]["sha256"] = sha_file(CH / "h0_local_prior.yaml")
     bad["analysis"]["value"], bad["analysis"]["sigma"] = 70.9, 0.8

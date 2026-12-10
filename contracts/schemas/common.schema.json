@@ -117,9 +117,6 @@
         "bbn": {
           "type": "object"
         },
-        "sn": {
-          "type": "object"
-        },
         "rd_source": {
           "enum": [
             "bbn",

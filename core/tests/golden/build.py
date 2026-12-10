@@ -467,8 +467,6 @@ STAGE_FAMILY = {
     "bao": ([inp("desi-dr1-spectra", "raw")], "spectra_raw", {}),
     "dh": ([inp("qso-echelle-archive", "raw")], "spectra_raw", {}),
     "nuclear": ([inp("exfor-dpg", "raw")], "exfor", {}),
-    "sn": ([inp("sn-survey-images", "raw")], "images",
-           {"sn": {"sample": "des-sn5yr", "version": "dovekie", "calibration": "uncalibrated"}}),
 }
 STAGE_METRICS = {  # type: (family, passing metrics, failing metrics)
     "bao-clustering": ("bao", {"dalpha_iso_over_sigma": 0.1, "dalpha_ap_over_sigma": -0.2},
@@ -481,8 +479,6 @@ STAGE_METRICS = {  # type: (family, passing metrics, failing metrics)
     "cmb-maps": ("cmb_audit", MAP_OK, dict(MAP_OK, null_chi2_pte=0.001)),
     "dh-abundance": ("dh", {"dlog_dh_over_sigma": 0.3}, {"dlog_dh_over_sigma": -0.7}),
     "nuclear-rates": ("nuclear", {"max_frac_dev_over_quoted_err": 0.6}, {"max_frac_dev_over_quoted_err": 1.2}),
-    "sn-distances": ("sn", {"median_dmag": 0.004, "scatter_mag": 0.012}, {"median_dmag": 0.02, "scatter_mag": 0.012}),
-    "sn-photometry": ("sn", {"median_dmag": -0.003, "scatter_mag": 0.015}, {"median_dmag": 0.0, "scatter_mag": 0.03}),
 }
 
 
@@ -696,8 +692,8 @@ def needs_ranking_v12():
                    status="missing_support_inputs")
     return L, 20, {
         "needs_head": [f"check:{c_old}", f"check:{c_one}", "stage:bao-redshifts", f"idea:{i2}", "stage:cmb-maps",
-                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q0", "stage:sn-photometry",
-                       "stage:bao-clustering", "stage:cmb-bandpowers", f"idea:{i1}"],
+                       "stage:dh-abundance", "stage:nuclear-rates-input", "finding:q0",
+                       "stage:bao-clustering", "stage:cmb-bandpowers", "stage:cmb-lensing-reconstruction", f"idea:{i1}"],
         "needs_main_tail": ["split:rd-free:bao-tracer-and-redshift", "availability:lens-sims", "calibration:planck-pr3-baseline"],
         "needs_absent": ["claim:ground-cmb", f"check:{c_rep}", f"check:{c_dis}", "split:ground-cmb"],
         "needs_by_id.stage:cmb-maps.kind": "stage", "needs_by_id.stage:cmb-maps.tier": "heavy",
@@ -757,7 +753,7 @@ def needs_capacity_heavy_last():
     L = Ledger()
     c = L.claim(A, 1, planck())
     L.lease(G, 2, f"check:{c}", facility="laptop")
-    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates-input", "stage:sn-photometry",
+    return L, 10, {"needs_head": ["stage:dh-abundance", "stage:nuclear-rates-input",
                                   "stage:bao-clustering", "stage:cmb-bandpowers", "stage:nuclear-rates"],
                    "needs_main_tail": ["stage:bao-redshifts", "stage:cmb-maps", "stage:cmb-lensing-reconstruction"],
                    "needs_tail": [f"check:{c}"]}, \
@@ -783,7 +779,7 @@ def _h0_from(inputs, value=67.5, **knobs):
 @case
 def v12_derived_class_precedence():
     """§2: lensing first (the maps behind a reconstruction do not count as primary CMB); a Planck
-    primary-CMB likelihood; BAO with BBN r_d (inverse ladder included); full shape; mixtures."""
+    primary-CMB likelihood; BAO with BBN r_d; full shape; mixtures."""
     L = Ledger()
     rec, spec, lik, bp, clik = _lensing_chain(L)
     ob = L.claim(tok("K"), 7, _omega_b(), cls="bao-early-rd", quantity="omega_b", units="dimensionless")
@@ -792,14 +788,10 @@ def v12_derived_class_precedence():
     mix = L.claim(C, 10, _h0_from([from_claim(clik, "cmb-likelihood", "J"), from_claim(lik, "cmb-lensing-likelihood", "G")]),
                   cls="planck")
     bao = L.claim(tok("M"), 11, _bao_only(tag="m"), cls="bao-early-rd", depends_on=[ob])
-    ladder = _bao_only(tag="n")
-    ladder["inputs"].append(inp("sn-survey-images", "raw", "n"))
-    ladder["knobs"]["sn"] = {"sample": "des-sn5yr", "version": "dovekie", "calibration": "uncalibrated"}
-    inv = L.claim(tok("N"), 12, ladder, cls="bao-early-rd", depends_on=[ob])
     fs = L.claim(tok("P"), 13, rdfree(), cls="rd-free")
     return L, 20, {f"claims.{lens}.derived_class": "cmb-lensing", f"claims.{pl}.derived_class": "planck",
                    f"claims.{mix}.derived_class": "combined", f"claims.{mix}.flags": ["class_mismatch"],
-                   f"claims.{bao}.derived_class": "bao-early-rd", f"claims.{inv}.derived_class": "bao-early-rd",
+                   f"claims.{bao}.derived_class": "bao-early-rd",
                    f"claims.{fs}.derived_class": "rd-free", f"claims.{rec}.derived_class": "cmb-lensing",
                    f"claims.{bp}.derived_class": "planck", f"claims.{lens}.chain": [rec, spec, lik, ob]}
 
@@ -1562,14 +1554,13 @@ def vocab_unknown_units_and_quantity():
 
 @static_case
 def knobs_missing_blocks():
-    a = generic(68.5, 0.6, [inp("desi-dr2-bao"), inp("bbn-dh-cooke2018"), inp("pantheon-plus"),
+    a = generic(68.5, 0.6, [inp("desi-dr2-bao"), inp("bbn-dh-cooke2018"),
                             inp("act-dr6-lensing")], {}, cfg="x")
     cal = {"class": "bao-early-rd", "quantity": "calibration:bao-check"}  # isolates §1.2 from §8.1
     return "claim", _claim(a, **cal), [], [
         ("knobs_missing_block", "/analysis/knobs/cmb"), ("knobs_missing_block", "/analysis/knobs/bao"),
-        ("knobs_missing_block", "/analysis/knobs/bbn"), ("knobs_missing_block", "/analysis/knobs/sn"),
-        ("knobs_missing_block", "/analysis/knobs/rd_source"),
-        ("local_h0_information", "/analysis/knobs/sn/calibration")], []
+        ("knobs_missing_block", "/analysis/knobs/bbn"),
+        ("knobs_missing_block", "/analysis/knobs/rd_source")], []
 
 
 @static_case
@@ -1665,23 +1656,23 @@ def _with_config(text: str, fmt: str = "cobaya_updated_yaml"):
 
 @static_case
 def local_h0_information():
-    """rules.md §1.7 (v1.1.1)."""
+    """rules.md §1.7 (v1.1.1; v1.3.7: no supernova data at all)."""
     named = _claim()
     named["analysis"]["inputs"].append(inp("other", "auxiliary", "-sh0es-cepheids"))
     noted = _claim()
     noted["analysis"]["inputs"][1]["note"] = "TRGB calibration file"
-    sn_bad = _claim(quantity="calibration:sn")
-    sn_bad["analysis"]["inputs"].append(inp("pantheon-plus"))
-    sn_bad["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1"}
-    sn_ok = copy.deepcopy(sn_bad)
-    sn_ok["analysis"]["knobs"]["sn"]["calibration"] = "uncalibrated"
-    sn_cepheid = copy.deepcopy(sn_bad)
-    sn_cepheid["analysis"]["knobs"]["sn"]["calibration"] = "cepheid"   # one mistake, one error (not vocab_unknown)
+    # v1.3.7: no supernova data at all, even uncalibrated (M_B free)
+    sn_uncal = _claim(quantity="calibration:sn")
+    sn_uncal["analysis"]["inputs"].append(inp("pantheon-plus"))
+    sn_uncal["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1", "calibration": "uncalibrated"}
+    sn_other = _claim()
+    sn_other["analysis"]["inputs"].append(dict(inp("other", "auxiliary", "-shape"), note="uncalibrated supernova distances"))
+    sn_errs = [("schema_invalid", "/analysis/knobs/sn"), ("vocab_unknown", "/analysis/inputs/2/dataset_id"),
+               ("local_h0_information", "/analysis/inputs/2"), ("local_h0_information", "/analysis/knobs/sn")]
     rows = [("claim", named, [], [("local_h0_information", "/analysis/inputs/2")], []),
-            ("claim", sn_cepheid, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
             ("claim", noted, [], [("local_h0_information", "/analysis/inputs/1")], []),
-            ("claim", sn_bad, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
-            ("claim", sn_ok, [], [], [])]
+            ("claim", sn_uncal, [], sn_errs, []),
+            ("claim", sn_other, [], [("local_h0_information", "/analysis/inputs/2")], [])]
     cfg = "/analysis/config"
     for text, fmt, errs in [
         (COBAYA_OK, "cobaya_updated_yaml", []),
@@ -1707,12 +1698,14 @@ def local_h0_information():
     siren["analysis"]["inputs"].append(dict(inp("other", "auxiliary", "-gw"), note="GW170817 standard siren"))
     chk = copy.deepcopy(CHECK0)
     chk["analysis"]["inputs"].append(inp("pantheon-plus", "data"))
-    chk["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1", "calibration": "calibrated"}
+    chk["analysis"]["knobs"]["sn"] = {"sample": "pantheon-plus", "version": "v1", "calibration": "uncalibrated"}
     cal = _claim(calibration(67.31), quantity="calibration:planck-pr3-baseline")
     cal["analysis"]["inputs"].append(inp("other", "prior", "-sh0es-2022"))
     rows += [("claim", td, [], [("local_h0_information", "/analysis/inputs/2")], []),
              ("claim", siren, [], [("local_h0_information", "/analysis/inputs/2")], []),
-             ("check", chk, [], [("local_h0_information", "/analysis/knobs/sn/calibration")], []),
+             ("check", chk, [], [("schema_invalid", "/analysis/knobs/sn"), ("vocab_unknown", f"/analysis/inputs/{len(CHECK0['analysis']['inputs'])}/dataset_id"),
+                                 ("local_h0_information", f"/analysis/inputs/{len(CHECK0['analysis']['inputs'])}"),
+                                 ("local_h0_information", "/analysis/knobs/sn")], []),
              ("claim", cal, [], [("local_h0_information", "/analysis/inputs/2")], [])]
     return rows
 

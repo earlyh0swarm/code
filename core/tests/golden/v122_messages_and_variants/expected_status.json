@@ -121,16 +121,6 @@
           "chain": "omega_b",
           "stage": "nuclear-rates",
           "status": "none"
-        },
-        {
-          "chain": "sn_shape",
-          "stage": "sn-photometry",
-          "status": "none"
-        },
-        {
-          "chain": "sn_shape",
-          "stage": "sn-distances",
-          "status": "none"
         }
       ],
       "chain_root": "spectra",
@@ -556,7 +546,6 @@
     "compressed": 0,
     "distances": 0,
     "exfor": 0,
-    "images": 0,
     "maps": 1,
     "nuclear": 0,
     "spectra_cmbonly": 0,
@@ -866,7 +855,7 @@
     "sections": {},
     "sections_out_of_date": 0
   },
-  "rules_version": "1.3.6",
+  "rules_version": "1.3.7",
   "seen_through": [
     "2026-12-01T03:00:03Z",
     "m0002"

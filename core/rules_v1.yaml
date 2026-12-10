@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.6"
+rules_version: "1.3.7"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -48,12 +48,6 @@ stages:
     max_frac_dev_over_quoted_err: {lt: 1.0}
   nuclear-rates-input:        # v1.3.5: independent transcription of a published S-factor table
     max_abs_diff_over_quoted_err: {lt: 0.1}
-  sn-distances:
-    median_dmag: {abs_lt: 0.01}
-    scatter_mag: {lt: 0.02}
-  sn-photometry:
-    median_dmag: {abs_lt: 0.01}
-    scatter_mag: {lt: 0.02}
   cmb-lensing-reconstruction:
     curl_null_pte: {gt: 0.01}
     rms_frac_diff_L_8_400: {lt: 0.01}

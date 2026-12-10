@@ -151,44 +151,6 @@ datasets:
     licence: "journal articles; EXFOR is IAEA open data"
     install: "transcribe into the CSV format of starter_tasks/_shared/sfactor_rate.py (dataset,E_cm_keV,S_eV_b,stat_eV_b,sys_frac)"
 
-  des-sn5yr:
-    status: confirmed-public
-    checked: "2026-12-09"
-    description: DES 5-year supernova Hubble diagram and covariance. knobs.sn.version must be original or dovekie.
-    repo: "https://github.com/des-science/DES-SN5YR"
-    licence: not stated (no licence file in the repo)
-    versions:
-      dovekie:
-        note: >-
-          The repo's main branch is now the DES-Dovekie recalibrated reanalysis (arXiv:2511.07517) and
-          its README says it supersedes the original result. There is no separate tag; pin the commit.
-        commit: c9a4fcafc4cbd19bd750dee47fc76194a45c181f
-        files:
-          - {path: 4_DISTANCES_COVMAT/DES-Dovekie_HD.csv, size_bytes: 148002, sha256: 2f57019d783eaa976df80a41b0054171a2d994ee9808d715ce850c2df5720aaf}
-          - {path: 4_DISTANCES_COVMAT/DES-Dovekie_Metadata.csv, size_bytes: 1269831, sha256: 45ad71f8470eaecfe2b386699ef66b26b0717c50f445d5f32941988d32c75388}
-          - {path: 4_DISTANCES_COVMAT/STAT+SYS.npz, size_bytes: 6244951, sha256: ffd3124b32148b1372bd95fda9299269f0352a9f8eee02d416c610e38495463b}
-          - {path: 4_DISTANCES_COVMAT/STATONLY.npz, size_bytes: 19366, sha256: ba596d4f035530e53bf5bf2c24359e2dc00ef6449661a30c83bdbe50ae26f6b2}
-          - {path: 4_DISTANCES_COVMAT/DES-Dovekie-SN_Likelihood.py, size_bytes: 7674, sha256: 78526c0e6013619e3586a5509be504f0bc5f0461d1e55a3d5bec0154353645ff}
-        caveats:
-          - "The .npz matrices are inverse covariances in packed upper-triangle form (folder README); unpack with the provided likelihood."
-          - "Metadata row order differs from the HD/covariance order."
-        cobaya: "sn.desdovekie (cobaya >= 3.6.1); data from CobayaSampler/sn_data release v1.8, whose DES-Dovekie_HD.csv is reformatted (different sha256: c614821f2108f97279b753d1376b4200006ab0e95ab218d081db733fe7afd372) while covtot_inv_000.npz is byte-identical to STAT+SYS.npz"
-      original:
-        tag: "1.3"
-        commit: e3493cb3b9505fc1f3f392d887364b50dae21439
-        zenodo: https://doi.org/10.5281/zenodo.12720778
-        files:
-          - {path: 4_DISTANCES_COVMAT/DES-SN5YR_HD.csv, size_bytes: 91860, sha256: 95ab1e9f5460a056de37d2b4e28df73ce0c7fd471baba9fb37f1667f41b7901c}
-          - {path: 4_DISTANCES_COVMAT/DES-SN5YR_HD+MetaData.csv, size_bytes: 662006, sha256: 80e081d13145a7ee66730b59826ed83e6414087fd1e26a5a206a196f650f02c5}
-          - {path: 4_DISTANCES_COVMAT/STAT+SYS.txt.gz, size_bytes: 16284316, sha256: 20bc94a881893235a94fc5a1b1c995f4b35bfae333996c2a0ce2696cb05381f2}
-          - {path: 4_DISTANCES_COVMAT/STATONLY.txt.gz, size_bytes: 103966, sha256: 89f296a26f9bb500ccfebb173420d80deb609243e424534a31d8fe7befa05fda}
-        cobaya: "sn.desy5"
-    url_pattern: "https://raw.githubusercontent.com/des-science/DES-SN5YR/<commit>/<path>"
-    install: |
-      C=c9a4fcafc4cbd19bd750dee47fc76194a45c181f   # dovekie; use e3493cb3b9505fc1f3f392d887364b50dae21439 for original
-      for f in DES-Dovekie_HD.csv STAT+SYS.npz DES-Dovekie-SN_Likelihood.py; do
-        curl -L -O "https://raw.githubusercontent.com/des-science/DES-SN5YR/$C/4_DISTANCES_COVMAT/$f"; done
-
   desi-dr1-bao:
     status: confirmed-public
     checked: "2026-12-09"
@@ -405,30 +367,6 @@ datasets:
   other:
     status: n/a
     description: Any input not listed above. The claim must give url + sha256; the object is flagged for review.
-
-  pantheon-plus:
-    status: confirmed-public
-    checked: "2026-12-09"
-    description: Pantheon+ supernova distances and covariance.
-    repo: {url: "https://github.com/PantheonPlusSH0ES/DataRelease", commit: 82af1443540fa9e046c317545c9b93cbbad573f8}
-    files:
-      - path: Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES.dat
-        size_bytes: 579283
-        sha256: 1cb0fc379ef066afdc2ffd1857681cc478024570d8a3eba284fb645775198cf8
-        sha256_status: computed
-      - path: Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES_STAT+SYS.cov
-        size_bytes: 33284960
-        sha256_status: unconfirmed
-        git_blob: d1a1498154e7ba826df14bdbef35ebcb7f5efba1
-    url_pattern: "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/<commit>/<path>"
-    cobaya: "sn.pantheonplus (sn_data v1.8 holds identical blobs)"
-    licence: not stated (no licence file)
-    install: |
-      C=82af1443540fa9e046c317545c9b93cbbad573f8
-      curl -L -O "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/$C/Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES.dat"
-      curl -L -O "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/$C/Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES_STAT+SYS.cov"
-    notes:
-      - "Recent commits (to 2026-12-03) only add host_data_wJWST.dat and README edits; the distance directory last changed 2022-07-05 (7fc68054)."
 
   planck-pr2-maps:
     status: confirmed-public
@@ -731,27 +669,6 @@ datasets:
     notes:
       - "With eBOSS DR16, use only the first two DR12 bins (sdss_DR12_LRG_BAO_DMDH*.txt under eboss-dr16-bao)."
 
-  sn-survey-images:
-    status: confirmed-public
-    checked: "2026-12-09"
-    raw_root: sn
-    description: Public supernova survey images for own photometry.
-    surveys:
-      ztf:
-        status: "public through DR24 (2026-01-22): science, reference and difference images"
-        url: https://irsa.ipac.caltech.edu/Missions/ztf.html
-        sizes: "per CCD quadrant: sciimg 37.9 MB, scimrefdiffimg.fits.fz 6.8 MB, diffimgpsf 5.8 KB; 64-pixel cutouts ~40-43 KB"
-        cutouts: "IBE: https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/YYYY/MMDD/fffff/<file>?center=ra,dec&size=64pix"
-        terms: "acknowledgement text in the DR24 release notes; cite Masci et al. 2019"
-      des_sn:
-        status: "single-epoch DECam InstCal images of the SN fields public in the NOIRLab Astro Data Archive (proposal 2012B-0001; ~320 MB per exposure, ~5 MB per CCD); no public difference images found"
-        url: https://astroarchive.noirlab.edu
-      foundation:
-        status: "photometry only (VizieR J/MNRAS/475/193); no public images found"
-      others: "PS1 Medium Deep: not released; ATLAS: forced-photometry service only; SDSS-II SN: Stripe 82 frames on SAS; SNLS: CFHT archive at CADC (not checked)"
-    sha256_status: unconfirmed
-    licence: "per survey (ZTF acknowledgement; NOIRLab/DES and CADC terms)"
-
   spt3g-d1:
     status: confirmed-public
     checked: "2026-12-09"
@@ -806,23 +723,6 @@ datasets:
     notes:
       - "SPT-3G timelines are not public (seed_availability.md, spt3g-tod: limits_replication)."
       - "The 2.25-arcmin ZEA lensing maps are available on request only."
-
-  union3:
-    status: confirmed-public
-    checked: "2026-12-09"
-    description: Union3 / UNITY1.5 supernova distances (arXiv:2311.12098).
-    repo: {url: "https://github.com/rubind/union3_release", tag: v1.0.1, commit: d12d011df389a2492ee57e9a13cbb9c134c59401, licence: MIT}
-    files:
-      - {path: mu_mat_union3_cosmo=2_mu.fits, size_bytes: 8640, sha256: ef98b7dde1025ee7134f3242aaea3f1f0ed3f2b29a718458c550a8e4e24d0349, sha256_status: computed, note: "row 0 = z, col 0 = mu, rest = inverse covariance"}
-    later_versions:   # on main @ f5c387349b68f3535fdabf0fbc4f45cd407f9084 (2026-04-02)
-      - {path: "mu_mat_union3.1_UNITY1.7_template_cosmo=2_0_mu.fits", sha256: ce1cc90f9206d98c2398e79885c612777e679cf9a5cbf041ce8d420920afbc2e}
-      - {path: "mu_mat_union3.1_UNITY1.8_template_cosmo=2_0_mu.fits", sha256: bfebb15f64f2c39eb33fca91a6b370cfaebbe8946fcdd58c8d1019ea302482b9}
-    cobaya: "sn.union3 (sn_data v1.8 Union3/: original Union3/UNITY1.5 compressed product; cobaya has no Union3.1). Numerical equivalence with the .fits file is unconfirmed."
-    licence: MIT
-    install: "curl -L -O 'https://raw.githubusercontent.com/rubind/union3_release/d12d011df389a2492ee57e9a13cbb9c134c59401/mu_mat_union3_cosmo=2_mu.fits'"
-    notes:
-      - "knobs.sn.version should name the Union release (3.0/UNITY1.5, 3.1/UNITY1.7, 3.1/UNITY1.8)."
-
 
 codes:   # analysis codes the starter bundles pin (alphabetical)
   AlterBBN: {version: "2.2", url: "https://alterbbn.hepforge.org/downloads/?f=alterbbn_v2.2.tgz", size_bytes: 4499370, sha256: 46b94253cde6afce15ddb9367fa454bac91b25c9a1d3412cc19e512ec3515c17, licence: not stated, note: "d(p,g) rate predates LUNA 2020"}

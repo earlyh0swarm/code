@@ -20,9 +20,8 @@ H0_MOVING_KNOBS: tuple[str, ...] = tuple(VOCAB["h0_moving_knobs"])
 IMPLEMENTATION_KNOBS: tuple[str, ...] = tuple(VOCAB["implementation_knobs"])
 KNOB_SPEC: dict = json.loads(json.dumps(VOCAB["knobs"]))
 # Knobs whose value rules.md judges with a dedicated rule instead of vocab_unknown,
-# so one mistake gives one error: sn.calibration (§1.7), cmb.tau (§1.6).
-KNOBS_JUDGED_ELSEWHERE = {("sn", "calibration"), ("cmb", "tau")}
-SN_SAMPLES: frozenset[str] = frozenset(KNOB_SPEC["sn"]["sample"])
+# so one mistake gives one error: cmb.tau (§1.6).
+KNOBS_JUDGED_ELSEWHERE = {("cmb", "tau")}
 FORBIDDEN_PATTERNS: tuple[str, ...] = tuple((VOCAB.get("forbidden_inputs") or {}).get("dataset_patterns", []))
 
 # v1.2 vocabularies
@@ -91,7 +90,6 @@ STAGE_HOME: dict[str, str] = {
     "cmb-bandpowers": "planck", "cmb-likelihood": "planck", "cmb-maps": "planck",
     "cmb-lensing-likelihood": "cmb-lensing", "cmb-lensing-reconstruction": "cmb-lensing",
     "cmb-lensing-spectrum": "cmb-lensing", "dh-abundance": "bao-early-rd", "nuclear-rates": "bao-early-rd", "nuclear-rates-input": "bao-early-rd",
-    "sn-distances": "bao-early-rd", "sn-photometry": "bao-early-rd",
 }
 PRIMARY_CMB_STAGES = frozenset({"cmb-bandpowers", "cmb-likelihood", "cmb-maps"})
 
@@ -127,10 +125,6 @@ def is_cmb(ds: str) -> bool:
     return ds.startswith(("planck-", "act-", "spt"))
 
 
-def is_sn(ds: str) -> bool:
-    return ds in SN_SAMPLES or ds == "sn-survey-images"
-
-
 def dataset_signal(ds: str) -> str | None:
     """The class signal of a class-deciding input (rules.md §2), or None (τ/low-ell, support data)."""
     if ds in PLANCK_HIGHL:
@@ -143,8 +137,6 @@ def dataset_signal(ds: str) -> str | None:
         return "lss"
     if is_bbn(ds):
         return "bbn"
-    if is_sn(ds):
-        return "sn"
     return None
 
 
@@ -157,8 +149,6 @@ def stage_signal(ptype: str) -> str | None:
         return "lss"
     if ptype in ("dh-abundance", "nuclear-rates", "nuclear-rates-input"):
         return "bbn"
-    if ptype.startswith("sn-"):
-        return "sn"
     return None
 
 

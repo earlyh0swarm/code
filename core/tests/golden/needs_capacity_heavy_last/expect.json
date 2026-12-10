@@ -2,7 +2,6 @@
   "needs_head": [
     "stage:dh-abundance",
     "stage:nuclear-rates-input",
-    "stage:sn-photometry",
     "stage:bao-clustering",
     "stage:cmb-bandpowers",
     "stage:nuclear-rates"

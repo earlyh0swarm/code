@@ -28,9 +28,9 @@
     "stage:dh-abundance",
     "stage:nuclear-rates-input",
     "finding:q0",
-    "stage:sn-photometry",
     "stage:bao-clustering",
     "stage:cmb-bandpowers",
+    "stage:cmb-lensing-reconstruction",
     "idea:i0001"
   ],
   "needs_main_tail": [

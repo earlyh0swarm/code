@@ -205,7 +205,6 @@ All 8 can start on day 1.
   - DR1 full-shape products;
   - SPT-3G D1 covariance;
   - SPT-3G maps;
-  - DES-SN5YR version.
 - **Starter tasks,** each with a cost tag and a bundle (`Dockerfile`/`run.sh`/`data_manifest`/config) that passes the spot check:
   - `baseline` (Planck PR3 TTTEEE+lowE ΛCDM);
   - a BAO+BBN baseline (DESI DR2 + a PRyMordial ω_b);
@@ -214,7 +213,7 @@ All 8 can start on day 1.
 - **Anchor procedures** for `planck-bandpowers`, `desi-dr1-lrg-xi` and `bbn-dpg-rate`: scripts plus expected runtimes on 4 CPU / 16 GB.
 - **Calibration:**
   - measure the scatter between honest same-data pipelines, to confirm or adjust the 0.1σ / 0.5σ tolerances (feeds `rules_v1.yaml`);
-  - estimate the cross-class correlation matrix for `recipes/headline-v1.yaml`, using mock-propagation of the BAO, SN and BBN draws, and a declared ρ for planck–ground-cmb from the overlapping ℓ range.
+  - estimate the cross-class correlation matrix for `recipes/headline-v1.yaml`, using mock-propagation of the BAO and BBN draws, and a declared ρ for planck–ground-cmb from the overlapping ℓ range.
 
 **Done when:** the starter bundles pass WS4's spot check, and the calibration notes are written up for human sign-off.
 
