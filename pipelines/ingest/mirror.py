@@ -132,6 +132,26 @@ class HttpFetcher:
             raise MirrorError("unreachable", f"{u.hostname}: {e}", True)
 
 
+class AttachmentFetcher:
+    """v1.3.9 (rules.md §10): `attachment:<name>` is read from the claim's own stored attachment
+    (ledger/attachments/<sha256>); any other URL goes to the wrapped fetcher."""
+
+    def __init__(self, ledger_root: Path, claim: dict, inner: "Fetcher"):
+        self.root, self.inner = Path(ledger_root), inner
+        self.atts = {a.get("name"): a for a in (claim or {}).get("attachments") or [] if isinstance(a, dict)}
+
+    def open(self, url: str) -> BinaryIO:
+        if not url.startswith("attachment:"):
+            return self.inner.open(url)
+        a = self.atts.get(url[len("attachment:"):])
+        if a is None or not isinstance(a.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", a["sha256"]):
+            raise MirrorError("bad_url", f"{url[:200]} names no attachment of this claim", False)
+        try:
+            return open(self.root / "ledger" / "attachments" / a["sha256"], "rb")
+        except OSError as e:
+            raise MirrorError("unreachable", f"attachment {a['sha256'][:12]}: {e.strerror}", True)
+
+
 class LocalFetcher:
     """Dry runs: https://<host>/<path> is read from <root>/<host>/<path>."""
 
@@ -368,7 +388,7 @@ def run(ledger_root: Path, fetcher: Fetcher, stores: dict[str, Store], limits: L
             try:
                 if claim is None:
                     raise MirrorError("bad_product", "claim not found in the ledger", False)
-                locations = mirror_claim(claim, fetcher, stores, limits, Path(tmp))
+                locations = mirror_claim(claim, AttachmentFetcher(ledger_root, claim, fetcher), stores, limits, Path(tmp))
                 new = {"attempts": attempts + 1, "locations": locations, "state": "mirrored"}
                 res.mirrored.append(cid)
             except MirrorError as e:

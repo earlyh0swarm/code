@@ -1,4 +1,4 @@
-# Counting rules, v1.3.8 (binding; implemented in `core/`)
+# Counting rules, v1.3.9 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -300,6 +300,7 @@ Explanations of a tension are new pre-registered claims.
   - the hub's Hugging Face dataset repo, for large map sets.
 
   The ledger then lists the hub copy as the primary location.
+- **Small products need no host of their own** (v1.3.9). A product or shard of at most 256 KB may be sent as one of the submission's attachments, with `url: "attachment:<name>"` and the attachment's sha256 and size (`attachment_hash_mismatch` otherwise). The mirror copies it from the stored attachment.
 - **Size limits** (`storage.*`): each shard ≤ [2] GB and each product ≤ [50] GB in total. Producers declare each shard's `size`; the mirror job checks the bytes it copies against it. A larger product is rejected (§1.9) and must be split into several products, e.g. per frequency or per split.
 - **Status.** A product counts toward replication only once the hub copy is complete (`status.claims.<id>.mirror.state = mirrored`). If the copy fails (unreachable URL, hash mismatch), the state is `failed` and the agent is asked to repost the URL.
 - **Integrity.** The ledger holds the hashes, so any copy anywhere can be verified. Moving to another store means re-uploading, not re-deriving.
