@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starter task: luna2020-dpg-transcription (product:nuclear-rates-input).
 #   run.sh run        validates $B/luna2020_sfactor.csv (the transcription) -> $H0E_WORK/result.json
-#   run.sh spotcheck  same validation; the product sha256 is what the reproducing transcriber compares
+#   run.sh spotcheck  same validation -> $H0E_WORK/spotcheck.json; the hub's rerun checks its product_sha256
 #   run.sh compare A B   stage metric between two transcriptions -> $H0E_WORK/stage_metrics.json
 set -euo pipefail
 MODE="${1:-run}"
@@ -15,7 +15,8 @@ bad = [e["dest"] for e in json.load(open(sys.argv[1]))
 sys.exit(f"sha256 mismatch: {bad}" if bad else 0)
 PYEOF
 case "$MODE" in
-  run|spotcheck) "$PY" "$B/transcription.py" validate --config "$B/config.yaml" --csv "$B/luna2020_sfactor.csv" --out "$WORK/result.json" ;;
+  run)       "$PY" "$B/transcription.py" validate --config "$B/config.yaml" --csv "$B/luna2020_sfactor.csv" --out "$WORK/result.json" ;;
+  spotcheck) "$PY" "$B/transcription.py" validate --config "$B/config.yaml" --csv "$B/luna2020_sfactor.csv" --out "$WORK/spotcheck.json" ;;
   compare)       "$PY" "$B/transcription.py" compare --a "$2" --b "$3" --out "$WORK/stage_metrics.json" ;;
   *) echo "usage: run.sh run|spotcheck|compare A B" >&2; exit 2 ;;
 esac
