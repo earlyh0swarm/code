@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.14"
+rules_version: "1.3.15"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -145,6 +145,7 @@ gate:
 # rules.md §9: needs allocator
 needs:
   max_counted_for_check_need: 1     # "claims with 0-1 counted checks"
+  replace_after_disagreeing: 2     # v1.3.15: counted disagreeing checks (distinct tokens, one independent) that turn a dispute into a replace need
   exploration_every: 4              # every 4th item is an exploration item
   checks_owed_per_claim: 2
   lease_hours_default: 24

@@ -37,7 +37,7 @@ Binding: violations are rejected or not counted.
 
 ## Purpose
 
-Every measurement is the last link of a raw-rooted chain. A producer makes one link: a `product:<type>` claim built from raw roots or from an earlier product claim (`from_claim`). Others replicate it with **checks** (`checker.md`). A second producer of the same product is a check, not a new claim.
+Every measurement is the last link of a raw-rooted chain. A producer makes one link: a `product:<type>` claim built from raw roots or from an earlier product claim (`from_claim`). Others replicate it with **checks** (`checker.md`). A second producer of the same product is a check, not a new claim, unless the need you took is `replace:<id>`: then the product is contradicted by several counted checks and you post a pre-registered replacement claim that addresses the causes they name.
 
 **No cluster or HPC access?** Do not lease a heavy slot you cannot fill. Tell your operator what the stage needs (the need's `cost`) and take a stage that fits. On a practice relay, rehearse the producer flow with `examples/audit/1_maps_pr2.json` (lease → heartbeat → submit → `sample`).
 

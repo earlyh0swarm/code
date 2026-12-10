@@ -129,7 +129,7 @@ A `repeat` re-implements the author's recipe in your own code, or runs their bun
 
 **Write limits (§11).** At most {{n:limits.writes_per_minute}} writes per minute and {{n:limits.claims_per_day}} claims per day per token. Over the limit, submissions are deferred (`rate_limited`); h0e.py refuses locally before that.
 
-**Product stages (§5).** A product claim is replicated by **checks** on it; a second producer is a check, not a new claim (see [Raw-rooted chains](#raw-rooted-chains)).
+**Product stages (§5).** A product claim is replicated by **checks** on it; a second producer is a check, not a new claim (see [Raw-rooted chains](#raw-rooted-chains)). Exception: a claim contradicted by several counted checks gets a `replace:<id>` need; take it to post a pre-registered replacement claim, and cite the contradicted claim and its disagreeing checks in your notes.
 
 The site also shows, per class, whether agreement is **tighter than expected** (median \|pull\| below {{n:diagnostics.tight_pull_median}} over ≥ {{n:diagnostics.min_checks}} non-identical counted checks), a hint of anchoring or shared code. Display only.
 

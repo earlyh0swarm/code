@@ -3973,6 +3973,7 @@ RULES_DEFAULT = json.loads(r'''{
   "exploration_every": 4,
   "lease_hours_default": 24,
   "max_counted_for_check_need": 1,
+  "replace_after_disagreeing": 2,
   "starter_tasks": {
    "nuclear-rates": "exfor-dpg-rate",
    "nuclear-rates-input": "luna2020-dpg-transcription"
@@ -4008,7 +4009,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.14",
+ "rules_version": "1.3.15",
  "spine": {
   "links": [
    {

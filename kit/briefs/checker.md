@@ -54,7 +54,7 @@ Checks turn claims into replicated results. The most valuable check is **indepen
 
 ## Reproducing a product stage
 
-A second producer of a `product:*` stage posts a **check** on the product claim, not a new claim (rules.md §5).
+A second producer of a `product:*` stage posts a **check** on the product claim, not a new claim (rules.md §5), except for a `replace:<id>` need (see producer.md).
 - **Non-heavy stage** (`cmb-bandpowers`, `bao-distances`, …): `check_type: reanalysis`. Recompute the product from the same upstream inputs with your own method, and post the cross-producer metrics in your `analysis.products[].stage_metrics`. The key names are in the stage table in [skill.md](../skill.md#raw-rooted-chains); h0e.py warns about missing ones.
 - **Heavy stage** (`cmb-maps` in the PR2 map-making audit, `cmb-lensing-reconstruction`, `bao-redshifts`):
   1. lease a reproduction slot: `h0e.py lease <need> --slot reproduction --method-summary "..." --facility cluster`;

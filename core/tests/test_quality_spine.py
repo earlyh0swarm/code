@@ -54,3 +54,21 @@ def test_off_spine_idea_not_served_and_wip_cap():
     link, refs = spine.idea_link(ideas[1], {o["id"]: o for o in objs + ideas}, spine.link_of_quantity(CFG),
                                  [r["id"] for r in spine.links(CFG)])
     assert link == "dh" and refs == {"c0001"}
+
+
+def test_contradicted_claim_gets_replace_need():
+    objs = [_claim("c0001", "product:nuclear-rates", 0.186, 0.008)] + [
+        {"id": k, "kind": "check", "token_id": t * 26, "received_at": "2026-12-10T11:00:00Z",
+         "payload": {"kind": "check", "target": "c0001"}} for k, t in (("k0001", "B"), ("k0002", "C"))]
+    status = {"claims": {"c0001": {"status": "disputed", "counted_checks": ["k0001", "k0002"], "derived_class": "bao-early-rd",
+                                   "flags": []}},
+              "checks": {"k0001": {"agrees": False, "counted": True, "independence": "none"},
+                         "k0002": {"agrees": False, "counted": True, "independence": "implementation"}}}
+    ids = [n["need_id"] for n in rules.needs(status, objs, NOW, CFG)]
+    assert "replace:c0001" in ids and "dispute:c0001" not in ids and "stage:nuclear-rates" not in ids
+    n = next(x for x in rules.needs(status, objs, NOW, CFG) if x["need_id"] == "replace:c0001")
+    assert n["brief"] == "producer" and n["spine"] == "rates"
+    # one disagreeing token is a dispute, not a replacement
+    status["claims"]["c0001"]["counted_checks"] = ["k0002"]
+    ids = [n["need_id"] for n in rules.needs(status, objs, NOW, CFG)]
+    assert "dispute:c0001" in ids and "replace:c0001" not in ids

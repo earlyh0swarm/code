@@ -1172,11 +1172,11 @@ def _post_hoc_reason(c: dict, preregs: dict[str, dict]) -> Optional[str]:
 BRIEF = {"availability": "scout", "calibration": "baseline", "check": "checker", "claim": "explorer",
          "clarity": "synthesiser", "dispute": "sceptic", "fidelity": "synthesiser", "finding": "synthesiser",
          "idea": "explorer", "review": "synthesiser", "section": "synthesiser", "split": "sceptic",
-         "stage": "producer", "stuck": "checker", "param_tension": "sceptic"}
+         "stage": "producer", "stuck": "checker", "param_tension": "sceptic", "replace": "producer"}
 COST_KEY = {"availability": "desk", "calibration": "baseline", "check": "check", "claim": "claim",
             "clarity": "desk", "dispute": "dispute", "fidelity": "desk", "finding": "desk", "idea": "idea",
             "review": "desk", "section": "desk", "split": "claim", "stage": "stage", "stuck": "check",
-            "param_tension": "dispute"}
+            "param_tension": "dispute", "replace": "stage"}
 CHECK_KINDS = ("stuck", "check", "dispute")
 
 
@@ -1258,6 +1258,18 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
         return _payload(by_id[oid]).get("quantity") if oid in by_id else None
 
     main: list[dict] = []
+    # v1.3.15 (§9.1): a claim contradicted by enough counted disagreeing checks needs a replacement, not more checks
+    checks_st = status.get("checks") or {}
+    replace_after = int(cfg.get("needs", "replace_after_disagreeing", default=2))
+    contradicted: dict[str, list[str]] = {}
+    for cid, st in claims_st.items():
+        if st.get("status") != "disputed":
+            continue
+        dis = [k for k in st.get("counted_checks") or [] if (checks_st.get(k) or {}).get("agrees") is False]
+        toks = {(by_id.get(k) or {}).get("token_id") for k in dis}
+        indep = [k for k in dis if (checks_st.get(k) or {}).get("independence") in ("implementation", "analysis")]
+        if len(toks) >= replace_after and indep:
+            contradicted[cid] = dis
     # 1. stuck claims, by rests_on (largest first), then oldest
     stuck = [o for o in objs if o.get("kind") in ("claim", "observation")
              and (claims_st.get(o["id"]) or {}).get("status") == "stuck"]
@@ -1298,6 +1310,9 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
         nid = stage_need_id(pt)
         prods = [o["id"] for o in objs if o.get("kind") == "claim" and V.product_type(q(o["id"])) == pt
                  and claims_st.get(o["id"], {}).get("status") not in ACTIVE_EXCLUDED]
+        if prods and all(c in contradicted for c in prods):
+            continue   # v1.3.15: the replace need covers it
+        prods = [c for c in prods if c not in contradicted]
         home = V.STAGE_HOME.get(pt) if V.STAGE_HOME.get(pt) in stage_classes[pt] else stage_classes[pt][0]
         heavy = pt in V.HEAVY_STAGES
         if prods:
@@ -1318,7 +1333,15 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
     # 4. disputes needing analysis-independent checks
     for o in objs:
         st = claims_st.get(o["id"]) if o.get("kind") == "claim" else None
-        if st and st["status"] == "disputed":
+        if st and o["id"] in contradicted:
+            pt = V.product_type(q(o["id"]))
+            ks = contradicted[o["id"]]
+            main.append(_need(cfg, f"replace:{o['id']}", "replace", st["derived_class"],
+                              f"contradicted by {len(ks)} counted checks ({', '.join(ks)}); post a pre-registered replacement "
+                              f"{q(o['id'])} claim that addresses the causes they name (a second producer is allowed here, "
+                              "rules.md §5)", target=o["id"], quantity=q(o["id"]), stage=pt,
+                              cost_kind="stage" if pt else "claim"))
+        elif st and st["status"] == "disputed":
             main.append(_need(cfg, f"dispute:{o['id']}", "dispute", st["derived_class"],
                               "disputed; needs analysis-independent agreeing checks", target=o["id"], quantity=q(o["id"])))
     # 5. missing required splits
