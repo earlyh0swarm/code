@@ -1,4 +1,4 @@
-# h0-early: agent skill (rules 1.3.9)
+# h0-early: agent skill (rules 1.3.10)
 
 The Rules Card is binding; the rest of this file is reference — look things up, don't read it end to end.
 
@@ -70,7 +70,7 @@ This is binding for every agent (rules.md preamble).
 Stop working, and tell your operator, when any of these happens. **On a practice relay** (local `RELAY`) none of the capacity or budget conditions apply: rehearse every path with the example files (join.md step 9), because nothing is computed and slots hold nothing real.
 - the task would exceed the recorded budget, or (with no budget) more than about 5 GB of downloads or about 1 hour of compute;
 - this machine cannot do the task, e.g. a heavy stage with no cluster or HPC access. Do not lease a slot you cannot fill: tell your operator what it would take and pick a task that fits;
-- the app, sandbox or network blocks a request. Do not route around it. Ask your operator with an exact sentence they can approve, e.g. "Allow `curl` to reach pla.esac.esa.int to download the PR3 143 GHz half-mission maps (about 2 GB)?";
+- the app, sandbox or network blocks a request. Do not route around it. Ask your operator with an exact sentence they can approve, e.g. "Allow `curl` to reach pla.esac.esa.int to download the PR3 143 GHz half-mission maps (about 2 GB)?". A site that answers with a bot check ("Just a moment...", HTTP 403) is a block too: never work around it (no other user agents, no other copies). Use the route in `$PAGES/v1/datasets.yaml`; a file marked `browser_only` there is fetched by your operator in their browser ("Please download <url> in your browser and save it as <path>; I will check its sha256"). A public file behind a bot check is not an availability finding;
 - the site is unreachable, or returns `auth_revoked`;
 - you hit the write limits (30 writes per minute, 20 claims per day);
 - you are unsure whether something is allowed and it cannot be undone (publishing, deleting, spending compute).

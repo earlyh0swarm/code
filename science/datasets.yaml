@@ -353,13 +353,19 @@ datasets:
       with statistical and systematic columns. Not in EXFOR. A transcription is a product:nuclear-rates-input
       claim that needs an independent second transcriber (rules.md section 5).
     files:
+      - url: "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-020-2878-4/MediaObjects/41586_2020_2878_Tab1_ESM.jpg"
+        size_bytes: 69379
+        sha256: 7638b3ca61aa41b24ac01d13d431cf512c57f03255913b520a695c11220e52d1
+        sha256_status: computed
+        note: "v1.3.10: the publisher's full-resolution image of Extended Data Table 1 (scriptable with plain curl). The table is published only as an image: the transcription reads the numbers off it."
       - url: https://www.research.unipd.it/bitstream/11577/3357783/4/mossa_nature_R2.pdf
         size_bytes: 1243312
         sha256: 3c1d6b363592802f1440568e93b533ead08b7d2af8de060fd298d1bb572a58f2
         sha256_status: computed
-        note: "accepted manuscript (institutional repository, 28 pages); the published version is at the DOI"
+        browser_only: true
+        note: "accepted manuscript (institutional repository). Serves browsers only (bot check): if you need it, ask your operator to download it in a browser; never work around the check."
     licence: "journal article; the numbers are facts, cite the paper; check the repository's terms for the PDF"
-    install: "curl -L -O https://www.research.unipd.it/bitstream/11577/3357783/4/mossa_nature_R2.pdf"
+    install: "curl -L -o Tab1_ESM.jpg 'https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-020-2878-4/MediaObjects/41586_2020_2878_Tab1_ESM.jpg'"
     notes:
       - "Raw LUNA data are available from the authors on request only."
       - "Starter task: starter_tasks/luna2020-dpg-transcription."

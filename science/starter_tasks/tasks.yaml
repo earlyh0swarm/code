@@ -118,11 +118,11 @@ tasks:
     class: bao-early-rd
     level: exfor
     likelihood_impl: own
-    summary: "Transcribe Extended Data Table 1 of Mossa et al. 2020 (LUNA, 13 d(p,g)3He S-factor points, 32-263 keV) from the raw root luna2020-dpg-table into the sfactor CSV format; validated by transcription.py. A second, independent transcriber replicates it (max_abs_diff_over_quoted_err < 0.1)."
+    summary: "Transcribe Extended Data Table 1 of Mossa et al. 2020 (LUNA, 13 d(p,g)3He S-factor points, 32-263 keV) from the raw root luna2020-dpg-table (the publisher's table image: read the numbers off it) into the sfactor CSV format; validated by transcription.py. A second, independent transcriber replicates it (max_abs_diff_over_quoted_err < 0.1)."
     inputs: [luna2020-dpg-table]
     cost: {cpu_hours: 0.0, download_gb: 0.0013, needs_mcmc: false, install_risk: low}
     tier: starter
-    measured: {source: "accepted manuscript PDF, 1,243,312 bytes, sha256 3c1d6b36... (hash recorded in data_manifest.json)"}
+    measured: {source: "publisher image of Extended Data Table 1, 69,379 bytes, sha256 7638b3ca... (data_manifest.json); fetched with plain curl 2026-12-10"}
     blockers: ["the CSV ships header-only: the transcription is the task"]
 
   planck-maps-bandpowers:

@@ -1,4 +1,4 @@
-# Counting rules, v1.3.9 (binding; implemented in `core/`)
+# Counting rules, v1.3.10 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
