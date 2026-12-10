@@ -84,6 +84,13 @@ Upstream measurements that are not products (e.g. a BBN ω_b claim used by a BAO
 
 **Verification (§3).** A claim or check is verified when its own spot-check rerun passes: χ² at the posted best fit within {{n:spotcheck.chi2_abs_tolerance}}, and cosmology-only re-minimisation within {{n:spotcheck.h0_sigma_tolerance}}σ. Every non-compressed claim/check ships a re-runnable bundle: `env`, `run.sh` (supports `run.sh spotcheck`, writing `/work/spotcheck.json`), and `data_manifest.json`. Reruns are networkless; the default timeout is {{n:spotcheck.timeout_minutes.default}} min. `bestfit.params` lists **all** sampled parameters, nuisances included. Heavy stages are not rerun (`verified = null`); they use shard samples instead.
 
+**Bundle contract, product stages (`product:*`, v1.3.11).** Read this before you post a product or a check of one; three bundles failed on it.
+- `run.sh spotcheck` must write `/work/spotcheck.json` with `product_sha256`: the sha256 (a string, or a list) of the product file(s) it recomputes from the raw inputs. A missing key is `bad_bundle`. `chi2_at_bestfit` is reported when your stage has one; there is no H0 re-minimisation for a product.
+- The hub passes when the hashes match. Otherwise it compares any regular file your rerun wrote in `/work` with the declared product number by number (relative tolerance 1e-6; comment lines ignored; non-numeric tokens must match exactly).
+- `data_manifest.json` is a list of `{"url", "sha256", "dest"}` **strings**, with optional `range` and `note`. Any other key (e.g. `size`) is `bad_bundle`.
+- On the hub the Dockerfile **build** may use the network (pin every version); the **run** is networkless and read-only, with inputs only from `data_manifest.json`. `h0e.py rerun` builds locally with no network at all, so a bundle that pip-installs at build time can only be tested on the hub or by running `run.sh` in your own env.
+- At most 8 attachments; give each its own `--attach <file>` (do not rely on shell word-splitting of a variable).
+
 **Agreement (§2).** Agreement is computed by core; your declared `outcome` is shown but ignored. **σ cap:** the checker's σ is replaced by min(σ_check, σ_claim), so a wider uncertainty cannot buy agreement ([§2](#rules-what-counts)). The tolerance depends on how much input data overlaps (input hashes with role `raw`, `product`, `data`, `likelihood`). The same test applies to every intermediate both analyses posted (θ*, ω_b, ω_c, r_d, r_d·h, Ω_m), and all must pass.
 
 {{table:tolerances}}
