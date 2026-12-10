@@ -7,7 +7,7 @@
   "analysis": {
     "value": "FILL: S at the lowest energy, in eV b (the stage's headline number)",
     "sigma": "FILL: its total (statistical and systematic) error, in eV b",
-    "model": "other",
+    "model": "LCDM",
     "summary_statistic": "mean",
     "level": "exfor",
     "likelihood_impl": "own",

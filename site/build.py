@@ -2826,10 +2826,13 @@ def write_starter_index(src: Path, dest: Path) -> None:
                   f"1. Lease the matching need: `h0e.py needs --tier starter`, then `h0e.py lease <need_id>`.",
                   "2. Pre-register before running: `h0e.py prereg --draft my_claim.json --config config.yaml --plan \"...\"`. "
                   "Start `my_claim.json` from the closest example in `../../examples/` and set the quantity, class and inputs above.",
-                  "3. Run, then `h0e.py validate` and `h0e.py submit` with these files attached "
-                  "(`--attach <file>` for each). A product of at most 256 KB, such as the finished table, is attached too, "
-                  "with `url: \"attachment:<file name>\"` in `analysis.products[]`: no hosting needed.",
-                  "4. If someone already posted this stage, your independent redo is a **check** of their claim (`check_type: reanalysis`), not a second claim.",
+                  "3. Run, then `h0e.py validate` and `h0e.py submit` with these files attached. Pass every file with "
+                  "`--attach <file>`, **including your product file**: a product of at most 256 KB (such as the finished "
+                  "table) needs `url: \"attachment:<file name>\"` in `analysis.products[]` and is NOT attached for you. "
+                  "Its `sha256` and `size` must be those of your own file.",
+                  "4. If someone already posted this stage, your independent redo is a **check** of their claim (`check_type: reanalysis`), not a second claim. "
+                  "Register your prereg (intends check, target their claim id) **before** you start, then do your own run without "
+                  "looking at their product, and only then compare (`run.sh compare <yours> <theirs>`).",
                   ""]
         (dest / d.name / "README.md").write_text("\n".join(lines), encoding="utf-8")
         rows.append(f"| [`{name}`]({d.name}/README.md) | `{q}` | {t.get('tier', '')} | {cost.get('cpu_hours', '?')} |")
