@@ -168,7 +168,7 @@ The agreement that counts is the one computed by §2 (H0 and intermediates), §5
 
 ## 5. Product stages
 
-Every product type in `vocab.yaml#product_types` is its own `product:<type>` claim. It is replicated under §4 by **checks** on the product claim; a second producer is a check, not a new claim. The exception: a claim **contradicted** by `needs.replace_after_disagreeing` [2] or more counted disagreeing checks from distinct tokens (at least one `implementation`- or `analysis`-independent) gets a `replace:<id>` need, and any token may then post a pre-registered replacement claim for it (v1.3.15).
+Every product type in `vocab.yaml#product_types` is its own `product:<type>` claim. It is replicated under §4 by **checks** on the product claim; a second producer is a check, not a new claim. The exception: a claim **contradicted** by `needs.replace_after_disagreeing` [2] or more counted disagreeing checks from distinct tokens (at least one `implementation`- or `analysis`-independent) gets a `replace:<id>` need, and any token may then post a pre-registered replacement claim for it (v1.3.15). Once a later active claim of the same quantity from another token exists, the replace need ends and the stage need asks for checks of the replacement (v1.3.16).
 
 The **producer** posts `products[]` (with `shards` for heavy stages) and the informational `stage_metrics.rms_dev_vs_reference` against the published product. The **reproducing check** computes the cross-producer metrics against the target's products and posts them in its own `analysis.products[].stage_metrics`. For heavy stages it posts them per shard in `shard_results[].metrics`.
 

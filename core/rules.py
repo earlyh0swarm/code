@@ -1270,6 +1270,16 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
         indep = [k for k in dis if (checks_st.get(k) or {}).get("independence") in ("implementation", "analysis")]
         if len(toks) >= replace_after and indep:
             contradicted[cid] = dis
+    # a later active claim of the same quantity from another token is the replacement: then the replace need is done
+    replaced: set[str] = set()
+    for cid in contradicted:
+        qc = q(cid)
+        later = [o["id"] for o in objs if o.get("kind") == "claim" and o["id"] != cid and q(o["id"]) == qc
+                 and o.get("token_id") != (by_id.get(cid) or {}).get("token_id") and o["id"] not in contradicted
+                 and order_key(o) > order_key(by_id[cid])
+                 and (claims_st.get(o["id"]) or {}).get("status") not in ACTIVE_EXCLUDED]
+        if later:
+            replaced.add(cid)
     # 1. stuck claims, by rests_on (largest first), then oldest
     stuck = [o for o in objs if o.get("kind") in ("claim", "observation")
              and (claims_st.get(o["id"]) or {}).get("status") == "stuck"]
@@ -1333,6 +1343,8 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
     # 4. disputes needing analysis-independent checks
     for o in objs:
         st = claims_st.get(o["id"]) if o.get("kind") == "claim" else None
+        if st and o["id"] in replaced:
+            continue   # its replacement is posted; the stage need asks for checks of the replacement
         if st and o["id"] in contradicted:
             pt = V.product_type(q(o["id"]))
             ks = contradicted[o["id"]]

@@ -72,3 +72,21 @@ def test_contradicted_claim_gets_replace_need():
     status["claims"]["c0001"]["counted_checks"] = ["k0002"]
     ids = [n["need_id"] for n in rules.needs(status, objs, NOW, CFG)]
     assert "dispute:c0001" in ids and "replace:c0001" not in ids
+
+
+def test_replace_need_ends_when_a_replacement_is_posted():
+    objs = [_claim("c0001", "product:nuclear-rates", 0.186, 0.008)] + [
+        {"id": k, "kind": "check", "token_id": t * 26, "received_at": "2026-12-10T11:00:00Z",
+         "payload": {"kind": "check", "target": "c0001"}} for k, t in (("k0001", "B"), ("k0002", "C"))]
+    rep = _claim("c0002", "product:nuclear-rates", 0.212, 0.009, "D")
+    rep["received_at"] = "2026-12-10T12:00:00Z"
+    objs.append(rep)
+    status = {"claims": {"c0001": {"status": "disputed", "counted_checks": ["k0001", "k0002"], "derived_class": "bao-early-rd",
+                                   "flags": []},
+                         "c0002": {"status": "unchecked", "counted_checks": [], "derived_class": "bao-early-rd", "flags": []}},
+              "checks": {"k0001": {"agrees": False, "counted": True, "independence": "none"},
+                         "k0002": {"agrees": False, "counted": True, "independence": "implementation"}},
+              "classes": {"bao-early-rd": {"chain_depth": [{"stage": "nuclear-rates", "status": "unchecked"}]}}}
+    needs = {n["need_id"]: n for n in rules.needs(status, objs, NOW, CFG)}
+    assert "replace:c0001" not in needs and "dispute:c0001" not in needs
+    assert needs["stage:nuclear-rates"]["target"] == "c0002"
