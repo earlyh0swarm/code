@@ -58,9 +58,11 @@ class Base(unittest.TestCase):
     def status(self, n: int) -> dict:
         return json.loads((self.tmp / "ledger-repo" / "status" / f"{make_fixtures.sid(n)}.json").read_text())
 
-    def put_result(self, oid: str, run_id: int, passed: bool, failure=None) -> None:
-        (self.tmp / "reruns" / f"{oid}.json").write_text(
-            json.dumps(make_fixtures.rerun_result(oid, run_id, passed, failure)))
+    def put_result(self, oid: str, run_id: int, passed: bool, failure=None, started_at=None) -> None:
+        doc = make_fixtures.rerun_result(oid, run_id, passed, failure)
+        if started_at:   # a retry's result starts after the retry was dispatched
+            doc["started_at"] = started_at
+        (self.tmp / "reruns" / f"{oid}.json").write_text(json.dumps(doc))
 
 
 class TestFixtures(Base):
@@ -194,10 +196,19 @@ class TestReruns(Base):
         # Same artifact seen again: still waiting for the retry.
         res = self.again(T0 + timedelta(hours=2))
         self.assertNotIn("c0001", res.dispatch + res.rerun_updates)
-        self.put_result("c0001", 202, False, "timeout")
+        self.put_result("c0001", 202, False, "timeout", started_at="2026-01-01T02:05:00Z")
         res = self.again(T0 + timedelta(hours=3))
         self.assertNotIn("c0001", res.dispatch)
         self.assertEqual(self.status(2)["state"], "spotcheck_fail")
+
+    def test_result_from_before_the_dispatch_is_ignored(self):
+        """Ids restart after a ledger reset: a result that started before this object's rerun was requested
+        belongs to an earlier object with the same id and must not be attached (overnight seed run)."""
+        self.dry()
+        self.put_result("c0001", 201, False, "bad_bundle", started_at="2025-12-31T23:00:00Z")
+        res = self.again(T0 + timedelta(hours=1))
+        self.assertNotIn("c0001", res.rerun_updates)
+        self.assertEqual(self.status(2)["state"], "spotcheck_pending")
 
     def test_lost_dispatch_redispatched(self):
         self.dry()

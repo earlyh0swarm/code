@@ -234,7 +234,7 @@ def rerun_result(object_id: str, run_id: int, passed: bool, failure: str | None 
     doc = {
         "object_id": object_id, "bundle_sha256": "1" * 64,
         "runner": {"repo": "reruns", "run_id": run_id, "image_digest": "sha256:" + "2" * 64},
-        "started_at": "2026-01-01T00:30:00Z", "finished_at": "2026-01-01T00:50:00Z",
+        "started_at": "2026-01-01T01:05:00Z", "finished_at": "2026-01-01T01:25:00Z",
         "tests": {"data_hashes": {"pass": True}}, "pass": passed,
     }
     if failure:

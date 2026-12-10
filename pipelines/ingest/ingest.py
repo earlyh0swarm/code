@@ -481,11 +481,19 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
         sid = obj["submission_id"]
         st = statuses.get(sid) or read_json(led.status_path(sid), {}) or {}
         rr = dict(st.get("rerun") or {})
+        def stale(doc: dict | None) -> bool:
+            # A result that started before this object's rerun was requested belongs to an earlier object
+            # with the same id (ids restart after a ledger reset): never attach it (overnight seed run).
+            return bool(doc) and str(doc.get("started_at", "")) < str(rr.get("requested_at", ""))
+        if rr and not rr.get("pending", True) and stale(reruns.get(oid)):
+            rr["pending"] = True   # collected a stale result earlier: collect again
         if not rr:  # new object: dispatch after push
             rr = {"attempts": 1, "requested_at": iso(now)}
             res.dispatch.append(oid)
         elif rr.get("pending", True):
             got = client.latest_result(oid)
+            if stale(got):
+                got = None
             if got is not None and got != reruns.get(oid):
                 write_json(led.rerun_path(oid), got)
                 reruns[oid] = got
