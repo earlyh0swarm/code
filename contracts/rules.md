@@ -101,7 +101,7 @@ The same test applies to every intermediate (θ*, ω_b, ω_c, r_d, r_d·h, Ω_m)
 
 **independence(A, B):**
 - `analysis` if the data sets differ or any `vocab.h0_moving_knobs` value differs;
-- otherwise `implementation` if any `vocab.implementation_knobs` value differs;
+- otherwise `implementation` if any `vocab.implementation_knobs` value differs, or both sides declare `other` (each author's own code, v1.3.19);
 - otherwise `none`.
 
 ---

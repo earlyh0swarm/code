@@ -123,6 +123,10 @@ def independence(a: dict, b: dict) -> Independence:
         return "analysis"
     if differing_knobs(a, b, V.IMPLEMENTATION_KNOBS):
         return "implementation"
+    # v1.3.19: "other" means the author's own code. Two own codes are different implementations
+    # (a check from the claim's own token never counts, so this cannot pair a producer with itself).
+    if any(knob(a, p) == "other" and knob(b, p) == "other" for p in V.IMPLEMENTATION_KNOBS):
+        return "implementation"
     return "none"
 
 

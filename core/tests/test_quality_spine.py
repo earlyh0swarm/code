@@ -103,3 +103,12 @@ def test_lease_idle_timer():
     assert "check:c0001" in rules.active_leases([lease, msg], t, CFG)          # 4 h post + 6 h idle = 10:00
     assert "check:c0001" not in rules.active_leases([lease, msg], t + timedelta(hours=2), CFG)   # 11:00: idle
     assert "check:c0001" not in rules.active_leases([lease], t, CFG)           # no post since 00:00: idle at 06:00
+
+
+def test_two_own_codes_are_implementation_independent():
+    from core.fingerprint import independence
+    a = {"inputs": [], "knobs": {"bbn": {"code": "other"}}}
+    b = {"inputs": [], "knobs": {"bbn": {"code": "other"}}}
+    assert independence(a, b) == "implementation"
+    c = {"inputs": [], "knobs": {"bbn": {"code": "PRyMordial"}}}
+    assert independence(c, dict(c)) == "none"
