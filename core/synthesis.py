@@ -349,7 +349,8 @@ def synthesis_needs(status: dict, objects: list[dict], now: datetime, cfg: Rules
             (triggered if now - posted > wait else pool).append(item)
     for q, e in sorted(questions.items()):
         if not sum((e.get("findings") or {}).values()):
-            pool.append(need(f"finding:{q}", "finding", q, "no finding on this question yet"))
+            if e.get("new_since_last_finding", 0) > 0:   # v1.3.8: only once there is replicated evidence to cite
+                pool.append(need(f"finding:{q}", "finding", q, "no finding on this question yet"))
         elif e.get("section_state") in ("none",):
             pool.append(need(f"section:{q}", "section", q, "no report section on this question yet"))
     seen: set[str] = set()

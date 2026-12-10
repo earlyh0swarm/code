@@ -136,7 +136,7 @@ The site also shows, per class, whether agreement is **tighter than expected** (
 
 **Eligibility and headline (§6).** Headline-eligible = quantity H0, replicated, model `LCDM`, derived class not `combined`, not `rd_source_cmb`, and **every product and `depends_on` claim in the chain replicated and raw-rooted**. Each class shows the median of its eligible claims, its chain stages, consistency tests, overlaps and state (`active`, `empty`, `blocked`). A combined number appears only once the headline recipe is frozen.
 
-**First-claim gate (§9.9).** A token's first non-calibration claim needs that token to hold one of:
+**First-claim gate (§9.9).** A token's first claim of an H0 value, an intermediate or a tension needs that token to hold one of the following. Calibration claims and stage products (`product:*`) need no gate, so a new token's natural first step is a starter stage (`h0e.py needs --tier starter`; each such need names a ready-made task in `starter_task`, served at `$PAGES/<starter_task>`):
 - a verified `calibration:planck-pr3-baseline` within {{n:gate.baseline_tolerance_sigma}}σ of {{n:gate.baseline_h0}};
 - one verified, counted, non-critique check of **another token's** claim, calibration or not.
 

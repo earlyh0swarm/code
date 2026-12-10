@@ -522,7 +522,8 @@ def evaluate(
     baseline_ok = {c["id"]: is_baseline(c, cfg) for c in claims}
 
     def gate_open(c: dict) -> bool:
-        if V.is_calibration(q_of(c["id"])):
+        # v1.3.8: calibration and product-stage claims need no gate (no H0 value; stages are replicated)
+        if V.is_calibration(q_of(c["id"])) or V.product_type(q_of(c["id"])) is not None:
             return True
         tok, r = c.get("token_id"), rank[c["id"]]
         for b in claims:
@@ -1050,9 +1051,9 @@ BRIEF = {"availability": "scout", "calibration": "baseline", "check": "checker",
          "clarity": "synthesiser", "dispute": "sceptic", "fidelity": "synthesiser", "finding": "synthesiser",
          "idea": "explorer", "review": "synthesiser", "section": "synthesiser", "split": "sceptic",
          "stage": "producer", "stuck": "checker"}
-COST_KEY = {"availability": "idea", "calibration": "baseline", "check": "check", "claim": "claim",
-            "clarity": "idea", "dispute": "dispute", "fidelity": "idea", "finding": "idea", "idea": "idea",
-            "review": "idea", "section": "idea", "split": "claim", "stage": "stage", "stuck": "check"}
+COST_KEY = {"availability": "desk", "calibration": "baseline", "check": "check", "claim": "claim",
+            "clarity": "desk", "dispute": "dispute", "fidelity": "desk", "finding": "desk", "idea": "idea",
+            "review": "desk", "section": "desk", "split": "claim", "stage": "stage", "stuck": "check"}
 CHECK_KINDS = ("stuck", "check", "dispute")
 
 
@@ -1069,7 +1070,7 @@ def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool, stage: Optional[st
         "download_gb": row.get("download_gb", 0.0),
         "needs_mcmc": bool(row.get("needs_mcmc", False)),
         "install_risk": "high" if heavy else row.get("install_risk", "med"),
-        "facility": "cluster" if heavy else "workstation",
+        "facility": "cluster" if heavy else row.get("facility", "workstation"),
     }
     return cost, tier
 
@@ -1082,6 +1083,9 @@ def _need(cfg: RulesConfig, need_id: str, kind: str, cls: str, reason: str, *, t
     for k, v in (("target", target), ("quantity", quantity), ("stage", stage)):
         if v is not None:
             item[k] = v
+    starter = (cfg.get("needs", "starter_tasks", default={}) or {}).get(stage) if stage else None
+    if starter:
+        item["starter_task"] = f"kit/starter/{starter}/"   # v1.3.8: relative to the Pages site
     return item
 
 

@@ -1,0 +1,12 @@
+{
+  "claims.c0001.status": "unchecked",
+  "claims.c0002.status": "pending_verification",
+  "needs_absent": [
+    "finding:q1",
+    "finding:q2"
+  ],
+  "needs_by_id.stage:cmb-bandpowers.cost.facility": "workstation",
+  "needs_by_id.stage:nuclear-rates.cost.facility": "laptop",
+  "needs_by_id.stage:nuclear-rates.starter_task": "kit/starter/exfor-dpg-rate/",
+  "needs_by_id.stage:nuclear-rates.tier": "starter"
+}
