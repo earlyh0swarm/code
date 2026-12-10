@@ -87,6 +87,8 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
     if not failure and job.get("mode") == "subunit":
         failure = _score_subunit(job, status, spot_path.parent if spot_path else None,
                                  rules, tests, notes)
+    elif not failure and job.get("mode") == "product":
+        failure = _score_product(job, status, spot_path, tests, notes)
     elif not failure:
         vals, err = _read_spotcheck(spot_path) if spot_path else (None, "no output dir")
         if status.get("exit_code") not in (0, None):
@@ -113,8 +115,8 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
             elif not tests["cosmo_reminimise"]["pass"]:
                 failure = "reminimise_mismatch"
 
-    if job.get("mode") == "subunit":
-        result_mode = {"mode": "subunit"}
+    if job.get("mode") in ("subunit", "product"):
+        result_mode = {"mode": job["mode"]}
     else:
         result_mode = {}
     log = "\n".join(notes + ([status["log"]] if status.get("log") else []))
@@ -134,6 +136,37 @@ def score(job: dict, status: dict, spot_path: Path | None, rules: dict,
     if log:
         result["log_tail"] = log[-LOG_TAIL_CHARS:]
     return result
+
+
+def _score_product(job: dict, status: dict, spot_path: Path | None, tests: dict, notes: list[str]) -> str | None:
+    """v1.3.11, light product stages: spotcheck.json must report `product_sha256` (a string or a list)
+    covering every sha256 the object declares in analysis.products[]."""
+    if status.get("exit_code") not in (0, None):
+        notes.append(f"score: run.sh exited with status {status['exit_code']}")
+        return "bad_bundle"
+    try:
+        st = os.lstat(spot_path) if spot_path else None
+    except FileNotFoundError:
+        st = None
+    if st is None or not stat.S_ISREG(st.st_mode) or st.st_size > MAX_SPOTCHECK_BYTES:
+        notes.append("score: run.sh wrote no regular /work/spotcheck.json")
+        return "bad_bundle"
+    try:
+        obj = json.loads(spot_path.read_bytes())
+    except ValueError as e:
+        notes.append(f"score: spotcheck.json is not JSON: {e}")
+        return "bad_bundle"
+    got = obj.get("product_sha256") if isinstance(obj, dict) else None
+    got = [got] if isinstance(got, str) else got
+    if not isinstance(got, list) or not all(isinstance(g, str) for g in got):
+        notes.append("score: spotcheck.json has no product_sha256 (a sha256 or a list of them)")
+        return "bad_bundle"
+    expected = list(job["expected_products"])
+    ok = set(expected) <= set(got)
+    tests["product"] = {"expected_sha256": expected, "got_sha256": sorted(set(got))[:16], "pass": ok}
+    if not ok:
+        notes.append("score: the rerun did not reproduce the declared product bytes")
+    return None if ok else "product_mismatch"
 
 
 def _score_subunit(job: dict, status: dict, out_dir: Path | None, rules: dict,
@@ -185,7 +218,7 @@ def score_work(work: Path, rules: dict) -> dict:
     result = score(job, status, work / "out" / "spotcheck.json", rules,
                    repo=os.environ.get("GITHUB_REPOSITORY", "local"),
                    run_id=int(run_id) if run_id.isdigit() else 0)
-    errors = schema_check.validate_rerun_result(result, proposed=result.get("mode") == "subunit")
+    errors = schema_check.validate_rerun_result(result, proposed=result.get("mode") in ("subunit", "product"))
     if errors:  # our own bug: never emit an invalid artifact silently
         raise SystemExit("rerun_result failed schema validation: " + "; ".join(errors))
     return result
