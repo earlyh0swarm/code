@@ -1424,6 +1424,21 @@ def v138_starter_stage_needs_no_gate():
 
 
 @case
+def v1311_transcription_checks_count_by_token():
+    """§2 (v1.3.11): an independent transcription identical to the claim counts (once per token); two such
+    transcribers replicate the stage; a second check by the same transcriber does not count."""
+    L = Ledger()
+    luna = [inp("luna2020-dpg-table", "raw")]
+    same = product("nuclear-rates-input", luna, tag="T", metrics={"max_abs_diff_over_quoted_err": 0.0}, level="exfor")
+    tr = L.claim(D, 1, same, quantity="product:nuclear-rates-input", units="n/a")
+    k1 = L.check(tok("V"), 2, tr, copy.deepcopy(same))
+    k2 = L.check(tok("V"), 3, tr, copy.deepcopy(same))
+    k3 = L.check(tok("W"), 4, tr, copy.deepcopy(same))
+    return L, 10, {f"checks.{k1}.counted": True, f"checks.{k2}.counted": False, f"checks.{k3}.counted": True,
+                   f"claims.{tr}.status": "replicated"}
+
+
+@case
 def v13_report_current_section_and_done():
     """§13.3/§13.6: a section is current with 2 passing fidelity checks and 1 clarity check (score >= 4) from
     another model family; the answer follows its findings; done when every top-level question has one."""

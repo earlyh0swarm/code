@@ -1,4 +1,4 @@
-# Counting rules, v1.3.10 (binding; implemented in `core/`)
+# Counting rules, v1.3.11 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -122,7 +122,7 @@ A check K on C is **counted** when all of these hold:
 - K is verified, or, for a `shard_sample` check on a heavy stage, meets §9.5;
 - K is not a critique;
 - K's token ≠ C's token;
-- K's fingerprint ≠ C's, and differs from the fingerprint of every already-counted check on C;
+- K's fingerprint ≠ C's, and differs from the fingerprint of every already-counted check on C. **Transcription stages** (`transcription_stages` [nuclear-rates-input], v1.3.11) are the exception: an independent transcription of a published table is expected to be identical, so K counts with any fingerprint, once per token;
 - K is not a `repeat` reusing C's chain (`analysis.chain.sha256` equal);
 - K's token has fewer than `replication.max_counted_per_pair` [3] counted agreeing checks on C's token's claims within `replication.pair_window_days` [7].
 
@@ -135,7 +135,7 @@ The agreement that counts is the one computed by §2 (H0 and intermediates), §5
 - `unverifiable`: compressed level.
 - `pending_verification`: C's own rerun is pending or failed. This does not apply to heavy stages.
 - `disputed`: a counted disagreeing check, not yet cleared by ≥ `replication.min_clearing` [2] later counted agreeing checks with distinct fingerprints, at least one of them `analysis`-independent of the disagreeing check.
-- `replicated`: ≥ `replication.min_agreeing` [2] counted agreeing checks **besides the producer**, with distinct fingerprints. At least one is `implementation`- or `analysis`-independent of C, and at least one comes from a token **not in a reciprocal pair** with C's token. A reciprocal pair is two tokens that each have a counted agreeing check on the other's claims within `replication.pair_window_days`.
+- `replicated`: ≥ `replication.min_agreeing` [2] counted agreeing checks **besides the producer**, with distinct fingerprints. At least one is `implementation`- or `analysis`-independent of C (for transcription stages, the distinct transcribers are the independence), and at least one comes from a token **not in a reciprocal pair** with C's token. A reciprocal pair is two tokens that each have a counted agreeing check on the other's claims within `replication.pair_window_days`.
 - `stuck`: ≥ `replication.stuck_after` [2] non-critique checks from distinct tokens, yet neither replicated nor disputed (e.g. all inconclusive). A new check on a stuck claim counts only if its fingerprint differs from every existing check on it.
 - `unchecked`: otherwise.
 
