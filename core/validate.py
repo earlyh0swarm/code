@@ -560,12 +560,17 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         errors += _lease_rules(payload)
     if kind == "prereg":
         knobs = payload.get("knobs")
-        q = payload.get("quantity")
+        # a check's prereg names a target and no quantity: judge it by the target's quantity when the
+        # caller knows it (ingest); when it does not (the relay), a stage exemption cannot be ruled out,
+        # so the "required" halves of §1.6 and the BBN rate rule are left to ingest
+        q = payload.get("quantity") if payload.get("quantity") is not None else target_quantity
+        unknown_target = q is None and payload.get("target") is not None
+        stage = V.product_type(q) is not None or unknown_target
         if isinstance(knobs, dict):
             errors += _knob_vocab(knobs, "/knobs")
             errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None,
-                                stage=V.product_type(q) is not None)
-            errors += _bbn_required_fields(knobs, "/knobs", set(), stage=V.product_type(q) is not None)
+                                stage=stage)
+            errors += _bbn_required_fields(knobs, "/knobs", set(), stage=stage)
             if "sn" in knobs:
                 errors.append(_err("local_h0_information", "/knobs/sn",
                                    "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))

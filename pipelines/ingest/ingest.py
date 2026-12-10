@@ -390,7 +390,7 @@ def ingest(inbox_root: Path, ledger_root: Path, client: Any, now: datetime,
                     blobs[a["sha256"]] = decode_attachment(a)
                 except ValueError as e:
                     raise Reject(str(e), f"/attachments/{i}", "attachment content does not match its size or sha256")
-            target = led.objects.get(payload.get("target")) if kind == "check" else None
+            target = led.objects.get(payload.get("target")) if kind in ("check", "prereg") else None
             target_quantity = (target or {}).get("payload", {}).get("quantity") if target else None
             errs = core.static(kind, payload, atts, target_quantity=target_quantity)
             if errs:
