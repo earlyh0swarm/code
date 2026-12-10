@@ -109,7 +109,7 @@ tasks:
       note: "Measured in EXFOR-only mode. LUNA 2020 is not in EXFOR; the deficit matches the known pre-LUNA vs LUNA difference. The full task adds the transcribed LUNA table."
       spotcheck_result: "deterministic: identical rate-table sha256 on repeat"
     blockers: [
-               "KNOWN ISSUES, under review (two independent ledger checks k0006 and k0007 of c0005): the starter fit scales each dataset's systematic with the MEASURED values in its covariance (D'Agostini/Peelle bias; about -7% on the rate); config.yaml reads Schmid 1997 (C0405) EN-MIN/EN-MAX as centre-of-mass although EXFOR EN-MIN/EN-MAX are lab-frame beam energies; Turkat ERR-1 is used as statistical although it is a per-target systematic; the two Turkat angles enter as independent datasets. Read k0006 and k0007 before using this task; do not reproduce these choices silently."]
+               "KNOWN ISSUES, under review (two counted ledger checks of c0005, k0006 and k0007; the ledger records only k0007 as independent): the starter fit scales each dataset's systematic with the MEASURED values in its covariance (D'Agostini/Peelle bias; about -7% on the rate); config.yaml reads Schmid 1997 (C0405) EN-MIN/EN-MAX as centre-of-mass although EXFOR EN-MIN/EN-MAX are lab-frame beam energies; Turkat ERR-1 is used as statistical although it is a per-target systematic; the two Turkat angles enter as independent datasets. Read k0006 and k0007 before using this task; do not reproduce these choices silently."]
 
   luna2020-dpg-transcription:
     dir: luna2020-dpg-transcription
