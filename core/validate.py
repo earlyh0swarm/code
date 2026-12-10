@@ -176,8 +176,10 @@ def _tau_rule(knobs: dict, base: str, calibration_ok: Optional[bool], inputs: Op
     return []
 
 
-def _bbn_required_fields(knobs: dict, base: str, ids: set[str]) -> list[Error]:
+def _bbn_required_fields(knobs: dict, base: str, ids: set[str], stage: bool = False) -> list[Error]:
     out: list[Error] = []
+    if stage:   # a product stage (e.g. a D/H measurement) uses no reaction rate (overnight seed run)
+        return out
     bbn = knobs.get("bbn")
     if isinstance(bbn, dict):
         rates = bbn.get("rates")
@@ -563,7 +565,7 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
             errors += _knob_vocab(knobs, "/knobs")
             errors += _tau_rule(knobs, "/knobs", V.is_calibration(q) if q is not None else None, None,
                                 stage=V.product_type(q) is not None)
-            errors += _bbn_required_fields(knobs, "/knobs", set())
+            errors += _bbn_required_fields(knobs, "/knobs", set(), stage=V.product_type(q) is not None)
             if "sn" in knobs:
                 errors.append(_err("local_h0_information", "/knobs/sn",
                                    "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
@@ -586,7 +588,8 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         errors += _release_overlap(analysis)                              # §1.3
         errors += _consistency(knobs, "/analysis/knobs", analysis.get("model"))  # §1.4
         errors += _config_attachment(analysis, attachments)               # §1.5
-        errors += _bbn_required_fields(knobs, "/analysis/knobs", ids)
+        errors += _bbn_required_fields(knobs, "/analysis/knobs", ids,
+                                       stage=V.product_type(payload.get("quantity") if kind == "claim" else target_quantity) is not None)
         errors += _local_h0(analysis, attachments)                       # §1.7
         errors += _priors(analysis)                                       # §1.7 (analysis.priors)
         tension_target = kind == "check" and V.tension_id(target_quantity) is not None

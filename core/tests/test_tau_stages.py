@@ -31,3 +31,11 @@ class OfficialRoutes(unittest.TestCase):
         self.assertFalse(validate.is_personal_url(
             "https://github.com/earlyh0swarm/products/releases/download/c0001/p00-nuclear-rates-input"))
         self.assertTrue(validate.is_personal_url("https://raw.githubusercontent.com/someone/stuff/main/x.csv"))
+
+
+class BbnRateForStages(unittest.TestCase):
+    def test_stage_may_omit_dpg_rate(self):
+        knobs = {"bbn": {"code": "other"}}
+        self.assertEqual(validate._bbn_required_fields(knobs, "/knobs", set(), stage=True), [])
+        self.assertEqual([e["code"] for e in validate._bbn_required_fields(knobs, "/knobs", set())],
+                         ["knobs_missing_block"])

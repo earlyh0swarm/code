@@ -79,3 +79,11 @@ class NumericFallback(unittest.TestCase):
         (self.d / "expected" / self.sha).unlink()
         r = self.score(self.posted)
         self.assertEqual(r["failure"], "product_mismatch")
+
+
+class ManifestNote(unittest.TestCase):
+    def test_note_is_accepted(self):
+        import rerun
+        raw = json.dumps([{"url": "https://example.org/a.fits", "sha256": "a" * 64, "dest": "a.fits",
+                           "note": "published ACT DR6 map"}]).encode()
+        self.assertEqual(rerun.parse_manifest(raw, False)[0]["dest"], "a.fits")

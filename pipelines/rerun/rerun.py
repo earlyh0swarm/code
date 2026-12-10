@@ -200,10 +200,11 @@ def parse_manifest(raw: bytes, allow_file_urls: bool) -> list[dict]:
     seen: set[str] = set()
     out = []
     for i, e in enumerate(entries):
-        if not isinstance(e, dict) or set(e) - {"url", "sha256", "dest", "range"} or \
+        # `note` is free text (the kit's examples use it) and is ignored.
+        if not isinstance(e, dict) or set(e) - {"url", "sha256", "dest", "range", "note"} or \
                 not all(isinstance(e.get(k), str) for k in ("url", "sha256", "dest")):
             raise BundleError(f"data_manifest[{i}] must be {{url, sha256, dest}} strings "
-                              "with optional range")
+                              "with optional range and note")
         try:
             rng = parse_range(e.get("range"))
         except ValueError as err:
