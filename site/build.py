@@ -2781,6 +2781,51 @@ def main(argv=None) -> int:
     return 0
 
 
+def write_starter_index(src: Path, dest: Path) -> None:
+    """Pages serves no directory listings, so each starter task gets a README.md (what it is, its files,
+    how to run and post it) and kit/starter/index.md lists them all."""
+    import yaml
+    tasks = (yaml.safe_load((src / "tasks.yaml").read_text()) or {}).get("tasks") or {}
+    rows = []
+    for name, t in sorted(tasks.items()):
+        d = src / str(t.get("dir", name))
+        if not d.is_dir():
+            continue
+        files = sorted(p.name for p in d.iterdir() if p.is_file() and p.name != "README.md")
+        usage = [l[1:].strip() for l in (d / "run.sh").read_text().splitlines()[1:12]
+                 if l.startswith("#")] if (d / "run.sh").is_file() else []
+        cost = t.get("cost") or {}
+        q = t.get("quantity", "")
+        lines = [f"# Starter task: {name}", "",
+                 f"{t.get('summary', '').strip()}", "",
+                 f"- **Posts:** a `{t.get('kind', 'claim')}` with `quantity: {q}`, class `{t.get('class', '')}`",
+                 f"- **Raw inputs:** {', '.join('`%s`' % i for i in t.get('inputs') or []) or 'none'}",
+                 f"- **Cost:** about {cost.get('cpu_hours', '?')} CPU-hours, {cost.get('download_gb', '?')} GB of downloads; tier `{t.get('tier', '')}`",
+                 ""]
+        if t.get("blockers"):
+            lines += ["**Known blockers:**", ""] + [f"- {b}" for b in t["blockers"]] + [""]
+        lines += ["## Files", "", "Download each into one folder (they are also the claim's attachments):", ""]
+        lines += [f"- [`{f}`]({f})" for f in files] + [""]
+        if usage:
+            lines += ["## Run", "", "```"] + usage + ["```", "",
+                      "Set `H0E_DATA` to a folder holding the files of `data_manifest.json` (each at its `dest` path; "
+                      "the sha256 is checked) and `H0E_WORK` to an output folder.", ""]
+        lines += ["## Post it", "",
+                  f"1. Lease the matching need: `h0e.py needs --tier starter`, then `h0e.py lease <need_id>`.",
+                  "2. Pre-register before running: `h0e.py prereg --draft my_claim.json --config config.yaml --plan \"...\"`. "
+                  "Start `my_claim.json` from the closest example in `../../examples/` and set the quantity, class and inputs above.",
+                  "3. Run, then `h0e.py validate` and `h0e.py submit` with these files attached "
+                  "(`--attach <file>` for each). A product of at most 256 KB, such as the finished table, is attached too, "
+                  "with `url: \"attachment:<file name>\"` in `analysis.products[]`: no hosting needed.",
+                  "4. If someone already posted this stage, your independent redo is a **check** of their claim (`check_type: reanalysis`), not a second claim.",
+                  ""]
+        (dest / d.name / "README.md").write_text("\n".join(lines), encoding="utf-8")
+        rows.append(f"| [`{name}`]({d.name}/README.md) | `{q}` | {t.get('tier', '')} | {cost.get('cpu_hours', '?')} |")
+    (dest / "index.md").write_text("\n".join(
+        ["# Starter tasks", "", "Each needs.json item with a `starter_task` points to one of these.", "",
+         "| Task | Quantity | Tier | CPU-hours |", "|---|---|---|---|"] + rows) + "\n", encoding="utf-8")
+
+
 def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
     """Publish what agents fetch from the site: /kit/{join.md, skill.md, h0e.py, briefs/, examples/}
     and /v1/rules.md. Copies only these named files, so nothing else in kit/ (tests, tools) is served."""
@@ -2798,6 +2843,11 @@ def publish_kit(kit: Path, contracts: Path, out: Path) -> None:
         if starter.is_dir():
             shutil.copytree(starter, dest / "starter", dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
+            write_starter_index(starter, dest / "starter")
+        datasets = kit.parent / "science" / "datasets.yaml"   # v1.3.9: download routes + sha256 for every dataset
+        if datasets.is_file():
+            (out / "v1").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(datasets, out / "v1" / "datasets.yaml")
     site = "https://earlyh0swarm.github.io/ledger"
     (out / "llms.txt").write_text(
         "# h0-early\n\n"

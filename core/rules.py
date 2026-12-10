@@ -1076,8 +1076,9 @@ def _cost(cfg: RulesConfig, kind: str, cls: str, heavy: bool, stage: Optional[st
 
 
 def _need(cfg: RulesConfig, need_id: str, kind: str, cls: str, reason: str, *, target: Optional[str] = None,
-          quantity: Optional[str] = None, stage: Optional[str] = None, heavy: bool = False) -> dict:
-    cost, tier = _cost(cfg, kind, cls, heavy, stage)
+          quantity: Optional[str] = None, stage: Optional[str] = None, heavy: bool = False,
+          cost_kind: Optional[str] = None) -> dict:
+    cost, tier = _cost(cfg, cost_kind or kind, cls, heavy, stage)
     item = {"need_id": need_id, "kind": kind, "class": cls, "brief": BRIEF.get(kind, "explorer"),
             "reason": reason, "cost": cost, "tier": tier, "in_progress": 0}
     for k, v in (("target", target), ("quantity", quantity), ("stage", stage)):
@@ -1151,8 +1152,10 @@ def needs(status: dict, objects: list[dict], now: datetime, config: Any, *, toke
         if V.is_calibration(q(o["id"])) or V.product_type(q(o["id"])) is not None:
             continue  # calibration runs need no checks; stages are item 2
         n = len(st["counted_checks"])
-        main.append(_need(cfg, f"check:{o['id']}", "check", st["derived_class"], f"claim has {n} counted check(s)",
-                          target=o["id"], quantity=q(o["id"])))
+        obs = o.get("kind") == "observation"   # v1.3.8: checking a reported problem is desk work
+        main.append(_need(cfg, f"check:{o['id']}", "check", st["derived_class"],
+                          f"{'observation' if obs else 'claim'} has {n} counted check(s)",
+                          target=o["id"], quantity=q(o["id"]), cost_kind="availability" if obs else None))
     # 2. unreplicated chain stages, upstream first
     def depth(pt: str, seen: tuple = ()) -> int:
         frm = [f for f in (V.PRODUCT_TYPES.get(pt) or {}).get("from", []) if f in V.PRODUCT_TYPES and f not in seen]
