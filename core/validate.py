@@ -687,7 +687,14 @@ def _urls(payload: dict) -> list[str]:
     return [u for u in urls if isinstance(u, str)]
 
 
+# Official routes the project itself prescribes (science/datasets.yaml; the hub's product store) are never
+# "personal hosts", even though they live on GitHub (overnight seed run: the warning fired on them).
+OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/")
+
+
 def is_personal_url(url: str) -> bool:
+    if url.startswith(OFFICIAL_ROUTES):
+        return False
     return bool(_PERSONAL_HOSTS.match(url) or _TILDE_PATH.match(url) or _GITHUB_RAW.match(url))
 
 

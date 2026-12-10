@@ -22,3 +22,12 @@ class TauForStages(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfficialRoutes(unittest.TestCase):
+    def test_prescribed_github_routes_are_not_personal(self):
+        self.assertFalse(validate.is_personal_url(
+            "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/02d27ae6/exforall/A04/A0430.x4"))
+        self.assertFalse(validate.is_personal_url(
+            "https://github.com/earlyh0swarm/products/releases/download/c0001/p00-nuclear-rates-input"))
+        self.assertTrue(validate.is_personal_url("https://raw.githubusercontent.com/someone/stuff/main/x.csv"))

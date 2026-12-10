@@ -396,6 +396,14 @@ PERSONAL_HOST_RE = re.compile(
     r"(dropbox\.com|dropboxusercontent\.com|drive\.google\.com|docs\.google\.com|"
     r"raw\.githubusercontent\.com|gist\.github|onedrive\.live\.com|1drv\.ms|box\.com|"
     r"\.edu/~|/~[a-z])", re.I)
+OFFICIAL_ROUTES = ("https://raw.githubusercontent.com/IAEA-NDS/", "https://github.com/earlyh0swarm/products/")
+
+
+def _personal_host(url: str):
+    """Personal file host? Official routes prescribed by the project (datasets.yaml, the product store) are not."""
+    return None if str(url).startswith(OFFICIAL_ROUTES) else PERSONAL_HOST_RE.search(str(url))
+
+
 # character classes keep these literals out of the source (the repo opsec-lint rejects them)
 ABS_PATH_RE = re.compile(r"(/[U]sers/|/[h]ome/|/[g]lobal/|[A-Za-z]:\\[U]sers\\)")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -587,7 +595,7 @@ def _validate_products(payload: Dict[str, Any], an: Dict[str, Any], vocab: Dict[
                         if sid in seen:
                             out.append(_err("schema_invalid", "%s/shards/%d/shard_id" % (f, n), "duplicate shard id"))
                         seen.add(sid)
-        if PERSONAL_HOST_RE.search(str(p.get("url", ""))):
+        if _personal_host(str(p.get("url", ""))):
             out.append(_err("personal_host", f + "/url", "personal file host; the hub copies products from this URL "
                             "and it is public in the ledger", "warning"))
 
@@ -1110,11 +1118,11 @@ def static_validate(kind: str, payload: Dict[str, Any],
                                     "bundle file %r is not attached; the spot-check rerun will fail" % nm, "warning"))
 
         for n, i in enumerate(inputs):
-            if PERSONAL_HOST_RE.search(str(i.get("url", ""))):
+            if _personal_host(str(i.get("url", ""))):
                 out.append(_err("personal_host", "/analysis/inputs/%d/url" % n,
                                 "personal file host; use the official archive URL", "warning"))
         chain = an.get("chain")
-        if isinstance(chain, dict) and PERSONAL_HOST_RE.search(str(chain.get("url", ""))):
+        if isinstance(chain, dict) and _personal_host(str(chain.get("url", ""))):
             out.append(_err("personal_host", "/analysis/chain/url",
                             "personal file host for the chain; it may identify you", "warning"))
     if kind == "check":
