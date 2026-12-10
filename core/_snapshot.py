@@ -1418,7 +1418,7 @@ CONTRACTS = json.loads(r'''{
       },
       "result": {
        "$ref": "common.schema.json#/$defs/object_id",
-       "description": "for done: the claim/observation that followed it up"
+       "description": "for done: the claim, observation or check that followed it up"
       }
      },
      "required": [

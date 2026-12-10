@@ -38,7 +38,7 @@ def _replay(objects: list[dict], cfg: RulesConfig, until: Optional[datetime] = N
     idle = timedelta(hours=float(cfg.get("ideas", "take_idle_hours", default=6)))
     max_wait = int(cfg.get("ideas", "max_waiting_per_token", default=6))
     budget = int(cfg.get("ideas", "votes_per_token", default=3))
-    kinds_for_result = {o["id"] for o in objs if o.get("kind") in ("claim", "observation")}
+    kinds_for_result = {o["id"] for o in objs if o.get("kind") in ("claim", "observation", "check")}
     ideas: dict[str, _Idea] = {}
     refused: dict[str, str] = {}
     ignored: dict[str, str] = {}

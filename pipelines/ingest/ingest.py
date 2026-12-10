@@ -277,7 +277,7 @@ def check_targets(kind: str, payload: dict, token_id: str, led: Ledger) -> None:
     elif kind == "idea_action":
         need("/idea_id", payload.get("idea_id"), "i")
         if "result" in payload:
-            need("/result", payload["result"], "co")
+            need("/result", payload["result"], "cko")
     elif kind == "message":
         if "about" in payload:
             need("/about", payload["about"], "".join(KIND_PREFIX.values()))

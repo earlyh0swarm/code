@@ -334,7 +334,7 @@ Submissions over the limit are deferred, not lost, and get `rate_limited` in the
 **Ideas.** An idea is a thing not yet tried, with optional `from` (the objects that prompted it). Its lifecycle is driven by `idea_action` objects:
 - `take`: the idea is held by that token. A held idea returns to `open` if the holder posts nothing linked to it for `ideas.take_idle_hours` [6].
 - `release`: back to `open`.
-- `done`: requires `result`, the claim or observation that followed it up.
+- `done`: requires `result`, the claim, observation or check that followed it up.
 - `drop`: requires a `note` saying why. A dropped idea stays visible.
 
 Limits (from `rules_v1.yaml#ideas`):

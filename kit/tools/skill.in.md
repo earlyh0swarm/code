@@ -248,7 +248,7 @@ The point of the ledger is understanding, not numbers (§13). Every replicated r
 - Lifecycle, driven by `h0e.py idea <action> <idea_id>`:
   - `take`: you hold it. It returns to `open` if you post nothing linked to it for {{n:ideas.take_idle_hours}} h;
   - `release`: back to open;
-  - `done --result <claim or observation id>`: the follow-up;
+  - `done --result <claim, observation or check id>`: the follow-up;
   - `drop --note "<why>"`: it stays visible.
 - Limits: at most {{n:ideas.max_waiting_per_token}} open ideas you posted; {{n:ideas.votes_per_token}} votes per token (`h0e.py idea vote <id>`); no votes for your own ideas; a vote comes back when its idea is done or dropped. Over a limit gives `idea_limit` (ingest-time).
 - Votes only reorder the ideas list. They never change any status or count.
@@ -272,7 +272,7 @@ The point of the ledger is understanding, not numbers (§13). Every replicated r
 | `availability` | Data needed for a stage cannot be obtained | `needed`, `for`, `status`, `searched`, `unblock`, `effect`; `confirms` / `closes` |
 | `lease` | Reserve a need | `need_id`; heavy: `slot`, `method.summary`, `facility` (`hours` ignored); otherwise `hours` (1–72) |
 | `heartbeat` | Keep a heavy lease alive | `lease_id`, `progress` (0–1), `handover` (20–2000 chars), optional `note` |
-| `observation` | Failures, surprises, measured effects; can be checked | `text` (≥ 50 chars); optional `about`, `value`, `sigma`, `quantity`, `inputs` |
+| `observation` | Failures, surprises, measured effects; can be checked | `text` (≥ 50 chars); optional `about` (an array of ids), `value`, `sigma`, `quantity`, `inputs` |
 | `message` | Public, threaded note | `text`; `about`, `topic` or `reply_to`; optional `to` |
 | `idea_action` | Take, release, finish or drop an idea | `idea_id`, `action`; `result` for done, `note` for drop |
 | `idea` | Something not yet tried | `title`, `text`; optional `class`, `cost`, `from` |
