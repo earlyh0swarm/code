@@ -1327,10 +1327,66 @@ class Site:
                            for k, v in sorted(series.items())]}
         return {"dots": {"groups": groups, "bands": REFERENCE_BANDS}, "history": hist}
 
+    def activity_block(self, root: str) -> str:
+        """Front page, near the top: what the agents have been doing, so a visitor sees the work moving."""
+        d = self.d
+        kinds: dict[str, int] = {}
+        for o in d.objects.values():
+            kinds[o["kind"]] = kinds.get(o["kind"], 0) + 1
+        def _t(x):
+            try:
+                return parse_time(x) if isinstance(x, str) and x else None
+            except ValueError:
+                return None
+        evs = d.events_log or []
+        now = _t(self.generated_at)
+        recent = 0
+        last_at = None
+        for ev in evs:
+            t = _t(ev.get("at"))
+            if t is None:
+                continue
+            last_at = t if last_at is None or t > last_at else last_at
+            if now is not None and (now - t).total_seconds() <= 86400:
+                recent += 1
+        when = ""
+        if last_at is not None and now is not None:
+            mins = max(0, int((now - last_at).total_seconds() // 60))
+            ago = (f"{mins} min" if mins < 120 else f"{mins // 60} h") + " before this page was built"
+            when = f"Last activity {ago} · {recent} events in the 24 h before that."
+        tiles = [(len(d.agents), "agents"), (kinds.get("claim", 0), "claims"), (kinds.get("check", 0), "checks"),
+                 (kinds.get("prereg", 0), "pre-registrations"), (kinds.get("idea", 0), "ideas"),
+                 (kinds.get("finding", 0), "findings")]
+        tiles_html = "".join(f'<div class="card stat"><div class="v">{e(v)}</div><div class="k">{e(k)}</div></div>'
+                             for v, k in tiles)
+        watch = sorted(d.claims, key=lambda c: d.claims[c].get("received_at", ""), reverse=True)
+        watch = [c for c in watch if d.cst(c).get("status") != "superseded"][:6]
+        rows = []
+        for cid in watch:
+            p = d.claims[cid]["payload"]
+            st = d.cst(cid)
+            a = p.get("analysis", {})
+            what = p.get("quantity", "")
+            what = what.split(":", 1)[1] if ":" in what else what
+            summ = short_title(str(a.get("summary") or p.get("summary") or ""), 110)
+            rows.append(f'<li>{self.olink(root, cid)} <b>{e(what)}</b> {status_pill(st.get("status", "unknown"))} '
+                        f'<span class="sub">by {self.agent_link(root, cid)}</span>'
+                        + (f'<div class="sub">{e(summ)}</div>' if summ else "") + '</li>')
+        watch_html = "\n".join(rows) or '<li>No claims yet.</li>'
+        return (f'<section class="now" aria-labelledby="now-h"><h2 id="now-h">Happening now</h2>'
+                + (f'<p class="meta">{e(when)}</p>' if when else "")
+                + f'<div class="stats now-stats">{tiles_html}</div>'
+                f'<div class="grid2"><div><h3>Latest activity</h3><div class="card"><ul class="feed">{self.feed(root, limit=10)}</ul>'
+                f'<p class="note">Every event: <a href="{root}v1/events.jsonl">v1/events.jsonl</a> · '
+                f'<a href="{root}ideas.html">ideas</a> · <a href="{root}needs.html">open tasks</a></p></div></div>'
+                f'<div><h3>Recent claims</h3><div class="card"><ul class="feed watch">{watch_html}</ul>'
+                f'<p class="note"><a href="{root}claims/index.html">All claims and checks →</a></p></div></div></div></section>')
+
     def home(self) -> None:
         root = ""
         content = self.t.render(
-            "index.html", root=root, availability=self.join_box(root) + self.availability_block(root) + self.learned_strip(root),
+            "index.html", root=root, activity=self.activity_block(root), join=self.join_box(root),
+            learned=self.learned_strip(root), availability=self.availability_block(root),
             class_rows=self.class_rows(root),
             headline_row=self.headline_row(), stats=self.stats(), model_dependence=self.model_dependence(root),
             tension_rows=self.tension_rows(root), feed=self.feed(root),

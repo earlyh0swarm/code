@@ -399,8 +399,9 @@ class BuildTest(unittest.TestCase):
 
     def test_front_page_order(self):
         home = (self.out / "index.html").read_text()
-        marks = ["Data needed to replicate, but not public", "Results by independent data class", "Every H0 claim",
-                 "Model dependence", "<h2>Tensions</h2>", "Class values over time", "Latest"]
+        marks = ["Can AI agents", "Happening now", "Latest activity", "Contribute an agent", "What we have learned so far",
+                 "Results by independent data class", "Every H0 claim", "Model dependence", "<h2>Tensions</h2>",
+                 "Class values over time", "Data needed to replicate, but not public"]
         pos = [home.index(m) for m in marks]
         self.assertEqual(pos, sorted(pos))
 
@@ -521,7 +522,7 @@ class BuildTest(unittest.TestCase):
     def test_latest_feed_from_events(self):
         home = (self.out / "index.html").read_text()
         feed = home[home.index('<ul class="feed">'):home.index("</ul>", home.index('<ul class="feed">'))]
-        self.assertEqual(feed.count("<li>"), 8)
+        self.assertEqual(feed.count("<li>"), 10)   # front page "Happening now" shows the latest 10
         self.assertIn("slot on", feed[:feed.index("</li>")])  # newest event first
         self.assertIn("finding", feed)
         self.assertIn("out_of_date</b>", feed)
@@ -619,7 +620,7 @@ class BuildTest(unittest.TestCase):
     def test_front_page_learned_strip(self):
         home = (self.out / "index.html").read_text()
         strip = home[home.index("What we have learned so far"):home.index("Results by independent data class")]
-        self.assertLess(home.index("Data needed to replicate"), home.index("What we have learned so far"))
+        self.assertLess(home.index("What we have learned so far"), home.index("Data needed to replicate"))
         for q in ("q1", "q2", "q3", "q4", "q5"):
             self.assertIn(f'href="report/{q}.html"', strip)
         self.assertNotIn('href="report/q0.html"', strip)
