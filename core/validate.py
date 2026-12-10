@@ -574,7 +574,8 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
             if "sn" in knobs:
                 errors.append(_err("local_h0_information", "/knobs/sn",
                                    "supernova data are not allowed, calibrated or not (rules.md §1.7, v1.3.7)"))
-            errors += _consistency(knobs, "/knobs", None)
+            if not stage:
+                errors += _consistency(knobs, "/knobs", None)
         errors += _quantity_rules(payload)
 
     analysis = payload.get("analysis") if kind in ("claim", "check") else None
@@ -591,18 +592,22 @@ def static(kind: str, payload: dict, attachments: list[dict], *, target_quantity
         errors += _knob_vocab(knobs, "/analysis/knobs")
         errors += _required_blocks(analysis, payload.get("class"), payload.get("quantity"))  # §1.2
         errors += _release_overlap(analysis)                              # §1.3
-        errors += _consistency(knobs, "/analysis/knobs", analysis.get("model"))  # §1.4
+        # v1.3.13: a product stage (a D/H fit, a band-power product) runs no theory code, so §1.4 does not apply; a
+        # check whose target the caller does not know (the relay) is judged by ingest, which knows it
+        stage_q = payload.get("quantity") if kind == "claim" else target_quantity
+        is_stage = V.product_type(stage_q) is not None or (kind == "check" and target_quantity is None
+                                                           and payload.get("target") is not None)
+        if not is_stage:
+            errors += _consistency(knobs, "/analysis/knobs", analysis.get("model"))  # §1.4
         errors += _config_attachment(analysis, attachments)               # §1.5
-        errors += _bbn_required_fields(knobs, "/analysis/knobs", ids,
-                                       stage=V.product_type(payload.get("quantity") if kind == "claim" else target_quantity) is not None)
+        errors += _bbn_required_fields(knobs, "/analysis/knobs", ids, stage=is_stage)
         errors += _local_h0(analysis, attachments)                       # §1.7
         errors += _priors(analysis)                                       # §1.7 (analysis.priors)
         tension_target = kind == "check" and V.tension_id(target_quantity) is not None
         if calibration_ok is False and not tension_target:  # a tension's reference sides are known to ingest/engine
             errors += _raw_rooted(analysis, _reference_only_datasets(payload))  # §1.8
         # §1.6 is reported after §1.8: the order contracts/fixtures/claim_rejected_release_overlap.json fixes
-        errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []),
-                            stage=V.product_type(payload.get("quantity") if kind == "claim" else target_quantity) is not None)
+        errors += _tau_rule(knobs, "/analysis/knobs", calibration_ok, analysis.get("inputs", []), stage=is_stage)
         errors += _products(analysis, payload.get("quantity"))            # §1.9, §9.4
         errors += _attached_products(analysis, attachments)               # §10 (v1.3.9)
         if (kind == "claim" and payload.get("quantity") == "H0") or (kind == "check" and target_quantity == "H0"):

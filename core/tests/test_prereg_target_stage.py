@@ -27,3 +27,13 @@ def test_ingest_product_target_does_not_require_tau():
 def test_ingest_h0_target_still_requires_tau():
     errs = validate.static("prereg", _prereg(target="c0001"), [], target_quantity="H0")
     assert "knobs_missing_block" in _codes(errs)
+
+
+def test_dh_product_needs_no_theory_consistency():
+    knobs = {"bbn": {"dh_systems": ["X"], "n_eff": 3.044}, "theory": {"code": "other", "yhe": "fixed"}}
+    errs = validate._consistency(knobs, "/k", "other")
+    assert errs   # the rule itself still fires where it applies
+    p = _prereg(target=None, quantity="product:dh-abundance")
+    p["intends"] = "claim"
+    p["knobs"] = knobs
+    assert "neff_inconsistent" not in _codes(validate.static("prereg", p, []))

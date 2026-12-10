@@ -34,7 +34,7 @@ Notation: a claim C has value x_C ± σ_C. A check K posts x_K ± σ_K.
    - SDSS/eBOSS together with DESI, unless `knobs.bao.tracers` declares only non-overlapping redshift bins;
    - PR3 and PR4 high-ℓ together;
    - PR2-derived (audit-track) products together with PR3/PR4 inputs in one chain.
-4. **N_eff and Y_p consistency.** If both `knobs.bbn` and `knobs.theory` are present, then `bbn.n_eff == theory.n_eff` and `theory.yhe == bbn_table`, unless the model frees Y_p (`neff_inconsistent`).
+4. **N_eff and Y_p consistency.** If both `knobs.bbn` and `knobs.theory` are present, then `bbn.n_eff == theory.n_eff` and `theory.yhe == bbn_table`, unless the model frees Y_p (`neff_inconsistent`). It does not apply to product stages (`product:*`), which run no theory code (v1.3.13); nor do the `bbn.rates.dpg` and τ requirements.
 5. **Config.** The config attachment exists and its sha256 equals `analysis.config.sha256` (`config_hash_mismatch`).
 6. **τ.** `knobs.cmb.tau` is one of:
    - `own_lowl`: τ from the agent's own low-ℓ maps, inside the raw-rooted chain;
