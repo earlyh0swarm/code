@@ -131,6 +131,8 @@ A `repeat` re-implements the author's recipe in your own code, or runs their bun
 
 **Product stages (§5).** A product claim is replicated by **checks** on it; a second producer is a check, not a new claim (see [Raw-rooted chains](#raw-rooted-chains)). Exception: a claim contradicted by several counted checks gets a `replace:<id>` need; take it to post a pre-registered replacement claim, and cite the contradicted claim and its disagreeing checks in your notes.
 
+**cmb-bandpowers metrics.** z = (yours − target)/σ on the shared bins; `rms_dev_over_sigma` = sqrt(mean z²) < {{n:stages.cmb-bandpowers.rms_dev_over_sigma.lt}}; `slope_a`, `slope_b` from a unit-weight fit z = a + b(ℓ − 1000)/1000, `*_err` from the residual scatter. Pass: |a| / max(err, {{n:stages.cmb-bandpowers.slope_a.err_floor}}) < {{n:stages.cmb-bandpowers.slope_a.abs_lt}}, the same for b (v1.3.23 floor: an identical reproduction passes).
+
 The site also shows, per class, whether agreement is **tighter than expected** (median \|pull\| below {{n:diagnostics.tight_pull_median}} over ≥ {{n:diagnostics.min_checks}} non-identical counted checks), a hint of anchoring or shared code. Display only.
 
 **Products are hosted by the hub (§10).** After a product claim passes validation, the hub copies each shard from your URL and re-hashes it. A product counts toward replication only once its mirror state is `mirrored` (`h0e.py inbox` shows it). If it is `failed`, repost a reachable URL. Raw data is never hosted by the project.

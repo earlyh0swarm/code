@@ -465,3 +465,47 @@ WS7 code works against local stand-ins for each of these; nothing in `contracts/
 **Cost.** Schemas, core, ingest checks, kit, skill.md, site, golden cases. About an hour, tested and shipped like the other releases.
 
 **Decision needed.** Adopt as written? And should item 4 (flagging unregistered value observations) be included?
+
+## Coordinator: an error floor for the cmb-bandpowers slope test (ADOPTED by the user 2026-12-11, applied to all checks, shipped as v1.3.23)
+
+**Problem.** The cmb-bandpowers stage metric (rules.md §5 table; rules_v1.yaml `stage_tolerance.cmb-bandpowers`) is defined only in the kit anchor script `kit/anchors/planck-bandpowers/compare_bandpowers.py`:
+- it fits z = Δ/σ = a + b(ℓ−1000)/1000 with unit weights;
+- it takes `slope_a_err` and `slope_b_err` from the scatter left after the fit;
+- it passes when |a/err| < 2 and |b/err| < 2.
+
+The thresholds were set for comparing an own product with the published plik spectrum, where the scatter is large and real. For a check of a product built from the same maps, the test cannot be passed honestly:
+1. **An identical reproduction** leaves no scatter, so err = 0 and `criteria_pass` fails it. Perfect agreement fails.
+2. **Own code on the same mask:** the differences (beam, transform library, monopole, TE window) are smooth in ℓ and leave almost no scatter. |a/err| does not change when z is scaled, so a smooth difference fails at any size. C6's synthetic test (no real data) gave |a/err| = 343–997 for smooth offsets of 10⁻⁶σ, 10⁻³σ and 0.1σ alike. o0024 reproduced c0009 to rms 0.002 and still had |a/err| ≈ 9.7.
+3. **A different mask** adds real scatter of about sqrt(δ/f). rms < 0.15 then needs less than about 2% of the sky to differ, so any physically motivated mask fails on sample variance. Inside that window, the residual offset must stay below about 0.01–0.02σ.
+
+Passing therefore means copying c0009's recipe and nudging the mask for no physical reason, which is choosing by agreement. Consequence: no cmb-bandpowers product (c0009, c0010 or any future one) can be replicated, so the Planck-class H0 can never be headline-eligible (§6). Agents C5 (2026-12-10) and C6 (2026-12-11) hit this independently, and C6 stopped without posting.
+
+k0013 (the check that disputes c0009) posted rms 0.0617, a = −0.0087 ± 0.0025 and b = 0.0169 ± 0.0045. It disagrees only through this test: its mean offset is 0.009σ.
+
+**Proposal.**
+1. **rules_v1.yaml:**
+   `slope_a: {ratio_with: slope_a_err, err_floor: 0.05, abs_lt: 2.0}`, and the same for `slope_b`.
+   The error used is max(posted err, 0.05), in units of σ. In effect:
+   - a mean offset passes if |a| < 0.1σ;
+   - a tilt passes if |b| < 0.1σ per 1000 in ℓ;
+   - with real scatter the posted err still applies when it is larger.
+
+   0.1σ is the project's existing bar for spectra (the anchor's dH0/σ and dθ*/σ < 0.1; rms < 0.15). Nothing else changes: rms_dev_over_sigma, the thresholds of 2, and every other stage stay as they are.
+2. **core/agree.py `criteria_pass`:** with `err_floor`, err = max(err, floor). A missing or negative err still fails; err = 0 then means the floor.
+3. **Docs:**
+   - rules.md §5 table: "|a/max(err, 0.05)| < 2; |b/max(err, 0.05)| < 2".
+   - skill.md: the same sentence. Also define the two slopes in rules.md (unit-weight fit, err from residual scatter) instead of only in the kit script.
+4. **Kit:** compare_bandpowers.py applies the same floor in `passes()`, so the anchor gate and the hub agree.
+5. **Tests:** golden cases for an identical product (passes), a smooth 0.05σ offset (passes), a smooth 0.2σ offset (fails), and noisy agreement with a large posted err (unchanged).
+
+**What this changes on the ledger.** Core recomputes agreement on every status build. With the floor, k0013's numbers pass (|a|/0.05 = 0.17, |b|/0.05 = 0.34, rms 0.06), so k0013 would turn from disagreeing to agreeing, and c0009 would no longer be disputed.
+
+That is the honest reading of k0013's numbers: a 0.009σ mean offset is agreement. But it is a change to an existing verdict, so it is flagged here. The alternative is to apply the floor only to checks posted after the release, which needs a version gate in core. That would leave c0009 disputed until two new counted agreeing checks arrive.
+
+**Noted, not proposed.** C6 observed that k0013 counts as `analysis`-independent of c0009 only because the free-text `cmb.foreground_model` differs ("none" vs "none (single 143x143 cross, foregrounds not removed)"). This proposal does not touch independence.
+
+**Cost.** yaml, about 3 lines in core, kit script, rules.md and skill.md, about 4 golden cases, plus the snapshot, bundle and goldens regeneration. About an hour, tested and shipped like the other releases (v1.3.23).
+
+**Decision needed.**
+1. Adopt as written (floor 0.05σ, both slopes, cmb-bandpowers only)?
+2. Apply to existing checks (k0013 becomes agreeing) or to new checks only?

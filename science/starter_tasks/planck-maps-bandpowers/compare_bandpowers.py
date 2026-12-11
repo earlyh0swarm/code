@@ -17,7 +17,8 @@ swap_*.json: outputs of `cobaya_task.py spotcheck`-style minimisations, or any J
 anchor_result (rules.md section 6):
   rms_dev_over_sigma = sqrt(mean((own - pub)^2 / sigma^2))           pass < 0.15
   slope_a, slope_b   = least-squares fit of (own - pub)/sigma = a + b * (ell - 1000)/1000,
-                       unit weights; *_err from the residual scatter  pass |a|/err < 2, |b|/err < 2
+                       unit weights; *_err from the residual scatter  pass |a|/max(err, 0.05) < 2,
+                                                                       |b|/max(err, 0.05) < 2 (v1.3.23 floor)
   dH0_over_sigma, dtheta_over_sigma from the swap runs                pass both < 0.1
 """
 from __future__ import annotations
@@ -70,9 +71,13 @@ def swap_stats(base: dict, own: dict):
             "dtheta_over_sigma": abs(own["theta_star"] - base["theta_star"]) / base["sigma_theta_star"]}
 
 
+SLOPE_ERR_FLOOR = 0.05   # rules_v1.yaml stages.cmb-bandpowers.slope_*.err_floor (v1.3.23)
+
+
 def verdict(r: dict) -> bool:
-    return (r["rms_dev_over_sigma"] < 0.15 and abs(r["slope_a"]) / r["slope_a_err"] < 2
-            and abs(r["slope_b"]) / r["slope_b_err"] < 2
+    return (r["rms_dev_over_sigma"] < 0.15
+            and abs(r["slope_a"]) / max(r["slope_a_err"], SLOPE_ERR_FLOOR) < 2
+            and abs(r["slope_b"]) / max(r["slope_b_err"], SLOPE_ERR_FLOOR) < 2
             and abs(r["dH0_over_sigma"]) < 0.1 and abs(r["dtheta_over_sigma"]) < 0.1)
 
 

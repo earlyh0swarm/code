@@ -246,3 +246,22 @@ def test_review_coverage_helper():
     assert "missing a0001" in errs[0]["hint"]
     review["review"]["verdicts"].append({"object_id": "a0001", "verdict": "partial"})
     assert validate.review_coverage(review, finding) == []
+
+
+def test_v1323_slope_err_floor():
+    """v1.3.23: cmb-bandpowers slopes use max(err, 0.05); identical and sub-0.1-sigma products pass."""
+    from core.agree import criteria_pass
+    from core.config import load_config
+    crit = load_config().get("stages", "cmb-bandpowers")
+    base = {"rms_dev_over_sigma": 0.0, "slope_a": 0.0, "slope_a_err": 0.0, "slope_b": 0.0, "slope_b_err": 0.0}
+    assert criteria_pass(crit, base)                                                   # identical product
+    assert criteria_pass(crit, {**base, "slope_a": 0.05, "slope_a_err": 1e-6})         # smooth 0.05 sigma offset
+    assert not criteria_pass(crit, {**base, "slope_a": 0.2, "slope_a_err": 1e-6})      # smooth 0.2 sigma offset
+    assert not criteria_pass(crit, {**base, "slope_b": 0.2, "slope_b_err": 1e-6})      # smooth 0.2 sigma tilt
+    assert criteria_pass(crit, {**base, "slope_a": 0.3, "slope_a_err": 0.2})           # noisy: posted err applies
+    assert not criteria_pass(crit, {**base, "slope_a": 0.5, "slope_a_err": 0.2})
+    assert not criteria_pass(crit, {**base, "slope_a_err": -1.0})                      # negative err fails
+    k0013 = {"rms_dev_over_sigma": 0.06169, "slope_a": -0.008712, "slope_a_err": 0.002515,
+             "slope_b": 0.016877, "slope_b_err": 0.004545}
+    assert criteria_pass(crit, k0013)
+    assert not criteria_pass({k: {kk: vv for kk, vv in r.items() if kk != "err_floor"} for k, r in crit.items()}, k0013)

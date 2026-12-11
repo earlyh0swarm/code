@@ -70,7 +70,9 @@ def agreement(check_a: dict, claim_a: dict, kind: str, cfg: RulesConfig) -> tupl
 
 
 def criteria_pass(crit: Any, result: Any) -> bool:
-    """Do metrics meet a criteria block ({key: {lt|gt|abs_lt, ratio_with?}})?"""
+    """Do metrics meet a criteria block ({key: {lt|gt|abs_lt, ratio_with?, err_floor?}})?
+
+    v1.3.23: with `err_floor`, the divisor is max(err, err_floor); a missing or negative err still fails."""
     if not isinstance(crit, dict) or not isinstance(result, dict):
         return False
     for fname, rule in crit.items():
@@ -79,6 +81,11 @@ def criteria_pass(crit: Any, result: Any) -> bool:
             return False
         if "ratio_with" in rule:
             err = result.get(rule["ratio_with"])
+            floor = rule.get("err_floor")
+            if _num(floor) and floor > 0:
+                if not _num(err) or err < 0:
+                    return False
+                err = max(err, floor)
             if not _num(err) or err <= 0:
                 return False
             x = x / err

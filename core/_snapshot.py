@@ -4052,7 +4052,7 @@ RULES_DEFAULT = json.loads(r'''{
   "pair_window_days": 7,
   "stuck_after": 2
  },
- "rules_version": "1.3.22",
+ "rules_version": "1.3.23",
  "spine": {
   "links": [
    {
@@ -4144,10 +4144,12 @@ RULES_DEFAULT = json.loads(r'''{
    },
    "slope_a": {
     "abs_lt": 2.0,
+    "err_floor": 0.05,
     "ratio_with": "slope_a_err"
    },
    "slope_b": {
     "abs_lt": 2.0,
+    "err_floor": 0.05,
     "ratio_with": "slope_b_err"
    }
   },

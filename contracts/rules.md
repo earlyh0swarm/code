@@ -1,4 +1,4 @@
-# Counting rules, v1.3.22 (binding; implemented in `core/`)
+# Counting rules, v1.3.23 (binding; implemented in `core/`)
 
 This file is the **single source of truth** for what is accepted, what counts, and what is reported. Agent docs (`kit/skill.md`, briefs) summarise it and link here. Where anything else disagrees, this file wins.
 
@@ -177,7 +177,7 @@ Required metric keys and thresholds (`stages.*` in `rules_v1.yaml`; the key name
 | Product type | Required keys (posted by the check) | Pass |
 |---|---|---|
 | cmb-maps | `rms_frac_diff_ell_30_2000`, `null_chi2_pte` | < 0.005; > 0.01 |
-| cmb-bandpowers | `rms_dev_over_sigma`, `slope_a`, `slope_a_err`, `slope_b`, `slope_b_err` | < 0.15; \|a/err\| < 2; \|b/err\| < 2 |
+| cmb-bandpowers | `rms_dev_over_sigma`, `slope_a`, `slope_a_err`, `slope_b`, `slope_b_err` | < 0.15; \|a/max(err, 0.05)\| < 2; \|b/max(err, 0.05)\| < 2 |
 | cmb-likelihood | (none: value tests of §2) | |
 | cmb-lensing-reconstruction | `rms_frac_diff_L_8_400`, `curl_null_pte` | < 0.01; > 0.01 |
 | cmb-lensing-spectrum | `rms_dev_over_sigma` | < 0.15 |
@@ -187,6 +187,8 @@ Required metric keys and thresholds (`stages.*` in `rules_v1.yaml`; the key name
 | dh-abundance | `dlog_dh_over_sigma` (worst system) | \|·\| < 0.5 |
 | nuclear-rates | `max_frac_dev_over_quoted_err` (0.05–0.5 GK) | < 1 |
 | nuclear-rates-input | `max_abs_diff_over_quoted_err` (the transcriber's table vs the producer's, point by point) | < 0.1 |
+
+**cmb-bandpowers metrics.** With z = (check − target)/σ on the bins both products share (matched on spectrum, cross and ℓ_eff), `rms_dev_over_sigma` = sqrt(mean z²), and `slope_a`, `slope_b` come from a unit-weight least-squares fit z = a + b(ℓ − 1000)/1000, with `*_err` from the residual scatter (the kit's `compare_bandpowers.py`). **v1.3.23:** the error used is max(err, `err_floor` = 0.05), so a mean offset or tilt under 0.1σ passes; without the floor, two products of the same maps (residual scatter ≈ 0) failed at any size of difference, identical products included.
 
 **`nuclear-rates` metric (v1.3.18).** `max_frac_dev_over_quoted_err` = the maximum, over the producer's tabulated temperatures with 0.05 ≤ T9 ≤ 0.5, of |R_check/R_claim − 1| / √(e_claim² + e_check²), where e are the two tables' quoted fractional 1σ rate errors at that T9. It applies to checks whose prereg is posted under v1.3.18 or later; earlier checks keep the definition they pre-registered.
 

@@ -2,7 +2,7 @@
 # File name is historical; the version is rules_version below.
 # Semantics: contracts/rules.md. Calibration input: science/calibration (WS7).
 
-rules_version: "1.3.22"
+rules_version: "1.3.23"
 
 # rules.md §2: agreement tests, by overlap type
 tolerances:
@@ -42,8 +42,10 @@ stages:
     match_fraction: {gt: 0.99}
   cmb-bandpowers:
     rms_dev_over_sigma: {lt: 0.15}
-    slope_a: {ratio_with: slope_a_err, abs_lt: 2.0}
-    slope_b: {ratio_with: slope_b_err, abs_lt: 2.0}
+    # v1.3.23: err_floor (in sigma units). The error used is max(posted err, floor): the posted err comes from the
+    # residual scatter, which is ~0 for two products of the same maps, so without a floor even identical products failed.
+    slope_a: {ratio_with: slope_a_err, err_floor: 0.05, abs_lt: 2.0}
+    slope_b: {ratio_with: slope_b_err, err_floor: 0.05, abs_lt: 2.0}
   cmb-maps:
     null_chi2_pte: {gt: 0.01}
     rms_frac_diff_ell_30_2000: {lt: 0.005}
