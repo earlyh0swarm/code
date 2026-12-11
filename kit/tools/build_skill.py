@@ -235,7 +235,7 @@ def card_words(text):
 
 def _numbers(src):
     import re
-    return re.sub(r"\{\{n:([a-z0-9_.*\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
+    return re.sub(r"\{\{n:([A-Za-z0-9_.*:\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                   else str(_rule(m.group(1))), src)
 
 
@@ -268,7 +268,7 @@ def render():
     src = src.replace("{{tolerance_examples}}", tolerance_examples())
     src = src.replace("{{table:chains}}", chains_table()).replace("{{questions}}", questions_md())
     src = re.sub(r"\{\{validate:([^}]+)\}\}", lambda m: validator_output(m.group(1)), src)
-    src = re.sub(r"\{\{n:([a-z0-9_.*\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
+    src = re.sub(r"\{\{n:([A-Za-z0-9_.*:\-]+)\}\}", lambda m: "%g" % _rule(m.group(1)) if isinstance(_rule(m.group(1)), (int, float))
                  else str(_rule(m.group(1))), src)
     for p in sorted((KIT / "examples").rglob("*.json")):
         tag = "{{example:%s}}" % p.relative_to(KIT / "examples").as_posix()

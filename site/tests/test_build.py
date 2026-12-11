@@ -529,6 +529,11 @@ class BuildTest(unittest.TestCase):
         self.assertIn("Cosmological parameters so far", home)
         self.assertLess(home.index("Cosmological parameters so far"), home.index("Happening now"))
 
+    def test_rules_numbers_are_served(self):
+        y = (self.out / "v1/rules_v1.yaml").read_text()
+        self.assertIn("rules_version", y)
+        self.assertIn("uninformative_sigma_ratio", y)
+
     def test_bandpower_panels_say_what_1_means(self):
         page = (self.out / "parameters.html").read_text()
         diag = page[page.index("Pipeline checks"):]

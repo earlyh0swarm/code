@@ -868,6 +868,9 @@ class Site:
                 self.write(f"v1/schemas/{f.name}", f.read_text(encoding="utf-8"))
         if (d.contracts / "vocab.yaml").exists():
             self.write("v1/vocab.yaml", (d.contracts / "vocab.yaml").read_text(encoding="utf-8"))
+        rules_yaml = d.contracts.parent / "core" / "rules_v1.yaml"   # every number the rules use (rules.md preamble)
+        if rules_yaml.exists():
+            self.write("v1/rules_v1.yaml", rules_yaml.read_text(encoding="utf-8"))
 
     def availability_api(self) -> dict:
         st = self.d.status
