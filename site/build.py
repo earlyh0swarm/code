@@ -195,6 +195,14 @@ PARAMS = [
 PARAM_QS = {x["q"] for x in PARAMS}
 # pipeline diagnostics, not parameters: ratios of an own product to a published product
 DIAG_QS = {"product:cmb-bandpowers"}
+# What the reference of each band-power panel contains, so the reader knows whether 1 is the expectation.
+DIAG_REFNOTE = {
+    "Planck CMB": "So far the reference is the published CMB-only spectrum (plik_lite; foregrounds removed), while the own product keeps the "
+                  "foregrounds of its frequency, so a ratio somewhat above 1 is expected; 1 is not the target.",
+    "Ground-based CMB": "So far the reference is the published DR6 spectrum of the same maps, foregrounds included, so 1 is the expectation.",
+}
+DIAG_AVG_NOTE = ("One number averages over all ℓ and can hide a scale-dependent difference (e.g. agreement at low ℓ and a "
+                 "deficit at high ℓ); the observations listed below break it down.")
 
 
 MINOR_KINDS = {"observation", "idea", "vote", "withdrawal", "lease", "prereg", "availability", "heartbeat", "idea_action",
@@ -3295,12 +3303,15 @@ class Site:
                 sub = [x for x in pts if x.get("sys", "") == sysname]
                 spec = {"q": q, "title": f"{sysname or 'Other'}: own band powers / published band powers", "unit": "", "digits": 4,
                         "what": "The amplitude ratio of an own band-power product to the published spectrum it reproduces "
-                                "(1 = identical), over that product's ℓ range.",
+                                "as one number averaged over that product's ℓ range; the note under the plot says whether 1 is the expectation.",
                         "why": "A pipeline test, not a cosmological parameter. Each panel has its own reference, so panels cannot "
                                "be compared with each other; for a like-for-like Planck/ACT comparison see the observations below.",
-                        "refs": [{"label": "= published spectrum", "v": 1.0, "s": 0.0}], "needs": "",
-                        "axis": "own / published band-power amplitude"}
-                diag.append(section(spec, sub, f"diag-{sysname.replace(' ', '-').lower() or 'other'}"))
+                        "refs": [{"label": "1 = same amplitude", "v": 1.0, "s": 0.0}], "needs": "",
+                        "axis": "own / published band-power amplitude (all ℓ)",
+                        "refnote": " ".join(x for x in (DIAG_REFNOTE.get(sysname, ""), DIAG_AVG_NOTE) if x)}
+                html = section(spec, sub, f"diag-{sysname.replace(' ', '-').lower() or 'other'}")
+                diag.append(html.replace("</div></section>", self._diag_findings(root, sub) + "</div></section>", 1)
+                            if html.endswith("</div></section>") else html)
         other = []
         for oid, o in sorted(d.objects.items()):
             p = o.get("payload", {})
@@ -3337,6 +3348,28 @@ class Site:
                    + self.tensions_block(root) + legend + conv + "".join(secs) +
                    (f'<h2 class="ph diag-h">Pipeline checks (not parameters)</h2>' + "".join(diag) if diag else "") + other_html)
         self.page("parameters.html", "Parameters", content, nav="parameters")
+
+    def _diag_findings(self, root: str, pts: list[dict]) -> str:
+        """Observations about this panel's products (and their checks): where the single ratio is dissected by ℓ or spectrum."""
+        ids = {x["id"] for x in pts} | {x["target"] for x in pts if x.get("target")}
+        rows = []
+        for oid, o in sorted(self.d.objects.items()):
+            p = o.get("payload", {})
+            about = p.get("about") or []
+            if isinstance(about, str):
+                about = [about]
+            if o.get("kind") != "observation" or not (set(about) & ids):
+                continue
+            val = ""
+            if _isnum(p.get("value")):
+                val = f' {p["value"]}' + (f' ± {p["sigma"]}' if _isnum(p.get("sigma")) else "")
+            q = p.get("quantity") or (str(p.get("text") or "").split("\n", 1)[0][:140])
+            rows.append(f'<li>{self.olink(root, oid)} <span class="mono">{e(q)}</span>{e(val)} '
+                        f'{status_pill(self.d.cst(oid).get("status", "unchecked"))}</li>')
+        if not rows:
+            return ""
+        return ('<div class="diagobs"><b>What observations found about these products</b> (per-ℓ and per-spectrum detail the '
+                f'single ratio hides):<ul class="plain">{"".join(rows)}</ul></div>')
 
     def how_page(self) -> None:
         root = ""

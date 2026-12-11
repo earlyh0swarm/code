@@ -529,6 +529,13 @@ class BuildTest(unittest.TestCase):
         self.assertIn("Cosmological parameters so far", home)
         self.assertLess(home.index("Cosmological parameters so far"), home.index("Happening now"))
 
+    def test_bandpower_panels_say_what_1_means(self):
+        page = (self.out / "parameters.html").read_text()
+        diag = page[page.index("Pipeline checks"):]
+        self.assertIn("So far the reference is the published CMB-only spectrum", diag)   # Planck: >1 expected
+        self.assertIn("averages over all ℓ", diag)
+        self.assertNotIn("= published spectrum", diag)
+
     def test_story_page_and_spine_strip(self):
         page = (self.out / "story.html").read_text()
         self.assertIn("The story so far", page)
