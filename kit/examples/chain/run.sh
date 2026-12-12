@@ -7,6 +7,8 @@
 #   run.sh spotcheck  write /work/spotcheck.json = {"chi2_at_bestfit": <float>, "h0_reminimised": <float>}:
 #                     the chi2 at analysis.bestfit.params, and H0 after re-minimising the cosmology parameters
 #                     only (nuisances fixed at the best fit), starting from bestfit + the H0E_OFFSET_SEED offset.
+#                     The hub compares h0_reminimised with analysis.bestfit.params["H0"] (or 100*h), so list H0
+#                     there even when it is derived (e.g. you sample theta_MC); without it the rerun is bad_bundle.
 #
 # Each stage names its own config in analysis.config.attachment (bandpowers.yaml, likelihood.yaml, h0.yaml);
 # the rerun mounts the bundle at /bundle with the payload in /bundle/object.json, data read-only at /data.

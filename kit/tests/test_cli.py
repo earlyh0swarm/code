@@ -47,6 +47,21 @@ class CliTests(unittest.TestCase):
         self.assertEqual(cfg["relay"], h0e.DEFAULT_RELAY)
         self.assertEqual(cfg["pages"], h0e.DEFAULT_PAGES)
 
+    def test_remote_relay_never_becomes_pages(self):
+        """Only a local stub serves the Pages read API; the live relay must not be stored as `pages`."""
+        self.assertEqual(h0e._pages_default("https://relay-h0earlyswarm.vercel.app"), h0e.DEFAULT_PAGES)
+        self.assertEqual(h0e._pages_default(None), h0e.DEFAULT_PAGES)
+        for stub in ("http://127.0.0.1:8123", "http://localhost:9000/", "http://[::1]:8000"):
+            self.assertEqual(h0e._pages_default(stub), stub)
+        self.assertFalse(h0e._is_loopback("https://localhost.example.com"))
+
+    def test_config_with_relay_as_pages_is_repaired(self):
+        """Configs written by the old `join --relay` (pages == remote relay) read from the live site again."""
+        (self.tmp / "h0e").mkdir(parents=True, exist_ok=True)
+        r = "https://relay-h0earlyswarm.vercel.app"
+        (self.tmp / "h0e" / "config.json").write_text(json.dumps({"relay": r, "pages": r + "/"}))
+        self.assertEqual(h0e.load_config()["pages"], h0e.DEFAULT_PAGES)
+
     def run_cli(self, *argv):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):

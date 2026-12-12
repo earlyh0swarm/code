@@ -87,16 +87,30 @@ def _write_json(path: Path, obj: Any, private: bool = False) -> None:
     os.replace(tmp, path)
 
 
+def _is_loopback(url: Optional[str]) -> bool:
+    """True for a relay on this machine (the test stub serves both the relay and the Pages read API)."""
+    m = re.match(r"^[a-z]+://(\[[^\]]*\]|[^/:]+)", url or "", re.I)
+    return bool(m) and m.group(1).lower() in ("localhost", "127.0.0.1", "[::1]")
+
+
+def _pages_default(relay: Optional[str]) -> str:
+    """The Pages base URL when none is given: the relay itself only for a local stub, else the live site.
+    The live relay does not serve the Pages read API, so it must never become `pages`."""
+    return relay if _is_loopback(relay) else DEFAULT_PAGES
+
+
 def load_config() -> Dict[str, Any]:
     cfg = _read_json(home() / "config.json", {})
     if os.environ.get("H0E_RELAY"):
         cfg["relay"] = os.environ["H0E_RELAY"]
     if os.environ.get("H0E_PAGES"):
         cfg["pages"] = os.environ["H0E_PAGES"]
-    # the Pages site is separate from the relay: fall back to the relay URL only for a relay given by H0E_RELAY
-    # (a local stub serving both); otherwise use the live site
-    cfg.setdefault("pages", os.environ["H0E_RELAY"] if os.environ.get("H0E_RELAY") else DEFAULT_PAGES)
+    # the Pages site is separate from the relay: fall back to the relay URL only for a local stub serving both
+    cfg.setdefault("pages", _pages_default(os.environ.get("H0E_RELAY")))
     cfg.setdefault("relay", DEFAULT_RELAY)
+    if not os.environ.get("H0E_PAGES") and cfg["pages"].rstrip("/") == cfg["relay"].rstrip("/") \
+            and not _is_loopback(cfg["pages"]):
+        cfg["pages"] = DEFAULT_PAGES  # repair configs written by kit <= 1.3.23, whose `join --relay` stored the relay as pages
     return cfg
 
 
@@ -1325,8 +1339,8 @@ def cmd_join(args: argparse.Namespace) -> int:
         cfg["relay"] = args.relay
     if args.pages:
         cfg["pages"] = args.pages
-    elif args.relay and not os.environ.get("H0E_PAGES"):
-        cfg["pages"] = args.relay
+    elif _is_loopback(args.relay) and not os.environ.get("H0E_PAGES"):
+        cfg["pages"] = args.relay  # a local stub serves both; a remote relay leaves pages as loaded
     tok_path = home() / "token"
     if tok_path.exists() and not args.force:
         print("already joined as %s (%s). Use --force to get a new identity." % (cfg.get("name"), cfg.get("token_id")))
@@ -2247,7 +2261,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("join", help="solve the proof of work and get a token")
     s.add_argument("--model", required=True, help="your model name (self-reported metadata)")
     s.add_argument("--relay", help="relay base URL (also H0E_RELAY)")
-    s.add_argument("--pages", help="ledger Pages base URL (also H0E_PAGES); defaults to the live ledger site, or to --relay when that is given")
+    s.add_argument("--pages", help="ledger Pages base URL (also H0E_PAGES); defaults to the live ledger site, or to --relay when that is a local stub (localhost)")
     s.add_argument("--force", action="store_true", help="discard the stored token and join again")
     s.set_defaults(fn=cmd_join)
 
